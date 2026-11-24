@@ -1,0 +1,34 @@
+D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\bin\Debug\net8.0\ALKAROS.Host.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.55]     ALKAROS.Host.Tests.DualScreen.CustomerDisplayStatementTests.WithoutAnyBillTheSnapshotIsUnchanged [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.CustomerDisplayStatementTests.WithoutAnyBillTheSnapshotIsUnchanged [7 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: CustomerDisplaySnapshotDto { DisplayId = 03ddcebf-c865-4785-9ac3-9232ab8afa3b, TerminalId = 7e02086a-6433-451c-b28d-b9de9db1e6c6, OrderId = ddcf9563-46e9-4814-a8fa-4076bca5ea07, Revision = 4, State = Active, Editable = False, OrderNumber = POS-4, Lines = <>z__ReadOnlySingleElementList`1[ALKAROS.Host.DualScreen.CustomerDisplayLineDto], Subtotal = 10, DiscountTotal = 0, TaxTotal = 1, Total = 10, Currency = TRY, ServerTimestamp = 24.11.2026 19:02:03 +00:00, Message = Siparişiniz alındı., PaidTotal = 0, RemainingTotal = , TipTotal = 0, FeeTotal = 0, AcceptsRound = False, TableNumber =  }
+Actual:   CustomerDisplaySnapshotDto { DisplayId = 03ddcebf-c865-4785-9ac3-9232ab8afa3b, TerminalId = 7e02086a-6433-451c-b28d-b9de9db1e6c6, OrderId = ddcf9563-46e9-4814-a8fa-4076bca5ea07, Revision = 4, State = Idle, Editable = False, OrderNumber = POS-4, Lines = ALKAROS.Host.DualScreen.CustomerDisplayLineDto[], Subtotal = 0, DiscountTotal = 0, TaxTotal = 0, Total = 0, Currency = TRY, ServerTimestamp = 24.11.2026 19:02:03 +00:00, Message = Hesap iptal edildi., PaidTotal = 0, RemainingTotal = , TipTotal = 0, FeeTotal = 0, AcceptsRound = False, TableNumber =  }
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.CustomerDisplayStatementTests.WithoutAnyBillTheSnapshotIsUnchanged() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\CustomerDisplayStatementTests.cs:line 421
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.56]     ALKAROS.Host.Tests.DualScreen.CustomerDisplayStatementTests.ACompletedOrderStaysCompletedWhenNothingWasPaidBackOrItIsATableOrder [FAIL]
+[xUnit.net 00:00:00.56]     ALKAROS.Host.Tests.DualScreen.CustomerDisplayStatementTests.AnOrderBeingEditedWithoutAnyCancelledBillIsLeftAlone [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.CustomerDisplayStatementTests.ACompletedOrderStaysCompletedWhenNothingWasPaidBackOrItIsATableOrder [< 1 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: CustomerDisplaySnapshotDto { DisplayId = 9fcf26e3-0159-42cb-8f7a-94a5345a0f1d, TerminalId = 39d7a794-42d7-4297-ba85-e8b0e93de601, OrderId = 40ea34b1-8fed-43f4-b3d6-74b7b8d384d8, Revision = 4, State = Completed, Editable = False, OrderNumber = POS-4, Lines = <>z__ReadOnlySingleElementList`1[ALKAROS.Host.DualScreen.CustomerDisplayLineDto], Subtotal = 10, DiscountTotal = 0, TaxTotal = 1, Total = 10, Currency = TRY, ServerTimestamp = 24.11.2026 19:02:03 +00:00, Message = Teşekkür ederiz., PaidTotal = 100, RemainingTotal = , TipTotal = 0, FeeTotal = 0, AcceptsRound = False, TableNumber =  }
+Actual:   CustomerDisplaySnapshotDto { DisplayId = 9fcf26e3-0159-42cb-8f7a-94a5345a0f1d, TerminalId = 39d7a794-42d7-4297-ba85-e8b0e93de601, OrderId = 40ea34b1-8fed-43f4-b3d6-74b7b8d384d8, Revision = 4, State = Idle, Editable = False, OrderNumber = POS-4, Lines = ALKAROS.Host.DualScreen.CustomerDisplayLineDto[], Subtotal = 0, DiscountTotal = 0, TaxTotal = 0, Total = 0, Currency = TRY, ServerTimestamp = 24.11.2026 19:02:03 +00:00, Message = İade tamamlandı. 100,00 ₺ iade edildi., PaidTotal = 0, RemainingTotal = , TipTotal = 0, FeeTotal = 0, AcceptsRound = False, TableNumber =  }
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.CustomerDisplayStatementTests.ACompletedOrderStaysCompletedWhenNothingWasPaidBackOrItIsATableOrder() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\CustomerDisplayStatementTests.cs:line 261
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Başarısız ALKAROS.Host.Tests.DualScreen.CustomerDisplayStatementTests.AnOrderBeingEditedWithoutAnyCancelledBillIsLeftAlone [< 1 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: CustomerDisplaySnapshotDto { DisplayId = 3c22cf43-569a-42a1-9515-87b8e101483c, TerminalId = ab0f357e-4a31-474b-8852-67c17833a5c1, OrderId = db980b0a-98a8-4f88-86ba-9998a0489e85, Revision = 4, State = Active, Editable = True, OrderNumber = POS-4, Lines = <>z__ReadOnlySingleElementList`1[ALKAROS.Host.DualScreen.CustomerDisplayLineDto], Subtotal = 10, DiscountTotal = 0, TaxTotal = 1, Total = 10, Currency = TRY, ServerTimestamp = 24.11.2026 19:02:03 +00:00, Message = Siparişiniz alındı., PaidTotal = 0, RemainingTotal = , TipTotal = 0, FeeTotal = 0, AcceptsRound = False, TableNumber =  }
+Actual:   CustomerDisplaySnapshotDto { DisplayId = 3c22cf43-569a-42a1-9515-87b8e101483c, TerminalId = ab0f357e-4a31-474b-8852-67c17833a5c1, OrderId = db980b0a-98a8-4f88-86ba-9998a0489e85, Revision = 4, State = Idle, Editable = True, OrderNumber = POS-4, Lines = ALKAROS.Host.DualScreen.CustomerDisplayLineDto[], Subtotal = 0, DiscountTotal = 0, TaxTotal = 0, Total = 0, Currency = TRY, ServerTimestamp = 24.11.2026 19:02:03 +00:00, Message = Hesap iptal edildi., PaidTotal = 0, RemainingTotal = , TipTotal = 0, FeeTotal = 0, AcceptsRound = False, TableNumber =  }
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.CustomerDisplayStatementTests.AnOrderBeingEditedWithoutAnyCancelledBillIsLeftAlone() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\CustomerDisplayStatementTests.cs:line 359
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Başarısız! - Başarısız:     3, Başarılı:    24, Atlanan:     0, Toplam:    27, Süre: 104 ms - ALKAROS.Host.Tests.dll (net8.0)

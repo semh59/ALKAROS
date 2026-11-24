@@ -1,0 +1,13 @@
+D1-completed-never-cleared killed (restored)
+D2-table-order-cleared killed (restored)
+D3-completed-cleared-without-refund killed (restored)
+D4-cancelled-message-kept killed (restored)
+D5-request-not-pushed killed (restored)
+D6-approve-not-pushed killed (restored)
+D7-in-place-approve-not-pushed killed (restored)
+D8-complete-not-pushed killed (restored)
+D9-notice-never-shown killed (restored)
+D10-notice-needs-no-order killed (restored)
+D11-notice-never-concealed killed (restored)
+D12-no-cancelled-bill-needed killed (restored)
+DONE

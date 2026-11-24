@@ -1,7 +1,7 @@
 # V1-RMD-1202 - Müşteri ekranı ödenmiş hesabın iadesinde "İade tamamlandı" yazar ve iade anında güncellenir
 
 - Task ID: V1-RMD-1202
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYZLNSUCBpqVmhFZUQZ
 - Work type: implementation
 - Surface state: Existing

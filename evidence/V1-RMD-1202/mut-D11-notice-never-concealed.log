@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/routes/CustomerDisplay.test.tsx (65 tests | 1 failed) 2117ms
+       × tells the customer the refund is done for 7 seconds, then shows the welcome card 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/routes/CustomerDisplay.test.tsx > CustomerDisplay > an order that ended without a sale > tells the customer the refund is done for 7 seconds, then shows the welcome card
+AssertionError: expected 'AALKAROSSİPARİŞ SONUCUİade tamamlandı…' not to contain 'İade tamamlandı.'
+
+Expected: "İade tamamlandı."
+Received: "AALKAROSSİPARİŞ SONUCUİade tamamlandı. 10,00 ₺ iade edildi.Kasiyer yeni işlem başlattığında ekran güncellenir."
+
+ ❯ src/routes/CustomerDisplay.test.tsx:212:45
+    210|       expect(document.body.textContent).not.toContain("Siparişiniz içi…
+    211|       await tick(7_000);
+    212|       expect(document.body.textContent).not.toContain("İade tamamlandı…
+       |                                             ^
+    213|       expect(document.body.textContent).toContain("Siparişiniz için ha…
+    214|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 64 passed (65)
+   Start at  21:59:49
+   Duration  3.78s (transform 303ms, setup 0ms, import 323ms, tests 2.12s, environment 1.06s)
+

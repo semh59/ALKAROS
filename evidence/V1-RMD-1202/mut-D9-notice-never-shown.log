@@ -1,0 +1,47 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/routes/CustomerDisplay.test.tsx (65 tests | 2 failed) 1347ms
+       × tells the customer the refund is done for 7 seconds, then shows the welcome card 20ms
+       × still shows a refund that arrives after the thank-you screen was already put away 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/routes/CustomerDisplay.test.tsx > CustomerDisplay > an order that ended without a sale > tells the customer the refund is done for 7 seconds, then shows the welcome card
+AssertionError: expected 'HOŞ GELDİNİZSiparişiniz için hazırız.…' to contain 'İade tamamlandı. 10,00 ₺ iade edildi.'
+
+Expected: "İade tamamlandı. 10,00 ₺ iade edildi."
+Received: "HOŞ GELDİNİZSiparişiniz için hazırız.Kasiyer işlemi başlattığında ürün ve toplam bilgileri burada canlı olarak görünecek.Bu ekran yalnız sipariş içeriğini gösterir."
+
+ ❯ src/routes/CustomerDisplay.test.tsx:209:75
+    207|       await act(async () => Promise.resolve());
+    208|
+    209|       expect(document.querySelector(".display-center-card")!.textConte…
+       |                                                                           ^
+    210|       expect(document.body.textContent).not.toContain("Siparişiniz içi…
+    211|       await tick(7_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/routes/CustomerDisplay.test.tsx > CustomerDisplay > an order that ended without a sale > still shows a refund that arrives after the thank-you screen was already put away
+AssertionError: expected 'AALKAROSHOŞ GELDİNİZSiparişiniz için …' to contain 'İade tamamlandı. 10,00 ₺ iade edildi.'
+
+Expected: "İade tamamlandı. 10,00 ₺ iade edildi."
+Received: "AALKAROSHOŞ GELDİNİZSiparişiniz için hazırız.Kasiyer işlemi başlattığında ürün ve toplam bilgileri burada canlı olarak görünecek.Bu ekran yalnız sipariş içeriğini gösterir."
+
+ ❯ src/routes/CustomerDisplay.test.tsx:229:41
+    227|       await tick(5_000);
+    228|
+    229|       expect(document.body.textContent).toContain("İade tamamlandı. 10…
+       |                                         ^
+    230|     });
+    231|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 63 passed (65)
+   Start at  21:59:37
+   Duration  3.19s (transform 252ms, setup 0ms, import 318ms, tests 1.35s, environment 1.24s)
+

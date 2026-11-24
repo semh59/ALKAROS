@@ -1,0 +1,42 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\bin\Debug\net8.0\ALKAROS.Host.Experience.Billing.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:06.49]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AskingForARefundTellsTheCustomerDisplay [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AskingForARefundTellsTheCustomerDisplay [1 s]
+  Hata İletisi:
+   Assert.Single() Failure: The collection was empty
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AskingForARefundTellsTheCustomerDisplay() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 26
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AskingForARefundTellsTheCustomerDisplay() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 26
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:10.66]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovingARefundTellsTheCustomerDisplay [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovingARefundTellsTheCustomerDisplay [592 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   0
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovingARefundTellsTheCustomerDisplay() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 42
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovingARefundTellsTheCustomerDisplay() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 43
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:14.59]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.CompletingACardRefundByHandTellsTheCustomerDisplay [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.CompletingACardRefundByHandTellsTheCustomerDisplay [495 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.CompletingACardRefundByHandTellsTheCustomerDisplay() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 63
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.CompletingACardRefundByHandTellsTheCustomerDisplay() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 64
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:18.56]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundStillSucceedsWhenTheCustomerDisplayCannotBeReached [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundStillSucceedsWhenTheCustomerDisplayCannotBeReached [462 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   0
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundStillSucceedsWhenTheCustomerDisplayCannotBeReached() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 81
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundStillSucceedsWhenTheCustomerDisplayCannotBeReached() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 81
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     4, Başarılı:     0, Atlanan:     0, Toplam:     4, Süre: 13 s - ALKAROS.Host.Experience.Billing.Tests.dll (net8.0)

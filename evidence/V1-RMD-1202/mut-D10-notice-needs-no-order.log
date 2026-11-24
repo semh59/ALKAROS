@@ -1,0 +1,60 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/routes/CustomerDisplay.test.tsx (65 tests | 3 failed) 1285ms
+       × keeps the welcome card for an idle screen that has no order, whatever its waiting message says 17ms
+       × shows the business's own picture on an idle screen, and a video when that is what it uploaded 57ms
+       × falls back to the welcome card when no picture is set 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/routes/CustomerDisplay.test.tsx > CustomerDisplay > an order that ended without a sale > keeps the welcome card for an idle screen that has no order, whatever its waiting message says
+AssertionError: expected 'AALKAROSSİPARİŞ SONUCUSıradaki işlem …' to contain 'Siparişiniz için hazırız.'
+
+Expected: "Siparişiniz için hazırız."
+Received: "AALKAROSSİPARİŞ SONUCUSıradaki işlem bekleniyor.Kasiyer yeni işlem başlattığında ekran güncellenir."
+
+ ❯ src/routes/CustomerDisplay.test.tsx:240:41
+    238|       await act(async () => Promise.resolve());
+    239|
+    240|       expect(document.body.textContent).toContain("Siparişiniz için ha…
+       |                                         ^
+    241|       expect(document.body.textContent).not.toContain("Sıradaki işlem …
+    242|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/routes/CustomerDisplay.test.tsx > CustomerDisplay > idle screen and freshness > shows the business's own picture on an idle screen, and a video when that is what it uploaded
+TypeError: Cannot read properties of null (reading 'getAttribute')
+ ❯ src/routes/CustomerDisplay.test.tsx:1066:66
+    1064|       await render();
+    1065|       await settle();
+    1066|       expect(document.querySelector("img.idle-screensaver-image")!.get…
+       |                                                                  ^
+    1067|       expect(document.querySelector("video")).toBeNull();
+    1068|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/routes/CustomerDisplay.test.tsx > CustomerDisplay > idle screen and freshness > falls back to the welcome card when no picture is set
+AssertionError: expected 'AALKAROSSİPARİŞ SONUCUSiparişiniz haz…' to contain 'Siparişiniz için hazırız.'
+
+Expected: "Siparişiniz için hazırız."
+Received: "AALKAROSSİPARİŞ SONUCUSiparişiniz hazırlanıyor.Kasiyer yeni işlem başlattığında ekran güncellenir."
+
+ ❯ src/routes/CustomerDisplay.test.tsx:1090:41
+    1088|
+    1089|       expect(document.querySelector(".idle-screensaver-image")).toBeNu…
+    1090|       expect(document.body.textContent).toContain("Siparişiniz için ha…
+       |                                         ^
+    1091|     });
+    1092|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 62 passed (65)
+   Start at  21:59:43
+   Duration  2.98s (transform 272ms, setup 0ms, import 320ms, tests 1.29s, environment 1.06s)
+

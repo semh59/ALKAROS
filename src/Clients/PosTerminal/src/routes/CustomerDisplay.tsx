@@ -234,15 +234,14 @@ export function CustomerDisplay() {
     };
   }, [refreshUnlessPaused]);
 
+  // An order that ended without a sale (refunded, cancelled) leaves an idle screen that still carries its order and a message.
+  const endedOrderNotice = freshness.snapshot?.state === "Idle" && !!freshness.snapshot.orderId && !!freshness.snapshot.message;
   useEffect(() => {
-    if (freshness.snapshot?.state !== "Completed") {
-      setCompletedConcealed(false);
-      return;
-    }
     setCompletedConcealed(false);
+    if (freshness.snapshot?.state !== "Completed" && !endedOrderNotice) return;
     const timer = window.setTimeout(() => setCompletedConcealed(true), 7_000);
     return () => window.clearTimeout(timer);
-  }, [freshness.snapshot?.revision, freshness.snapshot?.state]);
+  }, [freshness.snapshot?.revision, freshness.snapshot?.state, endedOrderNotice]);
 
   const idleShown = freshness.snapshot
     ? displayPresentation(freshness.snapshot) === "idle"
@@ -343,6 +342,17 @@ export function CustomerDisplay() {
           <div className="display-paid-total"><span>Ödenen toplam</span><strong>{formatMoney(snapshot.paidTotal, snapshot.currency)}</strong></div>
         )}
       </DisplayMessageScreen>
+    );
+  }
+
+  if (presentation === "idle" && endedOrderNotice && !completedConcealed) {
+    return (
+      <DisplayMessageScreen
+        className="completed-screen"
+        kicker="SİPARİŞ SONUCU"
+        title={snapshot.message}
+        description="Kasiyer yeni işlem başlattığında ekran güncellenir."
+      />
     );
   }
 

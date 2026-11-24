@@ -876,6 +876,23 @@ public sealed class DualScreenStoreTests : IAsyncLifetime
         Assert.False((await _store.GetSnapshotAsync(Guid.NewGuid(), terminalId, CancellationToken.None)).AcceptsRound);
     }
 
+    [Theory]
+    [InlineData("Cancelled")]
+    [InlineData("Rejected")]
+    public async Task AnOrderThatEndedWithoutASaleLeavesTheScreenIdleSayingSo(string status)
+    {
+        var terminalId = Guid.NewGuid();
+        var order = await _store!.StartOrderAsync(terminalId, Guid.NewGuid(), CancellationToken.None);
+        await ScalarAsync<int>(
+            "UPDATE orders.orders SET status = @status, cancelled_at = now() WHERE order_id = @order_id RETURNING 1;",
+            ("status", status), ("order_id", order.OrderId));
+
+        var snapshot = await _store.GetSnapshotAsync(Guid.NewGuid(), terminalId, CancellationToken.None);
+
+        Assert.Equal("Idle", snapshot.State);
+        Assert.Equal("Sipariş iptal edildi.", snapshot.Message);
+    }
+
     private async Task MarkSubmittedAsync(Guid orderId)
     {
         await using var command = _dataSource!.CreateCommand(

@@ -189,6 +189,59 @@ describe("CustomerDisplay", () => {
     vi.useRealTimers();
   });
 
+  describe("an order that ended without a sale", () => {
+    const refunded = { ...snapshot, state: "Idle", lines: [], orderId: "order-1", message: "İade tamamlandı. 10,00 ₺ iade edildi." };
+
+    const serve = (current: () => Record<string, unknown>) => vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      const path = String(input);
+      if (path.includes("/snapshot")) return jsonResponse(current());
+      throw new Error(`unexpected fetch: ${path}`);
+    }));
+
+    it("tells the customer the refund is done for 7 seconds, then shows the welcome card", async () => {
+      vi.useFakeTimers();
+      serve(() => refunded);
+
+      await render();
+      await act(async () => Promise.resolve());
+      await act(async () => Promise.resolve());
+
+      expect(document.querySelector(".display-center-card")!.textContent).toContain("İade tamamlandı. 10,00 ₺ iade edildi.");
+      expect(document.body.textContent).not.toContain("Siparişiniz için hazırız.");
+      await tick(7_000);
+      expect(document.body.textContent).not.toContain("İade tamamlandı.");
+      expect(document.body.textContent).toContain("Siparişiniz için hazırız.");
+    });
+
+    it("still shows a refund that arrives after the thank-you screen was already put away", async () => {
+      vi.useFakeTimers();
+      let current: Record<string, unknown> = { ...snapshot, state: "Completed", editable: false };
+      serve(() => current);
+      await render();
+      await act(async () => Promise.resolve());
+      await act(async () => Promise.resolve());
+      await tick(7_000);
+      expect(document.body.textContent).toContain("Siparişiniz için hazırız.");
+
+      current = refunded;
+      await tick(5_000);
+
+      expect(document.body.textContent).toContain("İade tamamlandı. 10,00 ₺ iade edildi.");
+    });
+
+    it("keeps the welcome card for an idle screen that has no order, whatever its waiting message says", async () => {
+      vi.useFakeTimers();
+      serve(() => ({ ...refunded, orderId: null, message: "Sıradaki işlem bekleniyor." }));
+
+      await render();
+      await act(async () => Promise.resolve());
+      await act(async () => Promise.resolve());
+
+      expect(document.body.textContent).toContain("Siparişiniz için hazırız.");
+      expect(document.body.textContent).not.toContain("Sıradaki işlem bekleniyor.");
+    });
+  });
+
   it("has no critical or serious axe violations on the active order screen", async () => {
     document.title = "ALKAROS müşteri ekranı";
     vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {

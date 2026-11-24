@@ -327,6 +327,7 @@ public sealed partial class DualScreenStore
             "Draft" => "Siparişiniz oluşturuluyor.",
             "Submitted" => "Siparişiniz alındı.",
             "Completed" => "Teşekkür ederiz.",
+            "Cancelled" or "Rejected" => "Sipariş iptal edildi.",
             _ => "Siparişiniz işleniyor.",
         };
         return new CustomerDisplaySnapshotDto(

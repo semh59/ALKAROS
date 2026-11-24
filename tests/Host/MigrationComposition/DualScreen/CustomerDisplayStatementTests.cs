@@ -238,6 +238,30 @@ public sealed class CustomerDisplayStatementTests
         Assert.Equal(table, CustomerDisplayPaymentProgress.Apply(table, [], anyBillCancelled: true, refundedTotal: 100m));
     }
 
+    [Fact]
+    public void APaidOrderWhoseBillClosedByRefundReturnsToIdleWithTheRefundMessage()
+    {
+        var paid = Snapshot("Completed") with { PaidTotal = 100m, Message = "Teşekkür ederiz." };
+
+        var result = CustomerDisplayPaymentProgress.Apply(paid, [], anyBillCancelled: true, refundedTotal: 100m);
+
+        Assert.Equal("Idle", result.State);
+        Assert.Equal("İade tamamlandı. 100,00 ₺ iade edildi.", result.Message);
+        Assert.Empty(result.Lines);
+        Assert.Equal(0m, result.PaidTotal);
+    }
+
+    [Fact]
+    public void ACompletedOrderStaysCompletedWhenNothingWasPaidBackOrItIsATableOrder()
+    {
+        var paid = Snapshot("Completed") with { PaidTotal = 100m, Message = "Teşekkür ederiz." };
+        var table = paid with { TableNumber = "M-01" };
+
+        Assert.Equal(paid, CustomerDisplayPaymentProgress.Apply(paid, [], anyBillCancelled: true));
+        Assert.Equal(paid, CustomerDisplayPaymentProgress.Apply(paid, [], anyBillCancelled: false, refundedTotal: 100m));
+        Assert.Equal(table, CustomerDisplayPaymentProgress.Apply(table, [], anyBillCancelled: true, refundedTotal: 100m));
+    }
+
     private static Payment PaymentIn(PaymentStatus status, decimal amount = 100m) => status switch
     {
         PaymentStatus.Refunded or PaymentStatus.Approved

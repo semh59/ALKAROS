@@ -543,14 +543,19 @@ public static class BillingSplitApplication
             IBillingSplitSessionAuthorizer authorizer,
             IAuthorizationService authorization,
             PaymentRefundStore store,
+            IHubContext<CustomerDisplayHub> customerDisplayHub,
+            ILoggerFactory loggerFactory,
             HttpContext context,
             CancellationToken cancellationToken) =>
         {
             var principal = await authorizer.RequireReadAsync(context, terminalId, cancellationToken);
             await authorization.AuthorizeAsync(principal.UserId, ApplicationPermissions.PaymentsRefundRequest, cancellationToken);
-            return Results.Ok(await store.RequestAsync(
+            var requested = await store.RequestAsync(
                 billId, request.PaymentId, request.Reason, principal.UserId, terminalId, request.Items, idempotencyKey,
-                cancellationToken));
+                cancellationToken);
+            await DualScreenApplication.NotifyCustomerDisplayAsync(
+                customerDisplayHub, loggerFactory, terminalId, billId, "PaymentChanged", cancellationToken);
+            return Results.Ok(requested);
         });
 
         refundsGroup.MapGet("/refund-requests", async (
@@ -606,6 +611,8 @@ public static class BillingSplitApplication
             ISettingsService settings,
             PaymentRefundStore store,
             InPlaceManagerApproval approval,
+            IHubContext<CustomerDisplayHub> customerDisplayHub,
+            ILoggerFactory loggerFactory,
             HttpContext context,
             CancellationToken cancellationToken) =>
         {
@@ -620,13 +627,18 @@ public static class BillingSplitApplication
                     "refund.approval.in_place_failed", "RefundRequest", requestId, context.TraceIdentifier, cancellationToken);
                 var approved = await store.ApproveAsync(requestId, manager.UserId, false, cancellationToken, principal.UserId);
                 approval.Confirm(principal.UserId, request.ManagerUsername!);
+                await DualScreenApplication.NotifyCustomerDisplayAsync(
+                    customerDisplayHub, loggerFactory, terminalId, approved.BillId, "PaymentChanged", cancellationToken);
                 return Results.Ok(approved);
             }
 
             await authorization.AuthorizeAsync(principal.UserId, ApplicationPermissions.PaymentsRefundApprove, cancellationToken);
-            return Results.Ok(await store.ApproveAsync(
+            var decided = await store.ApproveAsync(
                 requestId, principal.UserId, await ManagerSelfApprovalSetting.IsEnabledAsync(settings, cancellationToken),
-                cancellationToken));
+                cancellationToken);
+            await DualScreenApplication.NotifyCustomerDisplayAsync(
+                customerDisplayHub, loggerFactory, terminalId, decided.BillId, "PaymentChanged", cancellationToken);
+            return Results.Ok(decided);
         });
 
         refundsGroup.MapPost("/refund-requests/{requestId:guid}/reject", async (
@@ -655,6 +667,8 @@ public static class BillingSplitApplication
             IAuthorizationService authorization,
             BillTerminalAccess access,
             PaymentRefundStore store,
+            IHubContext<CustomerDisplayHub> customerDisplayHub,
+            ILoggerFactory loggerFactory,
             HttpContext context,
             CancellationToken cancellationToken) =>
         {
@@ -665,6 +679,8 @@ public static class BillingSplitApplication
                 requestId, request.SlipNumber, request.Note, principal.UserId, cancellationToken);
             if (billId is { } owned)
                 await access.ClaimAsync(context, terminalId, owned);
+            await DualScreenApplication.NotifyCustomerDisplayAsync(
+                customerDisplayHub, loggerFactory, terminalId, completed.BillId, "PaymentChanged", cancellationToken);
             return Results.Ok(completed);
         });
 

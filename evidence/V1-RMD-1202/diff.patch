@@ -1,0 +1,441 @@
+diff --git a/src/Clients/PosTerminal/src/routes/CustomerDisplay.test.tsx b/src/Clients/PosTerminal/src/routes/CustomerDisplay.test.tsx
+index 0d5eb6f01..24df5f891 100644
+--- a/src/Clients/PosTerminal/src/routes/CustomerDisplay.test.tsx
++++ b/src/Clients/PosTerminal/src/routes/CustomerDisplay.test.tsx
+@@ -189,6 +189,59 @@ describe("CustomerDisplay", () => {
+     vi.useRealTimers();
+   });
+ 
++  describe("an order that ended without a sale", () => {
++    const refunded = { ...snapshot, state: "Idle", lines: [], orderId: "order-1", message: "İade tamamlandı. 10,00 ₺ iade edildi." };
++
++    const serve = (current: () => Record<string, unknown>) => vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
++      const path = String(input);
++      if (path.includes("/snapshot")) return jsonResponse(current());
++      throw new Error(`unexpected fetch: ${path}`);
++    }));
++
++    it("tells the customer the refund is done for 7 seconds, then shows the welcome card", async () => {
++      vi.useFakeTimers();
++      serve(() => refunded);
++
++      await render();
++      await act(async () => Promise.resolve());
++      await act(async () => Promise.resolve());
++
++      expect(document.querySelector(".display-center-card")!.textContent).toContain("İade tamamlandı. 10,00 ₺ iade edildi.");
++      expect(document.body.textContent).not.toContain("Siparişiniz için hazırız.");
++      await tick(7_000);
++      expect(document.body.textContent).not.toContain("İade tamamlandı.");
++      expect(document.body.textContent).toContain("Siparişiniz için hazırız.");
++    });
++
++    it("still shows a refund that arrives after the thank-you screen was already put away", async () => {
++      vi.useFakeTimers();
++      let current: Record<string, unknown> = { ...snapshot, state: "Completed", editable: false };
++      serve(() => current);
++      await render();
++      await act(async () => Promise.resolve());
++      await act(async () => Promise.resolve());
++      await tick(7_000);
++      expect(document.body.textContent).toContain("Siparişiniz için hazırız.");
++
++      current = refunded;
++      await tick(5_000);
++
++      expect(document.body.textContent).toContain("İade tamamlandı. 10,00 ₺ iade edildi.");
++    });
++
++    it("keeps the welcome card for an idle screen that has no order, whatever its waiting message says", async () => {
++      vi.useFakeTimers();
++      serve(() => ({ ...refunded, orderId: null, message: "Sıradaki işlem bekleniyor." }));
++
++      await render();
++      await act(async () => Promise.resolve());
++      await act(async () => Promise.resolve());
++
++      expect(document.body.textContent).toContain("Siparişiniz için hazırız.");
++      expect(document.body.textContent).not.toContain("Sıradaki işlem bekleniyor.");
++    });
++  });
++
+   it("has no critical or serious axe violations on the active order screen", async () => {
+     document.title = "ALKAROS müşteri ekranı";
+     vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+diff --git a/src/Clients/PosTerminal/src/routes/CustomerDisplay.tsx b/src/Clients/PosTerminal/src/routes/CustomerDisplay.tsx
+index b68fa49ee..9daac3f9d 100644
+--- a/src/Clients/PosTerminal/src/routes/CustomerDisplay.tsx
++++ b/src/Clients/PosTerminal/src/routes/CustomerDisplay.tsx
+@@ -234,15 +234,14 @@ export function CustomerDisplay() {
+     };
+   }, [refreshUnlessPaused]);
+ 
++  // An order that ended without a sale (refunded, cancelled) leaves an idle screen that still carries its order and a message.
++  const endedOrderNotice = freshness.snapshot?.state === "Idle" && !!freshness.snapshot.orderId && !!freshness.snapshot.message;
+   useEffect(() => {
+-    if (freshness.snapshot?.state !== "Completed") {
+-      setCompletedConcealed(false);
+-      return;
+-    }
+     setCompletedConcealed(false);
++    if (freshness.snapshot?.state !== "Completed" && !endedOrderNotice) return;
+     const timer = window.setTimeout(() => setCompletedConcealed(true), 7_000);
+     return () => window.clearTimeout(timer);
+-  }, [freshness.snapshot?.revision, freshness.snapshot?.state]);
++  }, [freshness.snapshot?.revision, freshness.snapshot?.state, endedOrderNotice]);
+ 
+   const idleShown = freshness.snapshot
+     ? displayPresentation(freshness.snapshot) === "idle"
+@@ -346,6 +345,17 @@ export function CustomerDisplay() {
+     );
+   }
+ 
++  if (presentation === "idle" && endedOrderNotice && !completedConcealed) {
++    return (
++      <DisplayMessageScreen
++        className="completed-screen"
++        kicker="SİPARİŞ SONUCU"
++        title={snapshot.message}
++        description="Kasiyer yeni işlem başlattığında ekran güncellenir."
++      />
++    );
++  }
++
+   if (presentation === "idle" || (presentation === "completed" && completedConcealed)) {
+     if (screensaver) {
+       const isVideo = screensaver.contentType.startsWith("video/");
+diff --git a/src/Host/DualScreen/CustomerDisplayPaymentProgress.cs b/src/Host/DualScreen/CustomerDisplayPaymentProgress.cs
+index b6807b711..c042a31fc 100644
+--- a/src/Host/DualScreen/CustomerDisplayPaymentProgress.cs
++++ b/src/Host/DualScreen/CustomerDisplayPaymentProgress.cs
+@@ -76,8 +76,11 @@ public static class CustomerDisplayPaymentProgress
+         if (snapshot.State is not (ActiveState or CompletedState))
+             return snapshot;
+ 
++        // A paid order is Completed, so a refund that closes its bill has to clear it too; a cancel without a refund never reaches it.
+         if (live.Count == 0)
+-            return anyBillCancelled && snapshot.State == ActiveState && snapshot.TableNumber is null ? Cleared(snapshot, refundedTotal) : snapshot;
++            return anyBillCancelled && snapshot.TableNumber is null && (snapshot.State == ActiveState || refundedTotal > 0m)
++                ? Cleared(snapshot, refundedTotal)
++                : snapshot;
+ 
+         var summaries = live.Select(s => AdjustmentCalculator.Calculate(s.Bill, s.Adjustments)).ToList();
+         var lines = live
+diff --git a/src/Host/DualScreen/DualScreenStore.Display.cs b/src/Host/DualScreen/DualScreenStore.Display.cs
+index 3f22f6caf..151f34d7e 100644
+--- a/src/Host/DualScreen/DualScreenStore.Display.cs
++++ b/src/Host/DualScreen/DualScreenStore.Display.cs
+@@ -327,6 +327,7 @@ public sealed partial class DualScreenStore
+             "Draft" => "Siparişiniz oluşturuluyor.",
+             "Submitted" => "Siparişiniz alındı.",
+             "Completed" => "Teşekkür ederiz.",
++            "Cancelled" or "Rejected" => "Sipariş iptal edildi.",
+             _ => "Siparişiniz işleniyor.",
+         };
+         return new CustomerDisplaySnapshotDto(
+diff --git a/src/Host/Experience/Billing/BillingSplitApplication.cs b/src/Host/Experience/Billing/BillingSplitApplication.cs
+index 64b4f6c31..a6164e1e9 100644
+--- a/src/Host/Experience/Billing/BillingSplitApplication.cs
++++ b/src/Host/Experience/Billing/BillingSplitApplication.cs
+@@ -543,14 +543,19 @@ public static class BillingSplitApplication
+             IBillingSplitSessionAuthorizer authorizer,
+             IAuthorizationService authorization,
+             PaymentRefundStore store,
++            IHubContext<CustomerDisplayHub> customerDisplayHub,
++            ILoggerFactory loggerFactory,
+             HttpContext context,
+             CancellationToken cancellationToken) =>
+         {
+             var principal = await authorizer.RequireReadAsync(context, terminalId, cancellationToken);
+             await authorization.AuthorizeAsync(principal.UserId, ApplicationPermissions.PaymentsRefundRequest, cancellationToken);
+-            return Results.Ok(await store.RequestAsync(
++            var requested = await store.RequestAsync(
+                 billId, request.PaymentId, request.Reason, principal.UserId, terminalId, request.Items, idempotencyKey,
+-                cancellationToken));
++                cancellationToken);
++            await DualScreenApplication.NotifyCustomerDisplayAsync(
++                customerDisplayHub, loggerFactory, terminalId, billId, "PaymentChanged", cancellationToken);
++            return Results.Ok(requested);
+         });
+ 
+         refundsGroup.MapGet("/refund-requests", async (
+@@ -606,6 +611,8 @@ public static class BillingSplitApplication
+             ISettingsService settings,
+             PaymentRefundStore store,
+             InPlaceManagerApproval approval,
++            IHubContext<CustomerDisplayHub> customerDisplayHub,
++            ILoggerFactory loggerFactory,
+             HttpContext context,
+             CancellationToken cancellationToken) =>
+         {
+@@ -620,13 +627,18 @@ public static class BillingSplitApplication
+                     "refund.approval.in_place_failed", "RefundRequest", requestId, context.TraceIdentifier, cancellationToken);
+                 var approved = await store.ApproveAsync(requestId, manager.UserId, false, cancellationToken, principal.UserId);
+                 approval.Confirm(principal.UserId, request.ManagerUsername!);
++                await DualScreenApplication.NotifyCustomerDisplayAsync(
++                    customerDisplayHub, loggerFactory, terminalId, approved.BillId, "PaymentChanged", cancellationToken);
+                 return Results.Ok(approved);
+             }
+ 
+             await authorization.AuthorizeAsync(principal.UserId, ApplicationPermissions.PaymentsRefundApprove, cancellationToken);
+-            return Results.Ok(await store.ApproveAsync(
++            var decided = await store.ApproveAsync(
+                 requestId, principal.UserId, await ManagerSelfApprovalSetting.IsEnabledAsync(settings, cancellationToken),
+-                cancellationToken));
++                cancellationToken);
++            await DualScreenApplication.NotifyCustomerDisplayAsync(
++                customerDisplayHub, loggerFactory, terminalId, decided.BillId, "PaymentChanged", cancellationToken);
++            return Results.Ok(decided);
+         });
+ 
+         refundsGroup.MapPost("/refund-requests/{requestId:guid}/reject", async (
+@@ -655,6 +667,8 @@ public static class BillingSplitApplication
+             IAuthorizationService authorization,
+             BillTerminalAccess access,
+             PaymentRefundStore store,
++            IHubContext<CustomerDisplayHub> customerDisplayHub,
++            ILoggerFactory loggerFactory,
+             HttpContext context,
+             CancellationToken cancellationToken) =>
+         {
+@@ -665,6 +679,8 @@ public static class BillingSplitApplication
+                 requestId, request.SlipNumber, request.Note, principal.UserId, cancellationToken);
+             if (billId is { } owned)
+                 await access.ClaimAsync(context, terminalId, owned);
++            await DualScreenApplication.NotifyCustomerDisplayAsync(
++                customerDisplayHub, loggerFactory, terminalId, completed.BillId, "PaymentChanged", cancellationToken);
+             return Results.Ok(completed);
+         });
+ 
+diff --git a/tests/Host/Experience/Billing/RefundDisplayPushHttpTests.cs b/tests/Host/Experience/Billing/RefundDisplayPushHttpTests.cs
+new file mode 100644
+index 000000000..1304c1fd8
+--- /dev/null
++++ b/tests/Host/Experience/Billing/RefundDisplayPushHttpTests.cs
+@@ -0,0 +1,163 @@
++using System.Net;
++using System.Text.Json;
++using ALKAROS.Host.DualScreen;
++using Microsoft.AspNetCore.Builder;
++using Microsoft.AspNetCore.Hosting;
++using Microsoft.AspNetCore.SignalR;
++using Microsoft.Extensions.DependencyInjection;
++using Xunit;
++
++namespace ALKAROS.Host.Experience.Billing.Tests;
++
++public sealed partial class PaymentRefundHttpTests
++{
++    [Fact]
++    public async Task AskingForARefundTellsTheCustomerDisplay()
++    {
++        var seeded = await _database.SeedBillAsync();
++        var paymentId = await CashPaymentAsync(seeded.BillId, 250m);
++        await OpenSessionAsync(_cashierId);
++        var hub = new DisplayHub();
++        await using var app = await StartWithHubAsync(hub);
++        using var client = CreateClient(app);
++
++        await RequestAsync(client, seeded.BillId, paymentId, "Müşteri vazgeçti");
++
++        AssertPaymentChangedPush(Assert.Single(hub.Pushes));
++    }
++
++    [Fact]
++    public async Task ApprovingARefundTellsTheCustomerDisplay()
++    {
++        var seeded = await _database.SeedBillAsync();
++        var paymentId = await CashPaymentAsync(seeded.BillId, 250m);
++        await OpenSessionAsync(_cashierId);
++        var hub = new DisplayHub();
++        await using var app = await StartWithHubAsync(hub);
++        using var client = CreateClient(app);
++        var request = await RequestAsync(client, seeded.BillId, paymentId, "Müşteri vazgeçti");
++
++        await DecideAsync(client, request.RequestId, "approve", _managerCookie);
++
++        Assert.Equal(2, hub.Pushes.Count);
++        AssertPaymentChangedPush(hub.Pushes[^1]);
++    }
++
++    [Fact]
++    public async Task ApprovingARefundWithTheManagersPasswordAtTheTillTellsTheCustomerDisplay()
++    {
++        var manager = await ManagerWithPasswordAsync("push-manager", "payments.refund.approve");
++        var seeded = await _database.SeedBillAsync();
++        var paymentId = await CashPaymentAsync(seeded.BillId, 250m);
++        await OpenSessionAsync(_cashierId);
++        var hub = new DisplayHub();
++        await using var app = await StartWithHubAsync(hub);
++        using var client = CreateClient(app);
++        var request = await RequestAsync(client, seeded.BillId, paymentId, "Müşteri vazgeçti");
++
++        using var response = await ApproveInPlaceAsync(client, request.RequestId, manager.Username, InPlacePassword);
++
++        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
++        Assert.Equal(2, hub.Pushes.Count);
++        AssertPaymentChangedPush(hub.Pushes[^1]);
++    }
++
++    [Fact]
++    public async Task CompletingACardRefundByHandTellsTheCustomerDisplay()
++    {
++        var seeded = await _database.SeedBillAsync();
++        var paymentId = await CardPaymentAsync(seeded.BillId, 250m);
++        await OpenSessionAsync(_cashierId);
++        var hub = new DisplayHub();
++        await using var app = await StartWithHubAsync(hub);
++        using var client = CreateClient(app);
++        var request = await RequestAsync(client, seeded.BillId, paymentId, "Müşteri vazgeçti");
++        await DecideAsync(client, request.RequestId, "approve", _managerCookie);
++        var before = hub.Pushes.Count;
++
++        using var complete = await client.SendAsync(
++            Post($"refund-requests/{request.RequestId:D}/complete", _cashierCookie, new RefundCompleteInputV1("POS-1202", null)));
++
++        Assert.Equal(HttpStatusCode.OK, complete.StatusCode);
++        Assert.Equal(before + 1, hub.Pushes.Count);
++        AssertPaymentChangedPush(hub.Pushes[^1]);
++    }
++
++    [Fact]
++    public async Task ARefundStillSucceedsWhenTheCustomerDisplayCannotBeReached()
++    {
++        var seeded = await _database.SeedBillAsync();
++        var paymentId = await CashPaymentAsync(seeded.BillId, 250m);
++        await OpenSessionAsync(_cashierId);
++        var hub = new DisplayHub { Fails = true };
++        await using var app = await StartWithHubAsync(hub);
++        using var client = CreateClient(app);
++        var request = await RequestAsync(client, seeded.BillId, paymentId, "Müşteri vazgeçti");
++
++        var approved = await DecideAsync(client, request.RequestId, "approve", _managerCookie);
++
++        Assert.Equal("Completed", approved.Status);
++        Assert.Equal(2, hub.Pushes.Count);
++    }
++
++    private void AssertPaymentChangedPush((string Group, string Method, string Argument) push)
++    {
++        Assert.Equal(DualScreenApplication.TerminalGroup(_terminalId), push.Group);
++        Assert.Equal(CustomerDisplayHub.SnapshotChanged, push.Method);
++        Assert.Contains("PaymentChanged", push.Argument);
++    }
++
++    private async Task<WebApplication> StartWithHubAsync(IHubContext<CustomerDisplayHub> hub)
++    {
++        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = [] });
++        builder.WebHost.UseUrls("http://127.0.0.1:0");
++        builder.Services.AddSingleton(Npgsql.NpgsqlDataSource.Create(_database.ConnectionString));
++        builder.Services.AddBillingSplitExperience();
++        builder.Services.AddSingleton(hub);
++        var app = builder.Build();
++        app.MapBillingSplitApi();
++        await app.StartAsync();
++        return app;
++    }
++
++    private sealed class DisplayHub : IHubContext<CustomerDisplayHub>
++    {
++        public List<(string Group, string Method, string Argument)> Pushes { get; } = [];
++
++        public bool Fails { get; init; }
++
++        public IHubClients Clients => new DisplayClients(Pushes, Fails);
++
++        public IGroupManager Groups => throw new NotSupportedException();
++    }
++
++    private sealed class DisplayClients(List<(string Group, string Method, string Argument)> pushes, bool fails) : IHubClients
++    {
++        public IClientProxy Group(string groupName) => new DisplayProxy(groupName, pushes, fails);
++
++        public IClientProxy All => throw new NotSupportedException();
++
++        public IClientProxy AllExcept(IReadOnlyList<string> excludedConnectionIds) => throw new NotSupportedException();
++
++        public IClientProxy Client(string connectionId) => throw new NotSupportedException();
++
++        public IClientProxy Clients(IReadOnlyList<string> connectionIds) => throw new NotSupportedException();
++
++        public IClientProxy GroupExcept(string groupName, IReadOnlyList<string> excludedConnectionIds) => throw new NotSupportedException();
++
++        public IClientProxy Groups(IReadOnlyList<string> groupNames) => throw new NotSupportedException();
++
++        public IClientProxy User(string userId) => throw new NotSupportedException();
++
++        public IClientProxy Users(IReadOnlyList<string> userIds) => throw new NotSupportedException();
++    }
++
++    private sealed class DisplayProxy(string group, List<(string Group, string Method, string Argument)> pushes, bool fails) : IClientProxy
++    {
++        public Task SendCoreAsync(string method, object?[] args, CancellationToken cancellationToken = default)
++        {
++            pushes.Add((group, method, JsonSerializer.Serialize(args[0])));
++            return fails ? throw new InvalidOperationException("The display connection is down.") : Task.CompletedTask;
++        }
++    }
++}
+diff --git a/tests/Host/MigrationComposition/DualScreen/CustomerDisplayStatementTests.cs b/tests/Host/MigrationComposition/DualScreen/CustomerDisplayStatementTests.cs
+index 7b31fcf5c..6ed17b4f6 100644
+--- a/tests/Host/MigrationComposition/DualScreen/CustomerDisplayStatementTests.cs
++++ b/tests/Host/MigrationComposition/DualScreen/CustomerDisplayStatementTests.cs
+@@ -238,6 +238,30 @@ public sealed class CustomerDisplayStatementTests
+         Assert.Equal(table, CustomerDisplayPaymentProgress.Apply(table, [], anyBillCancelled: true, refundedTotal: 100m));
+     }
+ 
++    [Fact]
++    public void APaidOrderWhoseBillClosedByRefundReturnsToIdleWithTheRefundMessage()
++    {
++        var paid = Snapshot("Completed") with { PaidTotal = 100m, Message = "Teşekkür ederiz." };
++
++        var result = CustomerDisplayPaymentProgress.Apply(paid, [], anyBillCancelled: true, refundedTotal: 100m);
++
++        Assert.Equal("Idle", result.State);
++        Assert.Equal("İade tamamlandı. 100,00 ₺ iade edildi.", result.Message);
++        Assert.Empty(result.Lines);
++        Assert.Equal(0m, result.PaidTotal);
++    }
++
++    [Fact]
++    public void ACompletedOrderStaysCompletedWhenNothingWasPaidBackOrItIsATableOrder()
++    {
++        var paid = Snapshot("Completed") with { PaidTotal = 100m, Message = "Teşekkür ederiz." };
++        var table = paid with { TableNumber = "M-01" };
++
++        Assert.Equal(paid, CustomerDisplayPaymentProgress.Apply(paid, [], anyBillCancelled: true));
++        Assert.Equal(paid, CustomerDisplayPaymentProgress.Apply(paid, [], anyBillCancelled: false, refundedTotal: 100m));
++        Assert.Equal(table, CustomerDisplayPaymentProgress.Apply(table, [], anyBillCancelled: true, refundedTotal: 100m));
++    }
++
+     private static Payment PaymentIn(PaymentStatus status, decimal amount = 100m) => status switch
+     {
+         PaymentStatus.Refunded or PaymentStatus.Approved
+diff --git a/tests/Host/MigrationComposition/DualScreen/DualScreenStoreTests.cs b/tests/Host/MigrationComposition/DualScreen/DualScreenStoreTests.cs
+index 10f601a69..6c51432f2 100644
+--- a/tests/Host/MigrationComposition/DualScreen/DualScreenStoreTests.cs
++++ b/tests/Host/MigrationComposition/DualScreen/DualScreenStoreTests.cs
+@@ -876,6 +876,23 @@ public sealed class DualScreenStoreTests : IAsyncLifetime
+         Assert.False((await _store.GetSnapshotAsync(Guid.NewGuid(), terminalId, CancellationToken.None)).AcceptsRound);
+     }
+ 
++    [Theory]
++    [InlineData("Cancelled")]
++    [InlineData("Rejected")]
++    public async Task AnOrderThatEndedWithoutASaleLeavesTheScreenIdleSayingSo(string status)
++    {
++        var terminalId = Guid.NewGuid();
++        var order = await _store!.StartOrderAsync(terminalId, Guid.NewGuid(), CancellationToken.None);
++        await ScalarAsync<int>(
++            "UPDATE orders.orders SET status = @status, cancelled_at = now() WHERE order_id = @order_id RETURNING 1;",
++            ("status", status), ("order_id", order.OrderId));
++
++        var snapshot = await _store.GetSnapshotAsync(Guid.NewGuid(), terminalId, CancellationToken.None);
++
++        Assert.Equal("Idle", snapshot.State);
++        Assert.Equal("Sipariş iptal edildi.", snapshot.Message);
++    }
++
+     private async Task MarkSubmittedAsync(Guid orderId)
+     {
+         await using var command = _dataSource!.CreateCommand(

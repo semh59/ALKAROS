@@ -76,8 +76,11 @@ public static class CustomerDisplayPaymentProgress
         if (snapshot.State is not (ActiveState or CompletedState))
             return snapshot;
 
+        // A paid order is Completed, so a refund that closes its bill has to clear it too; a cancel without a refund never reaches it.
         if (live.Count == 0)
-            return anyBillCancelled && snapshot.State == ActiveState && snapshot.TableNumber is null ? Cleared(snapshot, refundedTotal) : snapshot;
+            return anyBillCancelled && snapshot.TableNumber is null && (snapshot.State == ActiveState || refundedTotal > 0m)
+                ? Cleared(snapshot, refundedTotal)
+                : snapshot;
 
         var summaries = live.Select(s => AdjustmentCalculator.Calculate(s.Bill, s.Adjustments)).ToList();
         var lines = live
