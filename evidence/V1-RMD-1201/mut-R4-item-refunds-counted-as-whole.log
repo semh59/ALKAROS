@@ -1,0 +1,14 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\bin\Debug\net8.0\ALKAROS.Host.Experience.Billing.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:13.76]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundStillCannotTakeMoreThanItsPaymentHoldsBeyondWhatWholePaymentRefundsAccountFor [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundStillCannotTakeMoreThanItsPaymentHoldsBeyondWhatWholePaymentRefundsAccountFor [641 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Conflict
+Actual:   OK
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundStillCannotTakeMoreThanItsPaymentHoldsBeyondWhatWholePaymentRefundsAccountFor() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 52
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundStillCannotTakeMoreThanItsPaymentHoldsBeyondWhatWholePaymentRefundsAccountFor() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 53
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     2, Atlanan:     0, Toplam:     3, Süre: 9 s - ALKAROS.Host.Experience.Billing.Tests.dll (net8.0)

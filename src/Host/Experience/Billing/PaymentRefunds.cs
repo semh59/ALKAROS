@@ -172,10 +172,12 @@ public sealed class PaymentRefundStore
         IReadOnlyList<RefundRequestItem>? priced = null;
         if (items is { Count: > 0 })
         {
-            decimal itemsAmount, carry;
-            (itemsAmount, carry, priced) = await PriceItemsAsync(connection, transaction, billId, items, cancellationToken);
-            // Per-line rounding can overshoot the payment by a few kuruş when the last units are refunded.
-            if (itemsAmount - carry > amount + items.Count * 0.01m)
+            decimal itemsAmount, carry, wholePayments;
+            (itemsAmount, carry, wholePayments, priced) = await PriceItemsAsync(connection, transaction, billId, items, cancellationToken);
+            // Per-line rounding can overshoot the payment by a few kuruş when the last units are refunded. A whole-payment
+            // refund names no item, so the items it paid for stay refundable at full price while their payment holds only
+            // what is left: the request then takes that rest, never more.
+            if (itemsAmount - carry > amount + wholePayments + items.Count * 0.01m)
                 throw new RefundAmountExceedsPaymentException(paymentId);
             amount = Math.Min(itemsAmount, amount);
         }
@@ -224,7 +226,7 @@ public sealed class PaymentRefundStore
     /// Checks the asked items against the bill and what was already refunded, and prices them: the line's gross
     /// share for the units after the bill-level discount is spread over the lines; tips and fees are not refunded.
     /// </summary>
-    private async Task<(decimal Amount, decimal Carry, IReadOnlyList<RefundRequestItem> Items)> PriceItemsAsync(
+    private async Task<(decimal Amount, decimal Carry, decimal WholePayments, IReadOnlyList<RefundRequestItem> Items)> PriceItemsAsync(
         NpgsqlConnection connection, NpgsqlTransaction transaction, Guid billId, IReadOnlyList<RefundItemInputV1> items,
         CancellationToken cancellationToken)
     {
@@ -247,7 +249,8 @@ public sealed class PaymentRefundStore
 
         // A request capped by its payment leaves kuruş unpaid; the next item refund pays it, as the lines' shares
         // add up to what the customer paid.
-        var carry = -await PostgresRefundRequestRepository.ItemRefundedAmountAsync(billId, connection, transaction, cancellationToken);
+        var (itemRefunded, wholePayments) = await PostgresRefundRequestRepository.RefundedAmountsAsync(billId, connection, transaction, cancellationToken);
+        var carry = -itemRefunded;
         foreach (var line in bill.Items)
             carry += AdjustmentCalculator.RefundAmount(lineAmounts.GetValueOrDefault(line.Id), line.Quantity, 0m, refunded.GetValueOrDefault(line.Id));
         var total = carry;
@@ -276,7 +279,7 @@ public sealed class PaymentRefundStore
                     "An earlier refund was overpaid by a later discount.", "REFUND_EARLIER_OVERPAID",
                     "Önceki iade sonradan verilen indirim yüzünden fazla ödendi; bu kalemi diğer kalan kalemlerle birlikte iade edin.")
                 : new RefundInputException("The refund amount must be above zero.", "REFUND_AMOUNT_INVALID", "İade tutarı sıfırdan büyük olmalı.");
-        return (total, Math.Max(carry, 0m), items.Select(item => new RefundRequestItem(item.BillItemId, item.Quantity, item.RestoreStock)).ToList());
+        return (total, Math.Max(carry, 0m), wholePayments, items.Select(item => new RefundRequestItem(item.BillItemId, item.Quantity, item.RestoreStock)).ToList());
     }
 
     private static async Task<HashSet<Guid>> HalfPortionProductsAsync(

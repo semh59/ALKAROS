@@ -1,0 +1,13 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\bin\Debug\net8.0\ALKAROS.Host.Experience.Billing.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:15.61]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds [1 s]
+  Hata İletisi:
+   {"error":{"code":"REFUND_AMOUNT_EXCEEDS_PAYMENT","message":"İade tutarı seçilen ödemenin kalan tutarını aşıyor.","status":409,"traceId":"0HNQA9U4CI7SI:00000005","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RequestItemsAsync(HttpClient client, Guid billId, Guid paymentId, IReadOnlyList`1 items) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1198
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 22
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 29
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     2, Atlanan:     0, Toplam:     3, Süre: 17 s - ALKAROS.Host.Experience.Billing.Tests.dll (net8.0)

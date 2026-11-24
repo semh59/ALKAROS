@@ -1,0 +1,145 @@
+diff --git a/src/Host/Experience/Billing/PaymentRefunds.cs b/src/Host/Experience/Billing/PaymentRefunds.cs
+index 6279f39e5..580a8586f 100644
+--- a/src/Host/Experience/Billing/PaymentRefunds.cs
++++ b/src/Host/Experience/Billing/PaymentRefunds.cs
+@@ -172,10 +172,12 @@ public sealed class PaymentRefundStore
+         IReadOnlyList<RefundRequestItem>? priced = null;
+         if (items is { Count: > 0 })
+         {
+-            decimal itemsAmount, carry;
+-            (itemsAmount, carry, priced) = await PriceItemsAsync(connection, transaction, billId, items, cancellationToken);
+-            // Per-line rounding can overshoot the payment by a few kuruş when the last units are refunded.
+-            if (itemsAmount - carry > amount + items.Count * 0.01m)
++            decimal itemsAmount, carry, wholePayments;
++            (itemsAmount, carry, wholePayments, priced) = await PriceItemsAsync(connection, transaction, billId, items, cancellationToken);
++            // Per-line rounding can overshoot the payment by a few kuruş when the last units are refunded. A whole-payment
++            // refund names no item, so the items it paid for stay refundable at full price while their payment holds only
++            // what is left: the request then takes that rest, never more.
++            if (itemsAmount - carry > amount + wholePayments + items.Count * 0.01m)
+                 throw new RefundAmountExceedsPaymentException(paymentId);
+             amount = Math.Min(itemsAmount, amount);
+         }
+@@ -224,7 +226,7 @@ public sealed class PaymentRefundStore
+     /// Checks the asked items against the bill and what was already refunded, and prices them: the line's gross
+     /// share for the units after the bill-level discount is spread over the lines; tips and fees are not refunded.
+     /// </summary>
+-    private async Task<(decimal Amount, decimal Carry, IReadOnlyList<RefundRequestItem> Items)> PriceItemsAsync(
++    private async Task<(decimal Amount, decimal Carry, decimal WholePayments, IReadOnlyList<RefundRequestItem> Items)> PriceItemsAsync(
+         NpgsqlConnection connection, NpgsqlTransaction transaction, Guid billId, IReadOnlyList<RefundItemInputV1> items,
+         CancellationToken cancellationToken)
+     {
+@@ -247,7 +249,8 @@ public sealed class PaymentRefundStore
+ 
+         // A request capped by its payment leaves kuruş unpaid; the next item refund pays it, as the lines' shares
+         // add up to what the customer paid.
+-        var carry = -await PostgresRefundRequestRepository.ItemRefundedAmountAsync(billId, connection, transaction, cancellationToken);
++        var (itemRefunded, wholePayments) = await PostgresRefundRequestRepository.RefundedAmountsAsync(billId, connection, transaction, cancellationToken);
++        var carry = -itemRefunded;
+         foreach (var line in bill.Items)
+             carry += AdjustmentCalculator.RefundAmount(lineAmounts.GetValueOrDefault(line.Id), line.Quantity, 0m, refunded.GetValueOrDefault(line.Id));
+         var total = carry;
+@@ -276,7 +279,7 @@ public sealed class PaymentRefundStore
+                     "An earlier refund was overpaid by a later discount.", "REFUND_EARLIER_OVERPAID",
+                     "Önceki iade sonradan verilen indirim yüzünden fazla ödendi; bu kalemi diğer kalan kalemlerle birlikte iade edin.")
+                 : new RefundInputException("The refund amount must be above zero.", "REFUND_AMOUNT_INVALID", "İade tutarı sıfırdan büyük olmalı.");
+-        return (total, Math.Max(carry, 0m), items.Select(item => new RefundRequestItem(item.BillItemId, item.Quantity, item.RestoreStock)).ToList());
++        return (total, Math.Max(carry, 0m), wholePayments, items.Select(item => new RefundRequestItem(item.BillItemId, item.Quantity, item.RestoreStock)).ToList());
+     }
+ 
+     private static async Task<HashSet<Guid>> HalfPortionProductsAsync(
+diff --git a/src/Modules/Payments/PaymentAggregate/PostgresRefundRequestRepository.cs b/src/Modules/Payments/PaymentAggregate/PostgresRefundRequestRepository.cs
+index eda9ceba9..03abe740d 100644
+--- a/src/Modules/Payments/PaymentAggregate/PostgresRefundRequestRepository.cs
++++ b/src/Modules/Payments/PaymentAggregate/PostgresRefundRequestRepository.cs
+@@ -206,19 +206,22 @@ public static class PostgresRefundRequestRepository
+         return result;
+     }
+ 
+-    /// <summary>The money handed out (or asked for) by the item refunds of the bill that still count.</summary>
+-    public static async Task<decimal> ItemRefundedAmountAsync(
++    /// <summary>The money handed out (or asked for) by the bill's refunds that still count: those of items, and whole-payment ones, which name no item.</summary>
++    public static async Task<(decimal Items, decimal WholePayments)> RefundedAmountsAsync(
+         Guid billId, NpgsqlConnection connection, NpgsqlTransaction transaction, CancellationToken cancellationToken = default)
+     {
+         await using var command = new NpgsqlCommand(
+             """
+-            SELECT COALESCE(SUM(r.amount), 0)
+-            FROM payments.refund_requests r
+-            WHERE r.bill_id = @bill AND r.status IN ('Requested', 'AwaitingManualRefund', 'Completed')
+-              AND EXISTS (SELECT 1 FROM payments.refund_request_items i WHERE i.refund_request_id = r.refund_request_id);
++            WITH counted AS (
++                SELECT r.amount, EXISTS (SELECT 1 FROM payments.refund_request_items i WHERE i.refund_request_id = r.refund_request_id) AS has_items
++                FROM payments.refund_requests r
++                WHERE r.bill_id = @bill AND r.status IN ('Requested', 'AwaitingManualRefund', 'Completed'))
++            SELECT COALESCE(SUM(amount) FILTER (WHERE has_items), 0), COALESCE(SUM(amount) FILTER (WHERE NOT has_items), 0) FROM counted;
+             """, connection, transaction);
+         command.Parameters.Add("bill", NpgsqlDbType.Uuid).Value = billId;
+-        return (decimal)(await command.ExecuteScalarAsync(cancellationToken))!;
++        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
++        await reader.ReadAsync(cancellationToken);
++        return (reader.GetDecimal(0), reader.GetDecimal(1));
+     }
+ 
+     public static async Task<IReadOnlyList<RefundRequestItem>> LoadItemsAsync(
+diff --git a/tests/Host/Experience/Billing/RefundAfterWholePaymentRefundHttpTests.cs b/tests/Host/Experience/Billing/RefundAfterWholePaymentRefundHttpTests.cs
+new file mode 100644
+index 000000000..651427510
+--- /dev/null
++++ b/tests/Host/Experience/Billing/RefundAfterWholePaymentRefundHttpTests.cs
+@@ -0,0 +1,56 @@
++using System.Net;
++using Xunit;
++
++namespace ALKAROS.Host.Experience.Billing.Tests;
++
++public sealed partial class PaymentRefundHttpTests
++{
++    [Fact]
++    public async Task TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds()
++    {
++        var seeded = await _database.SeedBillAsync();
++        var first = await CashPaymentAsync(seeded.BillId, 100m);
++        var second = await CardPaymentAsync(seeded.BillId, 150m);
++        await OpenSessionAsync(_cashierId);
++        await using var app = await StartAsync();
++        using var client = CreateClient(app);
++        var soup = await RequestItemsAsync(client, seeded.BillId, first, [new RefundItemInputV1(seeded.SecondItemId, 1m, false)]);
++        await DecideAsync(client, soup.RequestId, "approve", _managerCookie);
++        var wholeCard = await RequestAsync(client, seeded.BillId, second, "Kalanı iade");
++        Assert.Equal("AwaitingManualRefund", (await DecideAsync(client, wholeCard.RequestId, "approve", _managerCookie)).Status);
++        using var slip = await client.SendAsync(
++            Post($"refund-requests/{wholeCard.RequestId:D}/complete", _cashierCookie, new RefundCompleteInputV1("POS-1201", null)));
++        Assert.Equal(HttpStatusCode.OK, slip.StatusCode);
++
++        var rest = await RequestItemsAsync(client, seeded.BillId, first, [new RefundItemInputV1(seeded.FirstItemId, 2m, false)]);
++        var approved = await DecideAsync(client, rest.RequestId, "approve", _managerCookie);
++
++        Assert.Equal(50m, rest.Amount);
++        Assert.Equal("Completed", approved.Status);
++        Assert.True(approved.BillCancelled);
++        Assert.Equal(100m, await Scalar<decimal>("SELECT COALESCE(SUM(amount), 0) FROM payments.payment_reversals WHERE payment_id = @p", first));
++        Assert.Equal(150m, await Scalar<decimal>("SELECT COALESCE(SUM(amount), 0) FROM payments.payment_reversals WHERE payment_id = @p", second));
++    }
++
++    [Fact]
++    public async Task AnItemRefundStillCannotTakeMoreThanItsPaymentHoldsBeyondWhatWholePaymentRefundsAccountFor()
++    {
++        var seeded = await _database.SeedBillAsync();
++        var first = await CashPaymentAsync(seeded.BillId, 100m);
++        var second = await CashPaymentAsync(seeded.BillId, 100m);
++        var third = await CashPaymentAsync(seeded.BillId, 50m);
++        await OpenSessionAsync(_cashierId);
++        await using var app = await StartAsync();
++        using var client = CreateClient(app);
++        var soup = await RequestItemsAsync(client, seeded.BillId, first, [new RefundItemInputV1(seeded.SecondItemId, 1m, false)]);
++        await DecideAsync(client, soup.RequestId, "approve", _managerCookie);
++        var wholeThird = await RequestAsync(client, seeded.BillId, third, "Kalanı iade");
++        await DecideAsync(client, wholeThird.RequestId, "approve", _managerCookie);
++
++        using var tooMuch = await SendItemsAsync(client, seeded.BillId, second, [new RefundItemInputV1(seeded.FirstItemId, 2m, false)]);
++
++        Assert.Equal(HttpStatusCode.Conflict, tooMuch.StatusCode);
++        Assert.Equal("REFUND_AMOUNT_EXCEEDS_PAYMENT", await ErrorCode(tooMuch));
++        Assert.Equal(2L, await Scalar<long>("SELECT count(*) FROM payments.refund_requests WHERE bill_id = @p", seeded.BillId));
++    }
++}

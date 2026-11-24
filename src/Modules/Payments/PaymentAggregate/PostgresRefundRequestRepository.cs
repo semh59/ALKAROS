@@ -206,19 +206,22 @@ public static class PostgresRefundRequestRepository
         return result;
     }
 
-    /// <summary>The money handed out (or asked for) by the item refunds of the bill that still count.</summary>
-    public static async Task<decimal> ItemRefundedAmountAsync(
+    /// <summary>The money handed out (or asked for) by the bill's refunds that still count: those of items, and whole-payment ones, which name no item.</summary>
+    public static async Task<(decimal Items, decimal WholePayments)> RefundedAmountsAsync(
         Guid billId, NpgsqlConnection connection, NpgsqlTransaction transaction, CancellationToken cancellationToken = default)
     {
         await using var command = new NpgsqlCommand(
             """
-            SELECT COALESCE(SUM(r.amount), 0)
-            FROM payments.refund_requests r
-            WHERE r.bill_id = @bill AND r.status IN ('Requested', 'AwaitingManualRefund', 'Completed')
-              AND EXISTS (SELECT 1 FROM payments.refund_request_items i WHERE i.refund_request_id = r.refund_request_id);
+            WITH counted AS (
+                SELECT r.amount, EXISTS (SELECT 1 FROM payments.refund_request_items i WHERE i.refund_request_id = r.refund_request_id) AS has_items
+                FROM payments.refund_requests r
+                WHERE r.bill_id = @bill AND r.status IN ('Requested', 'AwaitingManualRefund', 'Completed'))
+            SELECT COALESCE(SUM(amount) FILTER (WHERE has_items), 0), COALESCE(SUM(amount) FILTER (WHERE NOT has_items), 0) FROM counted;
             """, connection, transaction);
         command.Parameters.Add("bill", NpgsqlDbType.Uuid).Value = billId;
-        return (decimal)(await command.ExecuteScalarAsync(cancellationToken))!;
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        await reader.ReadAsync(cancellationToken);
+        return (reader.GetDecimal(0), reader.GetDecimal(1));
     }
 
     public static async Task<IReadOnlyList<RefundRequestItem>> LoadItemsAsync(

@@ -1,0 +1,22 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\bin\Debug\net8.0\ALKAROS.Host.Experience.Billing.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:05.68]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheKurusLeftUnpaidByAnItemRefundIsPaidByTheNextOneEvenAfterAWholePaymentRefund [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheKurusLeftUnpaidByAnItemRefundIsPaidByTheNextOneEvenAfterAWholePaymentRefund [1 s]
+  Hata İletisi:
+   {"error":{"code":"INTERNAL_ERROR","message":"İşlem tamamlanamadı.","status":500,"traceId":"0HNQAAGKP30RH:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1320
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheKurusLeftUnpaidByAnItemRefundIsPaidByTheNextOneEvenAfterAWholePaymentRefund() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\ItemRefundRoundingHttpTests.cs:line 47
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheKurusLeftUnpaidByAnItemRefundIsPaidByTheNextOneEvenAfterAWholePaymentRefund() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\ItemRefundRoundingHttpTests.cs:line 54
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:10.07]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds [702 ms]
+  Hata İletisi:
+   {"error":{"code":"INTERNAL_ERROR","message":"İşlem tamamlanamadı.","status":500,"traceId":"0HNQAAGKP30RI:00000007","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1320
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 26
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 32
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     2, Başarılı:     1, Atlanan:     0, Toplam:     3, Süre: 9 s - ALKAROS.Host.Experience.Billing.Tests.dll (net8.0)
