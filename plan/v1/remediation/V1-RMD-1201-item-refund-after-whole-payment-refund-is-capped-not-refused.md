@@ -1,8 +1,8 @@
 # V1-RMD-1201 - Bütün ödemesi iade edilmiş hesabın kalan kalemi, ödemede kalan tutarla sınırlanarak iade edilir
 
 - Task ID: V1-RMD-1201
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYZLNSUCBpqVmhFZUQZ
 - Work type: implementation
 - Surface state: Existing
 
