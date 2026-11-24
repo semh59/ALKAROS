@@ -11,7 +11,7 @@
 Kasiyer denemesi 19 (bulgu 3): hızlı satış taslağı kullanıcıya değil terminale bağlıdır (`customer_display.terminals.active_order_id`). Kasiyer çıkış yapıp başka kullanıcı girince önceki kasiyerin gönderilmemiş sepeti görünür ve masadan "Sipariş al" "Bu kasada başka bir siparişin taslağı açık" (409) ile reddedilir. V1-RMD-1194 masa sepeti işaretini çıkışta silmişti; sunucudaki taslak sürdü.
 
 1. Kasiyer okuması (`orders/active`): terminaldeki açık hızlı satış taslağı başka bir kullanıcıya aitse (`serving_user_id` farklı) boş ekran döner; okuma hiçbir şeyi silmez.
-2. Yeni sipariş başlatılırken (`StartOrderAsync`), terminaldeki başka kullanıcıya ait hızlı satış taslağı (masasız, `Draft`) iptal edilir ("gönderilmemiş taslak" mutfağa gitmemiştir) ve yeni sipariş açılır. Kullanıcının kendi taslağı, masa taslakları ve gönderilmiş siparişler değişmez.
+2. Yeni sipariş başlatılırken (`StartOrderAsync`), terminaldeki başka kullanıcıya ait hızlı satış taslağı (masasız, `Draft`) iptal edilir ("gönderilmemiş taslak" mutfağa gitmemiştir; hesabı olan taslak korunur) ve yeni sipariş açılır. Kullanıcının kendi taslağı, masa taslakları ve gönderilmiş siparişler değişmez.
 
 ## Owned surface
 
