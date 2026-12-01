@@ -1,8 +1,8 @@
 # V1-RMD-1204 - "Not ekle" kutusu ürün ızgarasını itmez; mutfak kalem seçenek satırı okunur boyut ve renkte olur
 
 - Task ID: V1-RMD-1204
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVJrYq7JQpapH7JbFg
 - Work type: implementation
 - Surface state: Existing
 
