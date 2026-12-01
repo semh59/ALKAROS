@@ -1,8 +1,8 @@
 # V1-RMD-1207 - Bölünmüş ödemede nakit kalem iadesi, kart fişli tam iade ve kalan kalem iadesi senaryosu otomatik testi
 
 - Task ID: V1-RMD-1207
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYXReP8qTN9TKjDKNdn
 - Work type: validation
 - Surface state: Existing
 
