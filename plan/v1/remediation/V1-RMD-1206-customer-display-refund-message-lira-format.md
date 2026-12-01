@@ -1,8 +1,8 @@
 # V1-RMD-1206 - Müşteri ekranı iade iletisi "₺20,00" biçiminde yazar (kasiyer ekranıyla aynı)
 
 - Task ID: V1-RMD-1206
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYXReP8qTN9TKjDKNdn
 - Work type: implementation
 - Surface state: Existing
 
