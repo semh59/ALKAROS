@@ -419,9 +419,9 @@ public static partial class DualScreenApplication
             ALKAROS.Payments.Allocations.Persistence.IPaymentAllocationRepository allocations,
             CancellationToken cancellationToken) =>
         {
-            await RequireCashierAsync(context, terminalId, store, cancellationToken);
+            var principal = await RequireCashierAsync(context, terminalId, store, cancellationToken);
             var displayId = await store.GetActiveDisplayIdAsync(terminalId, cancellationToken) ?? Guid.Empty;
-            var snapshot = await store.GetSnapshotAsync(displayId, terminalId, cancellationToken, includeLineIds: true);
+            var snapshot = await store.GetCashierSnapshotAsync(displayId, terminalId, principal.UserId, cancellationToken);
             return Results.Ok(await CustomerDisplayPaymentProgress.AttachAsync(snapshot, bills, adjustments, payments, allocations, cancellationToken));
         }).RequireRateLimiting("terminal-read");
 

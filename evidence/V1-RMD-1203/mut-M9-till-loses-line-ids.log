@@ -1,0 +1,13 @@
+D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\bin\Debug\net8.0\ALKAROS.Host.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:28.68]     ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AQuickDraftWithAnItemStillBlocksATableOrder [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AQuickDraftWithAnItemStillBlocksATableOrder [54 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: b93320de-5048-4f97-859b-1b57b2f8b532
+Actual:   00000000-0000-0000-0000-000000000000
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AQuickDraftWithAnItemStillBlocksATableOrder() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenStoreTests.cs:line 974
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     8, Atlanan:     0, Toplam:     9, Süre: 8 s - ALKAROS.Host.Tests.dll (net8.0)

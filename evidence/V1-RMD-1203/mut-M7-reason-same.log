@@ -1,0 +1,22 @@
+D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\bin\Debug\net8.0\ALKAROS.Host.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:25.15]     ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(forATable: True) [FAIL]
+[xUnit.net 00:00:25.60]     ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(forATable: False) [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(forATable: True) [102 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(Boolean forATable) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenStoreTests.cs:line 998
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(forATable: False) [67 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(Boolean forATable) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenStoreTests.cs:line 998
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     2, Başarılı:     6, Atlanan:     0, Toplam:     8, Süre: 7 s - ALKAROS.Host.Tests.dll (net8.0)

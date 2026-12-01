@@ -1,0 +1,15 @@
+D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\bin\Debug\net8.0\ALKAROS.Host.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:25.24]     ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.TheActiveOrderEndpointReadsForTheSignedInCashier [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.TheActiveOrderEndpointReadsForTheSignedInCashier [4 s]
+  Hata İletisi:
+   System.InvalidOperationException : The requested operation requires an element of type 'String', but the target element has type 'Null'.
+  Yığın İzleme:
+     at System.Text.Json.ThrowHelper.ThrowJsonElementWrongTypeException(JsonTokenType expectedType, JsonTokenType actualType)
+   at System.Text.Json.JsonDocument.TryGetValue(Int32 index, Guid& value)
+   at System.Text.Json.JsonElement.GetGuid()
+   at ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.TheActiveOrderEndpointReadsForTheSignedInCashier() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenStoreTests.cs:line 1079
+   at ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.TheActiveOrderEndpointReadsForTheSignedInCashier() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenStoreTests.cs:line 1079
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     7, Atlanan:     0, Toplam:     8, Süre: 8 s - ALKAROS.Host.Tests.dll (net8.0)

@@ -959,16 +959,153 @@ public sealed class DualScreenStoreTests : IAsyncLifetime
     public async Task AQuickDraftWithAnItemStillBlocksATableOrder()
     {
         var terminalId = Guid.NewGuid();
-        var draft = await _store!.StartOrderAsync(terminalId, Guid.NewGuid(), CancellationToken.None);
+        var cashier = Guid.NewGuid();
+        var draft = await _store!.StartOrderAsync(terminalId, cashier, CancellationToken.None);
         await _store.AddItemAsync(terminalId, draft.OrderId, new AddOrderItemRequest(_productId, 1m, draft.Revision), CancellationToken.None);
         var tableId = await SeedTableAsync("S-ITEM-DRAFT", "Available", 1);
 
         var refused = await Assert.ThrowsAsync<DualScreenConflictException>(() => _store.StartOrderAsync(
-            terminalId, Guid.NewGuid(), new StartOrderRequest(tableId, 1), CancellationToken.None));
+            terminalId, cashier, new StartOrderRequest(tableId, 1), CancellationToken.None));
 
         Assert.Contains("taslağı açık", refused.UserMessage, StringComparison.Ordinal);
-        Assert.Equal("Draft", await ScalarAsync<string>("SELECT status FROM orders.orders WHERE order_id = @order_id;", ("order_id", draft.OrderId)));
+        Assert.Equal("Draft", await OrderStatusAsync(draft.OrderId));
+        var own = await _store.GetCashierSnapshotAsync(Guid.NewGuid(), terminalId, cashier, CancellationToken.None);
+        Assert.Equal(draft.OrderId, own.OrderId);
+        Assert.Equal(_productId, Assert.Single(own.Lines).ProductId);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(bool forATable)
+    {
+        var terminalId = Guid.NewGuid();
+        var draft = await StartDraftWithAnItemAsync(terminalId, Guid.NewGuid());
+        var next = Guid.NewGuid();
+
+        var seen = await _store!.GetCashierSnapshotAsync(Guid.NewGuid(), terminalId, next, CancellationToken.None);
+
+        Assert.Equal("Idle", seen.State);
+        Assert.Null(seen.OrderId);
+        Assert.Empty(seen.Lines);
+        Assert.Equal("Draft", await OrderStatusAsync(draft));
+
+        var request = forATable ? new StartOrderRequest(await SeedTableAsync("S-OTHER-DRAFT", "Available", 1), 1) : new StartOrderRequest();
+        var order = await _store.StartOrderAsync(terminalId, next, request, CancellationToken.None);
+
+        Assert.NotEqual(draft, order.OrderId);
+        Assert.Equal("Cancelled", await OrderStatusAsync(draft));
+        Assert.Equal(1L, await ScalarAsync<long>(
+            "SELECT count(*) FROM orders.order_status_history WHERE order_id = @order_id AND new_status = 'Cancelled' AND changed_by = @user AND reason LIKE 'Başka kullanıcının%';",
+            ("order_id", draft), ("user", next)));
+        Assert.Equal(order.OrderId, (await _store.GetCashierSnapshotAsync(Guid.NewGuid(), terminalId, next, CancellationToken.None)).OrderId);
+    }
+
+    [Fact]
+    public async Task AQuickDraftWithNoOwnerBelongsToNobodyAndIsHiddenFromEveryCashier()
+    {
+        var terminalId = Guid.NewGuid();
+        var orphan = await StartDraftWithAnItemAsync(terminalId, Guid.NewGuid());
+        await ScalarAsync<int>("UPDATE orders.orders SET serving_user_id = NULL WHERE order_id = @order_id RETURNING 1;", ("order_id", orphan));
+
+        var seen = await _store!.GetCashierSnapshotAsync(Guid.NewGuid(), terminalId, Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Null(seen.OrderId);
+    }
+
+    [Fact]
+    public async Task AnotherCashiersTableDraftStaysVisibleAndStillBlocks()
+    {
+        var terminalId = Guid.NewGuid();
+        var tableId = await SeedTableAsync("S-OTHER-TABLE", "Available", 1);
+        var draft = await _store!.StartOrderAsync(terminalId, Guid.NewGuid(), new StartOrderRequest(tableId, 1), CancellationToken.None);
+        var next = Guid.NewGuid();
+
+        Assert.Equal(draft.OrderId, (await _store.GetCashierSnapshotAsync(Guid.NewGuid(), terminalId, next, CancellationToken.None)).OrderId);
+        await Assert.ThrowsAsync<DualScreenConflictException>(() => _store.StartOrderAsync(terminalId, next, CancellationToken.None));
+        Assert.Equal("Draft", await OrderStatusAsync(draft.OrderId));
+    }
+
+    [Fact]
+    public async Task AnotherCashiersSentQuickSaleStaysVisibleAndIsNotCancelled()
+    {
+        var terminalId = Guid.NewGuid();
+        var sent = await StartDraftWithAnItemAsync(terminalId, Guid.NewGuid());
+        await MarkSubmittedAsync(sent);
+        var next = Guid.NewGuid();
+
+        Assert.Equal(sent, (await _store!.GetCashierSnapshotAsync(Guid.NewGuid(), terminalId, next, CancellationToken.None)).OrderId);
+        await _store.StartOrderAsync(terminalId, next, CancellationToken.None);
+
+        Assert.Equal("Submitted", await OrderStatusAsync(sent));
+    }
+
+    [Fact]
+    public async Task AnotherCashiersDraftThatHasABillIsKeptVisibleAndStillBlocks()
+    {
+        var terminalId = Guid.NewGuid();
+        var billed = await StartDraftWithAnItemAsync(terminalId, Guid.NewGuid());
+        await ScalarAsync<int>(
+            """
+            INSERT INTO billing.bills (bill_id, bill_number, order_id, status, opened_at, created_at, updated_at)
+            VALUES (gen_random_uuid(), 'B-FOREIGN-DRAFT', @order_id, 'Open', now(), now(), now()) RETURNING 1;
+            """,
+            ("order_id", billed));
+        var next = Guid.NewGuid();
+
+        Assert.Equal(billed, (await _store!.GetCashierSnapshotAsync(Guid.NewGuid(), terminalId, next, CancellationToken.None)).OrderId);
+        await Assert.ThrowsAsync<DualScreenConflictException>(() => _store.StartOrderAsync(terminalId, next, CancellationToken.None));
+        Assert.Equal("Draft", await OrderStatusAsync(billed));
+    }
+
+    [Fact]
+    public async Task TheActiveOrderEndpointReadsForTheSignedInCashier()
+    {
+        var terminalId = Guid.NewGuid();
+        var foreign = await StartDraftWithAnItemAsync(terminalId, Guid.NewGuid());
+        await SeedCashierSessionAsync(terminalId, "next-cashier-token", "Kasiyer Ece");
+        var signedIn = await ScalarAsync<Guid>("SELECT user_id FROM identity.device_sessions WHERE device_id = @device;", ("device", $"cashier:{terminalId:D}"));
+        var webRoot = Directory.CreateTempSubdirectory("alkaros-draft-owner-");
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(webRoot.FullName, "index.html"), "<!doctype html>");
+            var database = new NpgsqlConnectionStringBuilder(CreateConnectionString()).ConnectionString;
+            await using var app = DualScreenApplication.Build(new DualScreenOptions(database, webRoot.FullName, "http://127.0.0.1:0", [System.Net.IPAddress.Loopback]));
+            await app.StartAsync();
+            using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
+
+            async Task<System.Text.Json.JsonElement> ReadActiveAsync()
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/terminals/{terminalId:D}/orders/active");
+                request.Headers.Add("Cookie", $"{DualScreenApplication.CashierCookieName}=next-cashier-token");
+                request.Headers.Add("X-Forwarded-For", "198.51.100.77");
+                request.Headers.Add("X-Forwarded-Proto", "https");
+                using var response = await client.SendAsync(request);
+                response.EnsureSuccessStatusCode();
+                return System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+            }
+
+            Assert.Equal("Idle", (await ReadActiveAsync()).GetProperty("state").GetString());
+            Assert.Equal("Draft", await OrderStatusAsync(foreign));
+
+            await ScalarAsync<int>("UPDATE orders.orders SET serving_user_id = @user WHERE order_id = @order_id RETURNING 1;", ("user", signedIn), ("order_id", foreign));
+            Assert.Equal(foreign, (await ReadActiveAsync()).GetProperty("orderId").GetGuid());
+        }
+        finally
+        {
+            webRoot.Delete(recursive: true);
+        }
+    }
+
+    private async Task<Guid> StartDraftWithAnItemAsync(Guid terminalId, Guid cashier)
+    {
+        var draft = await _store!.StartOrderAsync(terminalId, cashier, CancellationToken.None);
+        await _store.AddItemAsync(terminalId, draft.OrderId, new AddOrderItemRequest(_productId, 1m, draft.Revision), CancellationToken.None);
+        return draft.OrderId;
+    }
+
+    private Task<string> OrderStatusAsync(Guid orderId)
+        => ScalarAsync<string>("SELECT status FROM orders.orders WHERE order_id = @order_id;", ("order_id", orderId));
 
     [Fact]
     public async Task ADraftThatTheTableDoesNotPointAtIsNotResumedAndLeavesNoSecondOrder()

@@ -1,0 +1,2 @@
+M10-null-owner-not-foreign killed (restored)
+M9-till-loses-line-ids SURVIVED (restored)

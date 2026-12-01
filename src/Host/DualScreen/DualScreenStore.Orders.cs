@@ -56,14 +56,18 @@ public sealed partial class DualScreenStore
                 activeOrderTableId = found && !statusReader.IsDBNull(1) ? statusReader.GetGuid(1) : null;
             }
 
-            // A quick-sale draft the cashier emptied is no work to protect: it is dropped so it cannot block the next order.
+            // A quick-sale draft its cashier emptied, or one another cashier never sent, cannot block the next order.
             if (status == "Draft" && activeOrderTableId is null)
             {
-                var emptied = await PostgresOrderRepository.GetByIdAsync(existingId, connection, transaction, cancellationToken);
-                if (emptied is not null && !emptied.Items.Any(i => i.Status is OrderItemState.Draft or OrderItemState.Active or OrderItemState.Complimentary))
+                var draft = await PostgresOrderRepository.GetByIdAsync(existingId, connection, transaction, cancellationToken);
+                var foreign = await IsAnotherUsersQuickDraftAsync(connection, existingId, servingUserId, cancellationToken);
+                if (draft is not null && (foreign || !draft.Items.Any(i => i.Status is OrderItemState.Draft or OrderItemState.Active or OrderItemState.Complimentary)))
                 {
+                    var reason = foreign
+                        ? "Başka kullanıcının gönderilmemiş taslağı yeni sipariş açılırken bırakıldı."
+                        : "Boş taslak yeni sipariş açılırken bırakıldı.";
                     await _orderRepository.SaveAsync(
-                        emptied.CancelWhole("Boş taslak yeni sipariş açılırken bırakıldı.", servingUserId), emptied.RowVersion, connection, transaction, cancellationToken);
+                        draft.CancelWhole(reason, servingUserId), draft.RowVersion, connection, transaction, cancellationToken);
                     status = "Cancelled";
                 }
             }
@@ -239,6 +243,38 @@ public sealed partial class DualScreenStore
 
         await transaction.CommitAsync(cancellationToken);
         return new StartOrderResponse(orderId, orderNumber, 1);
+    }
+
+    /// <summary>The till's reading of its order: a cashier does not see a quick-sale draft another cashier left behind.</summary>
+    public async Task<CustomerDisplaySnapshotDto> GetCashierSnapshotAsync(
+        Guid displayId, Guid terminalId, Guid userId, CancellationToken cancellationToken)
+    {
+        var snapshot = await GetSnapshotAsync(displayId, terminalId, cancellationToken, includeLineIds: true);
+        if (snapshot.OrderId is not { } orderId)
+            return snapshot;
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        return await IsAnotherUsersQuickDraftAsync(connection, orderId, userId, cancellationToken)
+            ? IdleSnapshot(displayId, terminalId)
+            : snapshot;
+    }
+
+    // A draft with a bill is money already being handled, so it is never treated as left behind.
+    private static async Task<bool> IsAnotherUsersQuickDraftAsync(
+        NpgsqlConnection connection, Guid orderId, Guid userId, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT EXISTS (
+                SELECT 1 FROM orders.orders o
+                WHERE o.order_id = @order_id AND o.status = 'Draft' AND o.table_id IS NULL
+                  AND o.serving_user_id IS DISTINCT FROM @user_id
+                  AND NOT EXISTS (SELECT 1 FROM billing.bills b WHERE b.order_id = o.order_id));
+            """;
+        command.Parameters.AddWithValue("order_id", orderId);
+        command.Parameters.AddWithValue("user_id", userId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken))!;
     }
 
     /// <summary>Longest line note the till may send; the till screen's input limit is locked to this number.</summary>

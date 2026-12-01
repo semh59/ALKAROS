@@ -1,0 +1,24 @@
+D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\bin\Debug\net8.0\ALKAROS.Host.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:24.74]     ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(forATable: True) [FAIL]
+[xUnit.net 00:00:25.17]     ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(forATable: False) [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(forATable: True) [46 ms]
+  Hata İletisi:
+   ALKAROS.Host.DualScreen.DualScreenConflictException : Terminal already has an active order.
+  Yığın İzleme:
+     at ALKAROS.Host.DualScreen.DualScreenStore.StartOrderAsync(Guid terminalId, Guid servingUserId, StartOrderRequest request, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Host\DualScreen\DualScreenStore.Orders.cs:line 77
+   at ALKAROS.Host.DualScreen.DualScreenStore.StartOrderAsync(Guid terminalId, Guid servingUserId, StartOrderRequest request, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Host\DualScreen\DualScreenStore.Orders.cs:line 245
+   at ALKAROS.Host.DualScreen.DualScreenStore.StartOrderAsync(Guid terminalId, Guid servingUserId, StartOrderRequest request, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Host\DualScreen\DualScreenStore.Orders.cs:line 245
+   at ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(Boolean forATable) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenStoreTests.cs:line 994
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(forATable: False) [52 ms]
+  Hata İletisi:
+   ALKAROS.Host.DualScreen.DualScreenConflictException : Terminal already has an active order.
+  Yığın İzleme:
+     at ALKAROS.Host.DualScreen.DualScreenStore.StartOrderAsync(Guid terminalId, Guid servingUserId, StartOrderRequest request, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Host\DualScreen\DualScreenStore.Orders.cs:line 77
+   at ALKAROS.Host.DualScreen.DualScreenStore.StartOrderAsync(Guid terminalId, Guid servingUserId, StartOrderRequest request, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Host\DualScreen\DualScreenStore.Orders.cs:line 245
+   at ALKAROS.Host.DualScreen.DualScreenStore.StartOrderAsync(Guid terminalId, Guid servingUserId, StartOrderRequest request, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Host\DualScreen\DualScreenStore.Orders.cs:line 245
+   at ALKAROS.Host.Tests.DualScreen.DualScreenStoreTests.AnotherCashiersQuickDraftIsHiddenAndDroppedWhenAnOrderIsStarted(Boolean forATable) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenStoreTests.cs:line 994
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     2, Başarılı:     6, Atlanan:     0, Toplam:     8, Süre: 7 s - ALKAROS.Host.Tests.dll (net8.0)
