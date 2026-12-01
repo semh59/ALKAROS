@@ -16,8 +16,8 @@ Kasiyer denemesi 19 (bulgu 6 ve 7): kasa satış ekranında "Not ekle" düğmesi
 ## Owned surface
 
 - `evidence/V1-RMD-1204/**`
+- `src/Clients/PosTerminal/src/catalogLayout.test.ts`
 - Sınırlı ek — yollar ilgili görevlerin sahipliğinde kalır (geri-tik olmadan):
-  - src/Clients/PosTerminal/src/catalogLayout.test.ts
   - src/Clients/PosTerminal/src/features/kitchen-operations/kitchenOptionRow.test.ts
   - src/Clients/PosTerminal/src/styles.css
   - src/Clients/PosTerminal/src/features/kitchen-operations/kitchen-operations.css
