@@ -190,7 +190,7 @@ describe("CustomerDisplay", () => {
   });
 
   describe("an order that ended without a sale", () => {
-    const refunded = { ...snapshot, state: "Idle", lines: [], orderId: "order-1", message: "İade tamamlandı. 10,00 ₺ iade edildi." };
+    const refunded = { ...snapshot, state: "Idle", lines: [], orderId: "order-1", message: "İade tamamlandı. ₺10,00 iade edildi." };
 
     const serve = (current: () => Record<string, unknown>) => vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
       const path = String(input);
@@ -206,7 +206,7 @@ describe("CustomerDisplay", () => {
       await act(async () => Promise.resolve());
       await act(async () => Promise.resolve());
 
-      expect(document.querySelector(".display-center-card")!.textContent).toContain("İade tamamlandı. 10,00 ₺ iade edildi.");
+      expect(document.querySelector(".display-center-card")!.textContent).toContain("İade tamamlandı. ₺10,00 iade edildi.");
       expect(document.body.textContent).not.toContain("Siparişiniz için hazırız.");
       await tick(7_000);
       expect(document.body.textContent).not.toContain("İade tamamlandı.");
@@ -226,7 +226,7 @@ describe("CustomerDisplay", () => {
       current = refunded;
       await tick(5_000);
 
-      expect(document.body.textContent).toContain("İade tamamlandı. 10,00 ₺ iade edildi.");
+      expect(document.body.textContent).toContain("İade tamamlandı. ₺10,00 iade edildi.");
     });
 
     it("keeps the welcome card for an idle screen that has no order, whatever its waiting message says", async () => {

@@ -1,0 +1,90 @@
+diff --git a/src/Clients/PosTerminal/src/routes/CustomerDisplay.test.tsx b/src/Clients/PosTerminal/src/routes/CustomerDisplay.test.tsx
+index 24df5f891..c10c6c288 100644
+--- a/src/Clients/PosTerminal/src/routes/CustomerDisplay.test.tsx
++++ b/src/Clients/PosTerminal/src/routes/CustomerDisplay.test.tsx
+@@ -190,7 +190,7 @@ describe("CustomerDisplay", () => {
+   });
+ 
+   describe("an order that ended without a sale", () => {
+-    const refunded = { ...snapshot, state: "Idle", lines: [], orderId: "order-1", message: "İade tamamlandı. 10,00 ₺ iade edildi." };
++    const refunded = { ...snapshot, state: "Idle", lines: [], orderId: "order-1", message: "İade tamamlandı. ₺10,00 iade edildi." };
+ 
+     const serve = (current: () => Record<string, unknown>) => vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+       const path = String(input);
+@@ -206,7 +206,7 @@ describe("CustomerDisplay", () => {
+       await act(async () => Promise.resolve());
+       await act(async () => Promise.resolve());
+ 
+-      expect(document.querySelector(".display-center-card")!.textContent).toContain("İade tamamlandı. 10,00 ₺ iade edildi.");
++      expect(document.querySelector(".display-center-card")!.textContent).toContain("İade tamamlandı. ₺10,00 iade edildi.");
+       expect(document.body.textContent).not.toContain("Siparişiniz için hazırız.");
+       await tick(7_000);
+       expect(document.body.textContent).not.toContain("İade tamamlandı.");
+@@ -226,7 +226,7 @@ describe("CustomerDisplay", () => {
+       current = refunded;
+       await tick(5_000);
+ 
+-      expect(document.body.textContent).toContain("İade tamamlandı. 10,00 ₺ iade edildi.");
++      expect(document.body.textContent).toContain("İade tamamlandı. ₺10,00 iade edildi.");
+     });
+ 
+     it("keeps the welcome card for an idle screen that has no order, whatever its waiting message says", async () => {
+diff --git a/src/Host/DualScreen/CustomerDisplayPaymentProgress.cs b/src/Host/DualScreen/CustomerDisplayPaymentProgress.cs
+index c042a31fc..fc4fcdd05 100644
+--- a/src/Host/DualScreen/CustomerDisplayPaymentProgress.cs
++++ b/src/Host/DualScreen/CustomerDisplayPaymentProgress.cs
+@@ -23,7 +23,9 @@ public static class CustomerDisplayPaymentProgress
+ 
+     public const string BillCancelledMessage = "Hesap iptal edildi.";
+ 
+-    public static string BillRefundedMessage(decimal refundedTotal) => $"İade tamamlandı. {DualScreenApplication.FormatLira(refundedTotal)} iade edildi.";
++    // The lira sign leads, as the customer screen's own amounts do (formatMoney in the client).
++    public static string BillRefundedMessage(decimal refundedTotal) =>
++        $"İade tamamlandı. ₺{refundedTotal.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))} iade edildi.";
+ 
+     public static async Task<CustomerDisplaySnapshotDto> AttachAsync(
+         CustomerDisplaySnapshotDto snapshot,
+diff --git a/tests/Host/MigrationComposition/DualScreen/CustomerDisplayStatementTests.cs b/tests/Host/MigrationComposition/DualScreen/CustomerDisplayStatementTests.cs
+index 6ed17b4f6..7f6f3ea21 100644
+--- a/tests/Host/MigrationComposition/DualScreen/CustomerDisplayStatementTests.cs
++++ b/tests/Host/MigrationComposition/DualScreen/CustomerDisplayStatementTests.cs
+@@ -226,7 +226,7 @@ public sealed class CustomerDisplayStatementTests
+         var result = CustomerDisplayPaymentProgress.Apply(Snapshot(), [], anyBillCancelled: true, refundedTotal: 100m);
+ 
+         Assert.Equal("Idle", result.State);
+-        Assert.Equal("İade tamamlandı. 100,00 ₺ iade edildi.", result.Message);
++        Assert.Equal("İade tamamlandı. ₺100,00 iade edildi.", result.Message);
+         Assert.Empty(result.Lines);
+     }
+ 
+@@ -246,7 +246,7 @@ public sealed class CustomerDisplayStatementTests
+         var result = CustomerDisplayPaymentProgress.Apply(paid, [], anyBillCancelled: true, refundedTotal: 100m);
+ 
+         Assert.Equal("Idle", result.State);
+-        Assert.Equal("İade tamamlandı. 100,00 ₺ iade edildi.", result.Message);
++        Assert.Equal("İade tamamlandı. ₺100,00 iade edildi.", result.Message);
+         Assert.Empty(result.Lines);
+         Assert.Equal(0m, result.PaidTotal);
+     }
+@@ -302,9 +302,9 @@ public sealed class CustomerDisplayStatementTests
+         Payment[] sixty = [PaymentIn(PaymentStatus.Refunded, 60m)];
+         Payment[] forty = [PaymentIn(PaymentStatus.Refunded, 40m)];
+ 
+-        Assert.Equal("İade tamamlandı. 60,00 ₺ iade edildi.", (await AttachCancelledBills((first, sixty))).Message);
+-        Assert.Equal("İade tamamlandı. 100,00 ₺ iade edildi.", (await AttachCancelledBills((first, sixty), (second, forty))).Message);
+-        Assert.Equal("İade tamamlandı. 60,00 ₺ iade edildi.", (await AttachCancelledBills((plain, []), (first, sixty))).Message);
++        Assert.Equal("İade tamamlandı. ₺60,00 iade edildi.", (await AttachCancelledBills((first, sixty))).Message);
++        Assert.Equal("İade tamamlandı. ₺100,00 iade edildi.", (await AttachCancelledBills((first, sixty), (second, forty))).Message);
++        Assert.Equal("İade tamamlandı. ₺60,00 iade edildi.", (await AttachCancelledBills((plain, []), (first, sixty))).Message);
+         Assert.Equal(CustomerDisplayPaymentProgress.BillCancelledMessage, (await AttachCancelledBills((plain, []))).Message);
+     }
+ 
+@@ -316,7 +316,7 @@ public sealed class CustomerDisplayStatementTests
+             [PaymentIn(PaymentStatus.Refunded, 1000m), PaymentIn(PaymentStatus.Declined), PaymentIn(PaymentStatus.Refunded, 250.5m), PaymentIn(PaymentStatus.Approved, 30m)]));
+         Assert.Equal(0m, CustomerDisplayPaymentProgress.RefundedTotal([]));
+         Assert.Equal(0m, CustomerDisplayPaymentProgress.RefundedTotal([PaymentIn(PaymentStatus.Initiated), PaymentIn(PaymentStatus.Declined)]));
+-        Assert.Equal("İade tamamlandı. 1.250,50 ₺ iade edildi.", CustomerDisplayPaymentProgress.BillRefundedMessage(1250.5m));
++        Assert.Equal("İade tamamlandı. ₺1.250,50 iade edildi.", CustomerDisplayPaymentProgress.BillRefundedMessage(1250.5m));
+     }
+ 
+     [Fact]

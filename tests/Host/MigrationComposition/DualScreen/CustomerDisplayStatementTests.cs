@@ -226,7 +226,7 @@ public sealed class CustomerDisplayStatementTests
         var result = CustomerDisplayPaymentProgress.Apply(Snapshot(), [], anyBillCancelled: true, refundedTotal: 100m);
 
         Assert.Equal("Idle", result.State);
-        Assert.Equal("İade tamamlandı. 100,00 ₺ iade edildi.", result.Message);
+        Assert.Equal("İade tamamlandı. ₺100,00 iade edildi.", result.Message);
         Assert.Empty(result.Lines);
     }
 
@@ -246,7 +246,7 @@ public sealed class CustomerDisplayStatementTests
         var result = CustomerDisplayPaymentProgress.Apply(paid, [], anyBillCancelled: true, refundedTotal: 100m);
 
         Assert.Equal("Idle", result.State);
-        Assert.Equal("İade tamamlandı. 100,00 ₺ iade edildi.", result.Message);
+        Assert.Equal("İade tamamlandı. ₺100,00 iade edildi.", result.Message);
         Assert.Empty(result.Lines);
         Assert.Equal(0m, result.PaidTotal);
     }
@@ -302,9 +302,9 @@ public sealed class CustomerDisplayStatementTests
         Payment[] sixty = [PaymentIn(PaymentStatus.Refunded, 60m)];
         Payment[] forty = [PaymentIn(PaymentStatus.Refunded, 40m)];
 
-        Assert.Equal("İade tamamlandı. 60,00 ₺ iade edildi.", (await AttachCancelledBills((first, sixty))).Message);
-        Assert.Equal("İade tamamlandı. 100,00 ₺ iade edildi.", (await AttachCancelledBills((first, sixty), (second, forty))).Message);
-        Assert.Equal("İade tamamlandı. 60,00 ₺ iade edildi.", (await AttachCancelledBills((plain, []), (first, sixty))).Message);
+        Assert.Equal("İade tamamlandı. ₺60,00 iade edildi.", (await AttachCancelledBills((first, sixty))).Message);
+        Assert.Equal("İade tamamlandı. ₺100,00 iade edildi.", (await AttachCancelledBills((first, sixty), (second, forty))).Message);
+        Assert.Equal("İade tamamlandı. ₺60,00 iade edildi.", (await AttachCancelledBills((plain, []), (first, sixty))).Message);
         Assert.Equal(CustomerDisplayPaymentProgress.BillCancelledMessage, (await AttachCancelledBills((plain, []))).Message);
     }
 
@@ -316,7 +316,7 @@ public sealed class CustomerDisplayStatementTests
             [PaymentIn(PaymentStatus.Refunded, 1000m), PaymentIn(PaymentStatus.Declined), PaymentIn(PaymentStatus.Refunded, 250.5m), PaymentIn(PaymentStatus.Approved, 30m)]));
         Assert.Equal(0m, CustomerDisplayPaymentProgress.RefundedTotal([]));
         Assert.Equal(0m, CustomerDisplayPaymentProgress.RefundedTotal([PaymentIn(PaymentStatus.Initiated), PaymentIn(PaymentStatus.Declined)]));
-        Assert.Equal("İade tamamlandı. 1.250,50 ₺ iade edildi.", CustomerDisplayPaymentProgress.BillRefundedMessage(1250.5m));
+        Assert.Equal("İade tamamlandı. ₺1.250,50 iade edildi.", CustomerDisplayPaymentProgress.BillRefundedMessage(1250.5m));
     }
 
     [Fact]

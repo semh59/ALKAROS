@@ -1,0 +1,5 @@
+# V1-RMD-1206 sonuc
+Kok neden: Müşteri ekranının tutarları istemcide formatMoney (tr-TR, ₺ önde) ile çizilir ve doğrudur. Sapma sunucunun ürettiği iade iletisinde: BillRefundedMessage, FormatLira ile "10,00 ₺" (₺ sonda) yazıyordu. Ekran iletiyi olduğu gibi gösterir. Kullanıcının bildirdiği "20.00 ₺" (nokta ondalık) biçimi kodda bulunmadı; gerçek biçim "20,00 ₺" idi.
+Duzeltme: CustomerDisplayPaymentProgress.cs BillRefundedMessage, tutarı "₺" + ToString("N2", tr-TR) ile yazar. FormatLira değişmedi (kasiyer hata metinleri "40,00 ₺" olarak kalır; kasiyer testi bunu bekler). Istemci kodunda degisiklik yok.
+Kanit: red.log (C# CustomerDisplayStatementTests 4 kirmizi / 27), green-dotnet.log (CustomerDisplay filtresi 47/47 yesil), green-vitest.log (CustomerDisplay.test.tsx 65/65), mut-M1/M2/M3 (her biri 4 kirmizi; kaynak cp+cmp ile geri alindi), client-build-gate.log exit 0, diff.patch, REVIEWS.md.
+Acik risk: Kasiyer tarafindaki FormatLira hala "40,00 ₺" biçiminde (kasiyer ekrani hata metinleri); ayri bir gorev gerekir. Elle gercek musteri ekrani denemesi yapilmadi (birim/Host testleri).
