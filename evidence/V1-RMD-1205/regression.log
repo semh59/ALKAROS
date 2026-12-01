@@ -1,0 +1,82 @@
+== split-payment-adjustment-presets.test.js
+      Tests  8 passed (8)
+== split-payment-allowance.test.js
+      Tests  7 passed (7)
+== split-payment-approval-restore.test.js
+      Tests  11 passed (11)
+== split-payment-back-link-origin.test.js
+      Tests  3 passed (3)
+== split-payment-cancel-order.test.js
+      Tests  13 passed (13)
+== split-payment-cash-return-link.test.js
+      Tests  8 passed (8)
+== split-payment-cash-state.test.js
+      Tests  13 passed (13)
+== split-payment-cashier-rules.test.js
+      Tests  20 passed (20)
+== split-payment-change.test.js
+      Tests  12 passed (12)
+== split-payment-comp-in-flight.test.js
+      Tests  1 passed (1)
+== split-payment-comp.test.js
+      Tests  13 passed (13)
+== split-payment-comped-close.test.js
+      Tests  10 passed (10)
+== split-payment-credit-limit.test.js
+      Tests  2 passed (2)
+== split-payment-discount-pending.test.js
+      Tests  32 passed (32)
+== split-payment-display-binding.test.js
+      Tests  28 passed (28)
+== split-payment-drawer-notice.test.js
+      Tests  6 passed (6)
+== split-payment-enter-key.test.js
+      Tests  5 passed (5)
+== split-payment-equal-split-shortcuts.test.js
+      Tests  5 passed (5)
+== split-payment-equal-split-taps.test.js
+      Tests  1 passed (1)
+== split-payment-external-card.test.js
+      Tests  9 passed (9)
+== split-payment-failures.test.js
+      Tests  17 passed (17)
+== split-payment-hierarchy.test.js
+      Tests  18 passed (18)
+== split-payment-item-refund-single-payment.test.js
+      Tests  4 passed (4)
+== split-payment-item-refund.test.js
+      Tests  14 passed (14)
+== split-payment-next-step.test.js
+      Tests  5 passed (5)
+== split-payment-open-refund-closed.test.js
+      Tests  17 passed (17)
+== split-payment-open-refund-fold.test.js
+      Tests  5 passed (5)
+== split-payment-paid-refund-fold.test.js
+      Tests  3 passed (3)
+== split-payment-payer-marker.test.js
+      Tests  5 passed (5)
+== split-payment-person-method.test.js
+      Tests  2 passed (2)
+== split-payment-quick-cash.test.js
+      Tests  10 passed (10)
+== split-payment-reasons.test.js
+      Tests  4 passed (4)
+== split-payment-receipt-reset.test.js
+      Tests  22 passed (22)
+== split-payment-receipt.test.js
+      Tests  20 passed (20)
+== split-payment-refresh-guard.test.js
+      Tests  7 passed (7)
+== split-payment-refund-approve-here.test.js
+      Tests  7 passed (7)
+== split-payment-refund-rules.test.js
+      Tests  6 passed (6)
+== split-payment-refunds.test.js
+      Tests  54 passed (54)
+== split-payment-table-note.test.js
+      Tests  11 passed (11)
+== split-payment-tender-key-persistence.test.js
+      Tests  8 passed (8)
+== split-payment-undo-adjustment.test.js
+      Tests  14 passed (14)

@@ -1,0 +1,68 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/tests/Clients/StaticApps
+
+stderr | split-payment-refunds.test.js > split-payment.js cancel and refund > counts the last refund once when the list shows it completed by the time the screen is built
+Müşteri ekranına bağlanamadı: Error: No fetch route matched POST /api/v1/terminals/11111111-1111-1111-1111-111111111111/billing/bills/22222222-2222-2222-2222-222222222222/show-on-display
+    at D:/PROJECT/ALKAROS/tests/Clients/StaticApps/support/fetchRouter.js:32:13
+    at Mock (file:///D:/PROJECT/ALKAROS/tests/Clients/StaticApps/node_modules/.pnpm/@vitest+spy@4.1.11/node_modules/@vitest/spy/dist/index.js:332:34)
+    at api (D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796117177332-0.3591909509104244:300:12)
+    at showBillOnCustomerDisplay (D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796117177332-0.3591909509104244:610:5)
+    at D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796117177332-0.3591909509104244:724:7
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+stderr | split-payment-refunds.test.js > split-payment.js after a part refund > a bill that is not closed keeps the plain sentence
+Müşteri ekranına bağlanamadı: Error: No fetch route matched POST /api/v1/terminals/11111111-1111-1111-1111-111111111111/billing/bills/22222222-2222-2222-2222-222222222222/show-on-display
+    at D:/PROJECT/ALKAROS/tests/Clients/StaticApps/support/fetchRouter.js:32:13
+    at Mock (file:///D:/PROJECT/ALKAROS/tests/Clients/StaticApps/node_modules/.pnpm/@vitest+spy@4.1.11/node_modules/@vitest/spy/dist/index.js:332:34)
+    at api (D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796117182061-0.15621228739221027:300:12)
+    at showBillOnCustomerDisplay (D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796117182061-0.15621228739221027:610:5)
+    at D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796117182061-0.15621228739221027:724:7
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+ ❯ split-payment-refunds.test.js (48 tests | 2 failed) 9865ms
+     × counts the last refund once when the list shows it completed by the time the screen is built 159ms
+     × a bill that is not closed keeps the plain sentence 1155ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  split-payment-refunds.test.js > split-payment.js cancel and refund > counts the last refund once when the list shows it completed by the time the screen is built
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ split-payment-refunds.test.js:329:110
+    327|
+    328|     await vi.waitFor(() => expect(app().textContent).toContain("₺100,0…
+    329|     expect(fetchMock.mock.calls.some(([url]) => url.endsWith(`/billing…
+       |                                                                                                              ^
+    330|   });
+    331|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  split-payment-refunds.test.js > split-payment.js after a part refund > a bill that is not closed keeps the plain sentence
+AssertionError: expected 'Bu hesabın tamamı tahsil edildi; ₺40,…' to be 'Bu hesabın tamamı tahsil edildi.' // Object.is equality
+
+Expected: "Bu hesabın tamamı tahsil edildi."
+Received: "Bu hesabın tamamı tahsil edildi; ₺40,00 iade edildi."
+
+ ❯ split-payment-refunds.test.js:677:87
+    675|     await open(routes({ summary: partlyRefunded, requests, receipt: { …
+    676|     await vi.waitFor(() => expect(document.querySelector(".sp-subtitle…
+    677|     await vi.waitFor(() => expect(document.querySelector(".sp-subtitle…
+       |                                                                                       ^
+    678|   });
+    679| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 46 passed (48)
+   Start at  12:26:11
+   Duration  11.27s (transform 3.33s, setup 41ms, import 74ms, tests 9.86s, environment 1.02s)
+

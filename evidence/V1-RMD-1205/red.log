@@ -1,0 +1,61 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/tests/Clients/StaticApps
+
+stderr | split-payment-refunds.test.js > split-payment.js after a part refund > still offers the refund of a partly refunded payment, names what is left and asks under the same payment
+Müşteri ekranına bağlanamadı: Error: No fetch route matched POST /api/v1/terminals/11111111-1111-1111-1111-111111111111/billing/bills/22222222-2222-2222-2222-222222222222/show-on-display
+    at D:/PROJECT/ALKAROS/tests/Clients/StaticApps/support/fetchRouter.js:32:13
+    at Mock (file:///D:/PROJECT/ALKAROS/tests/Clients/StaticApps/node_modules/.pnpm/@vitest+spy@4.1.11/node_modules/@vitest/spy/dist/index.js:332:34)
+    at api (D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796116335992-0.5001930447480221:300:12)
+    at showBillOnCustomerDisplay (D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796116335992-0.5001930447480221:610:5)
+    at D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796116335992-0.5001930447480221:724:7
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+stderr | split-payment-refunds.test.js > split-payment.js after a part refund > a closed bill with completed refunds says how much was refunded
+Müşteri ekranına bağlanamadı: Error: No fetch route matched POST /api/v1/terminals/11111111-1111-1111-1111-111111111111/billing/bills/22222222-2222-2222-2222-222222222222/show-on-display
+    at D:/PROJECT/ALKAROS/tests/Clients/StaticApps/support/fetchRouter.js:32:13
+    at Mock (file:///D:/PROJECT/ALKAROS/tests/Clients/StaticApps/node_modules/.pnpm/@vitest+spy@4.1.11/node_modules/@vitest/spy/dist/index.js:332:34)
+    at api (D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796116337364-0.09873268818481462:300:12)
+    at showBillOnCustomerDisplay (D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796116337364-0.09873268818481462:610:5)
+    at D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796116337364-0.09873268818481462:724:7
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+ ❯ split-payment-refunds.test.js (48 tests | 2 failed) 11432ms
+     × still offers the refund of a partly refunded payment, names what is left and asks under the same payment 1118ms
+     × a closed bill with completed refunds says how much was refunded 1152ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  split-payment-refunds.test.js > split-payment.js after a part refund > still offers the refund of a partly refunded payment, names what is left and asks under the same payment
+AssertionError: expected null not to be null
+ ❯ split-payment-refunds.test.js:647:97
+    645|   it("still offers the refund of a partly refunded payment, names what…
+    646|     const fetchMock = await open(routes({ summary: partlyRefunded, req…
+    647|     await vi.waitFor(() => expect(document.querySelector('[data-refund…
+       |                                                                                                 ^
+    648|
+    649|     expect(document.querySelector(".sp-line-method").textContent).toBe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  split-payment-refunds.test.js > split-payment.js after a part refund > a closed bill with completed refunds says how much was refunded
+AssertionError: expected 'Bu hesabın tamamı tahsil edildi.' to be 'Bu hesabın tamamı tahsil edildi; ₺50,…' // Object.is equality
+
+Expected: "Bu hesabın tamamı tahsil edildi; ₺50,00 iade edildi."
+Received: "Bu hesabın tamamı tahsil edildi."
+
+ ❯ split-payment-refunds.test.js:677:87
+    675|     await open(routes({ summary: partlyRefunded, requests, receipt: { …
+    676|     await vi.waitFor(() => expect(document.querySelector(".sp-subtitle…
+    677|     await vi.waitFor(() => expect(document.querySelector(".sp-subtitle…
+       |                                                                                       ^
+    678|   });
+    679| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 46 passed (48)
+   Start at  12:12:05
+   Duration  13.08s (transform 3.76s, setup 65ms, import 101ms, tests 11.43s, environment 1.18s)
+

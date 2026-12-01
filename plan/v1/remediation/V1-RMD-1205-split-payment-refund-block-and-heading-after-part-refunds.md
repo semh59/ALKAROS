@@ -1,7 +1,7 @@
 # V1-RMD-1205 - Kısmen iade edilmiş ödemede "İade iste" bloğu kalır ve sayfa başlığı iadeyi anar
 
 - Task ID: V1-RMD-1205
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVJrYq7JQpapH7JbFg
 - Work type: implementation
 - Surface state: Existing

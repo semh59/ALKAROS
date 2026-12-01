@@ -33,12 +33,13 @@ function request(status, extra = {}) {
   };
 }
 
-function routes({ summary, requests = [], post = {}, approver = false }) {
+function routes({ summary, requests = [], post = {}, approver = false, receipt = null }) {
   const base = `/api/v1/terminals/${TERMINAL_ID}/billing`;
   return [
     { test: (url) => url.endsWith("/api/v1/auth/session/current"), body: { terminalId: TERMINAL_ID, userId: "u2", capabilities: approver ? ["payments.refund.approve"] : [] } },
     { test: (url) => url.endsWith("/tenders/"), body: summary },
     { test: (url) => url.includes("/cash-sessions/active"), status: 404 },
+    ...(receipt ? [{ test: (url) => url.endsWith("/receipt"), body: receipt }] : []),
     { test: (url) => url.endsWith("/adjustments"), body: { adjustments: [], summary: null } },
     { test: (url, init) => url.endsWith(`${base}/bills/${BILL_ID}/cancel`) && init?.method === "POST", ...(post.cancel ?? { body: {} }) },
     { test: (url, init) => url.endsWith(`${base}/bills/${BILL_ID}/refund-requests`) && init?.method === "POST", ...(post.request ?? { body: request("Requested") }) },
@@ -628,5 +629,118 @@ describe("split-payment.js cancel and refund", () => {
 
     await vi.waitFor(() => expect(app().textContent).toContain("Yönetici kendi talebini onaylayabilir"));
     expect(app().textContent).not.toContain("raw english text");
+  });
+});
+
+describe("split-payment.js after a part refund", () => {
+  beforeEach(() => vi.resetModules());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = "";
+  });
+
+  const partlyRefunded = { ...paidSummary, allocations: [{ allocationId: "a1", paymentId: PAYMENT_ID, amount: 100, paymentStatus: "PartiallyRefunded" }] };
+  const completed = (amount, extra = {}) => request("Completed", { requestId: crypto.randomUUID(), amount, ...extra });
+
+  it("still offers the refund of a partly refunded payment, names what is left and asks under the same payment", async () => {
+    const fetchMock = await open(routes({ summary: partlyRefunded, requests: [completed(40), completed(10, { paymentId: "other" })] }));
+    await vi.waitFor(() => expect(document.querySelector('[data-refund-action="request"]')).not.toBeNull());
+
+    expect(document.querySelector(".sp-line-method").textContent).toBe("₺100,00 · kalan ₺60,00");
+    type(`[data-refund-reason="${PAYMENT_ID}"]`, "Müşteri fazla ödedi");
+    document.querySelector('[data-refund-action="request"]').click();
+
+    await vi.waitFor(() => expect(posted(fetchMock, "/refund-requests")).not.toBeNull());
+    expect(posted(fetchMock, "/refund-requests").body).toEqual({ paymentId: PAYMENT_ID, reason: "Müşteri fazla ödedi" });
+  });
+
+  it("names no remainder on a payment nothing was refunded from and offers nothing on a fully refunded one", async () => {
+    await open(routes({ summary: paidSummary }));
+    await vi.waitFor(() => expect(document.querySelector('[data-refund-action="request"]')).not.toBeNull());
+    expect(document.querySelector(".sp-line-method").textContent).not.toContain("kalan");
+
+    document.body.innerHTML = "";
+    vi.resetModules();
+    const refunded = { ...paidSummary, allocations: [{ allocationId: "a1", paymentId: PAYMENT_ID, amount: 100, paymentStatus: "Refunded" }] };
+    await open(routes({ summary: refunded, requests: [completed(100)], receipt: { status: "Paid", items: [] } }));
+    await vi.waitFor(() => expect(document.querySelector(".sp-subtitle")?.textContent).toBe("Bu hesabın tamamı tahsil edildi; ₺100,00 iade edildi."));
+    expect(document.querySelector('[data-refund-action="request"]')).toBeNull();
+  });
+
+  it.each([
+    ["a closed bill with completed refunds says how much was refunded", "Paid", [completed(40), completed(10)], "Bu hesabın tamamı tahsil edildi; ₺50,00 iade edildi."],
+    ["a closed bill whose refunds were rejected or are still open says nothing of a refund", "Paid", [request("Rejected")], "Bu hesabın tamamı tahsil edildi."],
+    ["a bill that is not closed keeps the plain sentence", "Open", [completed(40)], "Bu hesabın tamamı tahsil edildi."],
+  ])("%s", async (_name, billStatus, requests, sentence) => {
+    await open(routes({ summary: partlyRefunded, requests, receipt: { status: billStatus, items: [] } }));
+    await vi.waitFor(() => expect(document.querySelector(".sp-subtitle")).not.toBeNull());
+    await vi.waitFor(() => expect(document.querySelector(".sp-subtitle").textContent).toBe(sentence));
+  });
+});
+
+describe("split-payment.js after a part refund, edge cases", () => {
+  beforeEach(() => vi.resetModules());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = "";
+  });
+
+  const SECOND_ID = "55555555-5555-5555-5555-555555555555";
+  const partly = (id, amount, extra = {}) => ({ allocationId: "a-" + id, paymentId: id, amount, paymentStatus: "PartiallyRefunded", method: "Cash", ...extra });
+  const done = (paymentId, amount, extra = {}) => request("Completed", { requestId: crypto.randomUUID(), paymentId, amount, ...extra });
+  const summaryOf = (...allocations) => ({ ...paidSummary, allocations });
+
+  it("names each payment's own remainder beside its order number, and the label of the reason field says the same", async () => {
+    await open(routes({
+      summary: summaryOf(partly(PAYMENT_ID, 100), partly(SECOND_ID, 100)),
+      requests: [done(PAYMENT_ID, 40), done(SECOND_ID, 25)],
+    }));
+    await vi.waitFor(() => expect(document.querySelectorAll('[data-refund-action="request"]')).toHaveLength(2));
+
+    expect([...document.querySelectorAll(".sp-line-method")].map((node) => node.textContent).filter((text) => text.includes("kalan"))).toEqual([
+      "Nakit · ₺100,00 · 1. ödeme · kalan ₺60,00", "Nakit · ₺100,00 · 2. ödeme · kalan ₺75,00",
+    ]);
+    expect([...document.querySelectorAll("[data-reason-select]")].map((node) => node.getAttribute("aria-label"))).toEqual([
+      "İade gerekçesi (Nakit · ₺100,00 · 1. ödeme · kalan ₺60,00)", "İade gerekçesi (Nakit · ₺100,00 · 2. ödeme · kalan ₺75,00)",
+    ]);
+  });
+
+  it("does not take a rejected or open request off the remainder and hides the block while one is open for the payment", async () => {
+    await open(routes({
+      summary: summaryOf(partly(PAYMENT_ID, 100), partly(SECOND_ID, 100)),
+      requests: [done(PAYMENT_ID, 40), request("Rejected", { requestId: crypto.randomUUID(), amount: 30 }), request("Requested", { requestId: crypto.randomUUID(), paymentId: SECOND_ID, amount: 20 })],
+    }));
+    await vi.waitFor(() => expect(document.querySelector('[data-refund-action="request"]')).not.toBeNull());
+
+    expect([...document.querySelectorAll(".sp-line-method")].map((node) => node.textContent).filter((text) => text.includes("kalan"))).toEqual(["Nakit · ₺100,00 · 1. ödeme · kalan ₺60,00"]);
+    expect(document.querySelectorAll('[data-refund-action="request"]')).toHaveLength(1);
+  });
+
+  it("names no remainder when the refund list cannot be read for this caller", async () => {
+    await open([
+      { test: (url) => url.split("?")[0].endsWith("/refund-requests"), status: 403, body: {} },
+      ...routes({ summary: summaryOf(partly(PAYMENT_ID, 100)) }),
+    ]);
+    await vi.waitFor(() => expect(document.querySelector('[data-refund-action="request"]')).not.toBeNull());
+
+    expect(document.querySelector(".sp-line-method").textContent).toBe("Nakit · ₺100,00");
+    expect(app().textContent).not.toContain("iade edildi.");
+  });
+
+  it.each([
+    ["CustomerSatisfaction", "Bu hesap tahsilat ve ikramla kapandı; ₺40,00 iade edildi."],
+    ["PromotionalOffer", "Bu hesap tahsilat ve indirimle kapandı; ₺40,00 iade edildi."],
+  ])("keeps what closed the bill in the heading of a refunded bill (%s)", async (reason, sentence) => {
+    const adjustment = { adjustmentId: "a1", adjustmentType: "DiscountAmount", isDeduction: true, amount: 10, reason };
+    await open([
+      { test: (url) => url.endsWith("/adjustments"), body: { adjustments: [adjustment], summary: null } },
+      ...routes({ summary: summaryOf(partly(PAYMENT_ID, 100)), requests: [done(PAYMENT_ID, 40)], receipt: { status: "Paid", items: [] } }),
+    ]);
+    await vi.waitFor(() => expect(document.querySelector(".sp-subtitle")?.textContent).toBe(sentence));
+  });
+
+  it("names a refund of a single kuruş", async () => {
+    await open(routes({ summary: summaryOf(partly(PAYMENT_ID, 100)), requests: [done(PAYMENT_ID, 0.01)], receipt: { status: "Paid", items: [] } }));
+    await vi.waitFor(() => expect(document.querySelector(".sp-subtitle")?.textContent).toBe("Bu hesabın tamamı tahsil edildi; ₺0,01 iade edildi."));
   });
 });

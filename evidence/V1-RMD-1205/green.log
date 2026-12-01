@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/tests/Clients/StaticApps
+
+
+ Test Files  1 passed (1)
+      Tests  54 passed (54)
+   Start at  12:29:18
+   Duration  11.08s (transform 3.60s, setup 43ms, import 87ms, tests 9.63s, environment 1.05s)
+

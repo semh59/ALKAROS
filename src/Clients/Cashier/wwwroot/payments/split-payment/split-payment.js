@@ -132,6 +132,7 @@
     orderCancelled: false,
     refundDone: null,
     refundRequests: null,
+    refundListRead: false,
     refundReasons: {},
     refundSlips: {},
     refundNotes: {},
@@ -1725,15 +1726,24 @@
     return api(refundsBase()).then(function (result) {
       // Yetkisi olmayan kullanıcı için liste sessizce boş kalır; işlemler zaten sunucuda 403 ile reddedilir.
       state.refundListFailed = !result.ok && result.status !== 403;
+      state.refundListRead = result.ok;
       state.refundRequests = result.ok && Array.isArray(result.body)
         ? result.body.filter(function (row) { return row.billId === state.billId; })
         : [];
       render();
     }).catch(function () {
       state.refundListFailed = true;
+      state.refundListRead = false;
       state.refundRequests = [];
       render();
     });
+  }
+
+  // What the completed refund requests of this bill took back, from one payment or from the whole bill.
+  function completedRefundTotal(paymentId) {
+    return (state.refundRequests || []).reduce(function (sum, row) {
+      return row.status === 'Completed' && typeof row.amount === 'number' && (!paymentId || row.paymentId === paymentId) ? sum + row.amount : sum;
+    }, 0);
   }
 
   function openRefundFor(paymentId) {
@@ -1938,9 +1948,14 @@
     );
   }
 
+  // Without a readable list (a caller who may not see refunds gets none) the remainder is unknown and is not named.
+  function refundLabel(line) {
+    return paymentLabel(line, '') + (line.paymentStatus === 'PartiallyRefunded' && state.refundListRead ? ' · kalan ' + formatMoney(line.amount - completedRefundTotal(line.paymentId)) : '');
+  }
+
   function renderRefundLines() {
     var lines = state.summary.allocations.filter(function (line) {
-      return line.paymentStatus === 'Approved' && !openRefundFor(line.paymentId);
+      return (line.paymentStatus === 'Approved' || line.paymentStatus === 'PartiallyRefunded') && !openRefundFor(line.paymentId);
     });
     if (lines.length === 0) return '';
     if (state.refundListFailed) {
@@ -1952,8 +1967,8 @@
       lines.map(function (line) {
         var id = escapeHtml(line.paymentId);
         return (
-          '<div class="sp-line"><span class="sp-line-method">' + escapeHtml(paymentLabel(line, '')) + '</span>' +
-          renderReasonField('refund:' + line.paymentId, 'İade gerekçesi (' + paymentLabel(line, '') + ')') +
+          '<div class="sp-line"><span class="sp-line-method">' + escapeHtml(refundLabel(line)) + '</span>' +
+          renderReasonField('refund:' + line.paymentId, 'İade gerekçesi (' + refundLabel(line) + ')') +
           '<button class="sp-btn sp-btn-destructive" type="button" data-refund-action="request" data-payment-id="' + id + '"' +
           ' data-disabled-reason="İade istemek için bir gerekçe seçin ya da yazın."' +
           (disabled || (String(state.refundReasons[line.paymentId] || '').trim() ? '' : ' disabled')) + '>İade iste</button></div>'
@@ -2971,9 +2986,11 @@
     var comps = deductions.filter(function (item) { return !!COMP_REASON_LABELS[item.reason]; }).length;
     var kind = deductions.length === 0 ? null : (comps === deductions.length ? CLOSED_BY.comp : (comps === 0 ? CLOSED_BY.discount : CLOSED_BY.both));
     var heading;
-    if (collected)
-      heading = { title: 'Hesap Ödendi', text: kind ? kind.paid : 'Bu hesabın tamamı tahsil edildi.' };
-    else
+    if (collected) {
+      var refunded = billClosed ? completedRefundTotal() : 0;
+      var paid = kind ? kind.paid : 'Bu hesabın tamamı tahsil edildi.';
+      heading = { title: 'Hesap Ödendi', text: refunded > 0.004 ? paid.replace(/\.$/, '; ' + formatMoney(refunded) + ' iade edildi.') : paid };
+    } else
       heading = kind || { title: 'Hesap Kapandı', text: 'Bu hesapta tahsil edilecek tutar kalmadı.' };
     if (awaitingSlip) {
       var awaiting = refunds.filter(function (row) { return row.status === 'AwaitingManualRefund'; });
