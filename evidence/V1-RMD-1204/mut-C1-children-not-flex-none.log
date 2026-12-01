@@ -1,0 +1,27 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/catalogLayout.test.ts (2 tests | 1 failed) 12ms
+     × stacks the toolbar, the note field and the grid by their own height instead of a fixed two-row grid 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/catalogLayout.test.ts > catalog workspace layout (Not ekle field) > stacks the toolbar, the note field and the grid by their own height instead of a fixed two-row grid
+AssertionError: .pos-workspace .catalog-workspace > *: expected undefined to be defined
+ ❯ bodyOf src/catalogLayout.test.ts:7:27
+      5| const bodyOf = (selector: string) => {
+      6|   const match = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((block…
+      7|   expect(match, selector).toBeDefined();
+       |                           ^
+      8|   return match![2];
+      9| };
+ ❯ src/catalogLayout.test.ts:17:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed (6)
+   Start at  12:04:46
+   Duration  714ms (transform 42ms, setup 0ms, import 84ms, tests 19ms, environment 0ms)
+

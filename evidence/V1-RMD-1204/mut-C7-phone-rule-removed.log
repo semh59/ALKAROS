@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/catalogLayout.test.ts (3 tests | 1 failed) 15ms
+     × lets the grid take its content height again, since the page scrolls there instead of the grid 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/catalogLayout.test.ts > catalog workspace layout on a phone > lets the grid take its content height again, since the page scrolls there instead of the grid
+AssertionError: expected [ [ …(3), index: 15088, …(2) ] ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/catalogLayout.test.ts:31:19
+     29|   it("lets the grid take its content height again, since the page scro…
+     30|     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((b…
+     31|     expect(rules).toHaveLength(2);
+       |                   ^
+     32|     expect(rules[1][2]).toMatch(/flex:\s*1 0 auto/);
+     33|     expect(css.indexOf(rules[1][0])).toBeGreaterThan(css.indexOf("@med…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  12:10:14
+   Duration  376ms (transform 26ms, setup 0ms, import 45ms, tests 15ms, environment 0ms)
+

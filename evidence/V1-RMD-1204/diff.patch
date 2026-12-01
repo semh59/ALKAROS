@@ -1,0 +1,58 @@
+diff --git a/docs/CASHIER_UI_RULES.md b/docs/CASHIER_UI_RULES.md
+index 11db3b0f0..d4000afa4 100644
+--- a/docs/CASHIER_UI_RULES.md
++++ b/docs/CASHIER_UI_RULES.md
+@@ -34,7 +34,7 @@ durumlarını kapsar; diğer ekranlar aynı jetonları kullanır.
+ 
+ ## 2. Punto
+ 
+-- En küçük yazı 14px (`0.875rem`): rozet, alt not, kart altı, etiket, uyarı. 14px'ten küçük yazı yoktur. Mutfak panosu (`kitchen-operations.css`) aynı 14px alt sınırına bağlıdır; ürün adı, adet, seçenek (ekstra peynir, az acılı, porsiyon) ve kalem notu (soğansız, alerji) yoğun dahil hiçbir modda gizlenmez; yoğun mod yalnız ikincil bilgiyi (fiyat, kasiyer adı) saklar.
++- En küçük yazı 14px (`0.875rem`): rozet, alt not, kart altı, etiket, uyarı. 14px'ten küçük yazı yoktur. Mutfak panosu (`kitchen-operations.css`) aynı 14px alt sınırına bağlıdır; ürün adı, adet, seçenek (ekstra peynir, az acılı, porsiyon) ve kalem notu (soğansız, alerji) yoğun dahil hiçbir modda gizlenmez; yoğun mod yalnız ikincil bilgiyi (fiyat, kasiyer adı) saklar. Kalem seçenek satırı (`kitchen-item-row__detail`, Tüm Gün `kitchen-allday-row__detail`) 16px, ağırlık 600, ana yazı renginde okunur; kalem notu uyarı renginde 700 kalır.
+ - Gövde ve düğme yazısı 16px, tutar ve ana değer 20px ve üstü, ekran başlığı 22px ve üstü.
+ - Rozet ve etiketler kalın (700) yazılır; renk tek başına anlam taşımaz.
+ 
+diff --git a/src/Clients/PosTerminal/src/features/kitchen-operations/kitchen-operations.css b/src/Clients/PosTerminal/src/features/kitchen-operations/kitchen-operations.css
+index d938743e9..12ede148b 100644
+--- a/src/Clients/PosTerminal/src/features/kitchen-operations/kitchen-operations.css
++++ b/src/Clients/PosTerminal/src/features/kitchen-operations/kitchen-operations.css
+@@ -34,7 +34,7 @@
+ .kitchen-allday-row__qty { font-family: var(--ds-font-mono); font-weight: 900; font-size: clamp(1.3rem, 1vw + 1.1rem, 1.7rem); color: var(--ds-color-brand); font-variant-numeric: tabular-nums; }
+ .kitchen-allday-row__body { display: grid; gap: .1rem; }
+ .kitchen-allday-row__name { font-weight: 700; font-size: clamp(1rem, .3vw + .95rem, 1.15rem); }
+-.kitchen-allday-row__detail { color: var(--ds-color-muted); font-size: .875rem; }
++.kitchen-allday-row__detail { color: var(--ds-color-ink); font-size: 1rem; font-weight: 600; }
+ .kitchen-allday-row__detail--note { color: var(--ds-color-warning); font-weight: 700; }
+ .kitchen-allday-row--group { display: grid; gap: .5rem; }
+ .kitchen-allday-row__head { display: flex; align-items: baseline; gap: .75rem; }
+@@ -98,7 +98,7 @@
+ .kitchen-item-row__name { font-weight: 700; font-size: clamp(.92rem, .4vw + .8rem, 1.05rem); display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+ .kitchen-age-badge { font-size: .875rem; }
+ .kitchen-held-badge { font-size: .875rem; font-weight: 800; color: var(--ds-color-warning); border: 1px solid var(--ds-color-warning); border-radius: 999px; padding: .05rem .5rem; white-space: nowrap; }
+-.kitchen-item-row__detail { color: var(--ds-color-muted); font-size: .875rem; }
++.kitchen-item-row__detail { color: var(--ds-color-ink); font-size: 1rem; font-weight: 600; }
+ .kitchen-item-row__detail--note { color: var(--ds-color-warning); font-weight: 700; }
+ 
+ .kitchen-stepper { display: flex; gap: .35rem; flex-wrap: wrap; }
+diff --git a/src/Clients/PosTerminal/src/styles.css b/src/Clients/PosTerminal/src/styles.css
+index b4934637c..f0d45a76f 100644
+--- a/src/Clients/PosTerminal/src/styles.css
++++ b/src/Clients/PosTerminal/src/styles.css
+@@ -318,6 +318,10 @@ button.operator-card { min-height: 48px; border: 1px solid #4d5e6c; border-radiu
+ .category-rail button.active small { color: color-mix(in srgb, var(--ink) 75%, transparent); }
+ .category-glyph { font-size: 1.05rem; font-weight: 900; }
+ .catalog-workspace { min-width: 0; overflow: hidden; display: grid; grid-template-rows: auto 1fr; padding: 1.4rem; background: var(--canvas); }
++/* A note field between toolbar and grid must take only its own height; the grid keeps the rest and scrolls inside. */
++.pos-workspace .catalog-workspace { display: flex; flex-direction: column; }
++.pos-workspace .catalog-workspace > * { flex: none; }
++.pos-workspace .catalog-workspace > .product-grid { flex: 1 1 0; min-height: 0; }
+ .catalog-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 0 .2rem 1.1rem; }
+ .catalog-toolbar h1 { margin: .18rem 0 0; font-size: 1.75rem; letter-spacing: -.035em; }
+ .search-field { width: min(340px, 42%); position: relative; display: block; }
+@@ -559,6 +563,7 @@ button.operator-card { min-height: 48px; border: 1px solid #4d5e6c; border-radiu
+   .category-rail { grid-row: 1; overflow-x: auto; flex-direction: row; border-right: 0; scrollbar-width: thin; }
+   .category-rail button { min-width: 96px; min-height: 70px; }
+   .catalog-workspace { grid-row: 2; min-height: 520px; padding: clamp(.75rem, 3vw, 1.2rem); }
++  .pos-workspace .catalog-workspace > .product-grid { flex: 1 0 auto; }
+   .catalog-toolbar { align-items: stretch; flex-direction: column; }
+   .search-field { width: 100%; }
+   .product-grid { grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); grid-auto-rows: 132px; }

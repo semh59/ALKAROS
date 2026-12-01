@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/catalogLayout.test.ts (2 tests | 1 failed) 12ms
+     × gives the product grid the rest of the height and keeps it scrolling inside 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/catalogLayout.test.ts > catalog workspace layout (Not ekle field) > gives the product grid the rest of the height and keeps it scrolling inside
+AssertionError: expected ' flex: 1 1 0; ' to match /min-height:\s*0/
+
+- Expected:
+/min-height:\s*0/
+
++ Received:
+" flex: 1 1 0; "
+
+ ❯ src/catalogLayout.test.ts:23:18
+     21|     const grid = bodyOf(".pos-workspace .catalog-workspace > .product-…
+     22|     expect(grid).toMatch(/flex:\s*1 1 0/);
+     23|     expect(grid).toMatch(/min-height:\s*0/);
+       |                  ^
+     24|     expect(bodyOf(".product-grid")).toMatch(/overflow-y:\s*auto/);
+     25|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed (6)
+   Start at  12:04:53
+   Duration  651ms (transform 35ms, setup 0ms, import 73ms, tests 19ms, environment 0ms)
+

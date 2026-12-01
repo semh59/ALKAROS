@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/catalogLayout.test.ts (2 tests | 1 failed) 13ms
+     × stacks the toolbar, the note field and the grid by their own height instead of a fixed two-row grid 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/catalogLayout.test.ts > catalog workspace layout (Not ekle field) > stacks the toolbar, the note field and the grid by their own height instead of a fixed two-row grid
+AssertionError: expected ' display: flex; flex-direction: colum…' not to match /grid-template-rows/
+
+- Expected:
+/grid-template-rows/
+
++ Received:
+" display: flex; flex-direction: column; grid-template-rows: auto 1fr; "
+
+ ❯ src/catalogLayout.test.ts:16:27
+     14|     expect(workspace).toMatch(/display:\s*flex/);
+     15|     expect(workspace).toMatch(/flex-direction:\s*column/);
+     16|     expect(workspace).not.toMatch(/grid-template-rows/);
+       |                           ^
+     17|     expect(bodyOf(".pos-workspace .catalog-workspace > *")).toMatch(/f…
+     18|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed (6)
+   Start at  12:05:03
+   Duration  703ms (transform 41ms, setup 0ms, import 81ms, tests 21ms, environment 0ms)
+

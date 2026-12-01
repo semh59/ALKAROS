@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/kitchen-operations/kitchenOptionRow.test.ts (4 tests | 1 failed) 12ms
+     × keeps the note line .kitchen-item-row__detail--note in the warning colour at weight 700 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/kitchen-operations/kitchenOptionRow.test.ts > kitchen board option line (docs/CASHIER_UI_RULES.md 2) > keeps the note line .kitchen-item-row__detail--note in the warning colour at weight 700
+AssertionError: expected ' color: var(--ds-color-ink); font-wei…' to match /color:\s*var\(--ds-color-warning\)/
+
+- Expected:
+/color:\s*var\(--ds-color-warning\)/
+
++ Received:
+" color: var(--ds-color-ink); font-weight: 700; "
+
+ ❯ src/features/kitchen-operations/kitchenOptionRow.test.ts:21:18
+     19|   it.each([".kitchen-item-row__detail--note", ".kitchen-allday-row__de…
+     20|     const note = bodyOf(selector);
+     21|     expect(note).toMatch(/color:\s*var\(--ds-color-warning\)/);
+       |                  ^
+     22|     expect(note).toMatch(/font-weight:\s*700/);
+     23|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed (6)
+   Start at  12:05:26
+   Duration  625ms (transform 33ms, setup 0ms, import 69ms, tests 18ms, environment 0ms)
+

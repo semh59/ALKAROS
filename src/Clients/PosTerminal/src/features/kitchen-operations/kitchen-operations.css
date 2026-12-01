@@ -34,7 +34,7 @@
 .kitchen-allday-row__qty { font-family: var(--ds-font-mono); font-weight: 900; font-size: clamp(1.3rem, 1vw + 1.1rem, 1.7rem); color: var(--ds-color-brand); font-variant-numeric: tabular-nums; }
 .kitchen-allday-row__body { display: grid; gap: .1rem; }
 .kitchen-allday-row__name { font-weight: 700; font-size: clamp(1rem, .3vw + .95rem, 1.15rem); }
-.kitchen-allday-row__detail { color: var(--ds-color-muted); font-size: .875rem; }
+.kitchen-allday-row__detail { color: var(--ds-color-ink); font-size: 1rem; font-weight: 600; }
 .kitchen-allday-row__detail--note { color: var(--ds-color-warning); font-weight: 700; }
 .kitchen-allday-row--group { display: grid; gap: .5rem; }
 .kitchen-allday-row__head { display: flex; align-items: baseline; gap: .75rem; }
@@ -98,7 +98,7 @@
 .kitchen-item-row__name { font-weight: 700; font-size: clamp(.92rem, .4vw + .8rem, 1.05rem); display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
 .kitchen-age-badge { font-size: .875rem; }
 .kitchen-held-badge { font-size: .875rem; font-weight: 800; color: var(--ds-color-warning); border: 1px solid var(--ds-color-warning); border-radius: 999px; padding: .05rem .5rem; white-space: nowrap; }
-.kitchen-item-row__detail { color: var(--ds-color-muted); font-size: .875rem; }
+.kitchen-item-row__detail { color: var(--ds-color-ink); font-size: 1rem; font-weight: 600; }
 .kitchen-item-row__detail--note { color: var(--ds-color-warning); font-weight: 700; }
 
 .kitchen-stepper { display: flex; gap: .35rem; flex-wrap: wrap; }

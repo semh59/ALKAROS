@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/kitchen-operations/kitchenOptionRow.test.ts (4 tests | 1 failed) 12ms
+     × reads .kitchen-item-row__detail at 16px, weight 600, in the main ink colour 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/kitchen-operations/kitchenOptionRow.test.ts > kitchen board option line (docs/CASHIER_UI_RULES.md 2) > reads .kitchen-item-row__detail at 16px, weight 600, in the main ink colour
+AssertionError: expected ' color: var(--ds-color-muted); font-s…' to match /color:\s*var\(--ds-color-ink\)/
+
+- Expected:
+/color:\s*var\(--ds-color-ink\)/
+
++ Received:
+" color: var(--ds-color-muted); font-size: 1rem; font-weight: 600; "
+
+ ❯ src/features/kitchen-operations/kitchenOptionRow.test.ts:16:20
+     14|     expect(detail).toMatch(/font-size:\s*1rem/);
+     15|     expect(detail).toMatch(/font-weight:\s*600/);
+     16|     expect(detail).toMatch(/color:\s*var\(--ds-color-ink\)/);
+       |                    ^
+     17|   });
+     18|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed (6)
+   Start at  12:05:13
+   Duration  628ms (transform 34ms, setup 0ms, import 71ms, tests 20ms, environment 0ms)
+

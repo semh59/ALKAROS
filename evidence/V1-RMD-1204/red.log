@@ -1,0 +1,64 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/catalogLayout.test.ts (2 tests | 2 failed) 11ms
+     × stacks the toolbar, the note field and the grid by their own height instead of a fixed two-row grid 7ms
+     × gives the product grid the rest of the height and keeps it scrolling inside 1ms
+ ❯ src/features/kitchen-operations/kitchenOptionRow.test.ts (4 tests | 2 failed) 13ms
+     × reads .kitchen-item-row__detail at 16px, weight 600, in the main ink colour 8ms
+     × reads .kitchen-allday-row__detail at 16px, weight 600, in the main ink colour 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/catalogLayout.test.ts > catalog workspace layout (Not ekle field) > stacks the toolbar, the note field and the grid by their own height instead of a fixed two-row grid
+AssertionError: .pos-workspace .catalog-workspace: expected undefined to be defined
+ ❯ bodyOf src/catalogLayout.test.ts:7:27
+      5| const bodyOf = (selector: string) => {
+      6|   const match = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((block…
+      7|   expect(match, selector).toBeDefined();
+       |                           ^
+      8|   return match![2];
+      9| };
+ ❯ src/catalogLayout.test.ts:13:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/catalogLayout.test.ts > catalog workspace layout (Not ekle field) > gives the product grid the rest of the height and keeps it scrolling inside
+AssertionError: .pos-workspace .catalog-workspace > .product-grid: expected undefined to be defined
+ ❯ bodyOf src/catalogLayout.test.ts:7:27
+      5| const bodyOf = (selector: string) => {
+      6|   const match = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((block…
+      7|   expect(match, selector).toBeDefined();
+       |                           ^
+      8|   return match![2];
+      9| };
+ ❯ src/catalogLayout.test.ts:21:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/features/kitchen-operations/kitchenOptionRow.test.ts > kitchen board option line (docs/CASHIER_UI_RULES.md 2) > reads .kitchen-item-row__detail at 16px, weight 600, in the main ink colour
+ FAIL  src/features/kitchen-operations/kitchenOptionRow.test.ts > kitchen board option line (docs/CASHIER_UI_RULES.md 2) > reads .kitchen-allday-row__detail at 16px, weight 600, in the main ink colour
+AssertionError: expected ' color: var(--ds-color-muted); font-s…' to match /font-size:\s*1rem/
+
+- Expected:
+/font-size:\s*1rem/
+
++ Received:
+" color: var(--ds-color-muted); font-size: .875rem; "
+
+ ❯ src/features/kitchen-operations/kitchenOptionRow.test.ts:14:20
+     12|   it.each([".kitchen-item-row__detail", ".kitchen-allday-row__detail"]…
+     13|     const detail = bodyOf(selector);
+     14|     expect(detail).toMatch(/font-size:\s*1rem/);
+       |                    ^
+     15|     expect(detail).toMatch(/font-weight:\s*600/);
+     16|     expect(detail).toMatch(/color:\s*var\(--ds-color-ink\)/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 2 passed (6)
+   Start at  12:01:02
+   Duration  1.02s (transform 38ms, setup 0ms, import 87ms, tests 24ms, environment 0ms)
+
