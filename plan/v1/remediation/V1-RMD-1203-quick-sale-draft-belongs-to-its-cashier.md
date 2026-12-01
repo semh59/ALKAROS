@@ -1,8 +1,8 @@
 # V1-RMD-1203 - Hızlı satış taslağı onu açan kullanıcıya aittir; başka kullanıcı görmez ve engellenmez
 
 - Task ID: V1-RMD-1203
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_a5c6723b-554e-46fe-8e41-06d38dd3db51
 - Work type: implementation
 - Surface state: Existing
 
