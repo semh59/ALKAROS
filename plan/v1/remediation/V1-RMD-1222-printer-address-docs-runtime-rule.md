@@ -1,8 +1,8 @@
 # V1-RMD-1222 - Yazıcı adresi kuralının işletme dokümanına yansıtılması
 
 - Task ID: V1-RMD-1222
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: documentation
 - Surface state: Existing
 
