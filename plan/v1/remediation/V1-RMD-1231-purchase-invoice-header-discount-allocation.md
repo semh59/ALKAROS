@@ -1,7 +1,7 @@
 # V1-RMD-1231 - Alış faturasındaki belge seviyesi genel indirimin satır maliyetine dağıtılması
 
 - Task ID: V1-RMD-1231
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
