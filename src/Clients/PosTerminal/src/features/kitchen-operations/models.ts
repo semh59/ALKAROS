@@ -130,6 +130,9 @@ export interface KitchenUnknownDelivery {
   rowVersion: number;
 }
 
+/** Shown instead of the printer's own message, which is English and can carry the printer address. */
+export const unconfirmedDeliveryText = "Yazıcıdan teslim onayı alınamadı. Fiş çıktıysa Reddet, çıkmadıysa Gerekçeli onay seçin.";
+
 // V1-RMD-293: kitchen.print_jobs' own status enum (PrintJobStatus, ALKAROS.Kitchen.PrintQueue). Labels kept
 // local to this feature rather than the central catalog strings.ts uses for other enums (finding F-7's own
 // convention) - strings.ts sits outside this task's Owned surface.

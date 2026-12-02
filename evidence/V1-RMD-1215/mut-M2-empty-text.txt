@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx (77 tests | 1 failed) 2016ms
+     × shows a fixed Turkish note, never the raw English printer message, for an unconfirmed delivery 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > shows a fixed Turkish note, never the raw English printer message, for an unconfirmed delivery
+AssertionError: expected 'YAZICI KURTARMADoğrulanamayan teslima…' to contain 'Yazıcıdan teslim onayı alınamadı. Fiş…'
+
+Expected: "Yazıcıdan teslim onayı alınamadı. Fiş çıktıysa Reddet, çıkmadıysa Gerekçeli onay seçin."
+Received: "YAZICI KURTARMADoğrulanamayan teslimatlar1ticket-1ReddetGerekçeli onay"
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:640:38
+    638|     })} />);
+    639|     const unknownPanel = document.querySelector(".kitchen-panel--unkno…
+    640|     expect(unknownPanel.textContent).toContain("Yazıcıdan teslim onayı…
+       |                                      ^
+    641|     expect(unknownPanel.textContent).not.toContain(englishReason);
+    642|     expect(unknownPanel.textContent).not.toMatch(/Printer|printer|deli…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 76 passed (77)
+   Start at  12:57:10
+   Duration  3.62s (transform 261ms, setup 0ms, import 435ms, tests 2.02s, environment 924ms)
+
+vitest_exit=1

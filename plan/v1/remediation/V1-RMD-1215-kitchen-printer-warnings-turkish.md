@@ -1,7 +1,7 @@
 # V1-RMD-1215 - Mutfak yazıcı uyarıları: İngilizce sızıntının Türkçe metinle kapatılması
 
 - Task ID: V1-RMD-1215
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

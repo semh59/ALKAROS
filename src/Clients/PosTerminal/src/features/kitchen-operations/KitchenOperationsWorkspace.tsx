@@ -23,6 +23,7 @@ import {
   printerInputError,
   printerProfileLabels,
   printJobStatusLabels,
+  unconfirmedDeliveryText,
   type KitchenWorkspaceProps,
 } from "./models";
 import { KitchenOperationsApiError } from "./kitchenApi";
@@ -818,7 +819,7 @@ function HealthPanel({ health, backups }: { health: KitchenHealthSnapshot | null
 }
 
 function UnknownPanel({ deliveries, canManage, busyKey, onDecision }: { deliveries: readonly KitchenUnknownDelivery[]; canManage: boolean; busyKey: string | null; onDecision: (delivery: KitchenUnknownDelivery, decision: "approve" | "reject") => void }) {
-  return <section className={`kitchen-panel kitchen-panel--unknown ${deliveries.length ? "has-alert" : ""}`} aria-labelledby="unknown-heading"><header><div><span className="kitchen-panel__eyebrow">YAZICI KURTARMA</span><h3 id="unknown-heading">Doğrulanamayan teslimatlar</h3></div><strong>{deliveries.length}</strong></header>{deliveries.length === 0 ? <p className="kitchen-panel__muted">Bekleyen belirsiz teslimat yok.</p> : <div className="kitchen-unknown-list">{deliveries.map((delivery) => <div className="kitchen-unknown" key={delivery.id}><div><strong>{compactId(delivery.ticketId)}</strong><span>{delivery.crashReason ?? "ACK alınamadı"}</span></div>{canManage ? <div className="kitchen-unknown__actions"><Button data-telemetry-id="b.kitchen-operations.kitchenoperationsworkspace.22" variant="secondary" disabled={busyKey === `delivery:${delivery.id}`} onClick={() => onDecision(delivery, "reject")}>Reddet</Button><Button data-telemetry-id="b.kitchen-operations.kitchenoperationsworkspace.23" disabled={busyKey === `delivery:${delivery.id}`} onClick={() => onDecision(delivery, "approve")}>Gerekçeli onay</Button></div> : <span className="kitchen-panel__muted">Süpervizör gerekli</span>}</div>)}</div>}</section>;
+  return <section className={`kitchen-panel kitchen-panel--unknown ${deliveries.length ? "has-alert" : ""}`} aria-labelledby="unknown-heading"><header><div><span className="kitchen-panel__eyebrow">YAZICI KURTARMA</span><h3 id="unknown-heading">Doğrulanamayan teslimatlar</h3></div><strong>{deliveries.length}</strong></header>{deliveries.length === 0 ? <p className="kitchen-panel__muted">Bekleyen belirsiz teslimat yok.</p> : <div className="kitchen-unknown-list">{deliveries.map((delivery) => <div className="kitchen-unknown" key={delivery.id}><div><strong>{compactId(delivery.ticketId)}</strong><span>{unconfirmedDeliveryText}</span></div>{canManage ? <div className="kitchen-unknown__actions"><Button data-telemetry-id="b.kitchen-operations.kitchenoperationsworkspace.22" variant="secondary" disabled={busyKey === `delivery:${delivery.id}`} onClick={() => onDecision(delivery, "reject")}>Reddet</Button><Button data-telemetry-id="b.kitchen-operations.kitchenoperationsworkspace.23" disabled={busyKey === `delivery:${delivery.id}`} onClick={() => onDecision(delivery, "approve")}>Gerekçeli onay</Button></div> : <span className="kitchen-panel__muted">Süpervizör gerekli</span>}</div>)}</div>}</section>;
 }
 
 function PrintFailurePanel({ jobs, tickets, printers }: { jobs: readonly KitchenPrintJob[]; tickets: readonly KitchenTicket[]; printers: readonly KitchenWorkspaceProps["data"]["printers"][number][] }) {

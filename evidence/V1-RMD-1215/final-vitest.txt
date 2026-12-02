@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+
+ Test Files  1 passed (1)
+      Tests  77 passed (77)
+   Start at  12:57:16
+   Duration  3.57s (transform 257ms, setup 0ms, import 429ms, tests 1.94s, environment 959ms)
+
+exit=0

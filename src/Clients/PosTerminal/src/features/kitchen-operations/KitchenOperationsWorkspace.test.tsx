@@ -631,6 +631,17 @@ describe("kitchen operations workspace", () => {
     expect([...unknownPanel.querySelectorAll("button")].some((button) => button.textContent?.includes("Gerekçeli onay"))).toBe(true);
   });
 
+  it("shows a fixed Turkish note, never the raw English printer message, for an unconfirmed delivery", async () => {
+    const englishReason = "Printer 192.168.1.7:9100 reports it is out of paper after the ticket was sent; the ticket may print later, delivery is unconfirmed.";
+    await render(<KitchenOperationsWorkspace {...baseProps({
+      data: { ...data, unknownDeliveries: [{ ...data.unknownDeliveries[0], crashReason: englishReason }] },
+    })} />);
+    const unknownPanel = document.querySelector(".kitchen-panel--unknown")!;
+    expect(unknownPanel.textContent).toContain("Yazıcıdan teslim onayı alınamadı. Fiş çıktıysa Reddet, çıkmadıysa Gerekçeli onay seçin.");
+    expect(unknownPanel.textContent).not.toContain(englishReason);
+    expect(unknownPanel.textContent).not.toMatch(/Printer|printer|delivery|unconfirmed|paper|reports/);
+  });
+
   it("V1-RMD-200: hides the category-printer routing form without kitchen.routing.manage", async () => {
     await render(<KitchenOperationsWorkspace {...baseProps({ canManageRouting: false })} />);
     expect(document.querySelector(".kitchen-route-form")).toBeNull();

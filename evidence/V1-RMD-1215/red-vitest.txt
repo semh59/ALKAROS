@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx (77 tests | 1 failed) 2364ms
+     × shows a fixed Turkish note, never the raw English printer message, for an unconfirmed delivery 30ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > shows a fixed Turkish note, never the raw English printer message, for an unconfirmed delivery
+AssertionError: expected 'YAZICI KURTARMADoğrulanamayan teslima…' to contain 'Yazıcıdan teslim onayı alınamadı; fiş…'
+
+Expected: "Yazıcıdan teslim onayı alınamadı; fiş basılmış olabilir."
+Received: "YAZICI KURTARMADoğrulanamayan teslimatlar1ticket-1Printer 192.168.1.7:9100 reports it is out of paper after the ticket was sent; the ticket may print later, delivery is unconfirmed.ReddetGerekçeli onay"
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:640:38
+    638|     })} />);
+    639|     const unknownPanel = document.querySelector(".kitchen-panel--unkno…
+    640|     expect(unknownPanel.textContent).toContain("Yazıcıdan teslim onayı…
+       |                                      ^
+    641|     expect(unknownPanel.textContent).not.toMatch(/Printer|printer|deli…
+    642|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 76 passed (77)
+   Start at  12:52:36
+   Duration  4.16s (transform 319ms, setup 0ms, import 519ms, tests 2.36s, environment 1.00s)
+
+exit=1
