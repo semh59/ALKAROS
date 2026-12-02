@@ -1,0 +1,83 @@
+✔ fixture constants equal the protocol constants of the simulator (2.2846ms)
+✔ Turkish letters round trip through code page 857 (0.3245ms)
+✖ the lira sign has no code page 857 byte and is written as TL (1.3204ms)
+✖ the ascii profile folds the twelve Turkish letters like the product does (0.6525ms)
+✔ the product ticket bytes decode into readable Turkish text with its control events (1.0352ms)
+✔ a drawer pulse is one drawer event and is not printed as text (0.3564ms)
+✔ a cut command is one cut event and its B parameter is not printed as text (0.3451ms)
+✔ the ESC t table parameter is consumed and not printed (0.1931ms)
+✔ a command split across TCP chunks gives the same events as one chunk (1.8878ms)
+✔ an unknown command is reported as an event and not dropped silently (0.3618ms)
+✔ DLE EOT 1 answers 0x12 with fault "none" (0.2901ms)
+✔ DLE EOT 2 answers 0x12 with fault "none" (0.1753ms)
+✔ DLE EOT 1 answers 0x1a with fault "offline" (0.1132ms)
+✔ DLE EOT 2 answers 0x12 with fault "offline" (0.1028ms)
+✔ DLE EOT 1 answers 0x1a with fault "paper-out" (0.1637ms)
+✔ DLE EOT 2 answers 0x32 with fault "paper-out" (0.1207ms)
+✔ DLE EOT 2 answers 0x16 with fault "cover-open" (0.1222ms)
+✔ DLE EOT 2 answers 0x52 with fault "error" (0.0838ms)
+✔ the simulator answers a status query on a live socket and records the receipt (91.3172ms)
+✔ a drawer pulse over TCP updates the status page and the event log (129.5299ms)
+✔ the status page escapes receipt text (125.1956ms)
+✔ an unknown fault name is refused (0.7237ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 20
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 481.9586
+
+✖ failing tests:
+
+test at printer-sim.test.mjs:42:1
+✖ the lira sign has no code page 857 byte and is written as TL (1.3204ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + Buffer(1) [Uint8Array] [
+  +   63
+  - Buffer(2) [Uint8Array] [
+  -   84,
+  -   76
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/PROJECT/ALKAROS/tools/printer-lab/printer-sim.test.mjs:43:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: <Buffer 3f>,
+    expected: <Buffer 54 4c>,
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at printer-sim.test.mjs:47:1
+✖ the ascii profile folds the twelve Turkish letters like the product does (0.6525ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'CGIOSU cgiosu ?'
+  - 'CGIOSU cgiosu TL'
+                   ^
+  
+      at TestContext.<anonymous> (file:///D:/PROJECT/ALKAROS/tools/printer-lab/printer-sim.test.mjs:48:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'CGIOSU cgiosu ?',
+    expected: 'CGIOSU cgiosu TL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

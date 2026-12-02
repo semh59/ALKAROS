@@ -1,0 +1,106 @@
+diff --git a/src/Modules/Kitchen/PrintQueue/EscPosEncoding.cs b/src/Modules/Kitchen/PrintQueue/EscPosEncoding.cs
+index ec9f4192e..39d3f77fb 100644
+--- a/src/Modules/Kitchen/PrintQueue/EscPosEncoding.cs
++++ b/src/Modules/Kitchen/PrintQueue/EscPosEncoding.cs
+@@ -21,6 +21,8 @@ public static class EscPosEncoding
+ 
+     private const string TurkishLetters = "ÇçĞğİıÖöŞşÜü";
+     private const string AsciiLetters = "CcGgIiOoSsUu";
++    // Code page 857 has no lira sign; the printer would print "?" for it, so the sign is written as its letters.
++    private const string LiraSign = "₺";
+ 
+     private static readonly Encoding CodePage857 = CodePagesEncodingProvider.Instance.GetEncoding(
+         857, new EncoderReplacementFallback("?"), DecoderFallback.ReplacementFallback)!;
+@@ -43,7 +45,8 @@ public static class EscPosEncoding
+     public static byte[] Encode(string text, PrinterProfile profile)
+     {
+         ArgumentNullException.ThrowIfNull(text);
+-        return profile == PrinterProfile.Ascii ? AsciiFallback.GetBytes(Fold(text)) : CodePage857.GetBytes(text);
++        var printable = text.Replace(LiraSign, "TL", StringComparison.Ordinal);
++        return profile == PrinterProfile.Ascii ? AsciiFallback.GetBytes(Fold(printable)) : CodePage857.GetBytes(printable);
+     }
+ 
+     private static string Fold(string text)
+diff --git a/tests/Modules/Kitchen/PrintQueue/PrinterLabFixtureTests.cs b/tests/Modules/Kitchen/PrintQueue/PrinterLabFixtureTests.cs
+index 691f9e3d2..42205ef02 100644
+--- a/tests/Modules/Kitchen/PrintQueue/PrinterLabFixtureTests.cs
++++ b/tests/Modules/Kitchen/PrintQueue/PrinterLabFixtureTests.cs
+@@ -35,12 +35,13 @@ public sealed class PrinterLabFixtureTests
+     }
+ 
+     [Fact]
+-    public void TheLiraSignIsWrittenAsAQuestionMarkOnTheCodePageAndOnTheAsciiProfile()
++    public void TheLiraSignIsWrittenAsTLOnTheCodePageAndOnTheAsciiProfile()
+     {
+         var lira = Fixtures.GetProperty("lira").GetProperty("text").GetString()!;
+ 
+         Hex(EscPosEncoding.Encode(lira, PrinterProfile.Epson)).Should().Be(Fixtures.GetProperty("lira").GetProperty("cp857Hex").GetString());
+-        Hex(EscPosEncoding.Encode(lira, PrinterProfile.Ascii)).Should().Be("3f");
++        Hex(EscPosEncoding.Encode(lira, PrinterProfile.Ascii)).Should().Be("544c");
++        Hex(EscPosEncoding.Encode("€", PrinterProfile.Epson)).Should().Be("3f");
+     }
+ 
+     [Fact]
+diff --git a/tools/printer-lab/escpos-fixtures.json b/tools/printer-lab/escpos-fixtures.json
+index 71375cb97..d6a3b6ad1 100644
+--- a/tools/printer-lab/escpos-fixtures.json
++++ b/tools/printer-lab/escpos-fixtures.json
+@@ -1,5 +1,5 @@
+ {
+-  "_note": "Hex byte fixtures for the raw ESC/POS path. PrinterLabFixtureTests (.NET) pins the product to these values; printer-sim.test.mjs and printer-check use them through printer-sim.mjs.",
++  "_note": "Hex byte fixtures for the raw ESC/POS path. The lira sign has no code page 857 byte and is written as TL (V1-RMD-1224). PrinterLabFixtureTests (.NET) pins the product to these values; printer-sim.test.mjs and printer-check use them through printer-sim.mjs.",
+   "init": "1b40",
+   "tableEpson857": "1b740d",
+   "cut": "1d564203",
+@@ -10,7 +10,7 @@
+   "turkishTextCp857Hex": "80a698999e9a2087a78d949f812098208d",
+   "lira": {
+     "text": "₺",
+-    "cp857Hex": "3f"
++    "cp857Hex": "544c"
+   },
+   "ticket": {
+     "tableNumber": "T-05",
+diff --git a/tools/printer-lab/printer-sim.mjs b/tools/printer-lab/printer-sim.mjs
+index 27de56b75..57ae1faab 100644
+--- a/tools/printer-lab/printer-sim.mjs
++++ b/tools/printer-lab/printer-sim.mjs
+@@ -171,7 +171,7 @@ export class EscPosDecoder {
+ 
+ /** Ticket text to code page 857 bytes; characters outside the code page become "?" as in the product. */
+ export function encodeCp857(text) {
+-  return Array.from(text, (char) => {
++  return Array.from(text.replaceAll('₺', 'TL'), (char) => {
+     const code = char.codePointAt(0);
+     if (code < 0x80) return code;
+     return CP857_ENCODE.get(char) ?? 0x3f;
+@@ -184,7 +184,7 @@ export function decodeCp857(bytes) {
+ 
+ /** The Ascii profile text: the twelve Turkish letters folded, other non-ASCII characters become "?". */
+ export function encodeAscii(text) {
+-  return Array.from(text, (char) => ASCII_FOLD.get(char) ?? (char.codePointAt(0) < 0x80 ? char : '?')).join('');
++  return Array.from(text.replaceAll('₺', 'TL'), (char) => ASCII_FOLD.get(char) ?? (char.codePointAt(0) < 0x80 ? char : '?')).join('');
+ }
+ 
+ const defaultOutDir = join(dirname(fileURLToPath(import.meta.url)), 'out');
+diff --git a/tools/printer-lab/printer-sim.test.mjs b/tools/printer-lab/printer-sim.test.mjs
+index aeb703043..e7c43eb06 100644
+--- a/tools/printer-lab/printer-sim.test.mjs
++++ b/tools/printer-lab/printer-sim.test.mjs
+@@ -39,13 +39,13 @@ test('Turkish letters round trip through code page 857', () => {
+   assert.deepEqual(Buffer.from(encodeCp857(fixtures.turkishText)), bytes(fixtures.turkishTextCp857Hex));
+ });
+ 
+-test('the lira sign has no code page 857 byte and is written as a question mark', () => {
++test('the lira sign has no code page 857 byte and is written as TL', () => {
+   assert.deepEqual(Buffer.from(encodeCp857(fixtures.lira.text)), bytes(fixtures.lira.cp857Hex));
+-  assert.equal(decodeCp857(bytes(fixtures.lira.cp857Hex)), '?');
++  assert.equal(decodeCp857(bytes(fixtures.lira.cp857Hex)), 'TL');
+ });
+ 
+ test('the ascii profile folds the twelve Turkish letters like the product does', () => {
+-  assert.equal(Buffer.from(encodeAscii('ÇĞİÖŞÜ çğıöşü ₺')).toString('latin1'), 'CGIOSU cgiosu ?');
++  assert.equal(Buffer.from(encodeAscii('ÇĞİÖŞÜ çğıöşü ₺')).toString('latin1'), 'CGIOSU cgiosu TL');
+ });
+ 
+ test('the product ticket bytes decode into readable Turkish text with its control events', () => {

@@ -1,0 +1,30 @@
+✔ fixture constants equal the protocol constants of the simulator (1.9762ms)
+✔ Turkish letters round trip through code page 857 (0.3205ms)
+✔ the lira sign has no code page 857 byte and is written as TL (0.2489ms)
+✔ the ascii profile folds the twelve Turkish letters like the product does (0.217ms)
+✔ the product ticket bytes decode into readable Turkish text with its control events (0.903ms)
+✔ a drawer pulse is one drawer event and is not printed as text (0.2974ms)
+✔ a cut command is one cut event and its B parameter is not printed as text (0.3027ms)
+✔ the ESC t table parameter is consumed and not printed (0.1844ms)
+✔ a command split across TCP chunks gives the same events as one chunk (1.9114ms)
+✔ an unknown command is reported as an event and not dropped silently (0.362ms)
+✔ DLE EOT 1 answers 0x12 with fault "none" (0.2978ms)
+✔ DLE EOT 2 answers 0x12 with fault "none" (0.1477ms)
+✔ DLE EOT 1 answers 0x1a with fault "offline" (0.1185ms)
+✔ DLE EOT 2 answers 0x12 with fault "offline" (0.1353ms)
+✔ DLE EOT 1 answers 0x1a with fault "paper-out" (0.1258ms)
+✔ DLE EOT 2 answers 0x32 with fault "paper-out" (0.1202ms)
+✔ DLE EOT 2 answers 0x16 with fault "cover-open" (0.0829ms)
+✔ DLE EOT 2 answers 0x52 with fault "error" (0.1009ms)
+✔ the simulator answers a status query on a live socket and records the receipt (91.6554ms)
+✔ a drawer pulse over TCP updates the status page and the event log (128.9405ms)
+✔ the status page escapes receipt text (123.2074ms)
+✔ an unknown fault name is refused (1.3229ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 481.5941

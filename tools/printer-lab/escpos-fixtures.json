@@ -1,5 +1,5 @@
 {
-  "_note": "Hex byte fixtures for the raw ESC/POS path. PrinterLabFixtureTests (.NET) pins the product to these values; printer-sim.test.mjs and printer-check use them through printer-sim.mjs.",
+  "_note": "Hex byte fixtures for the raw ESC/POS path. The lira sign has no code page 857 byte and is written as TL (V1-RMD-1224). PrinterLabFixtureTests (.NET) pins the product to these values; printer-sim.test.mjs and printer-check use them through printer-sim.mjs.",
   "init": "1b40",
   "tableEpson857": "1b740d",
   "cut": "1d564203",
@@ -10,7 +10,7 @@
   "turkishTextCp857Hex": "80a698999e9a2087a78d949f812098208d",
   "lira": {
     "text": "₺",
-    "cp857Hex": "3f"
+    "cp857Hex": "544c"
   },
   "ticket": {
     "tableNumber": "T-05",

@@ -171,7 +171,7 @@ export class EscPosDecoder {
 
 /** Ticket text to code page 857 bytes; characters outside the code page become "?" as in the product. */
 export function encodeCp857(text) {
-  return Array.from(text, (char) => {
+  return Array.from(text.replaceAll('₺', 'TL'), (char) => {
     const code = char.codePointAt(0);
     if (code < 0x80) return code;
     return CP857_ENCODE.get(char) ?? 0x3f;
@@ -184,7 +184,7 @@ export function decodeCp857(bytes) {
 
 /** The Ascii profile text: the twelve Turkish letters folded, other non-ASCII characters become "?". */
 export function encodeAscii(text) {
-  return Array.from(text, (char) => ASCII_FOLD.get(char) ?? (char.codePointAt(0) < 0x80 ? char : '?')).join('');
+  return Array.from(text.replaceAll('₺', 'TL'), (char) => ASCII_FOLD.get(char) ?? (char.codePointAt(0) < 0x80 ? char : '?')).join('');
 }
 
 const defaultOutDir = join(dirname(fileURLToPath(import.meta.url)), 'out');

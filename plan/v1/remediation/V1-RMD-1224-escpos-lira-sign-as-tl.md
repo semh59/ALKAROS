@@ -1,7 +1,7 @@
 # V1-RMD-1224 - ESC/POS kodlamasında ₺ işaretinin "TL" olarak yazılması
 
 - Task ID: V1-RMD-1224
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

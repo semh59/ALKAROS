@@ -21,6 +21,8 @@ public static class EscPosEncoding
 
     private const string TurkishLetters = "ÇçĞğİıÖöŞşÜü";
     private const string AsciiLetters = "CcGgIiOoSsUu";
+    // Code page 857 has no lira sign; the printer would print "?" for it, so the sign is written as its letters.
+    private const string LiraSign = "₺";
 
     private static readonly Encoding CodePage857 = CodePagesEncodingProvider.Instance.GetEncoding(
         857, new EncoderReplacementFallback("?"), DecoderFallback.ReplacementFallback)!;
@@ -43,7 +45,8 @@ public static class EscPosEncoding
     public static byte[] Encode(string text, PrinterProfile profile)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return profile == PrinterProfile.Ascii ? AsciiFallback.GetBytes(Fold(text)) : CodePage857.GetBytes(text);
+        var printable = text.Replace(LiraSign, "TL", StringComparison.Ordinal);
+        return profile == PrinterProfile.Ascii ? AsciiFallback.GetBytes(Fold(printable)) : CodePage857.GetBytes(printable);
     }
 
     private static string Fold(string text)

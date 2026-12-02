@@ -39,13 +39,13 @@ test('Turkish letters round trip through code page 857', () => {
   assert.deepEqual(Buffer.from(encodeCp857(fixtures.turkishText)), bytes(fixtures.turkishTextCp857Hex));
 });
 
-test('the lira sign has no code page 857 byte and is written as a question mark', () => {
+test('the lira sign has no code page 857 byte and is written as TL', () => {
   assert.deepEqual(Buffer.from(encodeCp857(fixtures.lira.text)), bytes(fixtures.lira.cp857Hex));
-  assert.equal(decodeCp857(bytes(fixtures.lira.cp857Hex)), '?');
+  assert.equal(decodeCp857(bytes(fixtures.lira.cp857Hex)), 'TL');
 });
 
 test('the ascii profile folds the twelve Turkish letters like the product does', () => {
-  assert.equal(Buffer.from(encodeAscii('ÇĞİÖŞÜ çğıöşü ₺')).toString('latin1'), 'CGIOSU cgiosu ?');
+  assert.equal(Buffer.from(encodeAscii('ÇĞİÖŞÜ çğıöşü ₺')).toString('latin1'), 'CGIOSU cgiosu TL');
 });
 
 test('the product ticket bytes decode into readable Turkish text with its control events', () => {

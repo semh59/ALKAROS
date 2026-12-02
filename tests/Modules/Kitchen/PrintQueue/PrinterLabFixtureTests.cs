@@ -35,12 +35,13 @@ public sealed class PrinterLabFixtureTests
     }
 
     [Fact]
-    public void TheLiraSignIsWrittenAsAQuestionMarkOnTheCodePageAndOnTheAsciiProfile()
+    public void TheLiraSignIsWrittenAsTLOnTheCodePageAndOnTheAsciiProfile()
     {
         var lira = Fixtures.GetProperty("lira").GetProperty("text").GetString()!;
 
         Hex(EscPosEncoding.Encode(lira, PrinterProfile.Epson)).Should().Be(Fixtures.GetProperty("lira").GetProperty("cp857Hex").GetString());
-        Hex(EscPosEncoding.Encode(lira, PrinterProfile.Ascii)).Should().Be("3f");
+        Hex(EscPosEncoding.Encode(lira, PrinterProfile.Ascii)).Should().Be("544c");
+        Hex(EscPosEncoding.Encode("€", PrinterProfile.Epson)).Should().Be("3f");
     }
 
     [Fact]
