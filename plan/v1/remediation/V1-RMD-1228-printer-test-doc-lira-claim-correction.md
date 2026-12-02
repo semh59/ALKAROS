@@ -1,7 +1,7 @@
 # V1-RMD-1228 - Yazıcı test ortamı belgesinde eskimiş ₺ iddiasının düzeltilmesi
 
 - Task ID: V1-RMD-1228
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: documentation
 - Surface state: Existing
