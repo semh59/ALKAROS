@@ -1,0 +1,10 @@
+[1/5] Bağlantı (127.0.0.1:1) — KALDI (hata: ECONNREFUSED)
+      Ne yapmalı: Adres ve port doğru mu (adres:9100)? Yazıcı açık ve aynı ağda mı? Yazıcının durum fişindeki IP adresini ve ping yanıtını kontrol edin.
+[2/5] Durum sorgusu — KALDI (bağlanılamadı)
+      Ne yapmalı: Önce [1/5] adımındaki adres ve port kontrolünü düzeltin.
+[3/5] Test fişi (cp857) — KALDI (gönderilemedi: ECONNREFUSED)
+      Ne yapmalı: Adres ve portu ve yazıcının açık olduğunu kontrol edin.
+[4/5] Çekmece darbesi — KALDI (gönderilemedi: ECONNREFUSED)
+      Ne yapmalı: Adres ve portu kontrol edin.
+[5/5] ÖZET: 0 GEÇTİ, 4 KALDI
+closed exit=1

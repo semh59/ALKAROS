@@ -1,0 +1,21 @@
+Yazıcı simülatörü dinliyor: TCP 0.0.0.0:9100, durum sayfası http://127.0.0.1:9101/ (arıza: none).
+Ham baytlar ve olay kaydı: tools/printer-lab/out
+BAĞLANTI AÇILDI (#1) 127.0.0.1
+BAĞLANTI AÇILDI (#2) 127.0.0.1
+DURUM SORGUSU n=1: yanıt 0x12
+DURUM SORGUSU n=2: yanıt 0x12
+DURUM SORGUSU n=3: yanıt 0x12
+DURUM SORGUSU n=4: yanıt 0x12
+BAĞLANTI AÇILDI (#3) 127.0.0.1
+YAZICI BAŞLATILDI (ESC @)
+KOD SAYFASI SEÇİLDİ: ESC t 13 (Türkçe 857)
+  | TEST FISI
+  | ÇĞİÖŞÜ çğıöşü
+  | İ ve ı ayrımı: İSTANBUL ıspanak
+  | KALIN: bu satır kalın olmalı
+  | TL testi: 40,00 TL
+  | 012345678901234567890123456789012345678901
+  | Beklenen: harfler, çizgi, kalın, kesme.
+KAĞIT KESİLDİ (GS V 66)
+BAĞLANTI AÇILDI (#4) 127.0.0.1
+ÇEKMECE AÇILDI (ESC p, pin 0, açık 50 ms, kapalı 500 ms)

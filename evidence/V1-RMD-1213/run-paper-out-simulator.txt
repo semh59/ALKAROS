@@ -1,0 +1,10 @@
+[1/5] Bağlantı (127.0.0.1:9103) — GEÇTİ (4 ms)
+      Ne yapmalı: Bir sonraki adıma geçin.
+[2/5] Durum sorgusu — KALDI (yazıcı çevrimdışı (kapak, kağıt veya hata ışığı yanıyor olabilir); kağıt bitti)
+      Ham değerler: n=1: 0x1A, n=2: 0x32, n=3: 0x12, n=4: 0x12
+      Ne yapmalı: Yazıcı çevrimdışı (kapak, kağıt veya hata ışığı yanıyor olabilir): giderip bu adımı yeniden çalıştırın.
+[3/5] Test fişi (cp857) — GEÇTİ (cp857 profili ile gönderildi)
+      Ne yapmalı: Kâğıda bakın: Türkçe harfler, İ/ı ayrımı, 42 sütun çizgisi ve kalın satır doğru görünmeli. Bozuk veya kayık çıkarsa profili değiştirip tekrar deneyin.
+[4/5] Çekmece — ATLANDI (--drawer ile denenir)
+[5/5] ÖZET: 2 GEÇTİ, 1 KALDI
+paper-out exit=1

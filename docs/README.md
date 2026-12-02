@@ -18,6 +18,7 @@ Not: belgeler Markdown (.md) dosyasıdır; kâğıda basmak için teknik destekt
 - [QR/NFC uzaktan sipariş bağlantısı kurulumu](operations/qr-relay-setup-guide.md)
 - [Yemeksepeti webhook gizli değeri](operations/yemeksepeti-webhook-setup.md)
 - [Cihaz ve tarayıcı test planı](qa/device-browser-test-plan.md)
+- [Fiş yazıcısı test ortamı](operations/yazici-test-ortami.md)
 
 ## Arayüz ve denetim
 - [Kasa arayüz kuralları](CASHIER_UI_RULES.md)

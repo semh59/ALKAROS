@@ -66,6 +66,8 @@ real printer. Before go-live, on the actual hardware from the matrix:
 
 ### Kasa çekmecesi (gerçek cihaz, Semih'in deneyeceği adımlar)
 
+Yazıcıyı bağlamadan önce [fiş yazıcısı test ortamı](../operations/yazici-test-ortami.md) belgesindeki sınama adımlarını (printer-check) yapın; aşağıdaki adımlar onun üstüne kurulur.
+
 **Önce uyarı: bu özellik varsayılan olarak KAPALIDIR. Üretimde, bu denemeyi yapmadan açılmaz.**
 
 Gerekenler: çekmece kablosu (RJ11/RJ12) bağlı bir fiş yazıcısı, yazıcının ağ adresi (IP) ve ham yazıcı portu (çoğu yazıcıda 9100), bir kasa oturumu ve bir açık hesap.

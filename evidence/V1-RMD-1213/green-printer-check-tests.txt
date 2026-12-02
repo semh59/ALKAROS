@@ -1,0 +1,20 @@
+✔ a healthy printer passes every step and the drawer pulse reaches it (150.9601ms)
+✔ the cp857 profile sends the Turkish letters unchanged (116.3409ms)
+✔ the ascii profile folds the Turkish letters and selects no code page (108.8116ms)
+✔ without --drawer the drawer step is skipped and no pulse is sent (112.9238ms)
+✔ status fault "paper-out" is reported as KALDI with a Turkish hint (112.4736ms)
+✔ status fault "cover-open" is reported as KALDI with a Turkish hint (108.4329ms)
+✔ status fault "offline" is reported as KALDI with a Turkish hint (109.583ms)
+✔ status fault "error" is reported as KALDI with a Turkish hint (108.9003ms)
+✔ a closed port is reported as KALDI with an address hint and exit code 1 (105.9364ms)
+✔ an unknown profile is refused before any byte is sent (93.5782ms)
+✔ an answer that is not an ESC/POS status byte is reported as KALDI (105.3891ms)
+✔ a printer that does not answer the paper query is not reported as clean (607.0981ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1963.6638

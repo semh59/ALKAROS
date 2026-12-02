@@ -1,0 +1,52 @@
+✔ a healthy printer passes every step and the drawer pulse reaches it (138.5032ms)
+✔ the cp857 profile sends the Turkish letters unchanged (111.4096ms)
+✔ the ascii profile folds the Turkish letters and selects no code page (108.5366ms)
+✔ without --drawer the drawer step is skipped and no pulse is sent (117.106ms)
+✔ status fault "paper-out" is reported as KALDI with a Turkish hint (113.3968ms)
+✖ status fault "cover-open" is reported as KALDI with a Turkish hint (114.3041ms)
+✔ status fault "offline" is reported as KALDI with a Turkish hint (109.0212ms)
+✔ status fault "error" is reported as KALDI with a Turkish hint (116.0757ms)
+✔ a closed port is reported as KALDI with an address hint and exit code 1 (96.5199ms)
+✔ an unknown profile is refused before any byte is sent (97.5616ms)
+✔ an answer that is not an ESC/POS status byte is reported as KALDI (105.9168ms)
+✔ a printer that does not answer the paper query is not reported as clean (613.1048ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1963.6061
+
+✖ failing tests:
+
+test at printer-check.test.mjs:90:3
+✖ status fault "cover-open" is reported as KALDI with a Turkish hint (114.3041ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /kapak açık/i. Input:
+  
+  '[1/5] Bağlantı (127.0.0.1:50448) — GEÇTİ (3 ms)\n' +
+    '      Ne yapmalı: Bir sonraki adıma geçin.\n' +
+    '[2/5] Durum sorgusu — KALDI (yazıcı çevrimdışı (kapak, kağıt veya hata ışığı yanıyor olabilir))\n' +
+    '      Ham değerler: n=1: 0x1A, n=2: 0x16, n=3: 0x12, n=4: 0x12\n' +
+    '      Ne yapmalı: Yazıcı çevrimdışı (kapak, kağıt veya hata ışığı yanıyor olabilir): giderip bu adımı yeniden çalıştırın.\n' +
+    '[3/5] Test fişi (cp857) — GEÇTİ (cp857 profili ile gönderildi)\n' +
+    '      Ne yapmalı: Kâğıda bakın: Türkçe harfler, İ/ı ayrımı, 42 sütun çizgisi ve kalın satır doğru görünmeli. Bozuk veya kayık çıkarsa profili değiştirip tekrar deneyin.\n' +
+    '[4/5] Çekmece — ATLANDI (--drawer ile denenir)\n' +
+    '[5/5] ÖZET: 2 GEÇTİ, 1 KALDI\n'
+  
+      at file:///D:/PROJECT/ALKAROS/tools/printer-lab/printer-check.test.mjs:96:14
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async withSim (file:///D:/PROJECT/ALKAROS/tools/printer-lab/printer-check.test.mjs:32:5)
+      at async TestContext.<anonymous> (file:///D:/PROJECT/ALKAROS/tools/printer-lab/printer-check.test.mjs:91:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[1/5] Bağlantı (127.0.0.1:50448) — GEÇTİ (3 ms)\n      Ne yapmalı: Bir sonraki adıma geçin.\n[2/5] Durum sorgusu — KALDI (yazıcı çevrimdışı (kapak, kağıt veya hata ışığı yanıyor olabilir))\n      Ham değerler: n=1: 0x1A, n=2: 0x16, n=3: 0x12, n=4: 0x12\n      Ne yapmalı: Yazıcı çevrimdışı (kapak, kağıt veya hata ışığı yanıyor olabilir): giderip bu adımı yeniden çalıştırın.\n[3/5] Test fişi (cp857) — GEÇTİ (cp857 profili ile gönderildi)\n      Ne yapmalı: Kâğıda bakın: Türkçe harfler, İ/ı ayrımı, 42 sütun çizgisi ve kalın satır doğru görünmeli. Bozuk veya kayık çıkarsa profili değiştirip tekrar deneyin.\n[4/5] Çekmece — ATLANDI (--drawer ile denenir)\n[5/5] ÖZET: 2 GEÇTİ, 1 KALDI\n',
+    expected: /kapak açık/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+exit_code_under_mutant=1
+cmp_restore=identical

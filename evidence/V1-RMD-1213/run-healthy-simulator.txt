@@ -1,0 +1,11 @@
+[1/5] Bağlantı (127.0.0.1:9100) — GEÇTİ (3 ms)
+      Ne yapmalı: Bir sonraki adıma geçin.
+[2/5] Durum sorgusu — GEÇTİ (kağıt, kapak ve çevrimdışı bayrakları temiz)
+      Ham değerler: n=1: 0x12, n=2: 0x12, n=3: 0x12, n=4: 0x12
+      Ne yapmalı: Bir sonraki adıma geçin.
+[3/5] Test fişi (cp857) — GEÇTİ (cp857 profili ile gönderildi)
+      Ne yapmalı: Kâğıda bakın: Türkçe harfler, İ/ı ayrımı, 42 sütun çizgisi ve kalın satır doğru görünmeli. Bozuk veya kayık çıkarsa profili değiştirip tekrar deneyin.
+[4/5] Çekmece darbesi — GEÇTİ (darbe gönderildi)
+      Ne yapmalı: Çekmece açıldıysa tamam. Açılmadıysa çekmece kablosunun yazıcının çekmece çıkışında olduğunu, çekmece anahtarının açık konumda olduğunu ve pinin 2 (ESC p 0) olduğunu kontrol edin.
+[5/5] ÖZET: 4 GEÇTİ, 0 KALDI
+healthy exit=0
