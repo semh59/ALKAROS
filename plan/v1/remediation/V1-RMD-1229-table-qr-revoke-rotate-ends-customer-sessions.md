@@ -1,7 +1,7 @@
 # V1-RMD-1229 - Masa QR token'ı rotate veya revoke edildiğinde o masanın müşteri oturumlarının kapanması
 
 - Task ID: V1-RMD-1229
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
@@ -46,6 +46,13 @@ Yönetici bir masanın QR token'ını rotate veya revoke ettiğinde, o masadan a
 ## Dependencies
 
 - None
+
+## Blocker
+
+- Kırmızı-yeşil döngüsünde `PostgresTableTokenRepository` düzeltmesi (token iptali ile aynı transaction'da `qr_ordering.customer_sessions` iptali) uygulandı; CustomerSession (31/31), Host QrOrdering (35/35) ve Host RelaySettings (19/19) yeşil, ancak `ALKAROS.QrOrdering.TokenLifecycle.Tests` 4 testte başarısız: test veritabanı yalnız 010 ve 078 migration'larını uygular, `qr_ordering.customer_sessions` (085) yoktur.
+- Gerekli kapsam genişletmesi: `tests/Modules/QrOrdering/TokenLifecycle/ALKAROS.QrOrdering.TokenLifecycle.Tests.csproj` içine `database/migrations/V12/V12-QRS-003/085-qr-ordering-customer-sessions.up.sql` `None Include` satırı (Fixtures\sql bağlantısıyla) eklenmeli ve bu csproj dosyası bu görevin Owned surface'ine girmelidir. Mevcut Owned surface bunu içermez; kanıt: `evidence/V1-RMD-1229/green-ALKAROS.QrOrdering.TokenLifecycle.Tests.txt`.
+- Uygulanmış fark ve test kopyası: `evidence/V1-RMD-1229/repository-fix-blocked.patch`, `evidence/V1-RMD-1229/TableTokenSessionRevocationTests.cs.txt`. Çalışma ağacı görev başlangıcı durumuna geri alındı.
+- Açılış için gereken karar: bu kapsam genişletmesi ayrı bir plan commit'i ile yazılmalıdır (aktif görev gövdesi değiştirilemez). Eşzamanlılık penceresi (IssueAsync ile rotate yarışı) bu görevde kapatılmaz.
 
 ## Acceptance evidence
 
