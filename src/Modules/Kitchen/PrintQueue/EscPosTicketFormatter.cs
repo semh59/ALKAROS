@@ -43,7 +43,7 @@ public static class EscPosTicketFormatter
 
         if (!string.IsNullOrWhiteSpace(tableNumber))
         {
-            var tablePart = string.Create(CultureInfo.InvariantCulture, $"MASA: {UserText(tableNumber)}").PadRight(LineWidth / 2);
+            var tablePart = EscPosEncoding.ToPrintable(string.Create(CultureInfo.InvariantCulture, $"MASA: {UserText(tableNumber)}")).PadRight(LineWidth / 2);
             var ticketPart = string.Create(CultureInfo.InvariantCulture, $"FIS NO: {UserText(ticket.TicketNumber)}").PadLeft(LineWidth / 2);
             sb.AppendLine(tablePart + ticketPart);
         }

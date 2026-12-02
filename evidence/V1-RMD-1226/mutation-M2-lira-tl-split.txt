@@ -1,0 +1,49 @@
+D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\bin\Debug\net8.0\ALKAROS.Kitchen.PrintQueue.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.38]     ALKAROS.Kitchen.PrintQueue.Tests.PrinterLabFixtureTests.TheLiraSignIsWrittenAsTLOnTheCodePageAndOnTheAsciiProfile [FAIL]
+[xUnit.net 00:00:00.38]     ALKAROS.Kitchen.PrintQueue.Tests.EscPosTableLineTests.TheLiraSignIsPrintedAsTLInTheTableColumn [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.PrinterLabFixtureTests.TheLiraSignIsWrittenAsTLOnTheCodePageAndOnTheAsciiProfile [71 ms]
+  Hata İletisi:
+   Expected Hex(EscPosEncoding.Encode(lira, PrinterProfile.Epson)) to be "544c" with a length of 4, but "54204c" has a length of 6, differs near "204" (index 2).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Primitives.StringEqualityValidator.ValidateAgainstLengthDifferences()
+   at FluentAssertions.Primitives.StringValidator.Validate()
+   at FluentAssertions.Primitives.StringAssertions`1.Be(String expected, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.PrinterLabFixtureTests.TheLiraSignIsWrittenAsTLOnTheCodePageAndOnTheAsciiProfile() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\PrinterLabFixtureTests.cs:line 42
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.EscPosTableLineTests.TheLiraSignIsPrintedAsTLInTheTableColumn [54 ms]
+  Hata İletisi:
+   Expected EscPosTicketFormatter.FormatToPrintableText(Ticket(), tableNumber: "1₺", printTimestamp: Timestamp) "==========================================
+      MUTFAK SIPARIS FISI - STATION1      
+==========================================
+MASA: 1T L                    FIS NO: KT-7
+TARIH: 2026-12-02 12:00:00
+------------------------------------------
+ADET  URUN / ACIKLAMA
+------------------------------------------
+1     Ayran
+------------------------------------------
+              *** QUEUED ***              
+  MALİ DEĞERİ YOKTUR- FİŞ YERİNE GEÇMEZ   
+==========================================
+
+" to contain "MASA: 1TL".
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Primitives.StringAssertions`1.Contain(String expected, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.EscPosTableLineTests.TheLiraSignIsPrintedAsTLInTheTableColumn() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\EscPosTableLineTests.cs:line 28
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Başarısız! - Başarısız:     2, Başarılı:     7, Atlanan:     0, Toplam:     9, Süre: 602 ms - ALKAROS.Kitchen.PrintQueue.Tests.dll (net8.0)

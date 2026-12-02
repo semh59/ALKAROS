@@ -1,7 +1,7 @@
 # V1-RMD-1226 - Yazıcı belgesi, adres kuralı metni ve ₺ sütun hizalaması
 
 - Task ID: V1-RMD-1226
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

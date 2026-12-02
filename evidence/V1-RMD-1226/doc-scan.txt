@@ -1,0 +1,39 @@
+== docs lines with lira or ? claims ==
+docs/CASHIER_UI_RULES.md:58:| `pay` | Ödeme bekliyor | ₺ | `--ds-color-info` | `--ds-color-info-soft` | Hesap açık, tahsilat sırada |
+docs/CASHIER_UI_RULES.md:81:- Para her ekranda `₺160,00` biçimindedir: simge önde, virgül ondalık, iki hane. `5 ₺` veya `160.00` yazılmaz.
+docs/CASHIER_UI_RULES.md:94:- Onay düğmesi eylemi, masayı ve tutarı adlandırır (ör. "M-03 masasına ₺145,00 iade et").
+docs/design/modules/check-and-table.md:67:sipariş açıyordu; masa ₺400 meze + ₺900 ana yemek söylediğinde adisyon ₺900
+docs/design/modules/check-and-table.md:68:gösteriyor ve ₺400 hiç faturalanmıyordu. Bağlı hesap kavramı bunu da kapatır —
+docs/domain/authorization-model.md:30:| Roles are static; a senior server = a new hire | **Time-boxed delegation** — a manager grants "Ayşe holds `bills.comp` ≤ ₺200 until 22:00"; it stops applying the moment it expires (query-filter
+docs/domain/authorization-model.md:81:| `bills.discount` | grant (auto up to ₺100) | grant | ✅ | ✅ |
+docs/domain/authorization-model.md:98:   limit set on the limits screen (the waiter starts with up to ₺100, at most 10
+docs/domain/authorization-model.md:153:- Personal comp budget: a waiter's `bills.comp` request is approved without a manager while one item is at most ₺50 and the person's total for the day is at most ₺150. The day is the UTC day. The a
+docs/domain/authorization-model.md:154:- Starting limits (Product Owner, 2026-10-21): a waiter approves one `bills.discount` of up to ₺100 without a manager, at most 10 in an 8 hour window (seeded by migration 196; this replaces the 2026-
+docs/domain/authorization-model.md:155:- Limits screen (V1-RMD-677): a role manager edits the self-approval limit of the waiter and the cashier for discount, comp and void under Management > Staff and roles > Yetki limitleri (up to ₺1000,
+docs/domain/authorization-model.md:184:`reporting.*` gets "comp ₺ by reason by server by day" with no extra plumbing.
+docs/domain/bill-pre-receipt.md:7:Kasiyerin ödeme almadan önce müşteriye verdiği "Hesap" fişidir. Mali olmayan bir bilgi fişidir; fişin başlığı "BİLGİ FİŞİ", ibaresi "MALİ DEĞERİ YOKTUR" olur (ürün sahibi kararı; ÖKC
+docs/domain/complimentary-line-fiscal-representation.md:47:Positive 1: a ₺180 Döner marked Complimentary → `BillItem.DiscountAmount =
+docs/domain/complimentary-line-fiscal-representation.md:52:Positive 2: a ₺50 item with a modifier (+₺20) marked Complimentary →
+docs/domain/complimentary-line-fiscal-representation.md:55:base ₺50 — modifiers are not lost.
+docs/domain/complimentary-line-fiscal-representation.md:63:discount (e.g. `discount_amount = 30` on a ₺50 line) → rejected at
+docs/domain/split-bill-terminal-architecture.md:53:Positive: a ₺150 bill split equally 3 ways via `SplitEngine.
+docs/domain/split-bill-terminal-architecture.md:54:CreateEqualSplit` → three `BillAllocation` rows (₺50 each, rounding
+docs/domain/split-bill-terminal-architecture.md:56:The adapter sends three separate `TenderRequest`s (₺50 each) to the
+docs/domain/split-bill-terminal-architecture.md:58:₺50 sales, never "split 150 by 3."
+docs/domain/split-bill-terminal-architecture.md:60:Negative (rejected alternative): sending the terminal a single "split ₺150
+docs/domain/split-bill-terminal-architecture.md:63:₺150 total, cannot map the terminal's own receipts back to specific
+docs/engineering/garson-audit-2026-09-10.md:37:| API-H2 / Backend-M5 *(çakışan)* | Garson istemcisi hiç `Draft` bırakmadığı için her tur **yeni bir sipariş** açıyordu; okuma yolu yalnız sonuncuyu döndürüyordu. ₺400 meze + 
+docs/operations/pilot/elle-satis-defteri.md:23:| Sıra no | Tarih | Saat | Ürün ve adet | Tutar (₺) | Ödeme türü | Matbu belge seri-sıra no | Kasiyer imzası | İşlendi (☐ + işleyenin adı) |
+docs/operations/pilot/elle-satis-defteri.md:39:Kesinti bitiş saati: ........ Defter toplamı: ........ ₺ Kasa ekranı nakit toplamı: ........ ₺ Fark: ........ ₺
+docs/operations/pilot/kasiyer-hizli-baslangic.md:62:3. Ek ücretli seçeneğin yanında fiyatı yazar (örnek: "Ekstra peynir +₺15,00"); ürün fiyatına eklenir.
+docs/operations/pilot/kasiyer-hizli-baslangic.md:69:2. **Yüzde (%)** ya da **Tutar (₺)** seç, **Değer**'i yaz.
+docs/operations/production-go-live-checklist.md:217:| Sıra no | Saat | Ürünler ve adetler | Tutar (₺) | Ödeme (yalnız Nakit) | Kasiyer | İşlendi (kutu + işleyenin adı) |
+docs/operations/yazici-test-ortami.md:66:Test fişinde beklenen: `ÇĞİÖŞÜ çğıöşü`, `İ ve ı ayrımı`, 42 sütun çizgisi, kalın satır, sonra kâğıt kesilir. Fişte ₺ işareti yoktur; ₺ davranışı bilinen bir üründü
+docs/operations/yazici-test-ortami.md:89:- **₺ işareti**: Kod sayfası 857'de ₺ işareti yoktur. ₺ `TL` olarak basılır (V1-RMD-1224), Epson ve Ascii profillerinde de aynıdır. Sınama fişi ₺ içermez.
+docs/product/V1_DESKTOP_POS_AND_CONTAINER_RELEASE_DECISION_2026-08-28.md:133:┌──────────────────── Bill ₺1,240.00 ────────────────────┐
+docs/product/V1_DESKTOP_POS_AND_CONTAINER_RELEASE_DECISION_2026-08-28.md:135:│ 2 × Steak ........ ₺760             Seat 1  ₺420      │
+docs/product/V1_DESKTOP_POS_AND_CONTAINER_RELEASE_DECISION_2026-08-28.md:136:│ 1 × Salad ........ ₺180      →      Seat 2  ₺390      │
+docs/product/V1_DESKTOP_POS_AND_CONTAINER_RELEASE_DECISION_2026-08-28.md:137:│ 3 × Drink ........ ₺300             Shared  ₺430      │
+docs/product/V1_DESKTOP_POS_AND_CONTAINER_RELEASE_DECISION_2026-08-28.md:140:│ Unallocated ₺0.00 · tax/remainder deterministic       │
+docs/product/V1_PRODUCTION_EXPERIENCE_DECISION_2026-08-25.md:147:│ S-01 Available 4p │ S-02 Occupied 22m ₺… │ S-03 Ready to serve │
+== ? near lira or printed ==

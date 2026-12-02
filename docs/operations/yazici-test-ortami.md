@@ -86,7 +86,7 @@ Bu adres yalnız kasa yazıcısı ve çekmece içindir. Mutfak yazıcılarının
 - **Yazıcı ailesi seçimi**: Ürünün ham TCP yolu, yazıcı ailesini sunucu başlatılırken `ALKAROS_PRINTER_PROFILE` ortam değişkeninden okur (`Epson`, `Bixolon`, `Star`, `Ascii`); değer yoksa `Epson` kullanılır. Mutfak yazıcılarında profil, yazıcı kaydındaki profil alanından gelir. Kasa yazıcısı yalnız çekmece darbesini gönderir ve profil kullanmaz.
 - **Sınama aracının kod sayfası sınırı**: `printer-check` Türkçe test fişini her zaman Epson tablosuyla (`ESC t 13`) gönderir; Bixolon ve Star için numara seçeneği yoktur. Bu yazıcılarda fiş bozuk çıkabilir; bu, ürünün kendi numarasını sınadığı anlamına gelmez. `--profile ascii` tablo komutu göndermez ve Türkçe harfleri sadeleştirir.
 - **Ascii profili**: Yazıcınız Türkçe kod sayfasını desteklemiyorsa bu profili kullanın. Ç, Ğ, İ, Ö, Ş, Ü ve küçük karşılıkları sırasıyla c, g, i, o, s, u olarak basılır; diğer ASCII dışı karakterler `?` olur.
-- **₺ işareti**: Kod sayfası 857'de ₺ işareti yoktur. Ürün ₺ yerine `?` basar, Epson ve Ascii profillerinde de aynıdır. Sınama fişi ₺ içermez. Bu, düzeltilmesi bekleyen bir üründür ve yazıcı modelinden bağımsızdır.
+- **₺ işareti**: Kod sayfası 857'de ₺ işareti yoktur. ₺ `TL` olarak basılır (V1-RMD-1224), Epson ve Ascii profillerinde de aynıdır. Sınama fişi ₺ içermez.
 - **Çekmece pini**: ALKAROS çekmeceyi `ESC p 0` ile sürer; standartta bu komut çekmecenin 2. pinidir. 5. pin için ürün ayarı yoktur.
 - **Durum yanıtı yoksa**: Yazıcı durum sorusuna yanıt vermezse `printer-check` [2/5] adımını KALDI gösterir. Ürün bu durumda da fiş basmaya devam eder; yalnız kâğıt ve kapak bilgisi alınamaz.
 - **Kâğıt genişliği**: Sınama fişi 42 sütun varsayar (80 mm yazıcı). 58 mm yazıcıda satırlar kayabilir.

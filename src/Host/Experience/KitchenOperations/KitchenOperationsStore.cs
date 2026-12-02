@@ -406,12 +406,13 @@ public sealed class KitchenOperationsStore
         return ToDto(created);
     }
 
-    /// <summary>Printers sit on the restaurant LAN: a host name or a private IPv4 address, never a public or loopback one.</summary>
+    // A printer is a host name or an IPv4 literal (private or loopback). A name is only resolved to a private IPv4
+    // when the connection is made, so it is checked by syntax here.
     private static string RequirePrivateAddress(string? ipAddress)
     {
         var text = RequireText(ipAddress, 45, nameof(ipAddress));
         if (!CashDrawerSettings.IsValidPrinterHost(text))
-            throw new ArgumentException("IpAddress must be a private IPv4 address or a host name.", nameof(ipAddress));
+            throw new ArgumentException("IpAddress must be a host name or a private or loopback IPv4 address.", nameof(ipAddress));
         return text;
     }
 

@@ -42,10 +42,13 @@ public static class EscPosEncoding
         _ => [],
     };
 
+    /// <summary>The text as the printer receives it: the lira sign is not on the code page, so it prints as TL.</summary>
+    public static string ToPrintable(string text) => text.Replace(LiraSign, "TL", StringComparison.Ordinal);
+
     public static byte[] Encode(string text, PrinterProfile profile)
     {
         ArgumentNullException.ThrowIfNull(text);
-        var printable = text.Replace(LiraSign, "TL", StringComparison.Ordinal);
+        var printable = ToPrintable(text);
         return profile == PrinterProfile.Ascii ? AsciiFallback.GetBytes(Fold(printable)) : CodePage857.GetBytes(printable);
     }
 
