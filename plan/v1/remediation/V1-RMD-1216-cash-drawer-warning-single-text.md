@@ -1,8 +1,8 @@
 # V1-RMD-1216 - Çekmece uyarı metninin tek biçime indirilmesi
 
 - Task ID: V1-RMD-1216
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
 
