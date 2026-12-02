@@ -1,8 +1,8 @@
 # V1-RMD-1209 - İade sınırı: kalan tutardan büyük istek, aynı karta ikinci tam iade ve kuruş yuvarlaması senaryoları otomatik testle kilitlenir
 
 - Task ID: V1-RMD-1209
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: validation
 - Surface state: Existing
 
