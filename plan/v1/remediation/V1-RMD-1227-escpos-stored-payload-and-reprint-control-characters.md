@@ -1,7 +1,7 @@
 # V1-RMD-1227 - Yazıcıya giden tüm metinden kontrol karakterlerinin süzülmesi (kayıtlı payload ve yeniden basım)
 
 - Task ID: V1-RMD-1227
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
