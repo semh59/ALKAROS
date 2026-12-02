@@ -1,0 +1,2 @@
+consistency-audit: clean
+CONSISTENCY_EXIT=0

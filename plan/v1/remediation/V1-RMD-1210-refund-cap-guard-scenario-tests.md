@@ -1,7 +1,7 @@
 # V1-RMD-1210 - İade tavanı koruyucuları: kalan tutar aşımı, tekrarlanan tam kart iadesi ve kuruş sınırı senaryo testleri
 
 - Task ID: V1-RMD-1210
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: validation
 - Surface state: Existing

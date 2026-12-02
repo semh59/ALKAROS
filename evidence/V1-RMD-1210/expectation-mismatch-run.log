@@ -1,0 +1,12 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\bin\Debug\net8.0\ALKAROS.Host.Experience.Billing.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:01:05.54]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RoundedItemSharesOfASplitBillNeverRefundMoreThanThePaymentsHold [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RoundedItemSharesOfASplitBillNeverRefundMoreThanThePaymentsHold [535 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: 33,33
+Actual:   33,34
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RoundedItemSharesOfASplitBillNeverRefundMoreThanThePaymentsHold() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 198
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RoundedItemSharesOfASplitBillNeverRefundMoreThanThePaymentsHold() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 208
+--- End of stack trace from previous location ---

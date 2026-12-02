@@ -1,0 +1,6 @@
+M1-no-overflow-check build_exit=0 test_exit=1 RESTORED | Başarısız! - Başarısız:     2, Başarılı:     6, Atlanan:     0, Toplam:     8, Süre: 27 s - ALKAROS.Host.Experience.Billing.Tests.dll (net8.0)
+M2-refunded-accepted build_exit=0 test_exit=0 RESTORED | Başarılı!  - Başarısız:     0, Başarılı:     8, Atlanan:     0, Toplam:     8, Süre: 28 s - ALKAROS.Host.Experience.Billing.Tests.dll (net8.0)
+M3-no-item-cap build_exit=0 test_exit=1 RESTORED | Başarısız! - Başarısız:     3, Başarılı:     5, Atlanan:     0, Toplam:     8, Süre: 28 s - ALKAROS.Host.Experience.Billing.Tests.dll (net8.0)
+M4-no-repeat-guard build_exit=0 test_exit=1 RESTORED | Başarısız! - Başarısız:     1, Başarılı:     7, Atlanan:     0, Toplam:     8, Süre: 29 s - ALKAROS.Host.Experience.Billing.Tests.dll (net8.0)
+FINAL_RESTORE_OK
+ALL_DONE
