@@ -1,0 +1,5 @@
+Komut: grep -c "bilinen bir üründür" docs/operations/yazici-test-ortami.md
+0
+Komut: grep -n "₺" docs/operations/yazici-test-ortami.md
+66:Test fişinde beklenen: `ÇĞİÖŞÜ çğıöşü`, `İ ve ı ayrımı`, 42 sütun çizgisi, kalın satır, sonra kâğıt kesilir. Fişte ₺ işareti yoktur; ₺ `TL` olarak basılır (bkz. §3).
+89:- **₺ işareti**: Kod sayfası 857'de ₺ işareti yoktur. ₺ `TL` olarak basılır (V1-RMD-1224), Epson ve Ascii profillerinde de aynıdır. Sınama fişi ₺ içermez.

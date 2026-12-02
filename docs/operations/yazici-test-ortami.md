@@ -63,7 +63,7 @@ Adım adım ne yapılır:
 
 `--drawer` verilmezse [4/5] ATLANDI yazılır; bu bir hata değildir.
 
-Test fişinde beklenen: `ÇĞİÖŞÜ çğıöşü`, `İ ve ı ayrımı`, 42 sütun çizgisi, kalın satır, sonra kâğıt kesilir. Fişte ₺ işareti yoktur; ₺ davranışı bilinen bir üründür (bkz. §3).
+Test fişinde beklenen: `ÇĞİÖŞÜ çğıöşü`, `İ ve ı ayrımı`, 42 sütun çizgisi, kalın satır, sonra kâğıt kesilir. Fişte ₺ işareti yoktur; ₺ `TL` olarak basılır (bkz. §3).
 
 Komutun çıkış kodu: hata yoksa 0, en az bir KALDI varsa 1.
 
