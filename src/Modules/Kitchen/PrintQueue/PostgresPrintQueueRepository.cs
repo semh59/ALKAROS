@@ -320,6 +320,28 @@ public sealed class PostgresPrintQueueRepository : IPrintQueueRepository
         return await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }
 
+    public async Task<int> ExpireStaleJobsAsync(DateTimeOffset ticketCreatedBefore, DateTimeOffset now, CancellationToken ct = default)
+    {
+        await using var connection = await _dataSource.OpenConnectionAsync(ct).ConfigureAwait(false);
+        await using var cmd = connection.CreateCommand();
+        cmd.CommandText =
+            """
+            UPDATE kitchen.print_jobs pj
+            SET status = 'Expired',
+                last_error = 'Ticket is older than the print window; the ticket was not sent to the printer.',
+                updated_at = @now,
+                row_version = pj.row_version + 1
+            FROM kitchen.kitchen_tickets t
+            WHERE t.id = pj.ticket_id
+              AND pj.status IN ('Pending', 'Failed')
+              AND t.created_at < @ticket_created_before;
+            """;
+        cmd.Parameters.AddWithValue("now", now);
+        cmd.Parameters.AddWithValue("ticket_created_before", ticketCreatedBefore);
+
+        return await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+    }
+
     private static PrintJob MapPrintJob(NpgsqlDataReader reader)
     {
         var status = Enum.Parse<PrintJobStatus>(reader.GetString(5));

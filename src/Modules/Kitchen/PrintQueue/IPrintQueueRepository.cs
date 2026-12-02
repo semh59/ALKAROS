@@ -17,4 +17,10 @@ public interface IPrintQueueRepository
         CancellationToken ct = default);
     Task SaveAsync(PrintJob job, CancellationToken ct = default);
     Task<int> RecoverExpiredLeasesAsync(DateTimeOffset now, CancellationToken ct = default);
+
+    /// <summary>
+    /// Expires every Pending or Failed job whose ticket was created before <paramref name="ticketCreatedBefore"/>.
+    /// The ticket's creation time is the anchor: a job created late (when a printer is defined) still expires.
+    /// </summary>
+    Task<int> ExpireStaleJobsAsync(DateTimeOffset ticketCreatedBefore, DateTimeOffset now, CancellationToken ct = default);
 }

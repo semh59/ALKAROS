@@ -38,6 +38,14 @@ public sealed class KitchenPrintDispatchHostedService : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan LeaseDuration = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// A kitchen ticket older than this is never sent to a printer: the food is no longer what the
+    /// guests ordered, and a backlog printed when a printer is first defined would be a wrong ticket.
+    /// Measured from the ticket's creation time, not the print job's.
+    /// </summary>
+    public static readonly TimeSpan StaleTicketWindow = TimeSpan.FromHours(2);
+
     private const int DispatchBatchSize = 20;
     private const int BridgeBatchSize = 50;
 
@@ -49,14 +57,17 @@ public sealed class KitchenPrintDispatchHostedService : BackgroundService
 
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<KitchenPrintDispatchHostedService> _logger;
+    private readonly TimeProvider _timeProvider;
     private readonly string _workerId = $"{Environment.MachineName}:{Guid.NewGuid():N}";
 
     public KitchenPrintDispatchHostedService(
         IServiceScopeFactory scopeFactory,
-        ILogger<KitchenPrintDispatchHostedService> logger)
+        ILogger<KitchenPrintDispatchHostedService> logger,
+        TimeProvider? timeProvider = null)
     {
         _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -73,16 +84,15 @@ public sealed class KitchenPrintDispatchHostedService : BackgroundService
                 var recoveryService = scope.ServiceProvider.GetRequiredService<IPhysicalPrintRecoveryService>();
                 var transport = scope.ServiceProvider.GetRequiredService<IPrinterTransport>();
 
-                await BridgeUnprintedTicketsAsync(
-                    dataSource, ticketRepository, printerRepository, printQueueService, stoppingToken).ConfigureAwait(false);
-
-                await printQueueService.RecoverExpiredLeasesAsync(stoppingToken).ConfigureAwait(false);
-
-                await printQueueService.ProcessEligibleJobsAsync(
+                await DispatchPassAsync(
+                    dataSource,
+                    ticketRepository,
+                    printerRepository,
+                    printQueueService,
+                    recoveryService,
+                    transport,
+                    _timeProvider,
                     _workerId,
-                    DispatchBatchSize,
-                    LeaseDuration,
-                    job => ExecuteDeliveryAsync(job, printerRepository, recoveryService, transport, stoppingToken),
                     stoppingToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -106,6 +116,36 @@ public sealed class KitchenPrintDispatchHostedService : BackgroundService
                 break;
             }
         }
+    }
+
+    /// <summary>
+    /// One dispatch pass: bridge new tickets, recover abandoned leases, expire stale jobs, then send
+    /// eligible jobs. Recovery runs before the expiry sweep because it can turn a stale leased job back
+    /// into a pending one; the sweep must see that job before any claim sends it. Public and static so
+    /// tests can run a pass deterministically with a fake clock and transport.
+    /// </summary>
+    public static async Task DispatchPassAsync(
+        NpgsqlDataSource dataSource,
+        IKitchenTicketRepository ticketRepository,
+        IPrinterRepository printerRepository,
+        IPrintQueueService printQueueService,
+        IPhysicalPrintRecoveryService recoveryService,
+        IPrinterTransport transport,
+        TimeProvider timeProvider,
+        string workerId,
+        CancellationToken ct)
+    {
+        await BridgeUnprintedTicketsAsync(dataSource, ticketRepository, printerRepository, printQueueService, ct)
+            .ConfigureAwait(false);
+        await printQueueService.RecoverExpiredLeasesAsync(ct).ConfigureAwait(false);
+        var now = timeProvider.GetUtcNow();
+        await printQueueService.ExpireStaleJobsAsync(now - StaleTicketWindow, now, ct).ConfigureAwait(false);
+        await printQueueService.ProcessEligibleJobsAsync(
+            workerId,
+            DispatchBatchSize,
+            LeaseDuration,
+            job => ExecuteDeliveryAsync(job, printerRepository, recoveryService, transport, ct),
+            ct).ConfigureAwait(false);
     }
 
     /// <summary>

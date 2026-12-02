@@ -142,6 +142,7 @@ export const printJobStatusLabels: Record<string, string> = {
   DeadLetter: "Deneme hakları tükendi",
   Cancelled: "İptal edildi",
   AwaitingOperatorReview: "Doğrulanamadı, operatör onayı bekliyor",
+  Expired: "Süresi geçti",
 };
 
 /** V1-RMD-293: one printer attempt for one ticket (kitchen.print_jobs). Only Failed/DeadLetter are shown -

@@ -1,7 +1,7 @@
 # V1-RMD-1214 - Mutfak yazdırma: 2 saatten eski fişler yazıcıya gönderilmez
 
 - Task ID: V1-RMD-1214
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Planned

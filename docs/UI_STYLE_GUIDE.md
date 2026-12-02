@@ -33,6 +33,7 @@ oturumların ürettiği çeviri ve hata mesajı tutarsızlıklarını kalıcı o
 | Ready | Hazır |
 | Served | Servis edildi |
 | Cancelled | İptal |
+| Expired (yazdırma işi) | Süresi geçti |
 
 Yeni bir terim gerektiğinde önce bu tabloya eklenir, sonra kodda kullanılır.
 

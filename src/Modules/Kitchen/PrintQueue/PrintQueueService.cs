@@ -23,6 +23,8 @@ public interface IPrintQueueService
         CancellationToken ct = default);
 
     Task<int> RecoverExpiredLeasesAsync(CancellationToken ct = default);
+
+    Task<int> ExpireStaleJobsAsync(DateTimeOffset ticketCreatedBefore, DateTimeOffset now, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -131,6 +133,11 @@ public sealed class PrintQueueService : IPrintQueueService
     public Task<int> RecoverExpiredLeasesAsync(CancellationToken ct = default)
     {
         return _repository.RecoverExpiredLeasesAsync(DateTimeOffset.UtcNow, ct);
+    }
+
+    public Task<int> ExpireStaleJobsAsync(DateTimeOffset ticketCreatedBefore, DateTimeOffset now, CancellationToken ct = default)
+    {
+        return _repository.ExpireStaleJobsAsync(ticketCreatedBefore, now, ct);
     }
 
     public static TimeSpan CalculateBackoff(int attemptCount)

@@ -1,0 +1,32 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\KitchenOperations\bin\Debug\net8.0\ALKAROS.Host.Experience.KitchenOperations.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:07.72]     ALKAROS.Host.Experience.KitchenOperations.Tests.KitchenPrintDispatchHostedServiceTests.TicketsOlderThanTheWindowAreNeverSentWhenThePrinterIsDefinedLater [FAIL]
+  Başarısız ALKAROS.Host.Experience.KitchenOperations.Tests.KitchenPrintDispatchHostedServiceTests.TicketsOlderThanTheWindowAreNeverSentWhenThePrinterIsDefinedLater [132 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Expired
+Actual:   Printed
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.KitchenOperations.Tests.KitchenPrintDispatchHostedServiceTests.TicketsOlderThanTheWindowAreNeverSentWhenThePrinterIsDefinedLater() in D:\PROJECT\ALKAROS\tests\Host\Experience\KitchenOperations\KitchenPrintDispatchHostedServiceTests.cs:line 136
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:26.90]     ALKAROS.Host.Experience.KitchenOperations.Tests.KitchenPrintDispatchHostedServiceTests.ALeaseLeftBehindByACrashedWorkerOnAStaleTicketIsNotSent [FAIL]
+  Başarısız ALKAROS.Host.Experience.KitchenOperations.Tests.KitchenPrintDispatchHostedServiceTests.ALeaseLeftBehindByACrashedWorkerOnAStaleTicketIsNotSent [48 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Expired
+Actual:   Printed
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.KitchenOperations.Tests.KitchenPrintDispatchHostedServiceTests.ALeaseLeftBehindByACrashedWorkerOnAStaleTicketIsNotSent() in D:\PROJECT\ALKAROS\tests\Host\Experience\KitchenOperations\KitchenPrintDispatchHostedServiceTests.cs:line 200
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:29.99]     ALKAROS.Host.Experience.KitchenOperations.Tests.KitchenPrintDispatchHostedServiceTests.ATicketOneMinuteInsideTheWindowIsSentAndOneOneMinuteOutsideExpires [FAIL]
+  Başarısız ALKAROS.Host.Experience.KitchenOperations.Tests.KitchenPrintDispatchHostedServiceTests.ATicketOneMinuteInsideTheWindowIsSentAndOneOneMinuteOutsideExpires [61 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (Printed, Expired)
+Actual:   Tuple (Printed, Printed)
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.KitchenOperations.Tests.KitchenPrintDispatchHostedServiceTests.ATicketOneMinuteInsideTheWindowIsSentAndOneOneMinuteOutsideExpires() in D:\PROJECT\ALKAROS\tests\Host\Experience\KitchenOperations\KitchenPrintDispatchHostedServiceTests.cs:line 157
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     3, Başarılı:     6, Atlanan:     0, Toplam:     9, Süre: 25 s - ALKAROS.Host.Experience.KitchenOperations.Tests.dll (net8.0)
+test_exit=1

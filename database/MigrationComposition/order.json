@@ -9,7 +9,7 @@
   },
   "phaseBRange": {
     "min": "031",
-    "max": "235"
+    "max": "236"
   },
   "migrations": [
     {
@@ -2016,6 +2016,14 @@
       "phase": "B",
       "tables": [
         "external_card_receipts"
+      ],
+      "deferredConstraints": []
+    },
+    {
+      "id": "236",
+      "phase": "B",
+      "tables": [
+        "print_jobs"
       ],
       "deferredConstraints": []
     }

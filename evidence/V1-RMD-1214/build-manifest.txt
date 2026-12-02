@@ -1,0 +1,3 @@
+MSBUILD : error MSB1009: Proje dosyası yok.
+Anahtar: tests/Host/MigrationComposition/Manifest/*.csproj
+exit=1

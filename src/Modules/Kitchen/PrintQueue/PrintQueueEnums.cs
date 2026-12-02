@@ -51,5 +51,12 @@ public enum PrintJobStatus
     /// explicit reprint approval (PDF:I.16-I.20, V1-KIT-004) can move the
     /// ticket forward (Terminal, pending operator action).
     /// </summary>
-    AwaitingOperatorReview = 8
+    AwaitingOperatorReview = 8,
+
+    /// <summary>
+    /// The ticket is older than the print window, so the job was
+    /// never sent to the printer. Only jobs that were never transmitted
+    /// (<see cref="Pending"/> or <see cref="Failed"/>) can expire.
+    /// </summary>
+    Expired = 9
 }

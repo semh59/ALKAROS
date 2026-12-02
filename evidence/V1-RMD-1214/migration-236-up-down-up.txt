@@ -1,0 +1,2 @@
+Migration 236 proof on empty DB (alkaros-test-pg, database mig1214_check). Minimal kitchen.print_jobs with the 088 status list, then:
+STEP0 before-up ok; UP ok; INSERT Expired ok; DOWN ok (Expired->Cancelled count 1); UP2 ok; INSERT Expired ok; INSERT Bogus rejected (check violation).

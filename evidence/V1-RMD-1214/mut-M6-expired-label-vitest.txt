@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx (76 tests | 1 failed) 2703ms
+     × shows an expired print job as Süresi geçti in the print-failure panel 29ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > shows an expired print job as Süresi geçti in the print-failure panel
+AssertionError: expected 'EXPO / MUTFAKMutfak ekranıİstasyon ko…' to contain 'Süresi geçti'
+
+Expected: "Süresi geçti"
+Received: "EXPO / MUTFAKMutfak ekranıİstasyon kodu: hot-lineCanlıYenileAçık masa/sipariş1Açık kalem1Doğrulanamayan baskı1Yazdırma sorunu1ExpoTüm GünOtomatikSakin modYoğun modSiparişorder-12351 sa 36 dkhedef 15 dk⚠hot-line · KT-0012×Mercimek çorbasıEkmeği ayrıNot: az tuz✓ BekliyorHazırlanıyorHazırServis edildiSİSTEM SAĞLIĞIVeritabanı ve yedeklemeSağlık ölçümü eskiSon ölçüm 26.08.2026 13:00. Gösterilen değerler güncel olmayabilir.VeritabanıSağlıklıDiskSorunlu · 0,0 GB boşSon yedeklemeSorunluFull yedekleme · 26.08.2026 12:00BaşarısızYedekleme başarısız oldu; ayrıntı sunucu günlüğündedir.YAZICI KURTARMADoğrulanamayan teslimatlar1ticket-1ACK alınamadıReddetGerekçeli onayYAZICIYazdırma sorunları1KT-001Mutfak yazıcı · Expired · 0/5 denemeDONANIMYazıcı rotaları1/1 aktifMutfak yazıcıhot-line · 1 aktif rota · adres girilmemiş"
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:586:39
+    584|       },
+    585|     })} />);
+    586|     expect(document.body.textContent).toContain("Süresi geçti");
+       |                                       ^
+    587|     expect(document.body.textContent).not.toContain("Expired");
+    588|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 75 passed (76)
+   Start at  12:36:01
+   Duration  4.98s (transform 287ms, setup 0ms, import 477ms, tests 2.70s, environment 1.52s)
+
+vitest_exit=1

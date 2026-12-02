@@ -574,6 +574,19 @@ describe("kitchen operations workspace", () => {
     expect(stat?.textContent).toContain("2");
   });
 
+  it("shows an expired print job as Süresi geçti in the print-failure panel", async () => {
+    await render(<KitchenOperationsWorkspace {...baseProps({
+      data: {
+        ...data,
+        printJobFailures: [
+          { id: "job-3", ticketId: "ticket-1", printerId: "printer-1", status: "Expired", attemptCount: 0, maxAttempts: 5, failedAt: null, createdAt: "2026-08-26T10:00:00Z" },
+        ],
+      },
+    })} />);
+    expect(document.body.textContent).toContain("Süresi geçti");
+    expect(document.body.textContent).not.toContain("Expired");
+  });
+
   it("shows no print-failure alert when printJobFailures is empty or absent", async () => {
     await render(<KitchenOperationsWorkspace {...baseProps()} />);
     expect(document.body.textContent).toContain("Bekleyen yazdırma sorunu yok.");

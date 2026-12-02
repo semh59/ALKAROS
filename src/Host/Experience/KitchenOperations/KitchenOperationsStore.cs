@@ -514,7 +514,7 @@ public sealed class KitchenOperationsStore
             SELECT id, ticket_id, printer_id, status, attempt_count, max_attempts, next_attempt_at,
                    lease_expires_at, printed_at, failed_at, created_at, updated_at
             FROM kitchen.print_jobs
-            WHERE ticket_id = ANY(@ticket_ids) AND status IN ('Failed', 'DeadLetter')
+            WHERE ticket_id = ANY(@ticket_ids) AND status IN ('Failed', 'DeadLetter', 'Expired')
             ORDER BY created_at DESC
             LIMIT 500;
             """);
