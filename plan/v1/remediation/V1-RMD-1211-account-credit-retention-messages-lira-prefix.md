@@ -1,8 +1,8 @@
 # V1-RMD-1211 - Cari hesap, vade ve saklama mesajlarında TL tutarı ₺ önde yazılır
 
 - Task ID: V1-RMD-1211
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
 
