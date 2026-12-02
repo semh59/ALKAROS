@@ -1,7 +1,7 @@
 # V1-RMD-1218 - Satış yok gerekçesi: görünen seçim ile gerçek seçimin eşitlenmesi
 
 - Task ID: V1-RMD-1218
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

@@ -1,0 +1,84 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/tests/Clients/StaticApps
+
+ ❯ cash-session-no-sale.test.js (21 tests | 3 failed) 5394ms
+     × offers the server's reasons and refuses to send without one 147ms
+     × selects no reason on opening and enables the button only after a real choice 124ms
+     × starts on the form heading, not on a reason, and keeps the focus on the reason just chosen 204ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  cash-session-no-sale.test.js > cash-session.js no sale > offers the server's reasons and refuses to send without one
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ cash-session-no-sale.test.js:105:43
+    103|
+    104|     expect([...document.querySelectorAll("[data-no-sale-reason]")].map…
+    105|     expect($("#no-sale-submit").disabled).toBe(true);
+       |                                           ^
+    106|     expect($("#no-sale-reason-hint").textContent).toBe("Çekmeceyi açma…
+    107|     $("#no-sale-submit").click();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  cash-session-no-sale.test.js > cash-session.js no sale > selects no reason on opening and enables the button only after a real choice
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ cash-session-no-sale.test.js:115:73
+    113|
+    114|     expect([...document.querySelectorAll("[data-no-sale-reason]")].map…
+    115|     expect(document.activeElement?.hasAttribute("data-no-sale-reason")…
+       |                                                                         ^
+    116|     expect($("#no-sale-submit").disabled).toBe(true);
+    117|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  cash-session-no-sale.test.js > cash-session.js no sale > starts on the form heading, not on a reason, and keeps the focus on the reason just chosen
+AssertionError: expected <button class="cs-chip" …(3)></button> to be <h1 class="cs-title"></h1> // Object.is equality
+
+- Expected
++ Received
+
+- <h1
+-   class="cs-title"
++ <button
++   aria-pressed="false"
++   class="cs-chip"
++   data-no-sale-reason="ChangeCoins"
++   type="button"
+  >
+-   Satış yok
+- </h1>
++   Bozuk para
++ </button>
+
+ ❯ cash-session-no-sale.test.js:256:36
+    254|     await openForm(await open());
+    255|     const chips = [...document.querySelectorAll("[data-no-sale-reason]…
+    256|     expect(document.activeElement).toBe($(".cs-title"));
+       |                                    ^
+    257|
+    258|     chips[2].click();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 29 passed (32)
+   Start at  13:49:12
+   Duration  13.63s (transform 3.06s, setup 65ms, import 77ms, tests 8.30s, environment 4.32s)
+
+exit=1

@@ -1,0 +1,65 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/tests/Clients/StaticApps
+
+ ❯ cash-session-no-sale.test.js (21 tests | 2 failed) 4406ms
+     × selects no reason on opening and enables the button only after a real choice 146ms
+     × starts on the form heading, not on a reason, and keeps the focus on the reason just chosen 129ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  cash-session-no-sale.test.js > cash-session.js no sale > selects no reason on opening and enables the button only after a real choice
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ cash-session-no-sale.test.js:115:73
+    113|
+    114|     expect([...document.querySelectorAll("[data-no-sale-reason]")].map…
+    115|     expect(document.activeElement?.hasAttribute("data-no-sale-reason")…
+       |                                                                         ^
+    116|     expect($("#no-sale-submit").disabled).toBe(true);
+    117|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  cash-session-no-sale.test.js > cash-session.js no sale > starts on the form heading, not on a reason, and keeps the focus on the reason just chosen
+AssertionError: expected <button class="cs-chip" …(3)></button> to be <h1 class="cs-title" tabindex="-1"></h1> // Object.is equality
+
+- Expected
++ Received
+
+- <h1
+-   class="cs-title"
+-   tabindex="-1"
++ <button
++   aria-pressed="false"
++   class="cs-chip"
++   data-no-sale-reason="ChangeCoins"
++   type="button"
+  >
+-   Satış yok
+- </h1>
++   Bozuk para
++ </button>
+
+ ❯ cash-session-no-sale.test.js:256:36
+    254|     await openForm(await open());
+    255|     const chips = [...document.querySelectorAll("[data-no-sale-reason]…
+    256|     expect(document.activeElement).toBe($(".cs-title"));
+       |                                    ^
+    257|
+    258|     chips[2].click();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 30 passed (32)
+   Start at  13:50:20
+   Duration  8.34s (transform 1.26s, setup 49ms, import 58ms, tests 5.88s, environment 1.88s)
+
+exit=1

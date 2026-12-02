@@ -1,0 +1,16 @@
+Gerçek Chromium (Playwright MCP, Chromium önbelleği), yerel statik sunucu (python http.server, wwwroot) + tarayıcı içi API mock'u.
+Host serve ve compose kullanılmadı (sapma: RESULT.md'de kayıtlı).
+
+Açılış (?open=no-sale):
+- chips: Bozuk para=false, Sayım=false, Diğer=false
+- activeElement: H1.cs-title (chip değil)
+- no-sale-submit disabled: true
+- no-sale-reason-hint: "Çekmeceyi açmak için bir gerekçe seçin."
+
+"Bozuk para" seçildikten sonra:
+- chips: Bozuk para=true, Sayım=false, Diğer=false
+- activeElement: BUTTON.cs-chip (seçilen chip)
+- no-sale-submit disabled: false
+- hint: null
+
+Ekran görüntüleri: chromium-01-acilis.png, chromium-02-bozuk-para-secildi.png

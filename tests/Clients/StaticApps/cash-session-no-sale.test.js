@@ -102,9 +102,51 @@ describe("cash-session.js no sale", () => {
     const calls = await openForm(await open());
 
     expect([...document.querySelectorAll("[data-no-sale-reason]")].map((b) => b.textContent)).toEqual(["Bozuk para", "Sayım", "Diğer"]);
+    expect($("#no-sale-submit").disabled).toBe(true);
+    expect($("#no-sale-reason-hint").textContent).toBe("Çekmeceyi açmak için bir gerekçe seçin.");
     $("#no-sale-submit").click();
-    await vi.waitFor(() => expect(text()).toContain("Bir gerekçe seçin."));
     expect(posts(calls)).toHaveLength(0);
+  });
+
+  it("selects no reason on opening and enables the button only after a real choice", async () => {
+    await openForm(await open());
+
+    expect([...document.querySelectorAll("[data-no-sale-reason]")].map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false", "false"]);
+    expect(document.activeElement?.hasAttribute("data-no-sale-reason")).toBe(false);
+    expect($("#no-sale-submit").disabled).toBe(true);
+
+    choose("Bozuk para");
+    await vi.waitFor(() => expect($("#no-sale-submit").disabled).toBe(false));
+    expect($("#no-sale-reason-hint")).toBeNull();
+    expect([...document.querySelectorAll("[data-no-sale-reason]")].map((b) => b.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
+  });
+
+  it("starts with no reason again after a lost session sent the cashier off the form", async () => {
+    const world = { postReplies: [reply(409, { error: { code: "CASH_DRAWER_SESSION_NOT_OPEN", message: "x" } })] };
+    const calls = await openForm(await open(world));
+    choose("Sayım");
+    $("#no-sale-submit").click();
+    await vi.waitFor(() => expect($("#no-sale-form")).toBeNull());
+
+    $("#refresh-movements").click();
+    await vi.waitFor(() => expect($("#no-sale")).not.toBeNull());
+    await openForm(calls);
+
+    expect([...document.querySelectorAll("[data-no-sale-reason]")].map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false", "false"]);
+    expect($("#no-sale-submit").disabled).toBe(true);
+  });
+
+  it("forgets the chosen reason when the form is cancelled, so the next opening starts with none", async () => {
+    const calls = await openForm(await open());
+    choose("Sayım");
+    await vi.waitFor(() => expect($("#no-sale-submit").disabled).toBe(false));
+
+    $("#no-sale-cancel").click();
+    await openForm(calls);
+
+    expect([...document.querySelectorAll("[data-no-sale-reason]")].map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false", "false"]);
+    expect($("#no-sale-submit").disabled).toBe(true);
+    expect($("#no-sale-reason-hint")).not.toBeNull();
   });
 
   it("needs a note for Diğer and keeps it to 200 characters", async () => {
@@ -237,10 +279,10 @@ describe("cash-session.js no sale", () => {
     expect(posts(calls)[0].body.Note).toBe("kasa tamiri yapildi");
   });
 
-  it("starts on the reasons and keeps the focus on the reason just chosen", async () => {
+  it("starts on the form heading, not on a reason, and keeps the focus on the reason just chosen", async () => {
     await openForm(await open());
     const chips = [...document.querySelectorAll("[data-no-sale-reason]")];
-    expect(document.activeElement).toBe(chips[0]);
+    expect(document.activeElement).toBe($(".cs-title"));
 
     chips[2].click();
     await vi.waitFor(() => expect(document.activeElement?.textContent).toBe("Diğer"));

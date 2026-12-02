@@ -224,8 +224,8 @@
   // typing into, just because the button they have not clicked yet got disabled, would be worse
   // than doing nothing.
   function focusPrimaryField() {
-    // The no-sale form starts on its reasons: a note field first would raise the on-screen keyboard over them.
-    var target = app.querySelector('[data-no-sale-reason]') || app.querySelector('input:not(:disabled), textarea:not(:disabled)');
+    // The no-sale form starts on its heading: no reason is chosen yet, and a chip focused by default would look selected.
+    var target = app.querySelector('h1.cs-title[tabindex="-1"]') || app.querySelector('input:not(:disabled), textarea:not(:disabled)');
     if (!target) target = app.querySelector('#cash-in:not(:disabled)');
     if (!target) target = app.querySelector('button:not(:disabled)');
     if (target) target.focus({ preventScroll: true });
@@ -379,6 +379,7 @@
     window.history.replaceState(null, '', address.pathname + address.search + address.hash);
     if (canOpenDrawerWithoutSale()) {
       state.noSaleKey = null;
+      state.noSaleReason = null;
       state.phase = 'nosale';
     } else {
       state.error = noSaleUnavailableText();
@@ -984,6 +985,7 @@
         state.error = null;
         state.notice = null;
         state.noSaleKey = null;
+        state.noSaleReason = null;
         state.phase = 'nosale';
         render();
       });
@@ -1141,7 +1143,7 @@
     var chosen = reasons.filter(function (reason) { return reason.code === state.noSaleReason; })[0];
     app.innerHTML =
       '<div class="cs-card">' +
-      '<div><span class="cs-eyebrow">Para Çekmecesi</span><h1 class="cs-title">Satış yok</h1></div>' +
+      '<div><span class="cs-eyebrow">Para Çekmecesi</span><h1 class="cs-title" tabindex="-1">Satış yok</h1></div>' +
       errorAlert() +
       '<p class="cs-field-hint">Para işlemi olmadan çekmece açılır; gerekçe zorunludur ve kayda geçer.</p>' +
       '<form id="no-sale-form" novalidate>' +
@@ -1153,9 +1155,11 @@
       (chosen ? '<p class="cs-field-hint" id="no-sale-chosen">Seçilen gerekçe: ' + escapeHtml(chosen.name) + '</p>' : '') +
       '<label class="cs-field-label" for="no-sale-note">' + (state.noSaleReason === 'Other' ? 'Not (zorunlu)' : 'Not') + '</label>' +
       '<textarea class="cs-textarea" id="no-sale-note" maxlength="200">' + escapeHtml(state.drafts.noSaleNote) + '</textarea>' +
+      (state.noSaleReason ? '' : '<p class="cs-field-hint" id="no-sale-reason-hint">Çekmeceyi açmak için bir gerekçe seçin.</p>') +
       '<div class="cs-row">' +
       '<button class="cs-btn cs-btn-secondary" id="no-sale-cancel" type="button">Vazgeç</button>' +
-      '<button class="cs-btn cs-btn-primary" id="no-sale-submit" type="submit" ' + (state.busy ? 'disabled' : '') + '>' +
+      '<button class="cs-btn cs-btn-primary" id="no-sale-submit" type="submit" ' + (state.busy || !state.noSaleReason ? 'disabled' : '') +
+      (state.noSaleReason ? '' : ' aria-describedby="no-sale-reason-hint"') + '>' +
       (state.busy ? 'Açılıyor…' : 'Çekmeceyi aç') + '</button>' +
       '</div></form></div>';
     Array.prototype.forEach.call(app.querySelectorAll('[data-no-sale-reason]'), function (chip) {

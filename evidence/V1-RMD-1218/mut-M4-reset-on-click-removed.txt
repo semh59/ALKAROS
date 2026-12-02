@@ -1,0 +1,38 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/tests/Clients/StaticApps
+
+ ❯ cash-session-no-sale.test.js (23 tests | 1 failed) 4906ms
+     × starts with no reason again after a lost session sent the cashier off the form 277ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  cash-session-no-sale.test.js > cash-session.js no sale > starts with no reason again after a lost session sent the cashier off the form
+AssertionError: expected [ 'false', 'true', 'false' ] to deeply equal [ 'false', 'false', 'false' ]
+
+- Expected
++ Received
+
+  [
+    "false",
+-   "false",
++   "true",
+    "false",
+  ]
+
+ ❯ cash-session-no-sale.test.js:135:112
+    133|     await openForm(calls);
+    134|
+    135|     expect([...document.querySelectorAll("[data-no-sale-reason]")].map…
+       |                                                                                                                ^
+    136|     expect($("#no-sale-submit").disabled).toBe(true);
+    137|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 33 passed (34)
+   Start at  13:53:39
+   Duration  8.87s (transform 1.25s, setup 50ms, import 66ms, tests 6.33s, environment 1.93s)
+
+exit=1
