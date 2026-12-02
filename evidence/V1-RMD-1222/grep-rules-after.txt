@@ -1,0 +1,5 @@
+17:   Ekranda "Yazıcı simülatörü dinliyor: TCP 0.0.0.0:9100" yazısı çıkar. Durum sayfası yalnız bu bilgisayarda açılır: `http://127.0.0.1:9101/`.
+22:   node tools/printer-lab/printer-check.mjs 127.0.0.1:9100 --drawer
+29:**Docker'daki ALKAROS sunucusundan simülatöre erişmek için**: Sunucu konteyner içinde çalışıyorsa adres `host.docker.internal:9100` olur. Simülatö
+73:2. "Kasa yazıcısı adresi" satırında **Düzenle**'ye basın ve `192.168.1.50:9100` yazın. Ana bilgisayar adı da kabul edilir (örn. `host.docker.intern
+93:- **Adres biçimi**: Ana bilgisayar adı harf, rakam, nokta ve tire içermelidir. IPv6 adresi kabul edilmez. Ad, bağlantı anında çözülür: çözülen t

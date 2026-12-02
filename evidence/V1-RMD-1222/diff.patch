@@ -1,0 +1,30 @@
+diff --git a/docs/operations/yazici-test-ortami.md b/docs/operations/yazici-test-ortami.md
+index 34e5caa7f..91a111713 100644
+--- a/docs/operations/yazici-test-ortami.md
++++ b/docs/operations/yazici-test-ortami.md
+@@ -70,7 +70,7 @@ Komutun çıkış kodu: hata yoksa 0, en az bir KALDI varsa 1.
+ ### 2.4 ALKAROS'ta adres girme
+ 
+ 1. ALKAROS'a yönetici olarak girin, **Yönetim > Ayarlar**'a gidin.
+-2. "Kasa yazıcısı adresi" satırında **Düzenle**'ye basın ve `192.168.1.50:9100` yazın. Ana bilgisayar adı da kabul edilir (örn. `host.docker.internal:9100`); port 1 ile 65535 arasında olmalıdır. Hatalı biçimde Türkçe uyarı çıkar ve kaydedilmez.
++2. "Kasa yazıcısı adresi" satırında **Düzenle**'ye basın ve `192.168.1.50:9100` yazın. Ana bilgisayar adı da kabul edilir (örn. `host.docker.internal:9100`); ad, yazıcıya bağlanılırken özel ağ adresine (10.x.x.x, 172.16–31.x.x, 192.168.x.x) çözülmelidir, aksi halde bağlantı yapılmaz. Sunucu bu bilgisayarda Docker dışında çalışıyorsa simülatör için `127.0.0.1:9100` veya `localhost:9100` kabul edilir; sunucu Docker içindeyse `127.0.0.1` konteynerin kendisidir, bu durumda `host.docker.internal:9100` yazın. Port 1 ile 65535 arasında olmalıdır. Hatalı biçimde Türkçe uyarı çıkar ve kaydedilmez.
+ 3. Gerekçe yazıp kaydedin: "Ayar kaydedildi." görünmelidir.
+ 4. "Kasa çekmecesini yazıcıdan aç" ayarını Evet yapın. Ayrıntılı adımlar için [Cihaz ve tarayıcı test planı](../qa/device-browser-test-plan.md), "Kasa çekmecesi" bölümü.
+ 
+@@ -90,7 +90,7 @@ Bu adres yalnız kasa yazıcısı ve çekmece içindir. Mutfak yazıcılarının
+ - **Çekmece pini**: ALKAROS çekmeceyi `ESC p 0` ile sürer; standartta bu komut çekmecenin 2. pinidir. 5. pin için ürün ayarı yoktur.
+ - **Durum yanıtı yoksa**: Yazıcı durum sorusuna yanıt vermezse `printer-check` [2/5] adımını KALDI gösterir. Ürün bu durumda da fiş basmaya devam eder; yalnız kâğıt ve kapak bilgisi alınamaz.
+ - **Kâğıt genişliği**: Sınama fişi 42 sütun varsayar (80 mm yazıcı). 58 mm yazıcıda satırlar kayabilir.
+-- **Adres biçimi**: Ana bilgisayar adı harf, rakam, nokta ve tire içermelidir. IPv6 adresi kabul edilmez.
++- **Adres biçimi**: Ana bilgisayar adı harf, rakam, nokta ve tire içermelidir. IPv6 adresi kabul edilmez. Ad, bağlantı anında çözülür: çözülen tüm adresler özel IPv4 olmalıdır; loopback (`localhost` hariç) veya halka açık bir adrese çözülen ad reddedilir ve yazıcıya bağlanılmaz (çekmece açılmaz). `localhost` istisnadır; IP yazıldığında özel IPv4 veya bu bilgisayar (`127.x.x.x`) kabul edilir; halka açık adresler ve `169.254.x.x` reddedilir. Bu kural halka açık adreslere bağlanmayı engeller; sunucunun kendi portlarına veya yerel ağdaki başka bir cihaza ham bayt gönderilmesini engellemez, bu yüzden canlıda `127.0.0.1` ya da `localhost` kullanmayın. Ad biçimi: etiketler boş olamaz, tireyle başlayıp bitemez, `0x` ile başlayamaz; son etiket tamamen rakam olamaz; en çok 253 karakter.
+ - **Zaman sınırları**: Sınama aracı bağlantıyı 5 saniye bekler; ürün çekmece darbesini en fazla 1 saniye bekler. Yavaş bir yazıcıda araç GEÇTİ, ürün "Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin." diyebilir.
+ 
+ ## 4. Sonucu bana bildir
+@@ -111,6 +111,7 @@ Aşağıdakiler yalnız gerçek yazıcıda ölçülebilir. Her biri için görd
+ ## 5. Sorun giderme
+ 
+ - **`ping` yanıt veriyor ama sınama aracı KALDI diyor**: Ping yalnız yazıcının ağda olduğunu gösterir. Ham port (genelde 9100) kapalı olabilir; yazıcı ayarından "ham yazdırma" veya RAW portu açın.
++- **`printer-check` GEÇTİ ama ürün çekmeyi açmıyor**: Sınama aracı ürünün adres kuralını denetlemez; ad özel IPv4'e çözülmüyorsa ürün bağlanmaz ve çekmece açılmaz. Adresi IP olarak yazıp yeniden deneyin.
+ - **Çekmece açılmıyor, ekranda "Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin." yazıyor**: Yazıcı kapalı, adres ya da port yanlış, ya da sunucu yazıcının ağına erişemiyor. Sunucu bilgisayarından `printer-check` komutunu çalıştırın; orada da KALDI çıkıyorsa sorun ağdadır.
+ - **Çekmece kablosu takılı ama açılmıyor**: Kablo yazıcının çekmece (DK) çıkışında olmalı. Çekmece anahtarı açık konumda olmalı. Yazıcının bu komutu desteklediğini kılavuzdan kontrol edin.
+ - **Fişte Türkçe harfler bozuk**: §3'teki kod sayfası numarasını kontrol edin. Yazıcı ailesi yanlış seçiliyse sunucunun `ALKAROS_PRINTER_PROFILE` değerini geliştiriciyle birlikte değiştirin.

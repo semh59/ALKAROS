@@ -1,0 +1,2 @@
+docs/operations/yazici-test-ortami.md:73:2. "Kasa yazıcısı adresi" satırında **Düzenle**'ye basın ve `192.168.1.50:9100` yazın. Ana bilgisayar adı da k
+docs/operations/yazici-test-ortami.md:93:- **Adres biçimi**: Ana bilgisayar adı harf, rakam, nokta ve tire içermelidir. IPv6 adresi kabul edilmez. Ad, bağla
