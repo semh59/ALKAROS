@@ -1019,7 +1019,6 @@ public sealed class KitchenOperationsHttpTests : IAsyncLifetime
 
     [Theory]
     [InlineData("8.8.8.8", 9100, "Epson")]
-    [InlineData("localhost", 9100, "Epson")]
     [InlineData("kasa yazici", 9100, "Epson")]
     [InlineData("11.0.0.1", 9100, "Epson")]
     [InlineData("9.255.255.255", 9100, "Epson")]
@@ -1031,7 +1030,6 @@ public sealed class KitchenOperationsHttpTests : IAsyncLifetime
     [InlineData("200.168.0.1", 9100, "Epson")]
     [InlineData("192.168.1.50", -1, "Epson")]
     [InlineData("192.168.1.50", 65536, "Epson")]
-    [InlineData("127.0.0.1", 9100, "Epson")]
     [InlineData("169.254.169.254", 9100, "Epson")]
     [InlineData("172.32.0.1", 9100, "Epson")]
     [InlineData("0x7f.0.0.1", 9100, "Epson")]

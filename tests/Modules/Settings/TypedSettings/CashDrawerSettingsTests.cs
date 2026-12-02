@@ -15,6 +15,9 @@ public sealed class CashDrawerSettingsTests
     [InlineData("10.255.255.1:9100", "10.255.255.1", 9100)]
     [InlineData("172.16.0.1:9100", "172.16.0.1", 9100)]
     [InlineData("172.31.255.254:9100", "172.31.255.254", 9100)]
+    [InlineData("127.0.0.1:9100", "127.0.0.1", 9100)]
+    [InlineData("localhost:9100", "localhost", 9100)]
+    [InlineData("LOCALHOST:9100", "LOCALHOST", 9100)]
     public void AHostAndPortAreParsed(string address, string host, int port)
     {
         CashDrawerSettings.TryParseAddress(address, out var parsedHost, out var parsedPort).Should().BeTrue();
@@ -39,12 +42,9 @@ public sealed class CashDrawerSettingsTests
     [InlineData("host.:9100")]
     [InlineData("8.8.8.8:9100")]
     [InlineData("193.168.1.1:9100")]
-    [InlineData("127.0.0.1:9100")]
     [InlineData("169.254.169.254:9100")]
     [InlineData("1.2.3.4.5:9100")]
     [InlineData("10.1:9100")]
-    [InlineData("localhost:9100")]
-    [InlineData("LOCALHOST:9100")]
     [InlineData("010.0.0.1:9100")]
     [InlineData("192.168.010.5:9100")]
     [InlineData("172.15.0.1:9100")]

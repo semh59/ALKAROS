@@ -53,8 +53,8 @@ public static class CashDrawerSettings
 
     /// <summary>
     /// The one rule for a printer host, shared by the cash drawer address and the kitchen printer form: a host name
-    /// or an IPv4 address in a private range. A value made only of digits and dots must be a complete private IPv4
-    /// address, so a public or malformed address cannot pass as a host name. A host name cannot be range-checked
+    /// or an IPv4 address in a private range or on loopback (this machine, e.g. a simulator). A value made only of digits
+    /// and dots must be a complete such IPv4 address, so a public or malformed address cannot pass as a host name. A host name cannot be range-checked
     /// without resolving it, so it is accepted by syntax alone.
     /// </summary>
     public static bool IsValidPrinterHost(string host)
@@ -64,9 +64,7 @@ public static class CashDrawerSettings
         if (host.All(c => char.IsAsciiDigit(c) || c == '.'))
             return host.Count(c => c == '.') == 3 && host.Split('.').All(octet => octet is "0" || octet[0] != '0')
                 && IPAddress.TryParse(host, out var address) && address.AddressFamily == AddressFamily.InterNetwork
-                && IsPrivateIPv4(address);
-        if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
-            return false;
+                && (IPAddress.IsLoopback(address) || IsPrivateIPv4(address));
         // A numeric or 0x-prefixed label is an IP literal in another notation (0x7f.0.0.1), which the OS resolver
         // would read as loopback while IPAddress.TryParse would not: such a value is refused as a host name.
         var labels = host.Split('.');

@@ -306,7 +306,7 @@ export interface KitchenWorkspaceProps {
 
 /** Turkish text for a failed printer save; the server answers with a code and a generic message only. */
 export function printerErrorText(error: { status: number; code: string; message: string }): string {
-  if (error.code === "VALIDATION_FAILED") return "Girilen bilgiler geçerli değil: ağ adresi işletme ağındaki (192.168.x.x, 10.x.x.x, 172.16-31.x.x) bir adres olmalı, port 1-65535 arasında olmalı.";
+  if (error.code === "VALIDATION_FAILED") return "Girilen bilgiler geçerli değil: ağ adresi işletme ağındaki (192.168.x.x, 10.x.x.x, 172.16-31.x.x) ya da bu bilgisayardaki (127.x.x.x) bir adres olmalı, port 1-65535 arasında olmalı.";
   if (error.code === "DUPLICATE_RESOURCE") return "Bu adda bir yazıcı zaten var.";
   if (error.status === 403) return "Yazıcı eklemek veya düzenlemek için yetkiniz yok.";
   if (error.status === 409) return "Bu yazıcı başka bir işlemle değiştirilmiş; ekranı yenileyip tekrar deneyin.";
@@ -331,8 +331,8 @@ export function printerInputError(input: KitchenPrinterInput): string | null {
     const octets = parts.map((part) => (/^(0|[1-9]\d{0,2})$/.test(part) ? Number(part) : -1));
     if (parts.length !== 4 || octets.some((octet) => octet < 0 || octet > 255)) return "Ağ adresi 192.168.1.50 gibi dört sayıdan oluşmalı.";
     const [a, b] = octets;
-    if (!(a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168))) return "Ağ adresi işletme ağındaki (192.168.x.x, 10.x.x.x, 172.16-31.x.x) bir adres olmalı.";
-  } else if (address.length > 45 || address.toLowerCase() === "localhost" || !isHostName(address)) {
+    if (!(a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168))) return "Ağ adresi işletme ağındaki (192.168.x.x, 10.x.x.x, 172.16-31.x.x) ya da bu bilgisayardaki (127.x.x.x) bir adres olmalı.";
+  } else if (address.length > 45 || !isHostName(address)) {
     return "Yazıcı adresi IP (192.168.1.50) veya ana bilgisayar adı (host.docker.internal) olmalı.";
   }
   if (!Number.isInteger(input.port) || input.port < 1 || input.port > 65535) return "Port 1 ile 65535 arasında olmalı.";
