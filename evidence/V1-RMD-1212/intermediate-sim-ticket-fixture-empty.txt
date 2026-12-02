@@ -1,0 +1,50 @@
+✔ fixture constants equal the protocol constants of the simulator (4.0569ms)
+✔ Turkish letters round trip through code page 857 (0.7393ms)
+✔ the lira sign has no code page 857 byte and is written as a question mark (0.4313ms)
+✔ the ascii profile folds the twelve Turkish letters like the product does (0.5384ms)
+✖ the product ticket bytes decode into readable Turkish text with its control events (1.838ms)
+✔ a drawer pulse is one drawer event and is not printed as text (0.7328ms)
+✔ a cut command is one cut event and its B parameter is not printed as text (0.865ms)
+✔ the ESC t table parameter is consumed and not printed (0.7608ms)
+✔ a command split across TCP chunks gives the same events as one chunk (0.4773ms)
+✔ an unknown command is reported as an event and not dropped silently (0.8234ms)
+✔ DLE EOT 1 answers 0x12 with fault "none" (0.7145ms)
+✔ DLE EOT 2 answers 0x12 with fault "none" (0.2893ms)
+✔ DLE EOT 1 answers 0x1a with fault "offline" (2.605ms)
+✔ DLE EOT 2 answers 0x12 with fault "offline" (0.3022ms)
+✔ DLE EOT 1 answers 0x1a with fault "paper-out" (0.1991ms)
+✔ DLE EOT 2 answers 0x32 with fault "paper-out" (0.2613ms)
+✔ DLE EOT 2 answers 0x16 with fault "cover-open" (0.1797ms)
+✔ DLE EOT 2 answers 0x52 with fault "error" (0.15ms)
+✔ the simulator answers a status query on a live socket and records the receipt (86.217ms)
+✔ a drawer pulse over TCP updates the status page and the event log (130.9818ms)
+✔ the status page escapes receipt text (121.1092ms)
+✔ an unknown fault name is refused (0.6862ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 552.36
+
+✖ failing tests:
+
+test at printer-sim.test.mjs:51:1
+✖ the product ticket bytes decode into readable Turkish text with its control events (1.838ms)
+  AssertionError [ERR_ASSERTION]: missing "MASA: T-05" in decoded ticket
+      at TestContext.<anonymous> (file:///D:/PROJECT/ALKAROS/tools/printer-lab/printer-sim.test.mjs:55:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -216,6 +216,7 @@ jobs:
           set -euo pipefail
           node --test tools/tests/run_e2e_browser_test.test.js
           node --test tools/client-build-gate/clientBuildGate.test.js
+          node --test tools/printer-lab/printer-sim.test.mjs
       - name: Python architecture tests
         shell: bash
         run: |

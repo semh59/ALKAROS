@@ -1,0 +1,88 @@
+✔ fixture constants equal the protocol constants of the simulator (3.224ms)
+✔ Turkish letters round trip through code page 857 (0.5387ms)
+✔ the lira sign has no code page 857 byte and is written as a question mark (0.2725ms)
+✔ the ascii profile folds the twelve Turkish letters like the product does (0.2475ms)
+✖ the product ticket bytes decode into readable Turkish text with its control events (8.7173ms)
+✔ a drawer pulse is one drawer event and is not printed as text (0.6778ms)
+✖ a cut command is one cut event and its B parameter is not printed as text (2.1183ms)
+✔ the ESC t table parameter is consumed and not printed (0.3578ms)
+✔ a command split across TCP chunks gives the same events as one chunk (2.1564ms)
+✔ an unknown command is reported as an event and not dropped silently (0.6705ms)
+✔ DLE EOT 1 answers 0x12 with fault "none" (0.3393ms)
+✔ DLE EOT 2 answers 0x12 with fault "none" (1.269ms)
+✔ DLE EOT 1 answers 0x1a with fault "offline" (0.2752ms)
+✔ DLE EOT 2 answers 0x12 with fault "offline" (0.1099ms)
+✔ DLE EOT 1 answers 0x1a with fault "paper-out" (0.1183ms)
+✔ DLE EOT 2 answers 0x32 with fault "paper-out" (0.1128ms)
+✔ DLE EOT 2 answers 0x16 with fault "cover-open" (0.1336ms)
+✔ DLE EOT 2 answers 0x52 with fault "error" (0.1005ms)
+✖ the simulator answers a status query on a live socket and records the receipt (85.977ms)
+✔ a drawer pulse over TCP updates the status page and the event log (127.6119ms)
+✔ the status page escapes receipt text (123.1298ms)
+✔ an unknown fault name is refused (0.7701ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 19
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 517.0262
+
+✖ failing tests:
+
+test at printer-sim.test.mjs:51:1
+✖ the product ticket bytes decode into readable Turkish text with its control events (8.7173ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(messagesOf(events).some((m) => m.startsWith('KAĞIT KESİLDİ')))
+  
+      at TestContext.<anonymous> (file:///D:/PROJECT/ALKAROS/tools/printer-lab/printer-sim.test.mjs:58:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at printer-sim.test.mjs:69:1
+✖ a cut command is one cut event and its B parameter is not printed as text (2.1183ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'BİLİNMEYEN KOMUT 0x1D 0x56 0x42'
+  -   'KAĞIT KESİLDİ (GS V 66)'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/PROJECT/ALKAROS/tools/printer-lab/printer-sim.test.mjs:72:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'BİLİNMEYEN KOMUT 0x1D 0x56 0x42' ],
+    expected: [ 'KAĞIT KESİLDİ (GS V 66)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at printer-sim.test.mjs:115:1
+✖ the simulator answers a status query on a live socket and records the receipt (85.977ms)
+  TypeError: Cannot read properties of undefined (reading 'text')
+      at TestContext.<anonymous> (file:///D:/PROJECT/ALKAROS/tools/printer-lab/printer-sim.test.mjs:130:37)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+exit_code_under_mutant=1
+cmp_restore=identical

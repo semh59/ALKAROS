@@ -1,0 +1,24 @@
+Yazıcı simülatörü dinliyor: TCP 0.0.0.0:9100, durum sayfası http://127.0.0.1:9101/ (arıza: none).
+Ham baytlar ve olay kaydı: D:\PROJECT\ALKAROS\tools\printer-lab\out
+BAĞLANTI AÇILDI (#1) 127.0.0.1
+YAZICI BAŞLATILDI (ESC @)
+KOD SAYFASI SEÇİLDİ: ESC t 13 (Türkçe 857)
+  | ==========================================
+  |   MUTFAK SIPARIS FISI - STATION-OCAKBASI  
+  | ==========================================
+  | MASA: T-05                   FIS NO: KT-42
+  | SIPARIS: ORD-9
+  | TARIH: 2026-12-02 10:30:00
+  | ------------------------------------------
+  | ADET  URUN / ACIKLAMA
+  | ------------------------------------------
+  | 2     Çiğ köfte
+  |       NOT: Az acılı
+  | 2     Ayran
+  | ------------------------------------------
+  |              *** ACCEPTED ***             
+  |   MALİ DEĞERİ YOKTUR- FİŞ YERİNE GEÇMEZ   
+  | ==========================================
+KAĞIT KESİLDİ (GS V 66)
+ÇEKMECE AÇILDI (ESC p, pin 0, açık 50 ms, kapalı 500 ms)
+DURUM SORGUSU n=1: yanıt 0x12

@@ -1,0 +1,79 @@
+✔ fixture constants equal the protocol constants of the simulator (3.1715ms)
+✖ Turkish letters round trip through code page 857 (1.4317ms)
+✔ the lira sign has no code page 857 byte and is written as a question mark (0.2984ms)
+✔ the ascii profile folds the twelve Turkish letters like the product does (0.2397ms)
+✔ the product ticket bytes decode into readable Turkish text with its control events (1.0188ms)
+✔ a drawer pulse is one drawer event and is not printed as text (0.3986ms)
+✔ a cut command is one cut event and its B parameter is not printed as text (0.3849ms)
+✔ the ESC t table parameter is consumed and not printed (0.212ms)
+✔ a command split across TCP chunks gives the same events as one chunk (2.2867ms)
+✔ an unknown command is reported as an event and not dropped silently (0.4603ms)
+✔ DLE EOT 1 answers 0x12 with fault "none" (0.4458ms)
+✔ DLE EOT 2 answers 0x12 with fault "none" (0.1471ms)
+✔ DLE EOT 1 answers 0x1a with fault "offline" (0.117ms)
+✔ DLE EOT 2 answers 0x12 with fault "offline" (0.1036ms)
+✔ DLE EOT 1 answers 0x1a with fault "paper-out" (0.1709ms)
+✔ DLE EOT 2 answers 0x32 with fault "paper-out" (0.1872ms)
+✔ DLE EOT 2 answers 0x16 with fault "cover-open" (0.0926ms)
+✔ DLE EOT 2 answers 0x52 with fault "error" (0.0855ms)
+✖ the simulator answers a status query on a live socket and records the receipt (69.2546ms)
+✔ a drawer pulse over TCP updates the status page and the event log (125.9643ms)
+✔ the status page escapes receipt text (124.982ms)
+✔ an unknown fault name is refused (0.8284ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 20
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 481.2654
+
+✖ failing tests:
+
+test at printer-sim.test.mjs:37:1
+✖ Turkish letters round trip through code page 857 (1.4317ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'ÇĞİÖŞÜ çğiöşü İ i'
+  - 'ÇĞİÖŞÜ çğıöşü İ ı'
+              ^
+  
+      at TestContext.<anonymous> (file:///D:/PROJECT/ALKAROS/tools/printer-lab/printer-sim.test.mjs:38:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ÇĞİÖŞÜ çğiöşü İ i',
+    expected: 'ÇĞİÖŞÜ çğıöşü İ ı',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at printer-sim.test.mjs:115:1
+✖ the simulator answers a status query on a live socket and records the receipt (69.2546ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'ÇĞİÖŞÜ çğiöşü İ i'
+  - 'ÇĞİÖŞÜ çğıöşü İ ı'
+              ^
+  
+      at TestContext.<anonymous> (file:///D:/PROJECT/ALKAROS/tools/printer-lab/printer-sim.test.mjs:130:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ÇĞİÖŞÜ çğiöşü İ i',
+    expected: 'ÇĞİÖŞÜ çğıöşü İ ı',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit_code_under_mutant=1
+cmp_restore=identical
