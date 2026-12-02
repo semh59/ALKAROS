@@ -2,6 +2,7 @@ namespace ALKAROS.Kitchen.PhysicalPrintRecovery;
 
 using System.Globalization;
 using System.Text;
+using ALKAROS.Kitchen.PrintQueue;
 
 /// <summary>
 /// Enriches kitchen ticket payloads with prominent duplicate-risk reprint warning banners.
@@ -27,8 +28,8 @@ public static class ReprintTicketBannerFormatter
         sb.AppendLine(CenterText("*** TEKRAR BASKI / REPRINT ***", LineWidth));
         sb.AppendLine(CenterText("*** MUKERRER RISKLI KOPYA ***", LineWidth));
         sb.AppendLine(new string('#', LineWidth));
-        sb.AppendLine(CultureInfo.InvariantCulture, $"ONAYLAYAN: {operatorId}");
-        sb.AppendLine(CultureInfo.InvariantCulture, $"NEDEN: {reason}");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"ONAYLAYAN: {EscPosTicketFormatter.SingleLineText(operatorId)}");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"NEDEN: {EscPosTicketFormatter.SingleLineText(reason)}");
         sb.AppendLine(CultureInfo.InvariantCulture, $"TEKRAR TARIHI: {now:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine(new string('-', LineWidth));
         sb.AppendLine(originalPayload);

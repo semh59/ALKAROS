@@ -1,0 +1,34 @@
+D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\bin\Debug\net8.0\ALKAROS.Kitchen.PrintQueue.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:01.45]     ALKAROS.Kitchen.PrintQueue.Tests.PrinterControlCharacterPathTests.AReprintReasonWithLineBreaksAndEscapeCannotForgeBannerLinesOrOpenTheDrawer [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.PrinterControlCharacterPathTests.AReprintReasonWithLineBreaksAndEscapeCannotForgeBannerLinesOrOpenTheDrawer [563 ms]
+  Hata İletisi:
+   Expected text "@t##########################################
+      *** TEKRAR BASKI / REPRINT ***      
+      *** MUKERRER RISKLI KOPYA ***       
+##########################################
+ONAYLAYAN: operator-1
+NEDEN: gerek
+ONAYLAYAN: sahtep
+TEKRAR TARIHI: 2026-12-02 10:00:00
+------------------------------------------
+MUTFAK
+SIPARIS
+
+##########################################
+        *** TEKRAR BASKI SONU ***         
+##########################################
+VB" to contain "NEDEN: gerek ONAYLAYAN: sahtep
+".
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Primitives.StringAssertions`1.Contain(String expected, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.PrinterControlCharacterPathTests.AReprintReasonWithLineBreaksAndEscapeCannotForgeBannerLinesOrOpenTheDrawer() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\PrinterControlCharacterPathTests.cs:line 46
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     1, Atlanan:     0, Toplam:     2, Süre: 1 s - ALKAROS.Kitchen.PrintQueue.Tests.dll (net8.0)

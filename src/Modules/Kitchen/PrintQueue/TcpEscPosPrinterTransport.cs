@@ -144,7 +144,8 @@ public sealed class TcpEscPosPrinterTransport : IPrinterTransport
     /// </summary>
     private static byte[] BuildEscPosPayload(string payload, PrinterProfile profile)
     {
-        var textBytes = EscPosEncoding.Encode(payload, profile);
+        // Stored text may predate the user-text filter; a stray ESC p would open the cash drawer.
+        var textBytes = EscPosEncoding.Encode(EscPosTicketFormatter.StripControlCharacters(payload), profile);
         using var ms = new MemoryStream(textBytes.Length + 16);
         ms.Write(EscPosTicketFormatter.InitializePrinter);
         ms.Write(EscPosEncoding.SelectTable(profile));

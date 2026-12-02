@@ -1,0 +1,108 @@
+diff --git a/src/Modules/Kitchen/PhysicalPrintRecovery/ReprintTicketBannerFormatter.cs b/src/Modules/Kitchen/PhysicalPrintRecovery/ReprintTicketBannerFormatter.cs
+index d32e6f14d..8c6390cf8 100644
+--- a/src/Modules/Kitchen/PhysicalPrintRecovery/ReprintTicketBannerFormatter.cs
++++ b/src/Modules/Kitchen/PhysicalPrintRecovery/ReprintTicketBannerFormatter.cs
+@@ -2,6 +2,7 @@ namespace ALKAROS.Kitchen.PhysicalPrintRecovery;
+ 
+ using System.Globalization;
+ using System.Text;
++using ALKAROS.Kitchen.PrintQueue;
+ 
+ /// <summary>
+ /// Enriches kitchen ticket payloads with prominent duplicate-risk reprint warning banners.
+@@ -27,8 +28,8 @@ public static class ReprintTicketBannerFormatter
+         sb.AppendLine(CenterText("*** TEKRAR BASKI / REPRINT ***", LineWidth));
+         sb.AppendLine(CenterText("*** MUKERRER RISKLI KOPYA ***", LineWidth));
+         sb.AppendLine(new string('#', LineWidth));
+-        sb.AppendLine(CultureInfo.InvariantCulture, $"ONAYLAYAN: {operatorId}");
+-        sb.AppendLine(CultureInfo.InvariantCulture, $"NEDEN: {reason}");
++        sb.AppendLine(CultureInfo.InvariantCulture, $"ONAYLAYAN: {EscPosTicketFormatter.SingleLineText(operatorId)}");
++        sb.AppendLine(CultureInfo.InvariantCulture, $"NEDEN: {EscPosTicketFormatter.SingleLineText(reason)}");
+         sb.AppendLine(CultureInfo.InvariantCulture, $"TEKRAR TARIHI: {now:yyyy-MM-dd HH:mm:ss}");
+         sb.AppendLine(new string('-', LineWidth));
+         sb.AppendLine(originalPayload);
+diff --git a/src/Modules/Kitchen/PrintQueue/EscPosTicketFormatter.cs b/src/Modules/Kitchen/PrintQueue/EscPosTicketFormatter.cs
+index 391300467..01f743e02 100644
+--- a/src/Modules/Kitchen/PrintQueue/EscPosTicketFormatter.cs
++++ b/src/Modules/Kitchen/PrintQueue/EscPosTicketFormatter.cs
+@@ -38,23 +38,23 @@ public static class EscPosTicketFormatter
+         var sb = new StringBuilder();
+ 
+         sb.AppendLine(new string('=', LineWidth));
+-        sb.AppendLine(CenterText($"MUTFAK SIPARIS FISI - {UserText(ticket.StationId).ToUpperInvariant()}", LineWidth));
++        sb.AppendLine(CenterText($"MUTFAK SIPARIS FISI - {SingleLineText(ticket.StationId).ToUpperInvariant()}", LineWidth));
+         sb.AppendLine(new string('=', LineWidth));
+ 
+         if (!string.IsNullOrWhiteSpace(tableNumber))
+         {
+-            var tablePart = EscPosEncoding.ToPrintable(string.Create(CultureInfo.InvariantCulture, $"MASA: {UserText(tableNumber)}")).PadRight(LineWidth / 2);
+-            var ticketPart = string.Create(CultureInfo.InvariantCulture, $"FIS NO: {UserText(ticket.TicketNumber)}").PadLeft(LineWidth / 2);
++            var tablePart = EscPosEncoding.ToPrintable(string.Create(CultureInfo.InvariantCulture, $"MASA: {SingleLineText(tableNumber)}")).PadRight(LineWidth / 2);
++            var ticketPart = string.Create(CultureInfo.InvariantCulture, $"FIS NO: {SingleLineText(ticket.TicketNumber)}").PadLeft(LineWidth / 2);
+             sb.AppendLine(tablePart + ticketPart);
+         }
+         else
+         {
+-            sb.AppendLine(CultureInfo.InvariantCulture, $"FIS NO: {UserText(ticket.TicketNumber)}");
++            sb.AppendLine(CultureInfo.InvariantCulture, $"FIS NO: {SingleLineText(ticket.TicketNumber)}");
+         }
+ 
+         if (!string.IsNullOrWhiteSpace(orderNumber))
+         {
+-            sb.AppendLine(CultureInfo.InvariantCulture, $"SIPARIS: {UserText(orderNumber)}");
++            sb.AppendLine(CultureInfo.InvariantCulture, $"SIPARIS: {SingleLineText(orderNumber)}");
+         }
+ 
+         sb.AppendLine(CultureInfo.InvariantCulture, $"TARIH: {ts:yyyy-MM-dd HH:mm:ss}");
+@@ -78,16 +78,16 @@ public static class EscPosTicketFormatter
+             }
+ 
+             var quantityStr = item.Quantity.ToString("0.##", CultureInfo.InvariantCulture).PadRight(5);
+-            sb.AppendLine(CultureInfo.InvariantCulture, $"{quantityStr} {UserText(item.ProductNameSnapshot)}");
++            sb.AppendLine(CultureInfo.InvariantCulture, $"{quantityStr} {SingleLineText(item.ProductNameSnapshot)}");
+ 
+             if (!string.IsNullOrWhiteSpace(item.ModifiersSummary))
+             {
+-                sb.AppendLine(CultureInfo.InvariantCulture, $"      + {UserText(item.ModifiersSummary)}");
++                sb.AppendLine(CultureInfo.InvariantCulture, $"      + {SingleLineText(item.ModifiersSummary)}");
+             }
+ 
+             if (!string.IsNullOrWhiteSpace(item.Notes))
+             {
+-                sb.AppendLine(CultureInfo.InvariantCulture, $"      NOT: {UserText(item.Notes)}");
++                sb.AppendLine(CultureInfo.InvariantCulture, $"      NOT: {SingleLineText(item.Notes)}");
+             }
+ 
+             // V1-RMD-137: found by an independent audit (2026-09-09) — an
+@@ -135,10 +135,13 @@ public static class EscPosTicketFormatter
+         return ms.ToArray();
+     }
+ 
+-    // User text must not carry control bytes into the ticket: ESC p would open the cash drawer
+-    // and GS V would cut the paper. Line ends become spaces so a note stays on its line; tabs survive.
+-    private static string UserText(string? text) =>
+-        string.Concat((text ?? string.Empty).ReplaceLineEndings(" ").Where(c => !char.IsControl(c) || c == '\t'));
++    /// <summary>Removes control characters; CR, LF and tab survive. Every byte path to a printer runs through this.</summary>
++    public static string StripControlCharacters(string text) =>
++        string.Concat(text.Where(c => !char.IsControl(c) || c is '\t' or '\r' or '\n'));
++
++    /// <summary>User text for one printed line: line ends become spaces so a note cannot start a new line.</summary>
++    public static string SingleLineText(string? text) =>
++        StripControlCharacters((text ?? string.Empty).ReplaceLineEndings(" "));
+ 
+     private static string CenterText(string text, int width)
+     {
+diff --git a/src/Modules/Kitchen/PrintQueue/TcpEscPosPrinterTransport.cs b/src/Modules/Kitchen/PrintQueue/TcpEscPosPrinterTransport.cs
+index be4e4c0ea..2047b63af 100644
+--- a/src/Modules/Kitchen/PrintQueue/TcpEscPosPrinterTransport.cs
++++ b/src/Modules/Kitchen/PrintQueue/TcpEscPosPrinterTransport.cs
+@@ -144,7 +144,8 @@ public sealed class TcpEscPosPrinterTransport : IPrinterTransport
+     /// </summary>
+     private static byte[] BuildEscPosPayload(string payload, PrinterProfile profile)
+     {
+-        var textBytes = EscPosEncoding.Encode(payload, profile);
++        // Stored text may predate the user-text filter; a stray ESC p would open the cash drawer.
++        var textBytes = EscPosEncoding.Encode(EscPosTicketFormatter.StripControlCharacters(payload), profile);
+         using var ms = new MemoryStream(textBytes.Length + 16);
+         ms.Write(EscPosTicketFormatter.InitializePrinter);
+         ms.Write(EscPosEncoding.SelectTable(profile));

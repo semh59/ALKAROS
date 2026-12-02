@@ -1,0 +1,16 @@
+V1-RMD-1227 yazici byte yolu taramasi (src/, tests/ kapsaminda; 2026-12-02)
+
+Yazici baytina giden tek gercek uygulama: TcpEscPosPrinterTransport.SendAsync -> BuildEscPosPayload.
+IPrinterTransport'un baska uygulamasi yok (tests/.../KitchenPrintDispatchHostedServiceTests.cs icindeki RecordingTransport test cift'i).
+
+Cagiranlar (hepsi IPrinterTransport.SendAsync uzerinden):
+- src/Host/Experience/KitchenOperations/KitchenOperationsStore.cs:592   yeniden basim (ExecuteApprovedReprintAsync -> ReprintPayload)
+- src/Host/Experience/KitchenOperations/KitchenPrintDispatchHostedService.cs:263   normal kuyruk isi (saklanan payload)
+- src/Modules/Kitchen/PhysicalPrintRecovery/PhysicalPrintDelivery.cs:173-174   banner uretimi (ApproveReprint -> ReprintPayload)
+
+Ham bayt gonderen diger yol:
+- src/Modules/Kitchen/PrintQueue/CashDrawerKick.cs   TcpCashDrawerKicker yalniz sabit EscPosCashDrawer.PulseBytes gonderir (kullanici metni yok).
+
+Kullanici metni ham baytlara donusen diger yol: bulunmadi.
+Istemci (src/Clients) 9100 portu metinleri yazici adresi alanlaridir; yazici baytina gonderim yapmaz.
+Kalan risk yok: tum metin yollari BuildEscPosPayload'dan gecer.
