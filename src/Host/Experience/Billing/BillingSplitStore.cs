@@ -540,7 +540,8 @@ public sealed class BillingSplitStore
         var order = await _orders.GetByIdAsync(orderId, cancellationToken)
             ?? throw new BillingSplitNotFoundException($"Order {orderId} was not found.", "sipariş");
 
-        if (order.Status is OrderState.Cancelled or OrderState.Rejected or OrderState.Draft)
+        // A QR order still awaiting waiter confirmation is not yet part of the check, so it cannot be billed.
+        if (order.Status is OrderState.Cancelled or OrderState.Rejected or OrderState.Draft or OrderState.PendingConfirmation)
             throw new UnsupportedOrderStateException($"Cannot create a bill from an order in '{order.Status}' state.");
 
         var billId = Guid.NewGuid();
@@ -564,7 +565,7 @@ public sealed class BillingSplitStore
 
                 order = await PostgresOrderRepository.GetByIdAsync(orderId, connection, transaction, cancellationToken)
                     ?? throw new BillingSplitNotFoundException($"Order {orderId} was not found.", "sipariş");
-                if (order.Status is OrderState.Cancelled or OrderState.Rejected or OrderState.Draft)
+                if (order.Status is OrderState.Cancelled or OrderState.Rejected or OrderState.Draft or OrderState.PendingConfirmation)
                     throw new UnsupportedOrderStateException($"Cannot create a bill from an order in '{order.Status}' state.");
                 bill = Bill.FromOrder(billId, billNumber, order);
                 await _bills.AddAsync(bill, connection, transaction, cancellationToken);

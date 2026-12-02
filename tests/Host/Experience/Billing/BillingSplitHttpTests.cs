@@ -437,6 +437,24 @@ public sealed class BillingSplitHttpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AnOrderAwaitingWaiterConfirmationGetsNoBill()
+    {
+        var terminalId = Guid.NewGuid();
+        var cookie = await _database.SeedSessionAsync(terminalId, canMutate: true);
+        var orderId = await _database.SeedOrderWithoutBillAsync();
+        await _database.SetOrderStatusByIdAsync(orderId, "PendingConfirmation");
+        await using var app = await StartAsync();
+        using var client = CreateClient(app);
+
+        using var response = await client.SendAsync(Request(
+            HttpMethod.Post, $"/api/v1/terminals/{terminalId:D}/billing/bills/from-order/{orderId:D}", cookie));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("UNSUPPORTED_ORDER_STATE", (await ErrorOf(response)).Code);
+        Assert.Equal(0L, await _database.BillCountForOrderAsync(orderId));
+    }
+
+    [Fact]
     public async Task ADraftOrderGetsNoBillBecauseNothingOnItWentToTheKitchen()
     {
         var terminalId = Guid.NewGuid();

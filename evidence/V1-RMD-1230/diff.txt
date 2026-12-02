@@ -1,0 +1,52 @@
+diff --git a/src/Host/Experience/Billing/BillingSplitStore.cs b/src/Host/Experience/Billing/BillingSplitStore.cs
+index a55456dab..43e5a728c 100644
+--- a/src/Host/Experience/Billing/BillingSplitStore.cs
++++ b/src/Host/Experience/Billing/BillingSplitStore.cs
+@@ -540,7 +540,8 @@ public sealed class BillingSplitStore
+         var order = await _orders.GetByIdAsync(orderId, cancellationToken)
+             ?? throw new BillingSplitNotFoundException($"Order {orderId} was not found.", "sipariş");
+ 
+-        if (order.Status is OrderState.Cancelled or OrderState.Rejected or OrderState.Draft)
++        // A QR order still awaiting waiter confirmation is not yet part of the check, so it cannot be billed.
++        if (order.Status is OrderState.Cancelled or OrderState.Rejected or OrderState.Draft or OrderState.PendingConfirmation)
+             throw new UnsupportedOrderStateException($"Cannot create a bill from an order in '{order.Status}' state.");
+ 
+         var billId = Guid.NewGuid();
+@@ -564,7 +565,7 @@ public sealed class BillingSplitStore
+ 
+                 order = await PostgresOrderRepository.GetByIdAsync(orderId, connection, transaction, cancellationToken)
+                     ?? throw new BillingSplitNotFoundException($"Order {orderId} was not found.", "sipariş");
+-                if (order.Status is OrderState.Cancelled or OrderState.Rejected or OrderState.Draft)
++                if (order.Status is OrderState.Cancelled or OrderState.Rejected or OrderState.Draft or OrderState.PendingConfirmation)
+                     throw new UnsupportedOrderStateException($"Cannot create a bill from an order in '{order.Status}' state.");
+                 bill = Bill.FromOrder(billId, billNumber, order);
+                 await _bills.AddAsync(bill, connection, transaction, cancellationToken);
+diff --git a/tests/Host/Experience/Billing/BillingSplitHttpTests.cs b/tests/Host/Experience/Billing/BillingSplitHttpTests.cs
+index 10be105c7..f99822c36 100644
+--- a/tests/Host/Experience/Billing/BillingSplitHttpTests.cs
++++ b/tests/Host/Experience/Billing/BillingSplitHttpTests.cs
+@@ -436,6 +436,24 @@ public sealed class BillingSplitHttpTests : IAsyncLifetime
+         }
+     }
+ 
++    [Fact]
++    public async Task AnOrderAwaitingWaiterConfirmationGetsNoBill()
++    {
++        var terminalId = Guid.NewGuid();
++        var cookie = await _database.SeedSessionAsync(terminalId, canMutate: true);
++        var orderId = await _database.SeedOrderWithoutBillAsync();
++        await _database.SetOrderStatusByIdAsync(orderId, "PendingConfirmation");
++        await using var app = await StartAsync();
++        using var client = CreateClient(app);
++
++        using var response = await client.SendAsync(Request(
++            HttpMethod.Post, $"/api/v1/terminals/{terminalId:D}/billing/bills/from-order/{orderId:D}", cookie));
++
++        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
++        Assert.Equal("UNSUPPORTED_ORDER_STATE", (await ErrorOf(response)).Code);
++        Assert.Equal(0L, await _database.BillCountForOrderAsync(orderId));
++    }
++
+     [Fact]
+     public async Task ADraftOrderGetsNoBillBecauseNothingOnItWentToTheKitchen()
+     {
