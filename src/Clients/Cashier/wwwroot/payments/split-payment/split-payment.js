@@ -11,6 +11,7 @@
   'use strict';
 
   var money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+  var DRAWER_NOT_OPENED = 'Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin.';
   var app = document.getElementById('app');
 
   var PAYMENT_STATUS_LABELS = {
@@ -2356,7 +2357,7 @@
 
   // Not an error: the money is taken and the bill is settled; only the drawer has to be opened by hand.
   function renderDrawerNotice() {
-    return state.drawerNotice ? '<p class="sp-hint sp-drawer-notice" id="drawer-notice" role="status">Çekmece açılamadı, elle açın.</p>' : '';
+    return state.drawerNotice ? '<p class="sp-hint sp-drawer-notice" id="drawer-notice" role="status">' + DRAWER_NOT_OPENED + '</p>' : '';
   }
 
   var QUICK_CASH_NOTES = [5, 10, 20, 50, 100, 200];

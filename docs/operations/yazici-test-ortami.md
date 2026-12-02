@@ -91,7 +91,7 @@ Bu adres yalnız kasa yazıcısı ve çekmece içindir. Mutfak yazıcılarının
 - **Durum yanıtı yoksa**: Yazıcı durum sorusuna yanıt vermezse `printer-check` [2/5] adımını KALDI gösterir. Ürün bu durumda da fiş basmaya devam eder; yalnız kâğıt ve kapak bilgisi alınamaz.
 - **Kâğıt genişliği**: Sınama fişi 42 sütun varsayar (80 mm yazıcı). 58 mm yazıcıda satırlar kayabilir.
 - **Adres biçimi**: Ana bilgisayar adı harf, rakam, nokta ve tire içermelidir. IPv6 adresi kabul edilmez.
-- **Zaman sınırları**: Sınama aracı bağlantıyı 5 saniye bekler; ürün çekmece darbesini en fazla 1 saniye bekler. Yavaş bir yazıcıda araç GEÇTİ, ürün "Çekmece açılamadı" diyebilir.
+- **Zaman sınırları**: Sınama aracı bağlantıyı 5 saniye bekler; ürün çekmece darbesini en fazla 1 saniye bekler. Yavaş bir yazıcıda araç GEÇTİ, ürün "Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin." diyebilir.
 
 ## 4. Sonucu bana bildir
 
@@ -111,7 +111,7 @@ Aşağıdakiler yalnız gerçek yazıcıda ölçülebilir. Her biri için görd�
 ## 5. Sorun giderme
 
 - **`ping` yanıt veriyor ama sınama aracı KALDI diyor**: Ping yalnız yazıcının ağda olduğunu gösterir. Ham port (genelde 9100) kapalı olabilir; yazıcı ayarından "ham yazdırma" veya RAW portu açın.
-- **Çekmece açılmıyor, ekranda "Çekmece açılamadı; yazıcı bağlantısını kontrol edin." yazıyor**: Yazıcı kapalı, adres ya da port yanlış, ya da sunucu yazıcının ağına erişemiyor. Sunucu bilgisayarından `printer-check` komutunu çalıştırın; orada da KALDI çıkıyorsa sorun ağdadır.
+- **Çekmece açılmıyor, ekranda "Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin." yazıyor**: Yazıcı kapalı, adres ya da port yanlış, ya da sunucu yazıcının ağına erişemiyor. Sunucu bilgisayarından `printer-check` komutunu çalıştırın; orada da KALDI çıkıyorsa sorun ağdadır.
 - **Çekmece kablosu takılı ama açılmıyor**: Kablo yazıcının çekmece (DK) çıkışında olmalı. Çekmece anahtarı açık konumda olmalı. Yazıcının bu komutu desteklediğini kılavuzdan kontrol edin.
 - **Fişte Türkçe harfler bozuk**: §3'teki kod sayfası numarasını kontrol edin. Yazıcı ailesi yanlış seçiliyse sunucunun `ALKAROS_PRINTER_PROFILE` değerini geliştiriciyle birlikte değiştirin.
 - **Fiş yerine anlamsız karakter çıkıyor**: Yazıcının ESC/POS modunda olduğunu kontrol edin (yazıcı kılavuzu, "ESC/POS emülasyonu").

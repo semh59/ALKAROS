@@ -1,0 +1,66 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/tests/Clients/StaticApps
+
+stderr | split-payment-drawer-notice.test.js > split-payment.js drawer-not-opened notice > says calmly that the drawer did not open, on the paid screen, without an error box
+Müşteri ekranına bağlanamadı: Error: No fetch route matched POST /api/v1/terminals/11111111-1111-1111-1111-111111111111/billing/bills/22222222-2222-2222-2222-222222222222/show-on-display
+    at D:/PROJECT/ALKAROS/tests/Clients/StaticApps/support/fetchRouter.js:32:13
+    at Mock (file:///D:/PROJECT/ALKAROS/tests/Clients/StaticApps/node_modules/.pnpm/@vitest+spy@4.1.11/node_modules/@vitest/spy/dist/index.js:332:34)
+    at api (D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796206223858-0.2782988583404693:302:12)
+    at showBillOnCustomerDisplay (D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796206223858-0.2782988583404693:612:5)
+    at D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796206223858-0.2782988583404693:726:7
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+stderr | split-payment-drawer-notice.test.js > split-payment.js drawer-not-opened notice > keeps the notice after a part payment and drops it when the next payment opens the drawer
+Müşteri ekranına bağlanamadı: Error: No fetch route matched POST /api/v1/terminals/11111111-1111-1111-1111-111111111111/billing/bills/22222222-2222-2222-2222-222222222222/show-on-display
+    at D:/PROJECT/ALKAROS/tests/Clients/StaticApps/support/fetchRouter.js:32:13
+    at Mock (file:///D:/PROJECT/ALKAROS/tests/Clients/StaticApps/node_modules/.pnpm/@vitest+spy@4.1.11/node_modules/@vitest/spy/dist/index.js:332:34)
+    at api (D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796206224727-0.1211124523938929:302:12)
+    at showBillOnCustomerDisplay (D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796206224727-0.1211124523938929:612:5)
+    at D:/PROJECT/ALKAROS/src/Clients/Cashier/wwwroot/payments/split-payment/split-payment.js?t=1796206224727-0.1211124523938929:726:7
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+ ❯ split-payment-drawer-notice.test.js (6 tests | 2 failed) 1379ms
+     × says calmly that the drawer did not open, on the paid screen, without an error box 284ms
+     × keeps the notice after a part payment and drops it when the next payment opens the drawer 223ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  split-payment-drawer-notice.test.js > split-payment.js drawer-not-opened notice > says calmly that the drawer did not open, on the paid screen, without an error box
+AssertionError: expected 'Çekmece açılamadı, elle açın.' to be 'Çekmece açılamadı; elle açın ve yazıc…' // Object.is equality
+
+Expected: "Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin."
+Received: "Çekmece açılamadı, elle açın."
+
+ ❯ split-payment-drawer-notice.test.js:67:34
+     65|     await vi.waitFor(() => expect(app().textContent).toContain("Hesap …
+     66|     expect(notice()).not.toBeNull();
+     67|     expect(notice().textContent).toBe(NOTICE);
+       |                                  ^
+     68|     expect(notice().getAttribute("role")).toBe("status");
+     69|     expect(app().querySelector('[role="alert"]')).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  split-payment-drawer-notice.test.js > split-payment.js drawer-not-opened notice > keeps the notice after a part payment and drops it when the next payment opens the drawer
+AssertionError: expected 'Çekmece açılamadı, elle açın.' to be 'Çekmece açılamadı; elle açın ve yazıc…' // Object.is equality
+
+Expected: "Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin."
+Received: "Çekmece açılamadı, elle açın."
+
+ ❯ split-payment-drawer-notice.test.js:95:34
+     93|     await payCash(50);
+     94|     await vi.waitFor(() => expect(notice()).not.toBeNull());
+     95|     expect(notice().textContent).toBe(NOTICE);
+       |                                  ^
+     96|     expect(notice().getAttribute("role")).toBe("status");
+     97|     expect(app().textContent).not.toContain("Hesap Ödendi");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 24 passed (26)
+   Start at  13:10:16
+   Duration  8.26s (transform 1.28s, setup 50ms, import 68ms, tests 5.72s, environment 1.90s)
+
+vitest_exit=1

@@ -88,7 +88,7 @@ Gerekenler: çekmece kablosu (RJ11/RJ12) bağlı bir fiş yazıcısı, yazıcın
 Sorun giderme:
 
 - **`ping` yanıt veriyor ama çekmece açılmıyor**: `ping` yalnız yazıcının ağda olduğunu gösterir; ham yazıcı portunun (çoğu yazıcıda 9100) açık olduğunu göstermez, yazıcı ayarından kontrol edin.
-- **Çekmece açılmıyor, ekranda "Çekmece açılamadı; yazıcı bağlantısını kontrol edin."**: yazıcı kapalı veya adres/port yanlış; sunucu bilgisayarından yazıcının adresine ve portuna ulaşılabildiğini doğrulayın. Sunucu Docker içinde çalışıyorsa konteynerin yazıcı ağına erişebildiğinden emin olun.
+- **Çekmece açılmıyor, ekranda "Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin."**: yazıcı kapalı veya adres/port yanlış; sunucu bilgisayarından yazıcının adresine ve portuna ulaşılabildiğini doğrulayın. Sunucu Docker içinde çalışıyorsa konteynerin yazıcı ağına erişebildiğinden emin olun.
 - **Hata yok ama çekmece açılmıyor**: kablo yazıcının çekmece çıkışında mı; çekmece kilitli (anahtar konumu) olmasın; yazıcı çekmece komutunu (ESC p) desteklemiyor veya farklı bir pin bekliyor olabilir (Star ve Xprinter modelleri cihazsız doğrulanamadı; bulgunuzu geliştiriciye bildirin).
 - **Çekmece iki kez açılıyor**: yazıcının kendi ayarında "belge sonunda çekmece aç" seçeneği de açık olabilir; birini kapatın.
 - **"Satış yok" düğmesi görünmüyor**: ayar kapalı, adres boş/hatalı veya kasiyerin "Çekmeceyi satışsız açma" yetkisi yok (Rol yönetiminden verilir); oturum başka kasiyere aitse de görünmez; kasa oturumu kapanmışsa "Satış yok" yalnız açık veya sayımdaki oturumda çalışır.

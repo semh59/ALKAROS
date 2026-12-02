@@ -156,8 +156,7 @@ describe("cash-session.js no sale", () => {
     choose("Sayım");
     $("#no-sale-submit").click();
 
-    await vi.waitFor(() => expect(text()).toContain("Çekmece açılamadı; yazıcı bağlantısını kontrol edin."));
-    expect(text()).toContain("Bu vardiyada 5 kez satışsız çekmece açıldı.");
+    await vi.waitFor(() => expect(text()).toContain("Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin. Bu vardiyada 5 kez satışsız çekmece açıldı."));
     expect(text()).not.toContain("Çekmece açıldı.");
   });
 

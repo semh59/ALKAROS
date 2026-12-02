@@ -16,7 +16,7 @@ const SESSION_ID = "66666666-6666-6666-6666-666666666666";
 const unpaid = { billId: BILL_ID, payableAmount: 100, allocatedTotal: 0, remainingAmount: 100, allocations: [], unsettledPayment: null };
 const settled = { ...unpaid, allocatedTotal: 100, remainingAmount: 0 };
 const partial = { ...unpaid, allocatedTotal: 50, remainingAmount: 50 };
-const NOTICE = "Çekmece açılamadı, elle açın.";
+const NOTICE = "Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin.";
 
 async function open({ tenders, afterTender = [settled], statuses = [200] } = {}) {
   let current = unpaid;

@@ -6,6 +6,7 @@
   'use strict';
 
   var TERMINAL_ID_KEY = 'alkaros.terminal-id';
+  var DRAWER_NOT_OPENED = 'Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin.';
   var app = document.getElementById('app');
   // The payment page sends the cashier here with the page to come back to; only a same-origin relative path is followed
   // (one leading slash, no "//", backslash, space or control character), anything else would be an open redirect.
@@ -439,7 +440,7 @@
         state.notice = 'Çekmece açıldı.' + warning;
       } else {
         state.notice = null;
-        state.error = 'Çekmece açılamadı; yazıcı bağlantısını kontrol edin.' + warning;
+        state.error = DRAWER_NOT_OPENED + warning;
       }
       render();
     }).catch(function () {

@@ -1,0 +1,8 @@
+.\docs\qa\device-browser-test-plan.md:91:- **Çekmece açılmıyor, ekranda "Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin."**: yazıcı ka
+.\docs\operations\yazici-test-ortami.md:94:- **Zaman sınırları**: Sınama aracı bağlantıyı 5 saniye bekler; ürün çekmece darbesini en fazla 1 saniye bekler. Yav
+.\docs\operations\yazici-test-ortami.md:114:- **Çekmece açılmıyor, ekranda "Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin." yazıyor**:
+.\docs\operations\pilot\kasiyer-hizli-baslangic.md:22:6. **Ödemeyi Ekle**'ye bas. "Hesap Ödendi" yazar. Çekmece bağlıysa kendiliğinden açılır; "Çekmece açılam
+.\src\Clients\Cashier\wwwroot\payments\split-payment\split-payment.js:2359:    return state.drawerNotice ? '<p class="sp-hint sp-drawer-notice" id="drawer-notice" role="s
+.\src\Clients\Cashier\wwwroot\payments\cash-session\cash-session.js:442:        state.error = 'Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edi
+.\tests\Clients\StaticApps\cash-session-no-sale.test.js:159:    await vi.waitFor(() => expect(text()).toContain("Çekmece açılamadı; elle açın ve yazıcı bağlantı
+.\tests\Clients\StaticApps\split-payment-drawer-notice.test.js:19:const NOTICE = "Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin.";

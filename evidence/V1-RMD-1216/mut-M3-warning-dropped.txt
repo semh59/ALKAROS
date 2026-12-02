@@ -1,0 +1,39 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/tests/Clients/StaticApps
+
+ ❯ cash-session-no-sale.test.js (20 tests | 1 failed) 5327ms
+     × says plainly when the drawer did not open, and shows the server's warning when there is one 1176ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  cash-session-no-sale.test.js > cash-session.js no sale > says plainly when the drawer did not open, and shows the server's warning when there is one
+AssertionError: expected '\n  ← Kasaya dön\n  Kasa OturumuAyşeA…' to contain 'Çekmece açılamadı; elle açın ve yazıc…'
+
+- Expected
++ Received
+
+- Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin. Bu vardiyada 5 kez satışsız çekmece açıldı.
++
++   ← Kasaya dön
++   Kasa OturumuAyşeAçık!HataÇekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin.Açılış Tutarı₺1.000,00Açılış Saati11:00Nakit GirişNakit ÇıkışSatış yokBu vardiyada satışsız açma: 5Bu oturumda nakit giriş veya çıkış yok.Listeyi yenileSayım, kasa kapanışının ilk adımıdır; başlatınca geri dönülmez, sayımdan sonra kasa kapatılır.Kasayı Kapat: Sayıma Başla
++   
++   
++
+
+ ❯ cash-session-no-sale.test.js:159:43
+    157|     $("#no-sale-submit").click();
+    158|
+    159|     await vi.waitFor(() => expect(text()).toContain("Çekmece açılamadı…
+       |                                           ^
+    160|     expect(text()).not.toContain("Çekmece açıldı.");
+    161|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 25 passed (26)
+   Start at  13:10:39
+   Duration  9.34s (transform 1.24s, setup 50ms, import 64ms, tests 6.76s, environment 1.94s)
+
+vitest_exit=1

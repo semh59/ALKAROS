@@ -19,7 +19,7 @@ Bu sayfa kasiyer içindir. Tırnak içindeki yazılar ekranda aynen böyle yazar
 3. **Mutfağa gönder**'e bas. "Sipariş gönderildi" yazar.
 4. **Tahsil et**'e bas. Hesap önceden açıksa masaya dokunup **Öde**'ye bas.
 5. **Ödeme yöntemi** olarak **Nakit**'i seç. **Tutar** dolu gelir. Müşterinin verdiği parayı **Alınan para**'ya yaz (ya da banknot düğmelerinden birine bas); ekranda **Para üstü** görünür. Tam tutar için **Tam tutar**'a bas.
-6. **Ödemeyi Ekle**'ye bas. "Hesap Ödendi" yazar. Çekmece bağlıysa kendiliğinden açılır; "Çekmece açılamadı, elle açın." yazarsa elle aç.
+6. **Ödemeyi Ekle**'ye bas. "Hesap Ödendi" yazar. Çekmece bağlıysa kendiliğinden açılır; "Çekmece açılamadı; elle açın ve yazıcı bağlantısını kontrol edin." yazarsa elle aç.
 7. Müşteri hesap kâğıdı isterse ödemeden önce masada **Hesap fişi**'ne bir kez bas (yazdırma penceresi açılır). İki kez basarsan numara iki kez artar.
 
 Kart: **Ödeme yöntemi** satırında **Kredi/Banka Kartı** varsa kart terminali sisteme bağlıdır; onu seç. **Kredi/Banka Kartı** yerine **Harici POS kartı** görüyorsan kart ayrı banka POS cihazında okutulur:
