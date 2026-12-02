@@ -1,0 +1,50 @@
+D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\bin\Debug\net8.0\ALKAROS.Purchasing.PurchaseInvoices.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.36]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountIsSpreadOverTheLinesInProportionToTheirNetAmounts [FAIL]
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountIsSpreadOverTheLinesInProportionToTheirNetAmounts [55 ms]
+  Hata İletisi:
+   Expected parsed.Lines[0].LineNet to be 90M, but found 100.00M (difference of 10.00).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountIsSpreadOverTheLinesInProportionToTheirNetAmounts() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 49
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.36]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ShareRoundingLeavesTheLinesAddingUpToTheDiscountExactly [FAIL]
+[xUnit.net 00:00:00.36]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountLargerThanTheLinesIsRefused [FAIL]
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ShareRoundingLeavesTheLinesAddingUpToTheDiscountExactly [3 ms]
+  Hata İletisi:
+   Expected parsed.Lines.Sum(l => l.LineNet) to be 29M, but found 30.00M (difference of 1.00).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ShareRoundingLeavesTheLinesAddingUpToTheDiscountExactly() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 64
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountLargerThanTheLinesIsRefused [4 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Purchasing.PurchaseInvoices.InvalidPurchaseInvoiceException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.DelegateAssertions`2.Throw[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountLargerThanTheLinesIsRefused() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 75
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Başarısız! - Başarısız:     3, Başarılı:    22, Atlanan:     0, Toplam:    25, Süre: 114 ms - ALKAROS.Purchasing.PurchaseInvoices.Tests.dll (net8.0)

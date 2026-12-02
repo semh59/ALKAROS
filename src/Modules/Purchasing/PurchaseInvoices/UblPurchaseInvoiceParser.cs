@@ -49,7 +49,9 @@ public static class UblPurchaseInvoiceParser
         var supplierName = Text(Child(party, "PartyName"), "Name") ?? PersonName(Child(party, "Person"))
             ?? throw new InvalidPurchaseInvoiceException("The supplier name is missing.");
 
-        var lines = root.Elements().Where(e => e.Name.LocalName == (isCreditNote ? "CreditNoteLine" : "InvoiceLine")).Select(ParseLine).ToArray();
+        var lines = AllocateDocumentDiscount(
+            root.Elements().Where(e => e.Name.LocalName == (isCreditNote ? "CreditNoteLine" : "InvoiceLine")).Select(ParseLine).ToArray(),
+            DocumentDiscount(root));
         if (lines.Length == 0)
             throw new InvalidPurchaseInvoiceException("The invoice has no lines.");
         if (lines.Select(l => l.LineNumber).Distinct().Count() != lines.Length)
@@ -58,6 +60,55 @@ public static class UblPurchaseInvoiceParser
         var referenced = Text(Child(Child(root, "BillingReference"), "InvoiceDocumentReference"), "ID");
         return new ParsedPurchaseInvoice(
             ettn, number, issueDate, taxNumber, Truncate(supplierName, 250), "TRY", lines, kind, referenced is null ? null : Truncate(referenced, 64));
+    }
+
+    /// <summary>Sum of the document-level discounts (AllowanceCharge with ChargeIndicator false). Document charges are not read.</summary>
+    private static decimal DocumentDiscount(XElement root)
+    {
+        var total = 0m;
+        foreach (var allowance in root.Elements().Where(e => e.Name.LocalName == "AllowanceCharge"))
+        {
+            var indicator = Required(allowance, "ChargeIndicator", "document allowance indicator");
+            if (indicator is "true" or "1")
+                continue;
+            if (indicator is not ("false" or "0"))
+                throw new InvalidPurchaseInvoiceException("A document allowance indicator is not a boolean.");
+            var amount = Decimal(Required(allowance, "Amount", "document discount amount"), "document discount amount");
+            if (amount < 0 || amount != Math.Round(amount, 2))
+                throw new InvalidPurchaseInvoiceException("A document discount must be non-negative with at most two decimals.");
+            total += amount;
+        }
+        return total;
+    }
+
+    /// <summary>
+    /// Spreads a document discount over the lines in proportion to their net amounts, using rounded cumulative shares
+    /// so that the lines add up to the discount exactly.
+    /// </summary>
+    private static ParsedInvoiceLine[] AllocateDocumentDiscount(ParsedInvoiceLine[] lines, decimal discount)
+    {
+        if (discount == 0)
+            return lines;
+        var basis = lines.Sum(l => l.LineNet);
+        if (discount > basis)
+            throw new InvalidPurchaseInvoiceException("The document discount is larger than the total of the lines.");
+
+        // A line's share is the difference of two rounded cumulative shares: shares never go negative, and they add up to the discount.
+        var result = new ParsedInvoiceLine[lines.Length];
+        var cumulativeNet = 0m;
+        var allocatedBefore = 0m;
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var line = lines[i];
+            cumulativeNet += line.LineNet;
+            var allocatedThrough = Math.Round(discount * (cumulativeNet / basis), 2, MidpointRounding.AwayFromZero);
+            var net = line.LineNet - (allocatedThrough - allocatedBefore);
+            allocatedBefore = allocatedThrough;
+            if (net < 0)
+                throw new InvalidPurchaseInvoiceException($"Line {line.LineNumber} would have a negative amount after the document discount.");
+            result[i] = line with { LineNet = net, UnitPrice = Math.Round(net / line.Quantity, 6, MidpointRounding.AwayFromZero) };
+        }
+        return result;
     }
 
     private static ParsedInvoiceLine ParseLine(XElement line)

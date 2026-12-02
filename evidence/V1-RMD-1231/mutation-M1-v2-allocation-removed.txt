@@ -1,0 +1,204 @@
+D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\bin\Debug\net8.0\ALKAROS.Purchasing.PurchaseInvoices.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.36]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountAlsoAppliesToACreditNote [FAIL]
+[xUnit.net 00:00:00.37]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.AZeroAmountLineAtTheEndDoesNotBreakTheAllocation [FAIL]
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountAlsoAppliesToACreditNote [79 ms]
+  Hata İletisi:
+   Expected parsed.Lines[0].LineNet to be 90M, but found 100.00M (difference of 10.00).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountAlsoAppliesToACreditNote() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 153
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.AZeroAmountLineAtTheEndDoesNotBreakTheAllocation [3 ms]
+  Hata İletisi:
+   Expected parsed.Lines.Sum(l => l.LineNet) to be 29M, but found 30.00M (difference of 1.00).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.AZeroAmountLineAtTheEndDoesNotBreakTheAllocation() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 112
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.40]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADiscountSplitIntoCentsNeverRaisesALine [FAIL]
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADiscountSplitIntoCentsNeverRaisesALine [1 ms]
+  Hata İletisi:
+   Expected parsed.Lines.Sum(l => l.LineNet) to be 39.98M, but found 40.00M (difference of 0.02).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADiscountSplitIntoCentsNeverRaisesALine() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 127
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.40]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.SeveralDocumentDiscountsAreAddedUp [FAIL]
+[xUnit.net 00:00:00.41]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountWithTheNumericIndicatorZeroIsApplied [FAIL]
+[xUnit.net 00:00:00.41]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountIsSpreadOverTheLinesInProportionToTheirNetAmounts [FAIL]
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.SeveralDocumentDiscountsAreAddedUp [1 ms]
+  Hata İletisi:
+   Expected parsed.Lines[0].LineNet to be 90M, but found 100.00M (difference of 10.00).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.SeveralDocumentDiscountsAreAddedUp() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 191
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountWithTheNumericIndicatorZeroIsApplied [1 ms]
+  Hata İletisi:
+   Expected parsed.Lines.Sum(l => l.LineNet) to be 360M, but found 400.00M (difference of 40.00).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountWithTheNumericIndicatorZeroIsApplied() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 177
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountIsSpreadOverTheLinesInProportionToTheirNetAmounts [1 ms]
+  Hata İletisi:
+   Expected parsed.Lines[0].LineNet to be 90M, but found 100.00M (difference of 10.00).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountIsSpreadOverTheLinesInProportionToTheirNetAmounts() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 49
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.41]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ShareRoundingLeavesTheLinesAddingUpToTheDiscountExactly [FAIL]
+[xUnit.net 00:00:00.41]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ANegativeOrSubCentDocumentDiscountIsRefused(amount: "-5.00") [FAIL]
+[xUnit.net 00:00:00.41]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ANegativeOrSubCentDocumentDiscountIsRefused(amount: "0.005") [FAIL]
+[xUnit.net 00:00:00.41]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountLargerThanTheLinesIsRefused [FAIL]
+[xUnit.net 00:00:00.44]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountEqualToTheLinesTotalZeroesTheLines [FAIL]
+[xUnit.net 00:00:00.44]     ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.UnitPriceFollowsTheAllocatedNetAndTheQuantity [FAIL]
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ShareRoundingLeavesTheLinesAddingUpToTheDiscountExactly [1 ms]
+  Hata İletisi:
+   Expected parsed.Lines.Sum(l => l.LineNet) to be 29M, but found 30.00M (difference of 1.00).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ShareRoundingLeavesTheLinesAddingUpToTheDiscountExactly() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 64
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ANegativeOrSubCentDocumentDiscountIsRefused(amount: "-5.00") [4 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Purchasing.PurchaseInvoices.InvalidPurchaseInvoiceException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.DelegateAssertions`2.Throw[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ANegativeOrSubCentDocumentDiscountIsRefused(String amount) in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 202
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ANegativeOrSubCentDocumentDiscountIsRefused(amount: "0.005") [6 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Purchasing.PurchaseInvoices.InvalidPurchaseInvoiceException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.DelegateAssertions`2.Throw[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ANegativeOrSubCentDocumentDiscountIsRefused(String amount) in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 202
+   at InvokeStub_UblPurchaseInvoiceParserTests.ANegativeOrSubCentDocumentDiscountIsRefused(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountLargerThanTheLinesIsRefused [1 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Purchasing.PurchaseInvoices.InvalidPurchaseInvoiceException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.DelegateAssertions`2.Throw[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountLargerThanTheLinesIsRefused() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 75
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountEqualToTheLinesTotalZeroesTheLines [30 ms]
+  Hata İletisi:
+   Expected parsed.Lines.Select(l => l.LineNet)[0] to be 0M, but found 100.00M.
+Expected parsed.Lines.Select(l => l.LineNet)[1] to be 0M, but found 300.00M.
+
+With configuration:
+- Use declared types and members
+- Compare enums by value
+- Compare tuples by their properties
+- Compare anonymous types by their properties
+- Compare records by their members
+- Include non-browsable members
+- Include all non-private properties
+- Include all non-private fields
+- Match member by name (or throw)
+- Be strict about the order of items in byte arrays
+- Be strict about the order of collections when IsNullOrEmpty(s.Path)
+- Without automatic conversion.
+
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.CollectingAssertionStrategy.ThrowIfAny(IDictionary`2 context)
+   at FluentAssertions.Execution.AssertionScope.Dispose()
+   at FluentAssertions.Equivalency.EquivalencyValidator.AssertEquality(Comparands comparands, EquivalencyValidationContext context)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.BeEquivalentTo[TExpectation](IEnumerable`1 expectation, Func`2 config, String because, Object[] becauseArgs)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.AllBeEquivalentTo[TExpectation](TExpectation expectation, Func`2 config, String because, Object[] becauseArgs)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.AllBeEquivalentTo[TExpectation](TExpectation expectation, String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.ADocumentDiscountEqualToTheLinesTotalZeroesTheLines() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 98
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Başarısız ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.UnitPriceFollowsTheAllocatedNetAndTheQuantity [1 ms]
+  Hata İletisi:
+   Expected parsed.Lines[0].UnitPrice to be 22.5M, but found 25.00M (difference of 2.50).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Purchasing.PurchaseInvoices.Tests.UblPurchaseInvoiceParserTests.UnitPriceFollowsTheAllocatedNetAndTheQuantity() in D:\PROJECT\ALKAROS\tests\Modules\Purchasing\PurchaseInvoices\UblPurchaseInvoiceParserTests.cs:line 140
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Başarısız! - Başarısız:    12, Başarılı:    23, Atlanan:     0, Toplam:    35, Süre: 164 ms - ALKAROS.Purchasing.PurchaseInvoices.Tests.dll (net8.0)

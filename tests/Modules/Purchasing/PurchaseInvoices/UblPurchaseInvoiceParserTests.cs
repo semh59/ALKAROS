@@ -38,6 +38,177 @@ public sealed class UblPurchaseInvoiceParserTests
     }
 
     [Fact]
+    public void ADocumentDiscountIsSpreadOverTheLinesInProportionToTheirNetAmounts()
+    {
+        var parsed = UblPurchaseInvoiceParser.Parse(WithDocumentAllowance(Build(Guid.NewGuid(), lines:
+        [
+            new Line("1", "A", "Birinci", "1", "C62", "100.00"),
+            new Line("2", "B", "İkinci", "1", "C62", "300.00"),
+        ]), "40.00"));
+
+        parsed.Lines[0].LineNet.Should().Be(90m);
+        parsed.Lines[1].LineNet.Should().Be(270m);
+        parsed.Lines[0].UnitPrice.Should().Be(90m);
+    }
+
+    [Fact]
+    public void ShareRoundingLeavesTheLinesAddingUpToTheDiscountExactly()
+    {
+        var parsed = UblPurchaseInvoiceParser.Parse(WithDocumentAllowance(Build(Guid.NewGuid(), lines:
+        [
+            new Line("1", "A", "Bir", "1", "C62", "10.00"),
+            new Line("2", "B", "İki", "1", "C62", "10.00"),
+            new Line("3", "C", "Üç", "1", "C62", "10.00"),
+        ]), "1.00"));
+
+        parsed.Lines.Sum(l => l.LineNet).Should().Be(29m);
+    }
+
+    [Fact]
+    public void ADocumentDiscountLargerThanTheLinesIsRefused()
+    {
+        var act = () => UblPurchaseInvoiceParser.Parse(WithDocumentAllowance(Build(Guid.NewGuid(), lines:
+        [
+            new Line("1", "A", "Bir", "1", "C62", "100.00"),
+        ]), "150.00"));
+
+        act.Should().Throw<InvalidPurchaseInvoiceException>();
+    }
+
+    [Fact]
+    public void ADocumentChargeDoesNotChangeTheLineCosts()
+    {
+        var parsed = UblPurchaseInvoiceParser.Parse(WithDocumentAllowance(Build(Guid.NewGuid(), lines:
+        [
+            new Line("1", "A", "Bir", "1", "C62", "100.00"),
+        ]), "25.00", indicator: "true"));
+
+        parsed.Lines[0].LineNet.Should().Be(100m);
+    }
+
+    [Fact]
+    public void ADocumentDiscountEqualToTheLinesTotalZeroesTheLines()
+    {
+        var parsed = UblPurchaseInvoiceParser.Parse(WithDocumentAllowance(Build(Guid.NewGuid(), lines:
+        [
+            new Line("1", "A", "Bir", "1", "C62", "100.00"),
+            new Line("2", "B", "İki", "1", "C62", "300.00"),
+        ]), "400.00"));
+
+        parsed.Lines.Select(l => l.LineNet).Should().AllBeEquivalentTo(0m);
+    }
+
+    [Fact]
+    public void AZeroAmountLineAtTheEndDoesNotBreakTheAllocation()
+    {
+        var parsed = UblPurchaseInvoiceParser.Parse(WithDocumentAllowance(Build(Guid.NewGuid(), lines:
+        [
+            new Line("1", "A", "Bir", "1", "C62", "10.00"),
+            new Line("2", "B", "İki", "1", "C62", "10.00"),
+            new Line("3", "C", "Üç", "1", "C62", "10.00"),
+            new Line("4", "D", "Bedelsiz", "1", "C62", "0.00"),
+        ]), "1.00"));
+
+        parsed.Lines.Sum(l => l.LineNet).Should().Be(29m);
+        parsed.Lines[3].LineNet.Should().Be(0m);
+    }
+
+    [Fact]
+    public void ADiscountSplitIntoCentsNeverRaisesALine()
+    {
+        var parsed = UblPurchaseInvoiceParser.Parse(WithDocumentAllowance(Build(Guid.NewGuid(), lines:
+        [
+            new Line("1", "A", "Bir", "1", "C62", "10.00"),
+            new Line("2", "B", "İki", "1", "C62", "10.00"),
+            new Line("3", "C", "Üç", "1", "C62", "10.00"),
+            new Line("4", "D", "Dört", "1", "C62", "10.00"),
+        ]), "0.02"));
+
+        parsed.Lines.Sum(l => l.LineNet).Should().Be(39.98m);
+        parsed.Lines.Should().OnlyContain(l => l.LineNet <= 10m);
+    }
+
+    [Fact]
+    public void UnitPriceFollowsTheAllocatedNetAndTheQuantity()
+    {
+        var parsed = UblPurchaseInvoiceParser.Parse(WithDocumentAllowance(Build(Guid.NewGuid(), lines:
+        [
+            new Line("1", "A", "Bir", "4", "C62", "100.00"),
+            new Line("2", "B", "İki", "2", "C62", "300.00"),
+        ]), "40.00"));
+
+        parsed.Lines[0].UnitPrice.Should().Be(22.5m);
+        parsed.Lines[1].UnitPrice.Should().Be(135m);
+    }
+
+    [Fact]
+    public void ADocumentDiscountAlsoAppliesToACreditNote()
+    {
+        var parsed = UblPurchaseInvoiceParser.Parse(WithDocumentAllowance(Build(Guid.NewGuid(), root: "CreditNote", lines:
+        [
+            new Line("1", "A", "Birinci", "1", "C62", "100.00"),
+            new Line("2", "B", "İkinci", "1", "C62", "300.00"),
+        ]), "40.00", root: "CreditNote"));
+
+        parsed.Lines[0].LineNet.Should().Be(90m);
+        parsed.Lines[1].LineNet.Should().Be(270m);
+    }
+
+    [Fact]
+    public void ALineLevelAllowanceIsNotCountedAsADocumentDiscount()
+    {
+        var xml = Build(Guid.NewGuid(), lines: [new Line("1", "A", "Bir", "1", "C62", "100.00")])
+            .Replace("<cac:Item>", "<cac:AllowanceCharge><cbc:ChargeIndicator>false</cbc:ChargeIndicator><cbc:Amount currencyID=\"TRY\">5.00</cbc:Amount></cac:AllowanceCharge><cac:Item>", StringComparison.Ordinal);
+
+        var parsed = UblPurchaseInvoiceParser.Parse(xml);
+
+        parsed.Lines[0].LineNet.Should().Be(100m);
+    }
+
+    [Fact]
+    public void ADocumentDiscountWithTheNumericIndicatorZeroIsApplied()
+    {
+        var parsed = UblPurchaseInvoiceParser.Parse(WithDocumentAllowance(Build(Guid.NewGuid(), lines:
+        [
+            new Line("1", "A", "Birinci", "1", "C62", "100.00"),
+            new Line("2", "B", "İkinci", "1", "C62", "300.00"),
+        ]), "40.00", indicator: "0"));
+
+        parsed.Lines.Sum(l => l.LineNet).Should().Be(360m);
+    }
+
+    [Fact]
+    public void SeveralDocumentDiscountsAreAddedUp()
+    {
+        var xml = WithDocumentAllowance(WithDocumentAllowance(Build(Guid.NewGuid(), lines:
+        [
+            new Line("1", "A", "Birinci", "1", "C62", "100.00"),
+            new Line("2", "B", "İkinci", "1", "C62", "300.00"),
+        ]), "10.00"), "30.00");
+
+        var parsed = UblPurchaseInvoiceParser.Parse(xml);
+
+        parsed.Lines[0].LineNet.Should().Be(90m);
+        parsed.Lines[1].LineNet.Should().Be(270m);
+    }
+
+    [Theory]
+    [InlineData("-5.00")]
+    [InlineData("0.005")]
+    public void ANegativeOrSubCentDocumentDiscountIsRefused(string amount)
+    {
+        var act = () => UblPurchaseInvoiceParser.Parse(WithDocumentAllowance(Build(Guid.NewGuid()), amount));
+
+        act.Should().Throw<InvalidPurchaseInvoiceException>();
+    }
+
+    private static string WithDocumentAllowance(string xml, string amount, string indicator = "false", string root = "Invoice") =>
+        xml.Replace(
+            $"</{root}>",
+            $"""<cac:AllowanceCharge><cbc:ChargeIndicator>{indicator}</cbc:ChargeIndicator><cbc:Amount currencyID="TRY">{amount}</cbc:Amount></cac:AllowanceCharge></{root}>""",
+            StringComparison.Ordinal);
+
+    [Fact]
     public void ADocumentThatIsNotAnInvoiceOrReturnIsRefused()
     {
         var order = () => UblPurchaseInvoiceParser.Parse(Build(Guid.NewGuid(), root: "Order"));
