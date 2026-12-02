@@ -1,7 +1,7 @@
 # V1-RMD-1223 - Yanıt vermeyen yazıcı testinin özel adresle sınanması (CashDrawerHttpTests 35/35)
 
 - Task ID: V1-RMD-1223
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: validation
 - Surface state: Existing

@@ -1,0 +1,17 @@
+diff --git a/tests/Host/Experience/CashSession/CashDrawerHttpTests.cs b/tests/Host/Experience/CashSession/CashDrawerHttpTests.cs
+index d3b0abc24..7ac8ee32f 100644
+--- a/tests/Host/Experience/CashSession/CashDrawerHttpTests.cs
++++ b/tests/Host/Experience/CashSession/CashDrawerHttpTests.cs
+@@ -128,10 +128,11 @@ public sealed class CashDrawerHttpTests : IAsyncLifetime
+         Assert.Equal(JsonValueKind.Null, replay.GetProperty("drawerOpened").ValueKind);
+     }
+ 
++    // A private address that is assumed to stay silent: a public one is refused by the address rule, which would make the drawer look off.
+     [Fact]
+     public async Task APrinterThatNeverAnswersHoldsTheCashPaymentForAboutASecondAtMost()
+     {
+-        await using var rig = await RigAsync(address: "192.0.2.1:9100");
++        await using var rig = await RigAsync(address: "10.255.255.1:9100");
+         await rig.TenderAsync(80m, 100m, "slow-warmup");
+ 
+         var watch = System.Diagnostics.Stopwatch.StartNew();
