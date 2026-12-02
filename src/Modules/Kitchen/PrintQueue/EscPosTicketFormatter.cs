@@ -1,6 +1,7 @@
 namespace ALKAROS.Kitchen.PrintQueue;
 
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using ALKAROS.Kitchen.TicketLifecycle;
 
@@ -37,23 +38,23 @@ public static class EscPosTicketFormatter
         var sb = new StringBuilder();
 
         sb.AppendLine(new string('=', LineWidth));
-        sb.AppendLine(CenterText($"MUTFAK SIPARIS FISI - {ticket.StationId.ToUpperInvariant()}", LineWidth));
+        sb.AppendLine(CenterText($"MUTFAK SIPARIS FISI - {UserText(ticket.StationId).ToUpperInvariant()}", LineWidth));
         sb.AppendLine(new string('=', LineWidth));
 
         if (!string.IsNullOrWhiteSpace(tableNumber))
         {
-            var tablePart = string.Create(CultureInfo.InvariantCulture, $"MASA: {tableNumber}").PadRight(LineWidth / 2);
-            var ticketPart = string.Create(CultureInfo.InvariantCulture, $"FIS NO: {ticket.TicketNumber}").PadLeft(LineWidth / 2);
+            var tablePart = string.Create(CultureInfo.InvariantCulture, $"MASA: {UserText(tableNumber)}").PadRight(LineWidth / 2);
+            var ticketPart = string.Create(CultureInfo.InvariantCulture, $"FIS NO: {UserText(ticket.TicketNumber)}").PadLeft(LineWidth / 2);
             sb.AppendLine(tablePart + ticketPart);
         }
         else
         {
-            sb.AppendLine(CultureInfo.InvariantCulture, $"FIS NO: {ticket.TicketNumber}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"FIS NO: {UserText(ticket.TicketNumber)}");
         }
 
         if (!string.IsNullOrWhiteSpace(orderNumber))
         {
-            sb.AppendLine(CultureInfo.InvariantCulture, $"SIPARIS: {orderNumber}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"SIPARIS: {UserText(orderNumber)}");
         }
 
         sb.AppendLine(CultureInfo.InvariantCulture, $"TARIH: {ts:yyyy-MM-dd HH:mm:ss}");
@@ -77,16 +78,16 @@ public static class EscPosTicketFormatter
             }
 
             var quantityStr = item.Quantity.ToString("0.##", CultureInfo.InvariantCulture).PadRight(5);
-            sb.AppendLine(CultureInfo.InvariantCulture, $"{quantityStr} {item.ProductNameSnapshot}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"{quantityStr} {UserText(item.ProductNameSnapshot)}");
 
             if (!string.IsNullOrWhiteSpace(item.ModifiersSummary))
             {
-                sb.AppendLine(CultureInfo.InvariantCulture, $"      + {item.ModifiersSummary}");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"      + {UserText(item.ModifiersSummary)}");
             }
 
             if (!string.IsNullOrWhiteSpace(item.Notes))
             {
-                sb.AppendLine(CultureInfo.InvariantCulture, $"      NOT: {item.Notes}");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"      NOT: {UserText(item.Notes)}");
             }
 
             // V1-RMD-137: found by an independent audit (2026-09-09) — an
@@ -133,6 +134,11 @@ public static class EscPosTicketFormatter
 
         return ms.ToArray();
     }
+
+    // User text must not carry control bytes into the ticket: ESC p would open the cash drawer
+    // and GS V would cut the paper. Line ends become spaces so a note stays on its line; tabs survive.
+    private static string UserText(string? text) =>
+        string.Concat((text ?? string.Empty).ReplaceLineEndings(" ").Where(c => !char.IsControl(c) || c == '\t'));
 
     private static string CenterText(string text, int width)
     {

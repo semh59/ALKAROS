@@ -1,0 +1,2 @@
+72b299165296c211f8ffcfddfb8572cde15afbf9dc35b5578a4c23d183b21891 *src/Modules/Kitchen/PrintQueue/EscPosTicketFormatter.cs
+53f53fcb263a91540966eb3e03c33b9b6bc61615e16260b32eb0ea200f74d24d *tests/Modules/Kitchen/PrintQueue/EscPosUserTextTests.cs

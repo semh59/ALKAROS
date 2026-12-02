@@ -1,0 +1,155 @@
+D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\bin\Debug\net8.0\ALKAROS.Kitchen.PrintQueue.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:01.41]     ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.UserLineBreaksBecomeSpacesSoTheNoteStaysOnItsLine [FAIL]
+[xUnit.net 00:00:01.42]     ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(field: Station) [FAIL]
+[xUnit.net 00:00:01.42]     ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(field: OrderNumber) [FAIL]
+[xUnit.net 00:00:01.42]     ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(field: Modifiers) [FAIL]
+[xUnit.net 00:00:01.42]     ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(field: Table) [FAIL]
+[xUnit.net 00:00:01.42]     ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(field: Product) [FAIL]
+[xUnit.net 00:00:01.42]     ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(field: Notes) [FAIL]
+[xUnit.net 00:00:01.43]     ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesAreRemovedAndThePrintableRestOfTheNoteIsKept [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.UserLineBreaksBecomeSpacesSoTheNoteStaysOnItsLine [310 ms]
+  Hata İletisi:
+   Expected EscPosTicketFormatter.FormatToPrintableText(ticket) "==========================================
+      MUTFAK SIPARIS FISI - STATION1      
+==========================================
+FIS NO: KT-7
+TARIH: 2026-12-02 15:19:46
+------------------------------------------
+ADET  URUN / ACIKLAMA
+------------------------------------------
+1     Ayran
+      NOT: ilk
+ikinci
+------------------------------------------
+              *** QUEUED ***              
+  MALİ DEĞERİ YOKTUR- FİŞ YERİNE GEÇMEZ   
+==========================================
+
+" to contain "      NOT: ilk ikinci".
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Primitives.StringAssertions`1.Contain(String expected, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.UserLineBreaksBecomeSpacesSoTheNoteStaysOnItsLine() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\EscPosUserTextTests.cs:line 57
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(field: Station) [9 ms]
+  Hata İletisi:
+   Expected body {0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, …444 more…} to not contain 0x1B because ESC would start a printer command such as the drawer pulse.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(T unexpected, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(UserField field) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\EscPosUserTextTests.cs:line 39
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(field: OrderNumber) [1 ms]
+  Hata İletisi:
+   Expected body {0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, …463 more…} to not contain 0x1B because ESC would start a printer command such as the drawer pulse.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(T unexpected, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(UserField field) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\EscPosUserTextTests.cs:line 39
+   at InvokeStub_EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(field: Modifiers) [< 1 ms]
+  Hata İletisi:
+   Expected body {0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, …462 more…} to not contain 0x1B because ESC would start a printer command such as the drawer pulse.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(T unexpected, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(UserField field) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\EscPosUserTextTests.cs:line 39
+   at InvokeStub_EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(field: Table) [< 1 ms]
+  Hata İletisi:
+   Expected body {0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, …474 more…} to not contain 0x1B because ESC would start a printer command such as the drawer pulse.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(T unexpected, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(UserField field) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\EscPosUserTextTests.cs:line 39
+   at InvokeStub_EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(field: Product) [< 1 ms]
+  Hata İletisi:
+   Expected body {0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, …447 more…} to not contain 0x1B because ESC would start a printer command such as the drawer pulse.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(T unexpected, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(UserField field) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\EscPosUserTextTests.cs:line 39
+   at InvokeStub_EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(field: Notes) [< 1 ms]
+  Hata İletisi:
+   Expected body {0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, 0x3D, …465 more…} to not contain 0x1B because ESC would start a printer command such as the drawer pulse.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(T unexpected, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(UserField field) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\EscPosUserTextTests.cs:line 39
+   at InvokeStub_EscPosUserTextTests.ControlBytesFromAUserFieldNeverReachTheTicketBody(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesAreRemovedAndThePrintableRestOfTheNoteIsKept [1 ms]
+  Hata İletisi:
+   Expected EscPosTicketFormatter.FormatToPrintableText(ticket) "==========================================
+      MUTFAK SIPARIS FISI - STATION1      
+==========================================
+FIS NO: KT-7
+TARIH: 2026-12-02 15:19:46
+------------------------------------------
+ADET  URUN / ACIKLAMA
+------------------------------------------
+1     Ayran
+      NOT: xp ú y
+------------------------------------------
+              *** QUEUED ***              
+  MALİ DEĞERİ YOKTUR- FİŞ YERİNE GEÇMEZ   
+==========================================
+
+" to contain "      NOT: xpú y".
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Primitives.StringAssertions`1.Contain(String expected, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.EscPosUserTextTests.ControlBytesAreRemovedAndThePrintableRestOfTheNoteIsKept() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\EscPosUserTextTests.cs:line 49
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Başarısız! - Başarısız:     8, Başarılı:     1, Atlanan:     0, Toplam:     9, Süre: 325 ms - ALKAROS.Kitchen.PrintQueue.Tests.dll (net8.0)
