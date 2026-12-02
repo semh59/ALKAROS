@@ -1,0 +1,57 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/kitchen-operations/printerInputError.test.ts (23 tests | 5 failed) 19ms
+     × names the field for host name with a space 9ms
+     × names the field for localhost 1ms
+     × accepts the host name host.docker.internal 1ms
+     × accepts the host name kasa-yazici.lan 0ms
+     × accepts the host name 192.168.a.1 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/kitchen-operations/printerInputError.test.ts > printerInputError > names the field for host name with a space
+ FAIL  src/features/kitchen-operations/printerInputError.test.ts > printerInputError > names the field for localhost
+AssertionError: expected 'Ağ adresi 192.168.1.50 gibi dört sayı…' to be 'Yazıcı adresi IP (192.168.1.50) veya …' // Object.is equality
+
+Expected: "Yazıcı adresi IP (192.168.1.50) veya ana bilgisayar adı (host.docker.internal) olmalı."
+Received: "Ağ adresi 192.168.1.50 gibi dört sayıdan oluşmalı."
+
+ ❯ src/features/kitchen-operations/printerInputError.test.ts:26:56
+     24|     ["fractional port", { port: 91.5 }, "Port 1 ile 65535 arasında olm…
+     25|   ])("names the field for %s", (_label, change, message) => {
+     26|     expect(printerInputError({ ...valid, ...change })).toBe(message);
+       |                                                        ^
+     27|   });
+     28|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/features/kitchen-operations/printerInputError.test.ts > printerInputError > accepts the host name host.docker.internal
+ FAIL  src/features/kitchen-operations/printerInputError.test.ts > printerInputError > accepts the host name kasa-yazici.lan
+ FAIL  src/features/kitchen-operations/printerInputError.test.ts > printerInputError > accepts the host name 192.168.a.1
+AssertionError: expected 'Ağ adresi 192.168.1.50 gibi dört sayı…' to be null
+
+- Expected:
+null
+
++ Received:
+"Ağ adresi 192.168.1.50 gibi dört sayıdan oluşmalı."
+
+ ❯ src/features/kitchen-operations/printerInputError.test.ts:30:56
+     28|
+     29|   it.each(["host.docker.internal", "kasa-yazici.lan", "192.168.a.1"])(…
+     30|     expect(printerInputError({ ...valid, ipAddress })).toBeNull();
+       |                                                        ^
+     31|   });
+     32|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 18 passed (23)
+   Start at  13:14:33
+   Duration  458ms (transform 88ms, setup 0ms, import 121ms, tests 19ms, environment 0ms)
+
+exit=1

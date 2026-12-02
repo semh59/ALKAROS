@@ -313,15 +313,28 @@ export function printerErrorText(error: { status: number; code: string; message:
   return "Yazıcı kaydedilemedi.";
 }
 
+/** One host label: letters, digits and inner hyphens. Mirrors CashDrawerSettings.IsValidPrinterHost. */
+const HOST_NAME_LABEL = /^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$/;
+
+function isHostName(address: string): boolean {
+  const labels = address.split(".");
+  return labels.every((label) => HOST_NAME_LABEL.test(label) && !/^0x/i.test(label)) && !/^\d+$/.test(labels[labels.length - 1]);
+}
+
 /** Mirrors the server rules so the form can name the faulty field before sending. */
 export function printerInputError(input: KitchenPrinterInput): string | null {
   if (!input.name.trim()) return "Yazıcı adı boş olamaz.";
   if (!input.stationId.trim()) return "İstasyon boş olamaz.";
-  const parts = input.ipAddress.trim().split(".");
-  const octets = parts.map((part) => (/^\d{1,3}$/.test(part) ? Number(part) : -1));
-  if (parts.length !== 4 || octets.some((octet) => octet < 0 || octet > 255)) return "Ağ adresi 192.168.1.50 gibi dört sayıdan oluşmalı.";
-  const [a, b] = octets;
-  if (!(a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168))) return "Ağ adresi işletme ağındaki (192.168.x.x, 10.x.x.x, 172.16-31.x.x) bir adres olmalı.";
+  const address = input.ipAddress.trim();
+  if (/^[\d.]+$/.test(address)) {
+    const parts = address.split(".");
+    const octets = parts.map((part) => (/^(0|[1-9]\d{0,2})$/.test(part) ? Number(part) : -1));
+    if (parts.length !== 4 || octets.some((octet) => octet < 0 || octet > 255)) return "Ağ adresi 192.168.1.50 gibi dört sayıdan oluşmalı.";
+    const [a, b] = octets;
+    if (!(a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168))) return "Ağ adresi işletme ağındaki (192.168.x.x, 10.x.x.x, 172.16-31.x.x) bir adres olmalı.";
+  } else if (address.length > 45 || address.toLowerCase() === "localhost" || !isHostName(address)) {
+    return "Yazıcı adresi IP (192.168.1.50) veya ana bilgisayar adı (host.docker.internal) olmalı.";
+  }
   if (!Number.isInteger(input.port) || input.port < 1 || input.port > 65535) return "Port 1 ile 65535 arasında olmalı.";
   return null;
 }

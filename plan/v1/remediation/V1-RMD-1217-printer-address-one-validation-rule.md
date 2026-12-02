@@ -1,7 +1,7 @@
 # V1-RMD-1217 - Yazıcı adresi doğrulamasının tek kural olması (mutfak ve kasa formları)
 
 - Task ID: V1-RMD-1217
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

@@ -1,0 +1,50 @@
+D:\PROJECT\ALKAROS\tests\Modules\Settings\TypedSettings\bin\Debug\net8.0\ALKAROS.Settings.TypedSettings.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.44]     ALKAROS.Settings.TypedSettings.Tests.CashDrawerSettingsTests.ABadAddressIsRefused(address: "-a-:9100") [FAIL]
+  Başarısız ALKAROS.Settings.TypedSettings.Tests.CashDrawerSettingsTests.ABadAddressIsRefused(address: "-a-:9100") [76 ms]
+  Hata İletisi:
+   Expected CashDrawerSettings.TryParseAddress(address, out _, out _) to be false, but found True.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Primitives.BooleanAssertions`1.BeFalse(String because, Object[] becauseArgs)
+   at ALKAROS.Settings.TypedSettings.Tests.CashDrawerSettingsTests.ABadAddressIsRefused(String address) in D:\PROJECT\ALKAROS\tests\Modules\Settings\TypedSettings\CashDrawerSettingsTests.cs:line 60
+   at InvokeStub_CashDrawerSettingsTests.ABadAddressIsRefused(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.44]     ALKAROS.Settings.TypedSettings.Tests.CashDrawerSettingsTests.ABadAddressIsRefused(address: "a-.b:9100") [FAIL]
+  Başarısız ALKAROS.Settings.TypedSettings.Tests.CashDrawerSettingsTests.ABadAddressIsRefused(address: "a-.b:9100") [1 ms]
+  Hata İletisi:
+   Expected CashDrawerSettings.TryParseAddress(address, out _, out _) to be false, but found True.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Primitives.BooleanAssertions`1.BeFalse(String because, Object[] becauseArgs)
+   at ALKAROS.Settings.TypedSettings.Tests.CashDrawerSettingsTests.ABadAddressIsRefused(String address) in D:\PROJECT\ALKAROS\tests\Modules\Settings\TypedSettings\CashDrawerSettingsTests.cs:line 60
+   at InvokeStub_CashDrawerSettingsTests.ABadAddressIsRefused(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.44]     ALKAROS.Settings.TypedSettings.Tests.CashDrawerSettingsTests.ABadAddressIsRefused(address: "a.-b:9100") [FAIL]
+  Başarısız ALKAROS.Settings.TypedSettings.Tests.CashDrawerSettingsTests.ABadAddressIsRefused(address: "a.-b:9100") [< 1 ms]
+  Hata İletisi:
+   Expected CashDrawerSettings.TryParseAddress(address, out _, out _) to be false, but found True.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Primitives.BooleanAssertions`1.BeFalse(String because, Object[] becauseArgs)
+   at ALKAROS.Settings.TypedSettings.Tests.CashDrawerSettingsTests.ABadAddressIsRefused(String address) in D:\PROJECT\ALKAROS\tests\Modules\Settings\TypedSettings\CashDrawerSettingsTests.cs:line 60
+   at InvokeStub_CashDrawerSettingsTests.ABadAddressIsRefused(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Başarısız! - Başarısız:     3, Başarılı:    49, Atlanan:     0, Toplam:    52, Süre: 109 ms - ALKAROS.Settings.TypedSettings.Tests.dll (net8.0)
+test_exit=1

@@ -249,6 +249,8 @@ public sealed class SettingsManagementHttpTests : IAsyncLifetime
     [InlineData("192.168.1.50", false)]
     [InlineData("192.168.1.50:70000", false)]
     [InlineData("192.168.1.50:9100", true)]
+    [InlineData("host.docker.internal:9100", true)]
+    [InlineData("8.8.8.8:9100", false)]
     public async Task ThePrinterAddressAcceptsHostAndPortOnly(string value, bool accepted)
     {
         using var client = CreateClient(SettingsManagementTestDatabase.ManagerToken);

@@ -1,5 +1,3 @@
-using System.Net;
-using System.Net.Sockets;
 using ALKAROS.Audit.EventStore;
 using ALKAROS.Host.DualScreen;
 using ALKAROS.Host.Experience.Catalog;
@@ -14,6 +12,7 @@ using ALKAROS.Kitchen.TicketLifecycle;
 using ALKAROS.Messaging;
 using ALKAROS.Operations.BackupHealth;
 using ALKAROS.Orders.OrderAggregate;
+using ALKAROS.Settings.CashDrawer;
 using ALKAROS.Settings.KitchenDenseModeThreshold;
 using ALKAROS.Settings.KitchenLiveSync;
 using ALKAROS.Settings.TypedSettings;
@@ -407,16 +406,13 @@ public sealed class KitchenOperationsStore
         return ToDto(created);
     }
 
-    /// <summary>Printers sit on the restaurant LAN; a public, loopback or named address is a mistake (or an attempt to reach another service).</summary>
+    /// <summary>Printers sit on the restaurant LAN: a host name or a private IPv4 address, never a public or loopback one.</summary>
     private static string RequirePrivateAddress(string? ipAddress)
     {
         var text = RequireText(ipAddress, 45, nameof(ipAddress));
-        if (text.Count(c => c == '.') != 3 || !IPAddress.TryParse(text, out var address) || address.AddressFamily != AddressFamily.InterNetwork)
-            throw new ArgumentException("IpAddress must be a dotted IPv4 address.", nameof(ipAddress));
-        var b = address.GetAddressBytes();
-        if (!(b[0] == 10 || (b[0] == 172 && b[1] is >= 16 and <= 31) || (b[0] == 192 && b[1] == 168)))
-            throw new ArgumentException("IpAddress must be a private network address.", nameof(ipAddress));
-        return address.ToString();
+        if (!CashDrawerSettings.IsValidPrinterHost(text))
+            throw new ArgumentException("IpAddress must be a private IPv4 address or a host name.", nameof(ipAddress));
+        return text;
     }
 
     private static int RequirePort(int port) =>

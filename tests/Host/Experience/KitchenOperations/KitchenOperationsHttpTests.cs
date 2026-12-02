@@ -1000,6 +1000,10 @@ public sealed class KitchenOperationsHttpTests : IAsyncLifetime
     [InlineData("172.31.255.254")]
     [InlineData("192.168.0.1")]
     [InlineData("192.168.255.254")]
+    [InlineData("host.docker.internal")]
+    [InlineData("kasa-yazici.lan")]
+    [InlineData("printer.local")]
+    [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
     public async Task EveryPrivateNetworkRangeIsAcceptedAsAPrinterAddress(string ipAddress)
     {
         var terminalId = Guid.NewGuid();
@@ -1015,6 +1019,8 @@ public sealed class KitchenOperationsHttpTests : IAsyncLifetime
 
     [Theory]
     [InlineData("8.8.8.8", 9100, "Epson")]
+    [InlineData("localhost", 9100, "Epson")]
+    [InlineData("kasa yazici", 9100, "Epson")]
     [InlineData("11.0.0.1", 9100, "Epson")]
     [InlineData("9.255.255.255", 9100, "Epson")]
     [InlineData("172.15.255.255", 9100, "Epson")]
@@ -1028,9 +1034,13 @@ public sealed class KitchenOperationsHttpTests : IAsyncLifetime
     [InlineData("127.0.0.1", 9100, "Epson")]
     [InlineData("169.254.169.254", 9100, "Epson")]
     [InlineData("172.32.0.1", 9100, "Epson")]
-    [InlineData("printer.local", 9100, "Epson")]
+    [InlineData("0x7f.0.0.1", 9100, "Epson")]
+    [InlineData("0x7f000001", 9100, "Epson")]
+    [InlineData("127.1", 9100, "Epson")]
     [InlineData("10.1", 9100, "Epson")]
     [InlineData("::1", 9100, "Epson")]
+    [InlineData("010.0.0.1", 9100, "Epson")]
+    [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 9100, "Epson")]
     [InlineData("", 9100, "Epson")]
     [InlineData("192.168.1.50", 0, "Epson")]
     [InlineData("192.168.1.50", 70000, "Epson")]

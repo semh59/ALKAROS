@@ -1,6 +1,8 @@
 namespace ALKAROS.Settings.CashDrawer;
 
 using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
 using ALKAROS.Settings.TypedSettings;
 
 /// <summary>Where the drawer pulse goes: the receipt printer the cash drawer is plugged into.</summary>
@@ -49,14 +51,43 @@ public static class CashDrawerSettings
     public static CashDrawerTarget? ResolveTarget(bool enabled, string? address)
         => enabled && TryParseAddress(address, out var host, out var port) ? new CashDrawerTarget(host, port) : null;
 
+    /// <summary>
+    /// The one rule for a printer host, shared by the cash drawer address and the kitchen printer form: a host name
+    /// or an IPv4 address in a private range. A value made only of digits and dots must be a complete private IPv4
+    /// address, so a public or malformed address cannot pass as a host name. A host name cannot be range-checked
+    /// without resolving it, so it is accepted by syntax alone.
+    /// </summary>
+    public static bool IsValidPrinterHost(string host)
+    {
+        if (host.Length is 0 or > MaxHostLength)
+            return false;
+        if (host.All(c => char.IsAsciiDigit(c) || c == '.'))
+            return host.Count(c => c == '.') == 3 && host.Split('.').All(octet => octet is "0" || octet[0] != '0')
+                && IPAddress.TryParse(host, out var address) && address.AddressFamily == AddressFamily.InterNetwork
+                && IsPrivateIPv4(address);
+        if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
+            return false;
+        // A numeric or 0x-prefixed label is an IP literal in another notation (0x7f.0.0.1), which the OS resolver
+        // would read as loopback while IPAddress.TryParse would not: such a value is refused as a host name.
+        var labels = host.Split('.');
+        return host.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-')
+            && labels.All(label => label.Length > 0 && label[0] != '-' && label[^1] != '-'
+                && !label.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            && !labels[^1].All(char.IsAsciiDigit);
+    }
+
+    private static bool IsPrivateIPv4(IPAddress address)
+    {
+        var bytes = address.GetAddressBytes();
+        return bytes[0] == 10 || (bytes[0] == 172 && bytes[1] is >= 16 and <= 31) || (bytes[0] == 192 && bytes[1] == 168);
+    }
+
     public static bool TryParseAddress(string? address, out string host, out int port)
     {
         host = string.Empty;
         port = 0;
         var parts = address?.Split(':');
-        if (parts is not { Length: 2 } || parts[0].Length is 0 or > MaxHostLength
-            || !parts[0].All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-')
-            || parts[0].Split('.').Any(label => label.Length == 0 || label[0] == '-' || label[^1] == '-')
+        if (parts is not { Length: 2 } || !IsValidPrinterHost(parts[0])
             || !parts[1].All(char.IsAsciiDigit)
             || !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out port) || port is < 1 or > 65535)
             return false;

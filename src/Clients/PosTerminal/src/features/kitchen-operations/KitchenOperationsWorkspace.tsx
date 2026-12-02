@@ -938,7 +938,7 @@ function PrinterPanel({
     {printerFeedback && !printerForm && <p className={`kitchen-route-form__feedback kitchen-route-form__feedback--${printerFeedback.tone}`}>{printerFeedback.message}</p>}
     {canManageRouting && onSavePrinter && !printerForm && <Button data-telemetry-id="b.kitchen-operations.kitchenoperationsworkspace.25" type="button" variant="secondary" onClick={() => openPrinterForm(null)}>Yazıcı ekle</Button>}
     {canManageRouting && onSavePrinter && printerForm && <form className="kitchen-route-form" onSubmit={(event) => void submitPrinter(event)} aria-label={printerForm.id ? "Yazıcıyı düzenle" : "Yazıcı ekle"}>
-      <p className="kitchen-panel__muted">Yazıcının ağ adresi yalnızca işletme ağındaki (192.168.x.x, 10.x.x.x, 172.16-31.x.x) bir adres olabilir. Standart ağ yazıcılarında port 9100'dür.</p>
+      <p className="kitchen-panel__muted">Yazıcının adresi işletme ağındaki bir IP (192.168.x.x, 10.x.x.x, 172.16-31.x.x) ya da ana bilgisayar adı (örn. host.docker.internal) olabilir. Standart ağ yazıcılarında port 9100'dür.</p>
       {printerFeedback && <p className={`kitchen-route-form__feedback kitchen-route-form__feedback--${printerFeedback.tone}`}>{printerFeedback.message}</p>}
       <label>Yazıcı adı
         <input value={printerForm.input.name} onChange={(event) => changePrinterForm({ name: event.target.value })} maxLength={200} required disabled={printerBusy} />
@@ -946,7 +946,7 @@ function PrinterPanel({
       <label>İstasyon
         <input value={printerForm.input.stationId} onChange={(event) => changePrinterForm({ stationId: event.target.value })} maxLength={100} required disabled={printerBusy} />
       </label>
-      <label>Ağ adresi (IP)
+      <label>Ağ adresi (IP veya ana bilgisayar adı)
         <input value={printerForm.input.ipAddress} onChange={(event) => changePrinterForm({ ipAddress: event.target.value })} inputMode="decimal" placeholder="192.168.1.50" required disabled={printerBusy} />
       </label>
       <label>Port
