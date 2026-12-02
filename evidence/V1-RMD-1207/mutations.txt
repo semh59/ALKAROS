@@ -1,0 +1,10 @@
+Her mutant 2 kirmizi (son tekrar, final test dosyasi); kirilan testler:
+== mut-N1-whole-payments-ignored.log
+Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ASplitBillRefundedItemByItemAndByCardNeverPaysBackMoreThanWasPaid
+Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds
+== mut-N2-request-not-capped-by-payment.log
+Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ASplitBillRefundedItemByItemAndByCardNeverPaysBackMoreThanWasPaid
+Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds
+== mut-N3-reversals-ignored-in-remaining.log
+Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ASplitBillRefundedItemByItemAndByCardNeverPaysBackMoreThanWasPaid
+Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds
