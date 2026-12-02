@@ -432,7 +432,7 @@ public sealed partial class PaymentTenderHttpTests : IAsyncLifetime
         var loser = responses.Single(r => r.StatusCode == HttpStatusCode.Conflict);
         var loserBody = await loser.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("TENDER_OVER_ALLOCATION", loserBody.GetProperty("error").GetProperty("code").GetString());
-        Assert.Contains("40,00 ₺", loserBody.GetProperty("error").GetProperty("message").GetString());
+        Assert.Contains("₺40,00", loserBody.GetProperty("error").GetProperty("message").GetString());
 
         var summary = await GetAsync(clientA, TendersPath(terminalId, billId), cookie);
         var summaryBody = await summary.Content.ReadFromJsonAsync<JsonElement>();

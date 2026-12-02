@@ -23,9 +23,7 @@ public static class CustomerDisplayPaymentProgress
 
     public const string BillCancelledMessage = "Hesap iptal edildi.";
 
-    // The lira sign leads, as the customer screen's own amounts do (formatMoney in the client).
-    public static string BillRefundedMessage(decimal refundedTotal) =>
-        $"İade tamamlandı. ₺{refundedTotal.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))} iade edildi.";
+    public static string BillRefundedMessage(decimal refundedTotal) => $"İade tamamlandı. {DualScreenApplication.FormatLira(refundedTotal)} iade edildi.";
 
     public static async Task<CustomerDisplaySnapshotDto> AttachAsync(
         CustomerDisplaySnapshotDto snapshot,

@@ -1,7 +1,7 @@
 # V1-RMD-1208 - Kasiyer ekranı sunucu hata metinlerinde tutar "₺40,00" biçiminde yazılır (₺ önde)
 
 - Task ID: V1-RMD-1208
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

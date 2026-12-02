@@ -1,0 +1,57 @@
+diff --git a/src/Host/DualScreen/CustomerDisplayPaymentProgress.cs b/src/Host/DualScreen/CustomerDisplayPaymentProgress.cs
+index fc4fcdd05..c042a31fc 100644
+--- a/src/Host/DualScreen/CustomerDisplayPaymentProgress.cs
++++ b/src/Host/DualScreen/CustomerDisplayPaymentProgress.cs
+@@ -23,9 +23,7 @@ public static class CustomerDisplayPaymentProgress
+ 
+     public const string BillCancelledMessage = "Hesap iptal edildi.";
+ 
+-    // The lira sign leads, as the customer screen's own amounts do (formatMoney in the client).
+-    public static string BillRefundedMessage(decimal refundedTotal) =>
+-        $"İade tamamlandı. ₺{refundedTotal.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))} iade edildi.";
++    public static string BillRefundedMessage(decimal refundedTotal) => $"İade tamamlandı. {DualScreenApplication.FormatLira(refundedTotal)} iade edildi.";
+ 
+     public static async Task<CustomerDisplaySnapshotDto> AttachAsync(
+         CustomerDisplaySnapshotDto snapshot,
+diff --git a/src/Host/DualScreen/DualScreenApplication.Payments.cs b/src/Host/DualScreen/DualScreenApplication.Payments.cs
+index 3f96dbb20..5f86c5182 100644
+--- a/src/Host/DualScreen/DualScreenApplication.Payments.cs
++++ b/src/Host/DualScreen/DualScreenApplication.Payments.cs
+@@ -802,7 +802,7 @@ public static partial class DualScreenApplication
+     }
+ 
+     internal static string FormatLira(decimal amount)
+-        => amount.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) + " ₺";
++        => "₺" + amount.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+ 
+     public static string PaymentStatusText(string status)
+         => status switch
+diff --git a/tests/Clients/StaticApps/split-payment-failures.test.js b/tests/Clients/StaticApps/split-payment-failures.test.js
+index 9ebb8200e..eec01ddfb 100644
+--- a/tests/Clients/StaticApps/split-payment-failures.test.js
++++ b/tests/Clients/StaticApps/split-payment-failures.test.js
+@@ -220,9 +220,9 @@ describe("split-payment.js failure states", () => {
+   });
+ 
+   it("shows the server sentence for the code that carries the amount left to pay", async () => {
+-    await failingTender({ code: "TENDER_OVER_ALLOCATION", message: "Tutar kalan 40,00 ₺'yi aşıyor." });
++    await failingTender({ code: "TENDER_OVER_ALLOCATION", message: "Tutar kalan ₺40,00'yi aşıyor." });
+ 
+-    await vi.waitFor(() => expect(app().textContent).toContain("Tutar kalan 40,00 ₺'yi aşıyor."));
++    await vi.waitFor(() => expect(app().textContent).toContain("Tutar kalan ₺40,00'yi aşıyor."));
+   });
+ 
+   it("reloads the bill after a conflict instead of leaving the stale screen", async () => {
+diff --git a/tests/Host/Experience/PaymentTender/PaymentTenderHttpTests.cs b/tests/Host/Experience/PaymentTender/PaymentTenderHttpTests.cs
+index e379a3b0a..06e62f486 100644
+--- a/tests/Host/Experience/PaymentTender/PaymentTenderHttpTests.cs
++++ b/tests/Host/Experience/PaymentTender/PaymentTenderHttpTests.cs
+@@ -432,7 +432,7 @@ public sealed partial class PaymentTenderHttpTests : IAsyncLifetime
+         var loser = responses.Single(r => r.StatusCode == HttpStatusCode.Conflict);
+         var loserBody = await loser.Content.ReadFromJsonAsync<JsonElement>();
+         Assert.Equal("TENDER_OVER_ALLOCATION", loserBody.GetProperty("error").GetProperty("code").GetString());
+-        Assert.Contains("40,00 ₺", loserBody.GetProperty("error").GetProperty("message").GetString());
++        Assert.Contains("₺40,00", loserBody.GetProperty("error").GetProperty("message").GetString());
+ 
+         var summary = await GetAsync(clientA, TendersPath(terminalId, billId), cookie);
+         var summaryBody = await summary.Content.ReadFromJsonAsync<JsonElement>();

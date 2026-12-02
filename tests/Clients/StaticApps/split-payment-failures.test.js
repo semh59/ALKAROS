@@ -220,9 +220,9 @@ describe("split-payment.js failure states", () => {
   });
 
   it("shows the server sentence for the code that carries the amount left to pay", async () => {
-    await failingTender({ code: "TENDER_OVER_ALLOCATION", message: "Tutar kalan 40,00 ₺'yi aşıyor." });
+    await failingTender({ code: "TENDER_OVER_ALLOCATION", message: "Tutar kalan ₺40,00'yi aşıyor." });
 
-    await vi.waitFor(() => expect(app().textContent).toContain("Tutar kalan 40,00 ₺'yi aşıyor."));
+    await vi.waitFor(() => expect(app().textContent).toContain("Tutar kalan ₺40,00'yi aşıyor."));
   });
 
   it("reloads the bill after a conflict instead of leaving the stale screen", async () => {

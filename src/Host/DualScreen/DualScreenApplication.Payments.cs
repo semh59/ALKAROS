@@ -802,7 +802,7 @@ public static partial class DualScreenApplication
     }
 
     internal static string FormatLira(decimal amount)
-        => amount.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) + " ₺";
+        => "₺" + amount.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
 
     public static string PaymentStatusText(string status)
         => status switch
