@@ -193,7 +193,7 @@ public sealed class AccountChargeHandlerTests : IClassFixture<AccountChargeTestD
             () => Handler(ProductionPolicy()).HandleAsync(
                 new AccountChargeRequest(customerId, billId, AmountDue: 100m, IdempotencyKey: Guid.NewGuid().ToString())));
 
-        denied.Reason.Should().Be("Cari borç kredi limitini aşıyor: bakiye 450,00 TL, yeni borç 100,00 TL, limit 500,00 TL.");
+        denied.Reason.Should().Be("Cari borç kredi limitini aşıyor: bakiye ₺450,00, yeni borç ₺100,00, limit ₺500,00.");
         (await _allocations.GetByBillIdAsync(billId)).Should().BeEmpty();
         (await _ledger.GetByCustomerAsync(customerId)).Should().ContainSingle();
     }
@@ -210,7 +210,7 @@ public sealed class AccountChargeHandlerTests : IClassFixture<AccountChargeTestD
         var denied = await Assert.ThrowsAsync<AccountChargeCreditPolicyDeniedException>(
             () => Handler(ProductionPolicy()).HandleAsync(
                 new AccountChargeRequest(customerId, billId, AmountDue: 50m, IdempotencyKey: Guid.NewGuid().ToString())));
-        denied.Reason.Should().Be("Müşterinin 30 günlük vadesi geçmiş 100,00 TL cari borcu var; ödenmeden yeni borç yazılamaz.");
+        denied.Reason.Should().Be("Müşterinin 30 günlük vadesi geçmiş ₺100,00 cari borcu var; ödenmeden yeni borç yazılamaz.");
         (await _allocations.GetByBillIdAsync(billId)).Should().BeEmpty();
 
         await RecordAsync(customerId, AccountTransactionType.Payment, 100m, DateTimeOffset.UtcNow);

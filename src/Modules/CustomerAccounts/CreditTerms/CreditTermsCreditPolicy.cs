@@ -45,7 +45,7 @@ public sealed class CreditTermsCreditPolicy : ICustomerCreditPolicy
             if (overdue > 0m)
             {
                 return new CreditPolicyResult(false,
-                    $"Müşterinin {termDays} günlük vadesi geçmiş {Money(overdue)} TL cari borcu var; ödenmeden yeni borç yazılamaz.");
+                    $"Müşterinin {termDays} günlük vadesi geçmiş ₺{Money(overdue)} cari borcu var; ödenmeden yeni borç yazılamaz.");
             }
         }
 
@@ -53,7 +53,7 @@ public sealed class CreditTermsCreditPolicy : ICustomerCreditPolicy
         if (balance + amount > terms.CreditLimit)
         {
             return new CreditPolicyResult(false,
-                $"Cari borç kredi limitini aşıyor: bakiye {Money(balance)} TL, yeni borç {Money(amount)} TL, limit {Money(terms.CreditLimit)} TL.");
+                $"Cari borç kredi limitini aşıyor: bakiye ₺{Money(balance)}, yeni borç ₺{Money(amount)}, limit ₺{Money(terms.CreditLimit)}.");
         }
 
         return new CreditPolicyResult(true, null);

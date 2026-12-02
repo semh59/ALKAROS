@@ -1,0 +1,5 @@
+ARCH_BUILD=0 ARCH_TEST=0
+M1-vade-without-lira-prefix build_exit=0 test_exit=1 RESTORED | Başarısız! - Başarısız:     1, Başarılı:    23, Atlanan:     0, Toplam:    24, Süre: 1 s - ALKAROS.CustomerAccounts.BillCharges.Tests.dll (net8.0)
+M2-retention-credit-tl-suffix build_exit=0 test_exit=1 RESTORED | Başarısız! - Başarısız:     1, Başarılı:    23, Atlanan:     0, Toplam:    24, Süre: 1 s - ALKAROS.CustomerAccounts.BillCharges.Tests.dll (net8.0)
+FINAL_RESTORE_OK
+ALL_DONE

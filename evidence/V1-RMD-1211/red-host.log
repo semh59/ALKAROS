@@ -1,0 +1,16 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Host.Experience.CustomerAccounts.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:13.92]     ALKAROS.Host.Experience.CustomerAccounts.Tests.CustomerAccountsHttpTests.ACashReceiptIssuesAReceiptLowersTheBalanceAndCannotExceedTheDebt [FAIL]
+  Başarısız ALKAROS.Host.Experience.CustomerAccounts.Tests.CustomerAccountsHttpTests.ACashReceiptIssuesAReceiptLowersTheBalanceAndCannotExceedTheDebt [8 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Strings differ
+                                  ↓ (pos 21)
+Expected: ···"ahsilat, müşterinin ₺40,00 borcunu aşıyor"···
+Actual:   ···"ahsilat, müşterinin 40,00 TL borcunu aşıy"···
+                                  ↑ (pos 21)
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.CustomerAccounts.Tests.CustomerAccountsHttpTests.ACashReceiptIssuesAReceiptLowersTheBalanceAndCannotExceedTheDebt() in D:\PROJECT\ALKAROS\tests\Host\Experience\CustomerAccounts\CustomerAccountsHttpTests.cs:line 174
+   at ALKAROS.Host.Experience.CustomerAccounts.Tests.CustomerAccountsHttpTests.ACashReceiptIssuesAReceiptLowersTheBalanceAndCannotExceedTheDebt() in D:\PROJECT\ALKAROS\tests\Host\Experience\CustomerAccounts\CustomerAccountsHttpTests.cs:line 181
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     0, Atlanan:     0, Toplam:     1, Süre: 8 s - ALKAROS.Host.Experience.CustomerAccounts.Tests.dll (net8.0)

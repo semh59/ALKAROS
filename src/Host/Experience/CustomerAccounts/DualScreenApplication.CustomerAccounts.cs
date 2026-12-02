@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using System.Globalization;
 using System.Text.Json;
 using ALKAROS.Audit.EventStore;
 using ALKAROS.Billing.PaymentClosure;
@@ -31,8 +30,6 @@ namespace ALKAROS.Host.DualScreen;
 /// </summary>
 public static partial class DualScreenApplication
 {
-    private static readonly CultureInfo TurkishCulture = CultureInfo.GetCultureInfo("tr-TR");
-
     public static void MapCustomerAccountApi(this WebApplication app)
     {
         ArgumentNullException.ThrowIfNull(app);
@@ -239,7 +236,7 @@ public static partial class DualScreenApplication
     private static IResult MapAccountReceiptError(HttpContext context, CashAccountReceiptException exception) => exception switch
     {
         CashAccountReceiptOverpaymentException overpaid => AccountError(context, StatusCodes.Status409Conflict, "RECEIPT_EXCEEDS_BALANCE",
-            $"Tahsilat, müşterinin {overpaid.Outstanding.ToString("N2", TurkishCulture)} TL borcunu aşıyor."),
+            $"Tahsilat, müşterinin {FormatLira(overpaid.Outstanding)} borcunu aşıyor."),
         CashAccountReceiptSessionNotOpenException => AccountError(context, StatusCodes.Status409Conflict, "CLOSED_CASH_SESSION",
             "Kasa oturumu açık değil."),
         CashAccountReceiptCustomerNotFoundException => AccountError(context, StatusCodes.Status404NotFound, "CUSTOMER_NOT_FOUND",

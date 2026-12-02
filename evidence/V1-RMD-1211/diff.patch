@@ -1,0 +1,121 @@
+diff --git a/src/Host/Experience/CustomerAccounts/DualScreenApplication.CustomerAccounts.cs b/src/Host/Experience/CustomerAccounts/DualScreenApplication.CustomerAccounts.cs
+index aedc0a288..0a5e38180 100644
+--- a/src/Host/Experience/CustomerAccounts/DualScreenApplication.CustomerAccounts.cs
++++ b/src/Host/Experience/CustomerAccounts/DualScreenApplication.CustomerAccounts.cs
+@@ -1,5 +1,4 @@
+ using Microsoft.Extensions.Logging;
+-using System.Globalization;
+ using System.Text.Json;
+ using ALKAROS.Audit.EventStore;
+ using ALKAROS.Billing.PaymentClosure;
+@@ -31,8 +30,6 @@ namespace ALKAROS.Host.DualScreen;
+ /// </summary>
+ public static partial class DualScreenApplication
+ {
+-    private static readonly CultureInfo TurkishCulture = CultureInfo.GetCultureInfo("tr-TR");
+-
+     public static void MapCustomerAccountApi(this WebApplication app)
+     {
+         ArgumentNullException.ThrowIfNull(app);
+@@ -239,7 +236,7 @@ public static partial class DualScreenApplication
+     private static IResult MapAccountReceiptError(HttpContext context, CashAccountReceiptException exception) => exception switch
+     {
+         CashAccountReceiptOverpaymentException overpaid => AccountError(context, StatusCodes.Status409Conflict, "RECEIPT_EXCEEDS_BALANCE",
+-            $"Tahsilat, müşterinin {overpaid.Outstanding.ToString("N2", TurkishCulture)} TL borcunu aşıyor."),
++            $"Tahsilat, müşterinin {FormatLira(overpaid.Outstanding)} borcunu aşıyor."),
+         CashAccountReceiptSessionNotOpenException => AccountError(context, StatusCodes.Status409Conflict, "CLOSED_CASH_SESSION",
+             "Kasa oturumu açık değil."),
+         CashAccountReceiptCustomerNotFoundException => AccountError(context, StatusCodes.Status404NotFound, "CUSTOMER_NOT_FOUND",
+diff --git a/src/Modules/CustomerAccounts/CreditTerms/CreditTermsCreditPolicy.cs b/src/Modules/CustomerAccounts/CreditTerms/CreditTermsCreditPolicy.cs
+index 3e705142e..6ed4dd8e4 100644
+--- a/src/Modules/CustomerAccounts/CreditTerms/CreditTermsCreditPolicy.cs
++++ b/src/Modules/CustomerAccounts/CreditTerms/CreditTermsCreditPolicy.cs
+@@ -45,7 +45,7 @@ public sealed class CreditTermsCreditPolicy : ICustomerCreditPolicy
+             if (overdue > 0m)
+             {
+                 return new CreditPolicyResult(false,
+-                    $"Müşterinin {termDays} günlük vadesi geçmiş {Money(overdue)} TL cari borcu var; ödenmeden yeni borç yazılamaz.");
++                    $"Müşterinin {termDays} günlük vadesi geçmiş ₺{Money(overdue)} cari borcu var; ödenmeden yeni borç yazılamaz.");
+             }
+         }
+ 
+@@ -53,7 +53,7 @@ public sealed class CreditTermsCreditPolicy : ICustomerCreditPolicy
+         if (balance + amount > terms.CreditLimit)
+         {
+             return new CreditPolicyResult(false,
+-                $"Cari borç kredi limitini aşıyor: bakiye {Money(balance)} TL, yeni borç {Money(amount)} TL, limit {Money(terms.CreditLimit)} TL.");
++                $"Cari borç kredi limitini aşıyor: bakiye ₺{Money(balance)}, yeni borç ₺{Money(amount)}, limit ₺{Money(terms.CreditLimit)}.");
+         }
+ 
+         return new CreditPolicyResult(true, null);
+diff --git a/src/Modules/CustomerAccounts/Retention/OutstandingBalanceRetentionGuard.cs b/src/Modules/CustomerAccounts/Retention/OutstandingBalanceRetentionGuard.cs
+index d5a6cff50..303031582 100644
+--- a/src/Modules/CustomerAccounts/Retention/OutstandingBalanceRetentionGuard.cs
++++ b/src/Modules/CustomerAccounts/Retention/OutstandingBalanceRetentionGuard.cs
+@@ -30,7 +30,7 @@ public sealed class OutstandingBalanceRetentionGuard : IAnonymizationRetentionGu
+ 
+         var amount = Math.Abs(balance.CurrentBalance).ToString("N2", Turkish);
+         return balance.CurrentBalance > 0m
+-            ? $"Müşterinin kapanmamış cari borcu var ({amount} TL); borç kapanmadan anonimleştirilemez."
+-            : $"Müşterinin cari hesabında alacağı var ({amount} TL); iade edilmeden anonimleştirilemez.";
++            ? $"Müşterinin kapanmamış cari borcu var (₺{amount}); borç kapanmadan anonimleştirilemez."
++            : $"Müşterinin cari hesabında alacağı var (₺{amount}); iade edilmeden anonimleştirilemez.";
+     }
+ }
+diff --git a/tests/Host/Experience/CustomerAccounts/CustomerAccountsHttpTests.cs b/tests/Host/Experience/CustomerAccounts/CustomerAccountsHttpTests.cs
+index 722a1964f..f51a9615a 100644
+--- a/tests/Host/Experience/CustomerAccounts/CustomerAccountsHttpTests.cs
++++ b/tests/Host/Experience/CustomerAccounts/CustomerAccountsHttpTests.cs
+@@ -171,7 +171,7 @@ public sealed class CustomerAccountsHttpTests : IAsyncLifetime
+         Assert.Equal(HttpStatusCode.Conflict, tooMuch.StatusCode);
+         var error = (await tooMuch.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error");
+         Assert.Equal("RECEIPT_EXCEEDS_BALANCE", error.GetProperty("code").GetString());
+-        Assert.Equal("Tahsilat, müşterinin 40,00 TL borcunu aşıyor.", error.GetProperty("message").GetString());
++        Assert.Equal("Tahsilat, müşterinin ₺40,00 borcunu aşıyor.", error.GetProperty("message").GetString());
+ 
+         var statement = await GetAsync(client, $"/api/v1/terminals/{terminalId:D}/customers/{customer.CustomerId:D}/statement", cookie);
+         var body = await statement.Content.ReadFromJsonAsync<CustomerStatementV1>();
+diff --git a/tests/Modules/CustomerAccounts/BillCharges/AccountChargeHandlerTests.cs b/tests/Modules/CustomerAccounts/BillCharges/AccountChargeHandlerTests.cs
+index df349bbe9..d82bacf3e 100644
+--- a/tests/Modules/CustomerAccounts/BillCharges/AccountChargeHandlerTests.cs
++++ b/tests/Modules/CustomerAccounts/BillCharges/AccountChargeHandlerTests.cs
+@@ -193,7 +193,7 @@ public sealed class AccountChargeHandlerTests : IClassFixture<AccountChargeTestD
+             () => Handler(ProductionPolicy()).HandleAsync(
+                 new AccountChargeRequest(customerId, billId, AmountDue: 100m, IdempotencyKey: Guid.NewGuid().ToString())));
+ 
+-        denied.Reason.Should().Be("Cari borç kredi limitini aşıyor: bakiye 450,00 TL, yeni borç 100,00 TL, limit 500,00 TL.");
++        denied.Reason.Should().Be("Cari borç kredi limitini aşıyor: bakiye ₺450,00, yeni borç ₺100,00, limit ₺500,00.");
+         (await _allocations.GetByBillIdAsync(billId)).Should().BeEmpty();
+         (await _ledger.GetByCustomerAsync(customerId)).Should().ContainSingle();
+     }
+@@ -210,7 +210,7 @@ public sealed class AccountChargeHandlerTests : IClassFixture<AccountChargeTestD
+         var denied = await Assert.ThrowsAsync<AccountChargeCreditPolicyDeniedException>(
+             () => Handler(ProductionPolicy()).HandleAsync(
+                 new AccountChargeRequest(customerId, billId, AmountDue: 50m, IdempotencyKey: Guid.NewGuid().ToString())));
+-        denied.Reason.Should().Be("Müşterinin 30 günlük vadesi geçmiş 100,00 TL cari borcu var; ödenmeden yeni borç yazılamaz.");
++        denied.Reason.Should().Be("Müşterinin 30 günlük vadesi geçmiş ₺100,00 cari borcu var; ödenmeden yeni borç yazılamaz.");
+         (await _allocations.GetByBillIdAsync(billId)).Should().BeEmpty();
+ 
+         await RecordAsync(customerId, AccountTransactionType.Payment, 100m, DateTimeOffset.UtcNow);
+diff --git a/tests/Modules/CustomerAccounts/BillCharges/OutstandingBalanceRetentionGuardTests.cs b/tests/Modules/CustomerAccounts/BillCharges/OutstandingBalanceRetentionGuardTests.cs
+index e018abd03..a98df32fd 100644
+--- a/tests/Modules/CustomerAccounts/BillCharges/OutstandingBalanceRetentionGuardTests.cs
++++ b/tests/Modules/CustomerAccounts/BillCharges/OutstandingBalanceRetentionGuardTests.cs
+@@ -41,7 +41,7 @@ public sealed class OutstandingBalanceRetentionGuardTests : IClassFixture<Accoun
+ 
+         var reason = await _guard.CheckAsync(customerId, CancellationToken.None);
+ 
+-        reason.Should().Be("Müşterinin kapanmamış cari borcu var (150,00 TL); borç kapanmadan anonimleştirilemez.");
++        reason.Should().Be("Müşterinin kapanmamış cari borcu var (₺150,00); borç kapanmadan anonimleştirilemez.");
+     }
+ 
+     [Fact]
+@@ -52,7 +52,7 @@ public sealed class OutstandingBalanceRetentionGuardTests : IClassFixture<Accoun
+ 
+         var reason = await _guard.CheckAsync(customerId, CancellationToken.None);
+ 
+-        reason.Should().Be("Müşterinin cari hesabında alacağı var (40,00 TL); iade edilmeden anonimleştirilemez.");
++        reason.Should().Be("Müşterinin cari hesabında alacağı var (₺40,00); iade edilmeden anonimleştirilemez.");
+     }
+ 
+     [Fact]

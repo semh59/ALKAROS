@@ -1,0 +1,19 @@
+D:\PROJECT\ALKAROS\tests\Modules\CustomerAccounts\BillCharges\bin\Debug\net8.0\ALKAROS.CustomerAccounts.BillCharges.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:01.21]     ALKAROS.CustomerAccounts.BillCharges.Tests.AccountChargeHandlerTests.OverdueDebtRefusesANewChargeUntilItIsPaid [FAIL]
+  Başarısız ALKAROS.CustomerAccounts.BillCharges.Tests.AccountChargeHandlerTests.OverdueDebtRefusesANewChargeUntilItIsPaid [515 ms]
+  Hata İletisi:
+   Expected denied.Reason to be "Müşterinin 30 günlük vadesi geçmiş ₺100,00 cari borcu var; ödenmeden yeni borç yazılamaz." with a length of 89, but "Müşterinin 30 günlük vadesi geçmiş 100,00 TL cari borcu var; ödenmeden yeni borç yazılamaz." has a length of 91, differs near "100" (index 35).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Primitives.StringEqualityValidator.ValidateAgainstLengthDifferences()
+   at FluentAssertions.Primitives.StringValidator.Validate()
+   at FluentAssertions.Primitives.StringAssertions`1.Be(String expected, String because, Object[] becauseArgs)
+   at ALKAROS.CustomerAccounts.BillCharges.Tests.AccountChargeHandlerTests.OverdueDebtRefusesANewChargeUntilItIsPaid() in D:\PROJECT\ALKAROS\tests\Modules\CustomerAccounts\BillCharges\AccountChargeHandlerTests.cs:line 213
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:    23, Atlanan:     0, Toplam:    24, Süre: 1 s - ALKAROS.CustomerAccounts.BillCharges.Tests.dll (net8.0)

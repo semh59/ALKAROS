@@ -30,7 +30,7 @@ public sealed class OutstandingBalanceRetentionGuard : IAnonymizationRetentionGu
 
         var amount = Math.Abs(balance.CurrentBalance).ToString("N2", Turkish);
         return balance.CurrentBalance > 0m
-            ? $"Müşterinin kapanmamış cari borcu var ({amount} TL); borç kapanmadan anonimleştirilemez."
-            : $"Müşterinin cari hesabında alacağı var ({amount} TL); iade edilmeden anonimleştirilemez.";
+            ? $"Müşterinin kapanmamış cari borcu var (₺{amount}); borç kapanmadan anonimleştirilemez."
+            : $"Müşterinin cari hesabında alacağı var (₺{amount}); iade edilmeden anonimleştirilemez.";
     }
 }

@@ -41,7 +41,7 @@ public sealed class OutstandingBalanceRetentionGuardTests : IClassFixture<Accoun
 
         var reason = await _guard.CheckAsync(customerId, CancellationToken.None);
 
-        reason.Should().Be("Müşterinin kapanmamış cari borcu var (150,00 TL); borç kapanmadan anonimleştirilemez.");
+        reason.Should().Be("Müşterinin kapanmamış cari borcu var (₺150,00); borç kapanmadan anonimleştirilemez.");
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class OutstandingBalanceRetentionGuardTests : IClassFixture<Accoun
 
         var reason = await _guard.CheckAsync(customerId, CancellationToken.None);
 
-        reason.Should().Be("Müşterinin cari hesabında alacağı var (40,00 TL); iade edilmeden anonimleştirilemez.");
+        reason.Should().Be("Müşterinin cari hesabında alacağı var (₺40,00); iade edilmeden anonimleştirilemez.");
     }
 
     [Fact]

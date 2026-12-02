@@ -171,7 +171,7 @@ public sealed class CustomerAccountsHttpTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Conflict, tooMuch.StatusCode);
         var error = (await tooMuch.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error");
         Assert.Equal("RECEIPT_EXCEEDS_BALANCE", error.GetProperty("code").GetString());
-        Assert.Equal("Tahsilat, müşterinin 40,00 TL borcunu aşıyor.", error.GetProperty("message").GetString());
+        Assert.Equal("Tahsilat, müşterinin ₺40,00 borcunu aşıyor.", error.GetProperty("message").GetString());
 
         var statement = await GetAsync(client, $"/api/v1/terminals/{terminalId:D}/customers/{customer.CustomerId:D}/statement", cookie);
         var body = await statement.Content.ReadFromJsonAsync<CustomerStatementV1>();
