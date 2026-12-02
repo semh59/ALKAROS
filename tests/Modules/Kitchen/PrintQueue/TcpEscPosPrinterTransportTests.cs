@@ -22,8 +22,8 @@ public sealed class TcpEscPosPrinterTransportTests
 
         var acceptTask = AcceptAndReadAllAsync(listener);
 
-        var transport = new TcpEscPosPrinterTransport();
-        await transport.SendAsync(IPAddress.Loopback.ToString(), port, "MUTFAK SIPARIS FISI\r\n");
+        var transport = new TcpEscPosPrinterTransport(EscPosEncoding.FromEnvironment(), LoopbackTarget);
+        await transport.SendAsync("printer.test", port, "MUTFAK SIPARIS FISI\r\n");
 
         var received = await acceptTask;
         var expected = new List<byte>();
@@ -47,11 +47,163 @@ public sealed class TcpEscPosPrinterTransportTests
         var unusedPort = ((IPEndPoint)probe.LocalEndpoint).Port;
         probe.Stop();
 
-        var transport = new TcpEscPosPrinterTransport();
-        var act = () => transport.SendAsync(IPAddress.Loopback.ToString(), unusedPort, "payload");
+        var transport = new TcpEscPosPrinterTransport(EscPosEncoding.FromEnvironment(), LoopbackTarget);
+        var act = () => transport.SendAsync("printer.test", unusedPort, "payload");
 
         await act.Should().ThrowAsync<PrinterUnreachableException>();
     }
+
+    [Fact]
+    public async Task TheDefaultTransportDeliversToALoopbackLiteralTheAdministratorTyped()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var acceptTask = AcceptAndReadAllAsync(listener);
+
+        await new TcpEscPosPrinterTransport().SendAsync(IPAddress.Loopback.ToString(), port, "payload");
+
+        (await acceptTask).Should().NotBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("printer.localtest.me", "127.0.0.1")]
+    [InlineData("printer.example.com", "8.8.8.8")]
+    [InlineData("printer.example.com", "169.254.10.1")]
+    [InlineData("printer.example.com", "fd00::1")]
+    public async Task AHostResolvingOutsideThePrivateIPv4RangesIsRefused(string host, string address)
+    {
+        var act = () => PrinterEndpointGuard.ResolvePrivateAsync(host, CancellationToken.None, Resolving(address));
+
+        await act.Should().ThrowAsync<PrinterUnreachableException>();
+    }
+
+    [Fact]
+    public async Task AMixedAnswerIsRefusedWhenAnyAddressIsPublic()
+    {
+        var act = () => PrinterEndpointGuard.ResolvePrivateAsync("printer.example.com", CancellationToken.None, Resolving("192.168.1.5", "8.8.8.8"));
+
+        await act.Should().ThrowAsync<PrinterUnreachableException>();
+    }
+
+    [Fact]
+    public async Task AnEmptyAnswerIsRefused()
+    {
+        var act = () => PrinterEndpointGuard.ResolvePrivateAsync("printer.example.com", CancellationToken.None, Resolving());
+
+        await act.Should().ThrowAsync<PrinterUnreachableException>();
+    }
+
+    [Theory]
+    [InlineData("8.8.8.8")]
+    [InlineData("169.254.10.1")]
+    public async Task APublicOrLinkLocalIpLiteralIsRefusedWithoutAnyResolution(string address)
+    {
+        var resolutions = 0;
+        Func<string, CancellationToken, Task<IPAddress[]>> resolve = (_, _) =>
+        {
+            resolutions++;
+            return Task.FromResult(Array.Empty<IPAddress>());
+        };
+
+        var act = () => PrinterEndpointGuard.ResolvePrivateAsync(address, CancellationToken.None, resolve);
+
+        await act.Should().ThrowAsync<PrinterUnreachableException>();
+        resolutions.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData("127.0.0.1")]
+    [InlineData("127.8.9.10")]
+    [InlineData("::1")]
+    [InlineData("localhost")]
+    public async Task ALoopbackLiteralOrLocalhostIsAcceptedWithoutResolution(string host)
+    {
+        var resolutions = 0;
+        Func<string, CancellationToken, Task<IPAddress[]>> resolve = (_, _) =>
+        {
+            resolutions++;
+            return Task.FromResult(Array.Empty<IPAddress>());
+        };
+
+        var target = await PrinterEndpointGuard.ResolvePrivateAsync(host, CancellationToken.None, resolve);
+
+        IPAddress.IsLoopback(target).Should().BeTrue();
+        resolutions.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData("192.168.1.50")]
+    [InlineData("10.0.0.7")]
+    [InlineData("172.20.1.9")]
+    [InlineData("172.16.0.1")]
+    [InlineData("172.31.255.254")]
+    [InlineData("192.168.0.0")]
+    [InlineData("192.168.255.255")]
+    public async Task APrivateIpLiteralIsAccepted(string address)
+        => (await PrinterEndpointGuard.ResolvePrivateAsync(address, CancellationToken.None)).ToString().Should().Be(address);
+
+    [Theory]
+    [InlineData("172.15.255.255")]
+    [InlineData("172.32.0.1")]
+    [InlineData("192.169.1.1")]
+    [InlineData("11.0.0.1")]
+    public async Task AnIpLiteralJustOutsideAPrivateRangeIsRefused(string address)
+    {
+        var act = () => PrinterEndpointGuard.ResolvePrivateAsync(address, CancellationToken.None);
+
+        await act.Should().ThrowAsync<PrinterUnreachableException>();
+    }
+
+    [Fact]
+    public async Task AResolverArgumentErrorBecomesPrinterUnreachable()
+    {
+        Func<string, CancellationToken, Task<IPAddress>> invalid = (_, _) => throw new ArgumentException("name too long");
+
+        var act = () => new TcpEscPosPrinterTransport(EscPosEncoding.FromEnvironment(), invalid).SendAsync("printer.test", 9100, "payload");
+
+        await act.Should().ThrowAsync<PrinterUnreachableException>();
+    }
+
+    [Fact]
+    public async Task TheDefaultTransportRefusesAPublicAddressWithoutConnecting()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+
+        var act = () => new TcpEscPosPrinterTransport().SendAsync("8.8.8.8", port, "payload");
+
+        await act.Should().ThrowAsync<PrinterUnreachableException>();
+        listener.Pending().Should().BeFalse("a refused address must never be connected");
+    }
+
+    [Fact]
+    public async Task AHostNameResolvingToThePrivateDockerHostIsAccepted()
+        => (await PrinterEndpointGuard.ResolvePrivateAsync("host.docker.internal", CancellationToken.None, Resolving("192.168.65.254")))
+            .ToString().Should().Be("192.168.65.254");
+
+    [Fact]
+    public async Task TheHostIsResolvedOnceAndTheCheckedAddressIsTheOneReturned()
+    {
+        var resolutions = 0;
+        Func<string, CancellationToken, Task<IPAddress[]>> resolve = (_, _) =>
+        {
+            resolutions++;
+            return Task.FromResult(new[] { IPAddress.Parse("192.168.1.5") });
+        };
+
+        var target = await PrinterEndpointGuard.ResolvePrivateAsync("printer.example.com", CancellationToken.None, resolve);
+
+        resolutions.Should().Be(1);
+        target.ToString().Should().Be("192.168.1.5");
+    }
+
+    private static Func<string, CancellationToken, Task<IPAddress[]>> Resolving(params string[] addresses)
+        => (_, _) => Task.FromResult(addresses.Select(IPAddress.Parse).ToArray());
+
+    /// <summary>Test seam: the guard refuses loopback by design, so socket tests bypass it here; the guard has its own tests.</summary>
+    private static readonly Func<string, CancellationToken, Task<IPAddress>> LoopbackTarget = (_, _) => Task.FromResult(IPAddress.Loopback);
 
     [Theory]
     [InlineData("")]
@@ -156,7 +308,7 @@ public sealed class TcpEscPosPrinterTransportTests
 
         try
         {
-            await new TcpEscPosPrinterTransport(profile).SendAsync(IPAddress.Loopback.ToString(), port, payload, callProfile);
+            await new TcpEscPosPrinterTransport(profile, LoopbackTarget).SendAsync("printer.test", port, payload, callProfile);
         }
         finally
         {

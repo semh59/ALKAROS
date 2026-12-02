@@ -1,0 +1,133 @@
+diff --git a/src/Modules/Kitchen/PrintQueue/CashDrawerKick.cs b/src/Modules/Kitchen/PrintQueue/CashDrawerKick.cs
+index 024d13027..b9071db35 100644
+--- a/src/Modules/Kitchen/PrintQueue/CashDrawerKick.cs
++++ b/src/Modules/Kitchen/PrintQueue/CashDrawerKick.cs
+@@ -1,5 +1,6 @@
+ namespace ALKAROS.Kitchen.PrintQueue;
+ 
++using System.Net;
+ using System.Net.Sockets;
+ 
+ /// <summary>
+@@ -28,12 +29,18 @@ public sealed class TcpCashDrawerKicker : ICashDrawerKicker
+ {
+     public static readonly TimeSpan DefaultTimeLimit = TimeSpan.FromSeconds(1);
+     private readonly TimeSpan _timeLimit;
++    private readonly Func<string, CancellationToken, Task<IPAddress>> _resolveTarget;
+ 
+     public TcpCashDrawerKicker() : this(DefaultTimeLimit)
+     {
+     }
+ 
+-    public TcpCashDrawerKicker(TimeSpan timeLimit) => _timeLimit = timeLimit;
++    /// <param name="resolveTarget">Maps the configured host to the one address the socket connects to; defaults to <see cref="PrinterEndpointGuard"/>.</param>
++    public TcpCashDrawerKicker(TimeSpan timeLimit, Func<string, CancellationToken, Task<IPAddress>>? resolveTarget = null)
++    {
++        _timeLimit = timeLimit;
++        _resolveTarget = resolveTarget ?? ((name, token) => PrinterEndpointGuard.ResolvePrivateAsync(name, token));
++    }
+ 
+     public async Task<CashDrawerKickResult> KickAsync(string host, int port, CancellationToken cancellationToken = default)
+     {
+@@ -41,8 +48,9 @@ public sealed class TcpCashDrawerKicker : ICashDrawerKicker
+         limit.CancelAfter(_timeLimit);
+         try
+         {
++            var target = await _resolveTarget(host, limit.Token);
+             using var client = new TcpClient();
+-            await client.ConnectAsync(host, port, limit.Token);
++            await client.ConnectAsync(target, port, limit.Token);
+             var stream = client.GetStream();
+             await stream.WriteAsync(EscPosCashDrawer.PulseBytes.ToArray(), limit.Token);
+             await stream.FlushAsync(limit.Token);
+@@ -56,6 +64,10 @@ public sealed class TcpCashDrawerKicker : ICashDrawerKicker
+         {
+             return new CashDrawerKickResult(false, "invalid address");
+         }
++        catch (PrinterUnreachableException)
++        {
++            return new CashDrawerKickResult(false, "address not private");
++        }
+         catch (Exception exception) when (exception is SocketException or IOException)
+         {
+             return new CashDrawerKickResult(false, exception is SocketException socket ? socket.SocketErrorCode.ToString() : "write failed");
+diff --git a/src/Modules/Kitchen/PrintQueue/TcpEscPosPrinterTransport.cs b/src/Modules/Kitchen/PrintQueue/TcpEscPosPrinterTransport.cs
+index 7e4dc243f..e4cf2836c 100644
+--- a/src/Modules/Kitchen/PrintQueue/TcpEscPosPrinterTransport.cs
++++ b/src/Modules/Kitchen/PrintQueue/TcpEscPosPrinterTransport.cs
+@@ -1,8 +1,45 @@
+ namespace ALKAROS.Kitchen.PrintQueue;
+ 
++using System.Net;
+ using System.Net.Sockets;
+ using System.Text;
+ 
++/// <summary>
++/// Threat model: a name saved as a private address can later resolve (DNS) to loopback or a public address and make
++/// the server send raw bytes there (SSRF-like). So a host NAME is accepted only when every address it resolves to is
++/// RFC 1918 private IPv4, and the socket connects to the address returned (no second resolution, no DNS rebinding).
++/// A literal IP typed by an administrator is trusted as written: RFC 1918 or loopback (lab/simulator). Public and
++/// link-local literals are refused. The name "localhost" is loopback by definition (hosts file, not DNS).
++/// </summary>
++public static class PrinterEndpointGuard
++{
++    public static async Task<IPAddress> ResolvePrivateAsync(
++        string host, CancellationToken cancellationToken, Func<string, CancellationToken, Task<IPAddress[]>>? resolve = null)
++    {
++        ArgumentException.ThrowIfNullOrWhiteSpace(host);
++        if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
++            return IPAddress.Loopback;
++        if (IPAddress.TryParse(host, out var literal))
++            return IPAddress.IsLoopback(literal) || IsPrivateIPv4(literal) ? literal : throw Refused(host);
++
++        var addresses = await (resolve ?? ((name, token) => Dns.GetHostAddressesAsync(name, token)))(host, cancellationToken).ConfigureAwait(false);
++        if (addresses.Length == 0 || !addresses.All(IsPrivateIPv4))
++            throw Refused(host);
++        return addresses[0];
++    }
++
++    private static PrinterUnreachableException Refused(string host) =>
++        new($"Printer host '{host}' is not a private IPv4 address; the connection was refused by policy.");
++
++    private static bool IsPrivateIPv4(IPAddress address)
++    {
++        if (address.AddressFamily != AddressFamily.InterNetwork)
++            return false;
++        var bytes = address.GetAddressBytes();
++        return bytes[0] == 10 || (bytes[0] == 172 && bytes[1] is >= 16 and <= 31) || (bytes[0] == 192 && bytes[1] == 168);
++    }
++}
++
+ /// <summary>
+ /// V1-RMD-130: real network transport for standard 80mm thermal ESC/POS
+ /// kitchen printers (Epson TM-T88 / Star / Bixolon), which accept raw
+@@ -17,12 +54,18 @@ public sealed class TcpEscPosPrinterTransport : IPrinterTransport
+     private static readonly TimeSpan StatusTimeout = TimeSpan.FromMilliseconds(500);
+ 
+     private readonly PrinterProfile _profile;
++    private readonly Func<string, CancellationToken, Task<IPAddress>> _resolveTarget;
+ 
+     public TcpEscPosPrinterTransport() : this(EscPosEncoding.FromEnvironment())
+     {
+     }
+ 
+-    public TcpEscPosPrinterTransport(PrinterProfile profile) => _profile = profile;
++    /// <param name="resolveTarget">Maps the configured host to the one address the socket connects to; defaults to <see cref="PrinterEndpointGuard"/>.</param>
++    public TcpEscPosPrinterTransport(PrinterProfile profile, Func<string, CancellationToken, Task<IPAddress>>? resolveTarget = null)
++    {
++        _profile = profile;
++        _resolveTarget = resolveTarget ?? ((host, token) => PrinterEndpointGuard.ResolvePrivateAsync(host, token));
++    }
+ 
+     public async Task SendAsync(string ipAddress, int port, string payload, PrinterProfile? profile = null, CancellationToken ct = default)
+     {
+@@ -42,7 +85,8 @@ public sealed class TcpEscPosPrinterTransport : IPrinterTransport
+             connectCts.CancelAfter(ConnectTimeout);
+             try
+             {
+-                await client.ConnectAsync(ipAddress, port, connectCts.Token).ConfigureAwait(false);
++                var target = await _resolveTarget(ipAddress, connectCts.Token).ConfigureAwait(false);
++                await client.ConnectAsync(target, port, connectCts.Token).ConfigureAwait(false);
+             }
+             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+             {

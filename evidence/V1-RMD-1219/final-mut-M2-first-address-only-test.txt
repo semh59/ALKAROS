@@ -1,0 +1,18 @@
+D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\bin\Debug\net8.0\ALKAROS.Kitchen.PrintQueue.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:06.06]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AMixedAnswerIsRefusedWhenAnyAddressIsPublic [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AMixedAnswerIsRefusedWhenAnyAddressIsPublic [66 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AMixedAnswerIsRefusedWhenAnyAddressIsPublic() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 86
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:    52, Atlanan:     0, Toplam:    53, Süre: 5 s - ALKAROS.Kitchen.PrintQueue.Tests.dll (net8.0)

@@ -21,10 +21,23 @@ public sealed class CashDrawerKickTests
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
         var received = ReadAllAsync(listener);
 
-        var result = await new TcpCashDrawerKicker().KickAsync(IPAddress.Loopback.ToString(), port);
+        var result = await new TcpCashDrawerKicker(TcpCashDrawerKicker.DefaultTimeLimit, LoopbackTarget).KickAsync("printer.test", port);
 
         result.Should().Be(new CashDrawerKickResult(true, null));
         (await received).Should().Equal(0x1B, 0x70, 0x00, 0x19, 0xFA);
+    }
+
+    [Fact]
+    public async Task KickAsyncRefusesAPublicAddressWithoutConnecting()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+
+        var result = await new TcpCashDrawerKicker().KickAsync("8.8.8.8", port);
+
+        result.Should().Be(new CashDrawerKickResult(false, "address not private"));
+        listener.Pending().Should().BeFalse("a refused address must never be connected");
     }
 
     [Fact]
@@ -33,7 +46,7 @@ public sealed class CashDrawerKickTests
         var port = FreePort();
 
         // Windows retries a refused loopback connection for about two seconds before it reports the refusal.
-        var result = await new TcpCashDrawerKicker(TimeSpan.FromSeconds(10)).KickAsync(IPAddress.Loopback.ToString(), port);
+        var result = await new TcpCashDrawerKicker(TimeSpan.FromSeconds(10), LoopbackTarget).KickAsync("printer.test", port);
 
         result.Delivered.Should().BeFalse();
         result.Failure.Should().Be("ConnectionRefused");
@@ -54,7 +67,7 @@ public sealed class CashDrawerKickTests
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        var result = await new TcpCashDrawerKicker().KickAsync(IPAddress.Loopback.ToString(), port, cancelled.Token);
+        var result = await new TcpCashDrawerKicker(TcpCashDrawerKicker.DefaultTimeLimit, LoopbackTarget).KickAsync("printer.test", port, cancelled.Token);
 
         result.Delivered.Should().BeFalse();
         result.Failure.Should().Contain("cancel");
@@ -66,7 +79,8 @@ public sealed class CashDrawerKickTests
         var watch = Stopwatch.StartNew();
 
         // 192.0.2.1 is reserved for documentation (RFC 5737): packets are dropped or refused, never answered.
-        var result = await new TcpCashDrawerKicker(TimeSpan.FromMilliseconds(300)).KickAsync("192.0.2.1", 9100);
+        Func<string, CancellationToken, Task<IPAddress>> unanswered = (_, _) => Task.FromResult(IPAddress.Parse("192.0.2.1"));
+        var result = await new TcpCashDrawerKicker(TimeSpan.FromMilliseconds(300), unanswered).KickAsync("printer.test", 9100);
 
         result.Delivered.Should().BeFalse();
         result.Failure.Should().NotBe("cancelled", "a time limit is not the caller hanging up");
@@ -76,6 +90,9 @@ public sealed class CashDrawerKickTests
     [Fact]
     public void TheDefaultTimeLimitKeepsAPaymentWaitingOneSecondAtMost()
         => TcpCashDrawerKicker.DefaultTimeLimit.Should().BeLessThanOrEqualTo(TimeSpan.FromSeconds(1));
+
+    /// <summary>Test seam: the guard refuses loopback by design, so socket tests bypass it here; the guard has its own tests.</summary>
+    private static readonly Func<string, CancellationToken, Task<IPAddress>> LoopbackTarget = (_, _) => Task.FromResult(IPAddress.Loopback);
 
     private static int FreePort()
     {

@@ -1,0 +1,221 @@
+D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\bin\Debug\net8.0\ALKAROS.Kitchen.PrintQueue.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:01.02]     ALKAROS.Kitchen.PrintQueue.Tests.CashDrawerKickTests.KickAsyncReportsAnInvalidAddressWithoutThrowing(host: "192.168.1.50", port: 70000) [FAIL]
+[xUnit.net 00:00:01.02]     ALKAROS.Kitchen.PrintQueue.Tests.CashDrawerKickTests.KickAsyncReportsAnInvalidAddressWithoutThrowing(host: "", port: 9100) [FAIL]
+[xUnit.net 00:00:01.39]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnEmptyAnswerIsRefused [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.CashDrawerKickTests.KickAsyncReportsAnInvalidAddressWithoutThrowing(host: "192.168.1.50", port: 70000) [2 ms]
+  Hata İletisi:
+   System.NotImplementedException : The method or operation is not implemented.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.TcpCashDrawerKicker.<>c.<.ctor>b__4_0(String name, CancellationToken token) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\CashDrawerKick.cs:line 42
+   at ALKAROS.Kitchen.PrintQueue.TcpCashDrawerKicker.KickAsync(String host, Int32 port, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\CashDrawerKick.cs:line 51
+   at ALKAROS.Kitchen.PrintQueue.Tests.CashDrawerKickTests.KickAsyncReportsAnInvalidAddressWithoutThrowing(String host, Int32 port) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\CashDrawerKickTests.cs:line 59
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.CashDrawerKickTests.KickAsyncReportsAnInvalidAddressWithoutThrowing(host: "", port: 9100) [< 1 ms]
+  Hata İletisi:
+   System.NotImplementedException : The method or operation is not implemented.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.TcpCashDrawerKicker.<>c.<.ctor>b__4_0(String name, CancellationToken token) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\CashDrawerKick.cs:line 42
+   at ALKAROS.Kitchen.PrintQueue.TcpCashDrawerKicker.KickAsync(String host, Int32 port, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\CashDrawerKick.cs:line 51
+   at ALKAROS.Kitchen.PrintQueue.Tests.CashDrawerKickTests.KickAsyncReportsAnInvalidAddressWithoutThrowing(String host, Int32 port) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\CashDrawerKickTests.cs:line 59
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnEmptyAnswerIsRefused [398 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException> to be thrown, but found <System.NotImplementedException>:
+System.NotImplementedException: The method or operation is not implemented.
+   at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.<>c.<AnEmptyAnswerIsRefused>b__5_0() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 92
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.InvokeWithInterceptionAsync(Func`1 action).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnEmptyAnswerIsRefused() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 94
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:02.95]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.APrivateIpLiteralIsAccepted(address: "10.0.0.7") [FAIL]
+[xUnit.net 00:00:02.95]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.APrivateIpLiteralIsAccepted(address: "192.168.1.50") [FAIL]
+[xUnit.net 00:00:02.95]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.APrivateIpLiteralIsAccepted(address: "172.20.1.9") [FAIL]
+[xUnit.net 00:00:02.95]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.TheHostIsResolvedOnceAndTheCheckedAddressIsTheOneReturned [FAIL]
+[xUnit.net 00:00:02.96]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.APublicIpLiteralIsRefusedWithoutAnyResolution [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.APrivateIpLiteralIsAccepted(address: "10.0.0.7") [< 1 ms]
+  Hata İletisi:
+   System.NotImplementedException : The method or operation is not implemented.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.APrivateIpLiteralIsAccepted(String address) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 118
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.APrivateIpLiteralIsAccepted(address: "192.168.1.50") [< 1 ms]
+  Hata İletisi:
+   System.NotImplementedException : The method or operation is not implemented.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.APrivateIpLiteralIsAccepted(String address) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 118
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.APrivateIpLiteralIsAccepted(address: "172.20.1.9") [< 1 ms]
+  Hata İletisi:
+   System.NotImplementedException : The method or operation is not implemented.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.APrivateIpLiteralIsAccepted(String address) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 118
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.TheHostIsResolvedOnceAndTheCheckedAddressIsTheOneReturned [1 ms]
+  Hata İletisi:
+   System.NotImplementedException : The method or operation is not implemented.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.TheHostIsResolvedOnceAndTheCheckedAddressIsTheOneReturned() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 135
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.APublicIpLiteralIsRefusedWithoutAnyResolution [5 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException> to be thrown, but found <System.NotImplementedException>:
+System.NotImplementedException: The method or operation is not implemented.
+   at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.<>c__DisplayClass6_0.<APublicIpLiteralIsRefusedWithoutAnyResolution>b__1() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 107
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.InvokeWithInterceptionAsync(Func`1 action).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.APublicIpLiteralIsRefusedWithoutAnyResolution() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 109
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:03.38]     ALKAROS.Kitchen.PrintQueue.Tests.CashDrawerKickTests.KickAsyncRefusesLoopbackWithoutConnecting [FAIL]
+[xUnit.net 00:00:03.99]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostResolvingOutsideThePrivateIPv4RangesIsRefused(host: "printer.localtest.me", address: "127.0.0.1") [FAIL]
+[xUnit.net 00:00:03.99]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostResolvingOutsideThePrivateIPv4RangesIsRefused(host: "printer.example.com", address: "8.8.8.8") [FAIL]
+[xUnit.net 00:00:03.99]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostResolvingOutsideThePrivateIPv4RangesIsRefused(host: "printer.example.com", address: "fd00::1") [FAIL]
+[xUnit.net 00:00:03.99]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostResolvingOutsideThePrivateIPv4RangesIsRefused(host: "printer.example.com", address: "169.254.10.1") [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.CashDrawerKickTests.KickAsyncRefusesLoopbackWithoutConnecting [1 ms]
+  Hata İletisi:
+   System.NotImplementedException : The method or operation is not implemented.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.TcpCashDrawerKicker.<>c.<.ctor>b__4_0(String name, CancellationToken token) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\CashDrawerKick.cs:line 42
+   at ALKAROS.Kitchen.PrintQueue.TcpCashDrawerKicker.KickAsync(String host, Int32 port, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\CashDrawerKick.cs:line 51
+   at ALKAROS.Kitchen.PrintQueue.Tests.CashDrawerKickTests.KickAsyncRefusesLoopbackWithoutConnecting() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\CashDrawerKickTests.cs:line 37
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostResolvingOutsideThePrivateIPv4RangesIsRefused(host: "printer.localtest.me", address: "127.0.0.1") [2 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException> to be thrown, but found <System.NotImplementedException>:
+System.NotImplementedException: The method or operation is not implemented.
+   at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.<>c__DisplayClass3_0.<AHostResolvingOutsideThePrivateIPv4RangesIsRefused>b__0() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 76
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.InvokeWithInterceptionAsync(Func`1 action).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostResolvingOutsideThePrivateIPv4RangesIsRefused(String host, String address) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 78
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostResolvingOutsideThePrivateIPv4RangesIsRefused(host: "printer.example.com", address: "8.8.8.8") [1 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException> to be thrown, but found <System.NotImplementedException>:
+System.NotImplementedException: The method or operation is not implemented.
+   at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.<>c__DisplayClass3_0.<AHostResolvingOutsideThePrivateIPv4RangesIsRefused>b__0() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 76
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.InvokeWithInterceptionAsync(Func`1 action).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostResolvingOutsideThePrivateIPv4RangesIsRefused(String host, String address) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 78
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostResolvingOutsideThePrivateIPv4RangesIsRefused(host: "printer.example.com", address: "fd00::1") [1 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException> to be thrown, but found <System.NotImplementedException>:
+System.NotImplementedException: The method or operation is not implemented.
+   at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.<>c__DisplayClass3_0.<AHostResolvingOutsideThePrivateIPv4RangesIsRefused>b__0() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 76
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.InvokeWithInterceptionAsync(Func`1 action).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostResolvingOutsideThePrivateIPv4RangesIsRefused(String host, String address) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 78
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostResolvingOutsideThePrivateIPv4RangesIsRefused(host: "printer.example.com", address: "169.254.10.1") [1 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException> to be thrown, but found <System.NotImplementedException>:
+System.NotImplementedException: The method or operation is not implemented.
+   at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.<>c__DisplayClass3_0.<AHostResolvingOutsideThePrivateIPv4RangesIsRefused>b__0() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 76
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.InvokeWithInterceptionAsync(Func`1 action).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostResolvingOutsideThePrivateIPv4RangesIsRefused(String host, String address) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 78
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:04.02]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostNameResolvingToThePrivateDockerHostIsAccepted [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostNameResolvingToThePrivateDockerHostIsAccepted [< 1 ms]
+  Hata İletisi:
+   System.NotImplementedException : The method or operation is not implemented.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AHostNameResolvingToThePrivateDockerHostIsAccepted() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 122
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:06.55]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AMixedAnswerIsRefusedWhenAnyAddressIsPublic [FAIL]
+[xUnit.net 00:00:06.56]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.TheDefaultTransportRefusesLoopbackWithoutConnecting [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AMixedAnswerIsRefusedWhenAnyAddressIsPublic [2 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException> to be thrown, but found <System.NotImplementedException>:
+System.NotImplementedException: The method or operation is not implemented.
+   at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.<>c.<AMixedAnswerIsRefusedWhenAnyAddressIsPublic>b__4_0() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 84
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.InvokeWithInterceptionAsync(Func`1 action).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AMixedAnswerIsRefusedWhenAnyAddressIsPublic() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 86
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.TheDefaultTransportRefusesLoopbackWithoutConnecting [2 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException> to be thrown, but found <System.NotImplementedException>:
+System.NotImplementedException: The method or operation is not implemented.
+   at ALKAROS.Kitchen.PrintQueue.PrinterEndpointGuard.ResolvePrivateAsync(String host, CancellationToken cancellationToken, Func`3 resolve) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 10
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.<>c.<.ctor>b__6_0(String host, CancellationToken token) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 37
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 58
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.InvokeWithInterceptionAsync(Func`1 action).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.TheDefaultTransportRefusesLoopbackWithoutConnecting() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 65
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:    16, Başarılı:    22, Atlanan:     0, Toplam:    38, Süre: 5 s - ALKAROS.Kitchen.PrintQueue.Tests.dll (net8.0)

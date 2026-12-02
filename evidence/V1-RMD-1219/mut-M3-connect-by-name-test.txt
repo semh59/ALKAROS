@@ -1,0 +1,222 @@
+D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\bin\Debug\net8.0\ALKAROS.Kitchen.PrintQueue.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:02.58]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.EachProfileSelectsItsOwnTurkishTableAndSendsCodePage857(profile: Bixolon, selectTable: [27, 116, 37]) [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.EachProfileSelectsItsOwnTurkishTableAndSendsCodePage857(profile: Bixolon, selectTable: [27, 116, 37]) [2 s]
+  Hata İletisi:
+   ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException : Could not connect to printer printer.test:60524: Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+---- System.Net.Sockets.SocketException : Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 98
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendToFakePrinterAsync(PrinterProfile profile, String payload, Dictionary`2 statusAnswers, Nullable`1 callProfile) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 272
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.EachProfileSelectsItsOwnTurkishTableAndSendsCodePage857(PrinterProfile profile, Byte[] selectTable) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 200
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 89
+[xUnit.net 00:00:04.79]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.EachProfileSelectsItsOwnTurkishTableAndSendsCodePage857(profile: Epson, selectTable: [27, 116, 13]) [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.EachProfileSelectsItsOwnTurkishTableAndSendsCodePage857(profile: Epson, selectTable: [27, 116, 13]) [2 s]
+  Hata İletisi:
+   ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException : Could not connect to printer printer.test:54900: Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+---- System.Net.Sockets.SocketException : Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 98
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendToFakePrinterAsync(PrinterProfile profile, String payload, Dictionary`2 statusAnswers, Nullable`1 callProfile) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 272
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.EachProfileSelectsItsOwnTurkishTableAndSendsCodePage857(PrinterProfile profile, Byte[] selectTable) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 200
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 89
+[xUnit.net 00:00:06.89]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.EachProfileSelectsItsOwnTurkishTableAndSendsCodePage857(profile: Star, selectTable: [27, 29, 116, 12]) [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.EachProfileSelectsItsOwnTurkishTableAndSendsCodePage857(profile: Star, selectTable: [27, 29, 116, 12]) [2 s]
+  Hata İletisi:
+   ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException : Could not connect to printer printer.test:63320: Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+---- System.Net.Sockets.SocketException : Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 98
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendToFakePrinterAsync(PrinterProfile profile, String payload, Dictionary`2 statusAnswers, Nullable`1 callProfile) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 272
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.EachProfileSelectsItsOwnTurkishTableAndSendsCodePage857(PrinterProfile profile, Byte[] selectTable) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 200
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 89
+[xUnit.net 00:00:12.89]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendAsyncDeliversTheEscPosWrappedPayloadToTheListener [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendAsyncDeliversTheEscPosWrappedPayloadToTheListener [5 s]
+  Hata İletisi:
+   ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException : Connecting to printer printer.test:49521 timed out after 5s.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 93
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendAsyncDeliversTheEscPosWrappedPayloadToTheListener() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 26
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:15.11]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.TheAsciiProfileSelectsNoTableAndFoldsTurkishLetters [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.TheAsciiProfileSelectsNoTableAndFoldsTurkishLetters [2 s]
+  Hata İletisi:
+   ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException : Could not connect to printer printer.test:52596: Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+---- System.Net.Sockets.SocketException : Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 98
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendToFakePrinterAsync(PrinterProfile profile, String payload, Dictionary`2 statusAnswers, Nullable`1 callProfile) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 272
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.TheAsciiProfileSelectsNoTableAndFoldsTurkishLetters() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 217
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 89
+[xUnit.net 00:00:17.80]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOfflinePrinterIsReportedWithItsCauseAsAnUnconfirmedDelivery(cause: 18, reason: "offline") [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOfflinePrinterIsReportedWithItsCauseAsAnUnconfirmedDelivery(cause: 18, reason: "offline") [2 s]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterTransmissionUncertainException> to be thrown, but found <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException>:
+ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException: Could not connect to printer printer.test:50554: Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+ ---> System.Net.Sockets.SocketException (10061): Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 89
+   --- End of inner exception stack trace ---
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 98
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendToFakePrinterAsync(PrinterProfile profile, String payload, Dictionary`2 statusAnswers, Nullable`1 callProfile) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 272
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.InvokeWithInterceptionAsync(Func`1 action).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at FluentAssertions.ExceptionAssertionsExtensions.WithMessage[TException](Task`1 task, String expectedWildcardPattern, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOfflinePrinterIsReportedWithItsCauseAsAnUnconfirmedDelivery(Int32 cause, String reason) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 239
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:19.90]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOfflinePrinterIsReportedWithItsCauseAsAnUnconfirmedDelivery(cause: 22, reason: "cover open") [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOfflinePrinterIsReportedWithItsCauseAsAnUnconfirmedDelivery(cause: 22, reason: "cover open") [2 s]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterTransmissionUncertainException> to be thrown, but found <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException>:
+ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException: Could not connect to printer printer.test:63355: Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+ ---> System.Net.Sockets.SocketException (10061): Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 89
+   --- End of inner exception stack trace ---
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 98
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendToFakePrinterAsync(PrinterProfile profile, String payload, Dictionary`2 statusAnswers, Nullable`1 callProfile) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 272
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.InvokeWithInterceptionAsync(Func`1 action).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at FluentAssertions.ExceptionAssertionsExtensions.WithMessage[TException](Task`1 task, String expectedWildcardPattern, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOfflinePrinterIsReportedWithItsCauseAsAnUnconfirmedDelivery(Int32 cause, String reason) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 239
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:21.98]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOfflinePrinterIsReportedWithItsCauseAsAnUnconfirmedDelivery(cause: 50, reason: "out of paper") [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOfflinePrinterIsReportedWithItsCauseAsAnUnconfirmedDelivery(cause: 50, reason: "out of paper") [2 s]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterTransmissionUncertainException> to be thrown, but found <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException>:
+ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException: Could not connect to printer printer.test:65285: Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+ ---> System.Net.Sockets.SocketException (10061): Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 89
+   --- End of inner exception stack trace ---
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 98
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendToFakePrinterAsync(PrinterProfile profile, String payload, Dictionary`2 statusAnswers, Nullable`1 callProfile) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 272
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.InvokeWithInterceptionAsync(Func`1 action).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at FluentAssertions.ExceptionAssertionsExtensions.WithMessage[TException](Task`1 task, String expectedWildcardPattern, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOfflinePrinterIsReportedWithItsCauseAsAnUnconfirmedDelivery(Int32 cause, String reason) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 239
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:24.04]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOfflinePrinterIsReportedWithItsCauseAsAnUnconfirmedDelivery(cause: 82, reason: "in an error state") [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOfflinePrinterIsReportedWithItsCauseAsAnUnconfirmedDelivery(cause: 82, reason: "in an error state") [2 s]
+  Hata İletisi:
+   Expected a <ALKAROS.Kitchen.PrintQueue.PrinterTransmissionUncertainException> to be thrown, but found <ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException>:
+ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException: Could not connect to printer printer.test:58152: Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+ ---> System.Net.Sockets.SocketException (10061): Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 89
+   --- End of inner exception stack trace ---
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 98
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendToFakePrinterAsync(PrinterProfile profile, String payload, Dictionary`2 statusAnswers, Nullable`1 callProfile) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 272
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.InvokeWithInterceptionAsync(Func`1 action).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at FluentAssertions.ExceptionAssertionsExtensions.WithMessage[TException](Task`1 task, String expectedWildcardPattern, String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOfflinePrinterIsReportedWithItsCauseAsAnUnconfirmedDelivery(Int32 cause, String reason) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 239
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:28.81]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AProfileGivenWithTheCallWinsOverTheTransportDefault [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AProfileGivenWithTheCallWinsOverTheTransportDefault [2 s]
+  Hata İletisi:
+   ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException : Could not connect to printer printer.test:60825: Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+---- System.Net.Sockets.SocketException : Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+  Yığın İzleme:
+     at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 98
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendToFakePrinterAsync(PrinterProfile profile, String payload, Dictionary`2 statusAnswers, Nullable`1 callProfile) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 272
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AProfileGivenWithTheCallWinsOverTheTransportDefault() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 209
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 89
+[xUnit.net 00:00:30.91]     ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOnlinePrinterIsNotAnError [FAIL]
+  Başarısız ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOnlinePrinterIsNotAnError [2 s]
+  Hata İletisi:
+   Did not expect any exception, but found ALKAROS.Kitchen.PrintQueue.PrinterUnreachableException: Could not connect to printer printer.test:62553: Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+ ---> System.Net.Sockets.SocketException (10061): Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Sockets.TcpClient.CompleteConnectAsync(ValueTask task)
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 89
+   --- End of inner exception stack trace ---
+   at ALKAROS.Kitchen.PrintQueue.TcpEscPosPrinterTransport.SendAsync(String ipAddress, Int32 port, String payload, Nullable`1 profile, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransport.cs:line 98
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.SendToFakePrinterAsync(PrinterProfile profile, String payload, Dictionary`2 statusAnswers, Nullable`1 callProfile) in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 272
+   at FluentAssertions.Specialized.GenericAsyncFunctionAssertions`1.NotThrowAsync(String because, Object[] becauseArgs).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.NotThrowInternal(Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.GenericAsyncFunctionAssertions`1.NotThrowAsync(String because, Object[] becauseArgs)
+   at ALKAROS.Kitchen.PrintQueue.Tests.TcpEscPosPrinterTransportTests.AnOnlinePrinterIsNotAnError() in D:\PROJECT\ALKAROS\tests\Modules\Kitchen\PrintQueue\TcpEscPosPrinterTransportTests.cs:line 227
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:    11, Başarılı:    32, Atlanan:     0, Toplam:    43, Süre: 30 s - ALKAROS.Kitchen.PrintQueue.Tests.dll (net8.0)
