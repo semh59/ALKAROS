@@ -1,8 +1,8 @@
 # V1-RMD-1255 - Kayıtlı kötü reçete satırları çalışma zamanında sessizce dönüştürülmez, satış durdurulmaz (V1-RMD-1252 yerine)
 
 - Task ID: V1-RMD-1255
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
 
