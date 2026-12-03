@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/management-stock/StockSection.test.tsx (17 tests | 1 failed) 817ms
+     × shows the variance percentage from a ratio as a percent 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/management-stock/StockSection.test.tsx > stock section > shows the variance percentage from a ratio as a percent
+AssertionError: expected [ 'Un', 'Ana depo', '3 kg', …(9) ] to include '%25'
+ ❯ src/features/management-stock/StockSection.test.tsx:87:19
+     85|     const cells = [...document.querySelectorAll("td")].map((cell) => c…
+     86|
+     87|     expect(cells).toContain("%25");
+       |                   ^
+     88|   });
+     89|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+   Start at  10:54:54
+   Duration  2.27s (transform 195ms, setup 0ms, import 295ms, tests 817ms, environment 905ms)
+

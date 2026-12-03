@@ -1,0 +1,2 @@
+0fb743d411b97c33a4ec46c2cbd607090284e45a8fafcc4a2dbbbc4cd2ba78cf *src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx
+84a9a6b065a5a662c5c1fac12d7bb47fce93cd97676eaaf0b1b98c31de64edf8 *src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx

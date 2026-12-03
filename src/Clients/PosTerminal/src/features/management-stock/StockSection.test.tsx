@@ -26,7 +26,7 @@ function fakeClient(overrides: Partial<StockClient> = {}): StockClient {
       totalCriticalItemsCount: 1,
     }),
     getVariance: vi.fn().mockResolvedValue({
-      items: [{ stockItemId: "i1", stockItemName: "Un", trackingUnitCode: "kg", locationName: "Ana depo", actualUsage: 10, theoreticalUsage: 8, varianceQuantity: 2, variancePercentage: 25 }],
+      items: [{ stockItemId: "i1", stockItemName: "Un", trackingUnitCode: "kg", locationName: "Ana depo", actualUsage: 10, theoreticalUsage: 8, varianceQuantity: 2, variancePercentage: 0.25 }],
       excludedForMissingCountsCount: 4,
     }),
     listTargets: vi.fn().mockImplementation(async (kind: string) => kind === "product"
@@ -78,6 +78,13 @@ describe("stock section", () => {
     expect(document.body.textContent).not.toContain("Stok kalemleri");
     expect(client.listItems).not.toHaveBeenCalled();
     for (const forbidden of ["Sayım gir", "Fire kaydet", "Sipariş noktası", "Ekle"]) expect(buttons()).not.toContain(forbidden);
+  });
+
+  it("shows the variance percentage from a ratio as a percent", async () => {
+    await render(<StockSection client={fakeClient()} capabilities={new Set(["reports.view"])} />);
+    const cells = [...document.querySelectorAll("td")].map((cell) => cell.textContent);
+
+    expect(cells).toContain("%25");
   });
 
   it("a manager sees the item and location tools", async () => {

@@ -1,0 +1,40 @@
+diff --git a/src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx b/src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx
+index a3239f621..c5946e9ba 100644
+--- a/src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx
++++ b/src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx
+@@ -26,7 +26,7 @@ function fakeClient(overrides: Partial<StockClient> = {}): StockClient {
+       totalCriticalItemsCount: 1,
+     }),
+     getVariance: vi.fn().mockResolvedValue({
+-      items: [{ stockItemId: "i1", stockItemName: "Un", trackingUnitCode: "kg", locationName: "Ana depo", actualUsage: 10, theoreticalUsage: 8, varianceQuantity: 2, variancePercentage: 25 }],
++      items: [{ stockItemId: "i1", stockItemName: "Un", trackingUnitCode: "kg", locationName: "Ana depo", actualUsage: 10, theoreticalUsage: 8, varianceQuantity: 2, variancePercentage: 0.25 }],
+       excludedForMissingCountsCount: 4,
+     }),
+     listTargets: vi.fn().mockImplementation(async (kind: string) => kind === "product"
+@@ -80,6 +80,13 @@ describe("stock section", () => {
+     for (const forbidden of ["Sayım gir", "Fire kaydet", "Sipariş noktası", "Ekle"]) expect(buttons()).not.toContain(forbidden);
+   });
+ 
++  it("shows the variance percentage from a ratio as a percent", async () => {
++    await render(<StockSection client={fakeClient()} capabilities={new Set(["reports.view"])} />);
++    const cells = [...document.querySelectorAll("td")].map((cell) => cell.textContent);
++
++    expect(cells).toContain("%25");
++  });
++
+   it("a manager sees the item and location tools", async () => {
+     await render(<StockSection client={fakeClient()} capabilities={manager} />);
+     expect(buttons()).toEqual(expect.arrayContaining(["Sayım gir", "Fire kaydet", "Sipariş noktası", "Ekle"]));
+diff --git a/src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx b/src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx
+index dc25fbe8c..83631e90e 100644
+--- a/src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx
++++ b/src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx
+@@ -136,7 +136,7 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
+           <tbody>{report.items.map((row) => <tr key={`${row.stockItemId}-${row.locationName}`}>
+             <td>{row.stockItemName}</td><td>{row.locationName}</td><td>{stat(row.actualUsage)} {row.trackingUnitCode}</td>
+             <td>{stat(row.theoreticalUsage)} {row.trackingUnitCode}</td><td>{stat(row.varianceQuantity)} {row.trackingUnitCode}</td>
+-            <td>{row.variancePercentage === null ? "—" : `%${stat(row.variancePercentage)}`}</td></tr>)}</tbody>
++            <td>{row.variancePercentage === null ? "—" : `%${stat(row.variancePercentage * 100)}`}</td></tr>)}</tbody>
+         </table>}
+         {report.excludedForMissingCountsCount > 0 && <p className="stock__hint">{t.excluded}: {report.excludedForMissingCountsCount}</p>}
+       </div>}

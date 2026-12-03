@@ -1,0 +1,4 @@
+src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx
+src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx
+evidence/V1-RMD-1241/
+plan/v1/remediation/V1-RMD-1241-variance-report-percent-scale.md

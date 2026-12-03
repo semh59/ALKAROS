@@ -136,7 +136,7 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
           <tbody>{report.items.map((row) => <tr key={`${row.stockItemId}-${row.locationName}`}>
             <td>{row.stockItemName}</td><td>{row.locationName}</td><td>{stat(row.actualUsage)} {row.trackingUnitCode}</td>
             <td>{stat(row.theoreticalUsage)} {row.trackingUnitCode}</td><td>{stat(row.varianceQuantity)} {row.trackingUnitCode}</td>
-            <td>{row.variancePercentage === null ? "—" : `%${stat(row.variancePercentage)}`}</td></tr>)}</tbody>
+            <td>{row.variancePercentage === null ? "—" : `%${stat(row.variancePercentage * 100)}`}</td></tr>)}</tbody>
         </table>}
         {report.excludedForMissingCountsCount > 0 && <p className="stock__hint">{t.excluded}: {report.excludedForMissingCountsCount}</p>}
       </div>}
