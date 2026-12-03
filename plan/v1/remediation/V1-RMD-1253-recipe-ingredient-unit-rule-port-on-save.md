@@ -170,7 +170,10 @@ bu göreve dahil değildir. Kapsam dışı dosya gerekirse yürütme durur ve ye
   1. Eksik stok kalemi kopyalamada: uygulama, yeni taslağın eksik kalemli satırı taşımasına izin veriyor (etkinleştirme ve kilit reddeder, satır taslakta silinir). Plan ise kopyalamada reddi istiyor. Karar: kopya kabul mü, ret mi?
   2. `UnknownUnitException` için 400 "Birim tanınmıyor" eşlemesi ve testi bu görevin planlanan yazılabilir içeriğinde yok (önceden 500 dönüyordu). Karar: kabul ve plan güncellemesi mi?
   3. Plan B7 yeniden deneme 201 bekliyor; malzeme ekleme ucu 200 döner. Plan düzeltilecek.
-- Bu görev ancak üç karar verildikten sonra (plan commit'iyle) yeniden InProgress yapılır ve devam eder.
+- Plan kusuru: üç karar CTO tarafından 2026-12-03'te onaylandı; kapsam V1-RMD-1254 ile değiştirildi (kopya: eksik
+  kalemli satır korunur; bilinmeyen birim 400 "Birim tanınmıyor"; B7 200). Bu görev kapatılmaz; kırmızı kanıt
+  `evidence/V1-RMD-1253/` altında, uygulama ve yeşil kanıt `evidence/V1-RMD-1254/` altında izlenir. Bu görev ancak
+  V1-RMD-1254 `Done` olduğunda kapanır.
 - Kanıt ve uygulama `git stash` (V1-RMD-1253 backend, UI and evidence) içinde. İki tur QA incelemesi: birinci tur DB FAIL / backend PASS, ikinci tur DB PASS / backend FAIL (yalnız kapsam bulgusu).
 
 ## Acceptance evidence

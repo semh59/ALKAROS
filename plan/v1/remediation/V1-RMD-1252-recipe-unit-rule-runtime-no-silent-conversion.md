@@ -1,7 +1,7 @@
 # V1-RMD-1252 - Birim kuralı olmayan reçete birimi çalışma zamanında sessizce 1:1 dönüştürülmez (V1-RMD-1248 yerine)
 
 - Task ID: V1-RMD-1252
-- Status: Planned
+- Status: Blocked
 - Assignee: Unassigned
 - Work type: implementation
 - Surface state: Existing
@@ -95,6 +95,12 @@ standart kayıttır. Migration, csproj, lock dosyası ve paket değişmez.
 ## Dependencies
 
 - V1-RMD-1251
+
+## Blocker
+
+- Plan kusuru: kapsam V1-RMD-1255 ile değiştirildi (kayıtlı kötü satırların çalışma zamanı davranışı: satış durdurulmaz,
+  kötü satır sessizce dönüştürülmez, yöneticiye raporlanır; `HasDefinedConversion` tek kontrol noktası). Bu görev
+  kapatılmaz; kanıt `evidence/V1-RMD-1255/` altında izlenir. Bu görev ancak V1-RMD-1255 `Done` olduğunda kapanır.
 
 ## Acceptance evidence
 
