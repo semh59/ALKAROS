@@ -1,8 +1,8 @@
 # V1-RMD-1233 - Herkese açık QR uçlarında chunked gövde sınırı ve anonim NFC ekstra adedi üst sınırı
 
 - Task ID: V1-RMD-1233
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
 
