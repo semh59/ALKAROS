@@ -806,6 +806,50 @@ public sealed class MenuInventoryReportingDatabaseTests : IClassFixture<MenuInve
         report.ExcludedForMissingCountsCount.Should().BeGreaterThanOrEqualTo(1);
     }
 
+    [Fact]
+    public async Task ActualVsTheoreticalReportDoesNotUseAClosingCountTakenBeforeThePeriod()
+    {
+        var (_, _, _, _, locationId) = await SeedDataAsync();
+        var stockItemId = Guid.NewGuid();
+        var from = DateTimeOffset.UtcNow.AddDays(-7);
+        var to = DateTimeOffset.UtcNow;
+
+        await using (var conn = await _db.DataSource.OpenConnectionAsync())
+        {
+            await using (var cmd = new NpgsqlCommand(
+                """
+                INSERT INTO inventory.stock_items (id, code, name, item_type, tracking_unit_code, is_active, row_version)
+                VALUES (@id, @code, 'Pre-Period Count Item', 'RawMaterial', 'kg', true, 1);
+                """, conn))
+            {
+                cmd.Parameters.AddWithValue("id", stockItemId);
+                cmd.Parameters.AddWithValue("code", "SKU-" + Guid.NewGuid().ToString("N")[..8]);
+                await cmd.ExecuteNonQueryAsync();
+            }
+
+            // The only count is taken BEFORE the period. It cannot close the
+            // period: the item must be excluded, not reported with opening == closing.
+            await using (var cmd = new NpgsqlCommand(
+                """
+                INSERT INTO inventory.stock_physical_counts
+                    (id, stock_item_id, stock_location_id, counted_quantity, previous_on_hand_quantity, counted_by_user_id, counted_at)
+                VALUES (gen_random_uuid(), @item, @loc, 100.0000, 100.0000, gen_random_uuid(), @countAt);
+                """, conn))
+            {
+                cmd.Parameters.AddWithValue("item", stockItemId);
+                cmd.Parameters.AddWithValue("loc", locationId);
+                cmd.Parameters.AddWithValue("countAt", from.AddDays(-2));
+                await cmd.ExecuteNonQueryAsync();
+            }
+        }
+
+        var report = await _service.GetActualVsTheoreticalReportAsync(
+            new ActualVsTheoreticalReportQuery(from, to, locationId));
+
+        report.Items.Should().NotContain(i => i.StockItemId == stockItemId);
+        report.ExcludedForMissingCountsCount.Should().BeGreaterThanOrEqualTo(1);
+    }
+
     private async Task<(Guid menuId, Guid itemId, Guid productId, Guid versionId, Guid locationId)> SeedDataAsync()
     {
         var menuId = Guid.NewGuid();

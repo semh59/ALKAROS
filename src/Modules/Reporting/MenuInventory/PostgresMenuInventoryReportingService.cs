@@ -511,7 +511,7 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
             LEFT JOIN LATERAL (
                 SELECT c.counted_quantity
                 FROM inventory.stock_physical_counts c
-                WHERE c.stock_item_id = cp.stock_item_id AND c.stock_location_id = cp.stock_location_id AND c.counted_at <= @to
+                WHERE c.stock_item_id = cp.stock_item_id AND c.stock_location_id = cp.stock_location_id AND c.counted_at > @from AND c.counted_at <= @to
                 ORDER BY c.counted_at DESC LIMIT 1
             ) closing ON true
             LEFT JOIN (

@@ -1,7 +1,7 @@
 # V1-RMD-1239 - Fark raporunun kapanış sayımı yalnız dönem içinden alınır (F0272)
 
 - Task ID: V1-RMD-1239
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

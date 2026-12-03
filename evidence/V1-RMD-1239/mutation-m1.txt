@@ -1,0 +1,58 @@
+D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\bin\Debug\net8.0\ALKAROS.Reporting.MenuInventory.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.91]     ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportDoesNotUseAClosingCountTakenBeforeThePeriod [FAIL]
+  Başarısız ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportDoesNotUseAClosingCountTakenBeforeThePeriod [104 ms]
+  Hata İletisi:
+   Expected report.Items 
+{
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 0.0000M, 
+        ClosingCount = 100.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 100.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-4479694b", 
+        StockItemId = {199dc348-488e-4e2c-af46-702470236d72}, 
+        StockItemName = "Pre-Period Count Item", 
+        StockLocationId = {9bef462b-b948-4bea-9e06-d9dc2760afc4}, 
+        TheoreticalUsage = 0M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = <null>, 
+        VarianceQuantity = 0.0000M
+    }
+} to not have any items matching (i.StockItemId == 199dc348-488e-4e2c-af46-702470236d72), but found 
+{
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 0.0000M, 
+        ClosingCount = 100.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 100.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-4479694b", 
+        StockItemId = {199dc348-488e-4e2c-af46-702470236d72}, 
+        StockItemName = "Pre-Period Count Item", 
+        StockLocationId = {9bef462b-b948-4bea-9e06-d9dc2760afc4}, 
+        TheoreticalUsage = 0M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = <null>, 
+        VarianceQuantity = 0.0000M
+    }
+}.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(Expression`1 predicate, String because, Object[] becauseArgs)
+   at ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportDoesNotUseAClosingCountTakenBeforeThePeriod() in D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\MenuInventoryReportingDatabaseTests.cs:line 849
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     4, Atlanan:     0, Toplam:     5, Süre: 281 ms - ALKAROS.Reporting.MenuInventory.Tests.dll (net8.0)
