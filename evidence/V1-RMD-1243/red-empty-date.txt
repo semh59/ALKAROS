@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/management-stock/stockApi.test.ts (2 tests | 1 failed) 39ms
+     × rejects instead of throwing synchronously when a date is missing 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/management-stock/stockApi.test.ts > stock client variance window > rejects instead of throwing synchronously when a date is missing
+RangeError: Invalid time value
+ ❯ businessDayStartInstant src/features/management-stock/stockApi.ts:30:70
+     28| // The business day starts at 06:00 Europe/Istanbul (fixed +03:00, no …
+     29| const businessDayStartInstant = (date: string, days = 0) =>
+     30|   new Date(Date.parse(`${date}T06:00:00+03:00`) + days * 86_400_000).t…
+       |                                                                      ^
+     31|
+     32| const mappingBase =(kind: MappingTarget, targetId: string) => `/${kind…
+ ❯ Object.getVariance src/features/management-stock/stockApi.ts:65:95
+ ❯ src/features/management-stock/stockApi.test.ts:21:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  11:21:53
+   Duration  381ms (transform 52ms, setup 0ms, import 79ms, tests 39ms, environment 0ms)
+

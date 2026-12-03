@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/management-stock/stockApi.test.ts (2 tests | 1 failed) 50ms
+     × sends the business-day window from 06:00 Istanbul on the first day to 06:00 Istanbul after the last day 45ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/management-stock/stockApi.test.ts > stock client variance window > sends the business-day window from 06:00 Istanbul on the first day to 06:00 Istanbul after the last day
+AssertionError: expected '2026-12-03T03:00:00.000Z' to be '2026-12-04T03:00:00.000Z' // Object.is equality
+
+Expected: "2026-12-04T03:00:00.000Z"
+Received: "2026-12-03T03:00:00.000Z"
+
+ ❯ src/features/management-stock/stockApi.test.ts:15:40
+     13|     const url = new URL(String(fetcher.mock.calls[0][0]), "http://loca…
+     14|     expect(url.searchParams.get("from")).toBe("2026-12-01T03:00:00.000…
+     15|     expect(url.searchParams.get("to")).toBe("2026-12-04T03:00:00.000Z"…
+       |                                        ^
+     16|   });
+     17|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  11:22:34
+   Duration  430ms (transform 56ms, setup 0ms, import 89ms, tests 50ms, environment 0ms)
+

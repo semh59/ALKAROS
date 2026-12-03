@@ -25,6 +25,10 @@ export interface StockClient {
   listWaste: (wasteSource: string, sourceReferenceId: string) => Promise<readonly WasteRecord[]>;
 }
 
+// The business day starts at 06:00 Europe/Istanbul (fixed +03:00, no DST); `days` shifts to a later business day's start.
+const businessDayStartInstant = (date: string, days = 0) =>
+  new Date(Date.parse(`${date}T06:00:00+03:00`) + days * 86_400_000).toISOString();
+
 const mappingBase = (kind: MappingTarget, targetId: string) => `/${kind === "product" ? "products" : "modifiers"}/${targetId}/stock-mappings`;
 
 export function createStockClient(fetcher: typeof fetch = fetch): StockClient {
@@ -58,6 +62,6 @@ export function createStockClient(fetcher: typeof fetch = fetch): StockClient {
     removeMapping: (kind, targetId, stockItemId) => call(`${mappingBase(kind, targetId)}/${stockItemId}`, { method: "DELETE" }).then(() => undefined),
     listWaste: (wasteSource, sourceReferenceId) =>
       json(`/waste?wasteSource=${encodeURIComponent(wasteSource)}&sourceReferenceId=${encodeURIComponent(sourceReferenceId)}`),
-    getVariance: (from, to) => json(`/reports/actual-vs-theoretical?from=${encodeURIComponent(`${from}T00:00:00Z`)}&to=${encodeURIComponent(`${to}T23:59:59Z`)}`),
+    getVariance: async (from, to) => json(`/reports/actual-vs-theoretical?from=${encodeURIComponent(businessDayStartInstant(from))}&to=${encodeURIComponent(businessDayStartInstant(to, 1))}`),
   };
 }

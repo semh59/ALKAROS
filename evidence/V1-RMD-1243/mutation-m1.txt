@@ -1,0 +1,5 @@
+M1: UTC calendar-day window restored (pre-fix)
+vitest_exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed (2)
+M1 restored: cmp identical

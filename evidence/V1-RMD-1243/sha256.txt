@@ -1,0 +1,2 @@
+702003eb722728b98cf3f7ea7f64fb4bc2deed8e43efc9d5777fd943fb508489 *src/Clients/PosTerminal/src/features/management-stock/stockApi.ts
+af2a290f43f8ee8ddc7f29f0899362f74b6a48aa494a0cdd03e2b39331121355 *src/Clients/PosTerminal/src/features/management-stock/stockApi.test.ts

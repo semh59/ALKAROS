@@ -1,0 +1,5 @@
+M2: window end one business day short
+vitest_exit=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed (2)
+M2 restored: cmp identical

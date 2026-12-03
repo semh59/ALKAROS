@@ -1,0 +1,52 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/management-stock/stockApi.test.ts (2 tests | 2 failed) 40ms
+     × sends the business-day window from 06:00 Istanbul on the first day to 06:00 Istanbul after the last day 35ms
+     × rejects instead of throwing synchronously when a date is missing 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/management-stock/stockApi.test.ts > stock client variance window > sends the business-day window from 06:00 Istanbul on the first day to 06:00 Istanbul after the last day
+AssertionError: expected '2026-12-01T00:00:00Z' to be '2026-12-01T03:00:00.000Z' // Object.is equality
+
+Expected: "2026-12-01T03:00:00.000Z"
+Received: "2026-12-01T00:00:00Z"
+
+ ❯ src/features/management-stock/stockApi.test.ts:14:42
+     12|
+     13|     const url = new URL(String(fetcher.mock.calls[0][0]), "http://loca…
+     14|     expect(url.searchParams.get("from")).toBe("2026-12-01T03:00:00.000…
+       |                                          ^
+     15|     expect(url.searchParams.get("to")).toBe("2026-12-04T03:00:00.000Z"…
+     16|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/features/management-stock/stockApi.test.ts > stock client variance window > rejects instead of throwing synchronously when a date is missing
+AssertionError: expected error to be instance of RangeError
+
+- Expected:
+[Function RangeError]
+
++ Received:
+TypeError {
+  "message": "Cannot read properties of undefined (reading 'ok')",
+}
+
+ ❯ src/features/management-stock/stockApi.test.ts:21:75
+     19|     const fetcher = vi.fn<typeof fetch>();
+     20|
+     21|     await expect(createStockClient(fetcher).getVariance("", "2026-12-0…
+       |                                                                           ^
+     22|     expect(fetcher).not.toHaveBeenCalled();
+     23|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  11:22:27
+   Duration  397ms (transform 44ms, setup 0ms, import 68ms, tests 40ms, environment 0ms)
+
