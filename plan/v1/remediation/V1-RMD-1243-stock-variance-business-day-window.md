@@ -1,7 +1,7 @@
 # V1-RMD-1243 - Stok fark raporu iş günü yerine UTC takvim gününü kullanıyor
 
 - Task ID: V1-RMD-1243
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
