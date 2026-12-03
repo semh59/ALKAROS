@@ -1,7 +1,7 @@
 # V1-RMD-1255 - Kayıtlı kötü reçete satırları çalışma zamanında sessizce dönüştürülmez, satış durdurulmaz (V1-RMD-1252 yerine)
 
 - Task ID: V1-RMD-1255
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
@@ -128,6 +128,18 @@ bu göreve dahil değildir. Kapsam dışı dosya gerekirse yürütme durur ve ye
 - V1-RMD-1254
 - V1-RMD-319
 - V1-RMD-660
+
+## Blocker
+
+- Kapsam boşluğu: `src/Modules/Production/StockEffects/Exceptions.cs` Owned surface'de yok. Üretim birim kontrolü
+  (`ActualQuantityInYieldUnit`) kural yoksa `ProductionBatchUnitMismatchException`'ı iç istisnasız fırlatmalı; bu
+  istisnanın kurucusundaki `innerException` parametresi zorunludur. Parametrenin isteğe bağlı yapılması bu dosyayı gerektirir.
+  Karar: dosya (yalnız bu kurucu) sınırlı ek olarak eklensin mi, yoksa yeni plan commit'i mi?
+- Karar gerekli (davranış değişikliği): `ACountDimensionCrossUnitIngredientConvertsThroughTheSharedUnitConverterWithNoCustomDbRow`
+  testi `adet` ile `piece` arasında kural olmadan 1:1 dönüşüm bekliyordu. 1253 kararı (eşanlamlı birimler otomatik
+  eşdeğer değildir) gereği bu test artık kural ister; uygulamada test kural olmadan reddi, kural varken dönüşümü ayrı ayrı doğrular.
+- Bu görev ancak yukarıdaki kapsam kararı verildikten sonra (plan commit'iyle) yeniden InProgress yapılır ve devam eder.
+  Kod ve kırmızı kanıt `git stash` ("V1-RMD-1255 backend, tests and red evidence (blocked: Exceptions.cs surface gap)") içinde.
 
 ## Acceptance evidence
 
