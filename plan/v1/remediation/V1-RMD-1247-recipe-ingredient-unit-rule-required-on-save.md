@@ -1,7 +1,7 @@
 # V1-RMD-1247 - Birim dönüşüm kuralı olmayan reçete malzemesi kayıtta engellenir
 
 - Task ID: V1-RMD-1247
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
@@ -112,6 +112,13 @@ Migration, csproj, lock dosyası ve paket değişmez. Yeni dosya eklenmez: `src/
 - V1-RMD-275
 - V1-RMD-319
 - V1-RMD-660
+
+## Blocker
+
+- Plan kusuru: stok kalemi birimi modül içi SQL ile okunamaz (`RecipeVersioningTestDb` inventory şemasını içermez).
+  Bu yüzden kapsam ve okuma yolu revize edildi: yeni görev V1-RMD-1249 (Planned, port tabanlı). Bu görev yerine
+  geçtiği için kendi kapsamında kod yazılmaz.
+- Bu görev ancak V1-RMD-1249 Done olduğunda kapatılır; o zamana kadar kapsam ve kanıt yalnız 1249'da izlenir.
 
 ## Acceptance evidence
 
