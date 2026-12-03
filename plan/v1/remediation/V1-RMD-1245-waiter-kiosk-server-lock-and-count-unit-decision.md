@@ -1,7 +1,7 @@
 # V1-RMD-1245 - Garson kilidinin sunucu tarafı ve sayı birimi dönüşümü ürün kararı
 
 - Task ID: V1-RMD-1245
-- Status: Blocked
+- Status: NotApplicable
 - Assignee: Unassigned
 - Work type: implementation
 - Surface state: Planned
@@ -42,27 +42,17 @@ Bu dosya, karar verilene kadar bulguların kanıtını ve seçenekleri saklar.
 
 - None
 
-## Blocker
-
-Semih'in iki karar vermesi gerekir; görev ancak karar verildikten sonra yeniden planlanarak açılır, karar gelene kadar kod yazılmaz.
-
-F0140 seçenekleri:
-- A: Sunucuda kilit durumu tutulur, oturum korunur; kilitliyken korumalı uçlar 423 döner. Yeni durum saklama
-  (tablo veya migration), hangi uçların kilitleneceği ve kilit açma akışı gerekir.
-- B: Kilitlenince oturum iptal edilir; her kilit sonrası şifreyle giriş yapılır. PIN ile hızlı açma kaybolur.
-- C: Kilit yalnız ekran koruması olarak kabul edilir; fiziksel güvence belgelenir, kod değişmez.
-
-F0191 seçenekleri:
-- A: Kural yoksa farklı sayım birimleri arasında dönüşüm reddedilir. Hata kayıt anında mı (reçete/eşleme) yoksa
-  tüketim anında mı verilsin; tüketim anında reddetmek satışı durdurabilir.
-- B: 1:1 davranış kalır, yalnız kayıt anında uyarı gösterilir.
-- C: Kayıt anında birim kodu farklıysa kural zorunlu kılınır; tüketim engellenmez.
-
 ## Acceptance evidence
 
-1. Semih'in F0140 ve F0191 için seçtiği seçenek bu dosyanın plan commit'inde yazılır.
-2. Karar sonrası bu görev yeni bir planla yeniden açılır; kanıt kuralları o planda tanımlanır.
+- Karar (PO, 2026-12-03), F0191 "Kayıtta engelle": kural yoksa reçete/üretim tanımı kaydedilemez, Türkçe uyarı
+  kuralı önce tanımlamayı söyler; satış engellenmez (seçenek C'nin sınırı). Uygulama: V1-RMD-1247 (kayıt) ve
+  V1-RMD-1248 (çalışma zamanı, sessiz 1:1 kapatma).
+- Karar (CTO, 2026-12-03), F0140: seçenek A. Sunucuda kilit durumu tutulur, oturum korunur, kilitliyken korumalı
+  uçlar 423 döner, PIN kilitlenmesi oturumu iptal etmeye devam eder. Uygulama: ayrı bir görev olarak sonra
+  açılır (bu plan commit'inde plan dosyası yok; Semih başlatır).
+- Bu dosya karar kaydıdır; kod ve kanıt bu dosyada üretilmez.
 
 ## Handoff
 
-- None
+- V1-RMD-1247
+- V1-RMD-1248
