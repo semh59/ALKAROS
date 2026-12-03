@@ -1,7 +1,7 @@
 # V1-RMD-1251 - Birim dönüşüm kuralı olmayan reçete malzemesi kayıtta engellenir (V1-RMD-1249 yerine)
 
 - Task ID: V1-RMD-1251
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
@@ -119,6 +119,14 @@ Migration, csproj, lock dosyası ve paket değişmez. Yeni dosya eklenmez: `src/
 - V1-RMD-319
 - V1-RMD-660
 - V1-RMD-431
+
+## Blocker
+
+- Kapsam eksiği: `src/Modules/Recipes/RecipesModule.cs` yazılabilir yüzeyde değil. Yeni `IStockTrackingUnitReader`
+  bağımlılığı modül kompozisyonunda kayıtlı değil; migrate komutu `Unable to resolve service for type
+  'ALKAROS.Recipes.Versioning.IStockTrackingUnitReader'` ile exit 2 veriyor (yeniden üretildi). Uygulama, kanıt ve
+  inceleme kaydı stash'te (`V1-RMD-1251 backend, UI and evidence (blocked: RecipesModule surface gap)`); bu görev ancak
+  `RecipesModule.cs` (ve gerekirse `HostComposition` kaydı) Semih onayıyla yüzeye eklenip ayrı plan commit'iyle açılırsa devam eder.
 
 ## Acceptance evidence
 
