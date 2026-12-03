@@ -40,6 +40,7 @@ public static class RecipeCatalogMappingEndpoints
         services.TryAddScoped<IUnitConversionRepository, PostgresUnitConversionRepository>();
         services.TryAddScoped<IRecipeRepository, PostgresRecipeRepository>();
         services.TryAddScoped<IRecipeVersionRepository, PostgresRecipeVersionRepository>();
+        services.TryAddScoped<IStockTrackingUnitReader, PostgresStockTrackingUnitReader>();
         services.TryAddScoped<IRecipeLifecycleService, RecipeLifecycleService>();
 
         services.TryAddScoped<IRoleRepository, PostgresRoleRepository>();
@@ -172,6 +173,9 @@ public sealed class RecipeCatalogMappingEndpointFilter : IEndpointFilter
         RecipeVersionImmutableException => (409, "VERSION_IMMUTABLE", "Etkinleştirilmiş ya da kilitlenmiş reçete sürümü değiştirilemez; yeni bir taslak sürüm oluşturun."),
         RecipeVersionConflictException => (409, "VERSION_CONFLICT", "Reçete sürümü mevcut durumuyla bu işleme uygun değil."),
         InvalidRecipeVersionException => (400, "VALIDATION_FAILED", "İstek doğrulanamadı: reçete sürümü bilgileri geçerli olmalı."),
+        IngredientUnitRuleMissingException rule => (422, "UNIT_RULE_MISSING", rule.UserMessage),
+        StockItemMissingForIngredientException missing => (400, "REFERENCE_NOT_FOUND", missing.UserMessage),
+        UnknownUnitException => (400, "UNKNOWN_UNIT", "Birim tanınmıyor"),
         ArgumentException or BadHttpRequestException => (400, "VALIDATION_FAILED", "İstek doğrulanamadı."),
         PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } => (409, "DUPLICATE_RESOURCE", "Aynı kimlikte bir kayıt zaten var."),
         PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } => (400, "REFERENCE_NOT_FOUND", "Başvurulan bir kayıt mevcut değil."),

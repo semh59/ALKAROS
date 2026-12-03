@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ALKAROS.Measurements;
+using ALKAROS.Recipes.Versioning;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -56,6 +57,110 @@ public sealed class RecipeManagementHttpTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(Base)).StatusCode);
         using var denied = CreateClient(RecipeCatalogMappingTestDatabase.DeniedToken);
         Assert.Equal(HttpStatusCode.Forbidden, (await denied.PostAsJsonAsync(Base, new CreateRecipeV1("RCP-X", "Yok"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task AnIngredientWithoutAConversionRuleIsRefusedWithAUnitRuleMissingError()
+    {
+        using var client = CreateClient(RecipeCatalogMappingTestDatabase.ManagerToken);
+        var stockItem = await _database.SeedStockItemAsync("ING-" + Guid.NewGuid().ToString("N")[..8]);
+        var recipe = await CreateRecipeAsync(client);
+        var draft = await CreateDraftAsync(client, recipe.Id);
+
+        var refused = await client.PostAsJsonAsync(
+            $"{Base}/versions/{draft.Id:D}/ingredients", new AddRecipeIngredientV1(stockItem, 2m, "adet"));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+        var error = (await refused.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error");
+        Assert.Equal("UNIT_RULE_MISSING", error.GetProperty("code").GetString());
+        Assert.Contains("birim dönüşüm kuralı", error.GetProperty("message").GetString());
+    }
+
+    [Fact]
+    public async Task AnIngredientIsAcceptedOnceItsUnitRuleIsDefined()
+    {
+        using var client = CreateClient(RecipeCatalogMappingTestDatabase.ManagerToken);
+        var stockItem = await _database.SeedStockItemAsync("ING-" + Guid.NewGuid().ToString("N")[..8]);
+        var recipe = await CreateRecipeAsync(client);
+        var draft = await CreateDraftAsync(client, recipe.Id);
+        var ingredients = $"{Base}/versions/{draft.Id:D}/ingredients";
+        var line = new AddRecipeIngredientV1(stockItem, 2m, "adet");
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await client.PostAsJsonAsync(ingredients, line)).StatusCode);
+        var rule = await client.PostAsJsonAsync($"{Base}/unit-conversions", new CreateUnitConversionV1("adet", "kg", 1m));
+        Assert.Equal(HttpStatusCode.Created, rule.StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync(ingredients, line)).StatusCode);
+    }
+
+    [Fact]
+    public async Task AnIngredientForAMissingStockItemIsRefusedWithAReferenceError()
+    {
+        using var client = CreateClient(RecipeCatalogMappingTestDatabase.ManagerToken);
+        var recipe = await CreateRecipeAsync(client);
+        var draft = await CreateDraftAsync(client, recipe.Id);
+
+        var refused = await client.PostAsJsonAsync(
+            $"{Base}/versions/{draft.Id:D}/ingredients", new AddRecipeIngredientV1(Guid.NewGuid(), 2m, "kg"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        var error = (await refused.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error");
+        Assert.Equal("REFERENCE_NOT_FOUND", error.GetProperty("code").GetString());
+        Assert.Contains("stok kalemi bulunamadı", error.GetProperty("message").GetString());
+    }
+
+    [Fact]
+    public async Task AnIngredientWithAnUnregisteredUnitIsRefusedAsInvalid()
+    {
+        using var client = CreateClient(RecipeCatalogMappingTestDatabase.ManagerToken);
+        var stockItem = await _database.SeedStockItemAsync("ING-" + Guid.NewGuid().ToString("N")[..8]);
+        var recipe = await CreateRecipeAsync(client);
+        var draft = await CreateDraftAsync(client, recipe.Id);
+
+        var refused = await client.PostAsJsonAsync(
+            $"{Base}/versions/{draft.Id:D}/ingredients", new AddRecipeIngredientV1(stockItem, 2m, "tepsi"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        var error = (await refused.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error");
+        Assert.Equal("UNKNOWN_UNIT", error.GetProperty("code").GetString());
+        Assert.Equal("Birim tanınmıyor", error.GetProperty("message").GetString());
+    }
+
+    [Fact]
+    public async Task UnitGapsEndpointListsIngredientsWhoseUnitHasNoRule()
+    {
+        using var client = CreateClient(RecipeCatalogMappingTestDatabase.ManagerToken);
+        var stockItem = await _database.SeedStockItemAsync("ING-" + Guid.NewGuid().ToString("N")[..8]);
+        var recipe = await CreateRecipeAsync(client);
+        var draft = await CreateDraftAsync(client, recipe.Id);
+        // A row saved before the rule existed: the domain adds it directly, bypassing the lifecycle check.
+        var versions = new PostgresRecipeVersionRepository(_database.DataSource);
+        var version = await versions.GetByIdAsync(draft.Id);
+        version!.AddIngredient(ingredientItemId: stockItem, quantity: 2m, unitCode: "adet", lossPercentage: 0m, sortOrder: 1, notes: null);
+        await versions.UpdateAsync(version);
+
+        var response = await client.GetAsync($"{Base}/unit-gaps");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var gaps = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains(gaps.EnumerateArray(), gap =>
+            gap.GetProperty("stockItemId").GetGuid() == stockItem
+            && gap.GetProperty("unitCode").GetString() == "adet"
+            && gap.GetProperty("trackingUnitCode").GetString() == "kg");
+    }
+
+    private static async Task<RecipeV1> CreateRecipeAsync(HttpClient client)
+    {
+        var created = await client.PostAsJsonAsync(Base, new CreateRecipeV1("RCP-" + Guid.NewGuid().ToString("N")[..8], "Kek"));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        return (await created.Content.ReadFromJsonAsync<RecipeV1>())!;
+    }
+
+    private static async Task<RecipeVersionV1> CreateDraftAsync(HttpClient client, Guid recipeId)
+    {
+        var response = await client.PostAsJsonAsync($"{Base}/{recipeId:D}/versions", new CreateRecipeDraftV1(1m, "portion"));
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<RecipeVersionV1>())!;
     }
 
     [Fact]

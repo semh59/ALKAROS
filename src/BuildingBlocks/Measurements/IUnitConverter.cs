@@ -12,6 +12,12 @@ public interface IUnitConverter
     bool IsKnownUnit(string unitCode);
 
     /// <summary>
+    /// True when converting needs no operator rule: the same unit, or two known units of one physical dimension
+    /// (mass, volume). Count units (piece, box, ...) have no physical ratio, so two different ones need a rule.
+    /// </summary>
+    bool HasStandardConversion(string fromUnitCode, string toUnitCode);
+
+    /// <summary>
     /// V1-RMD-319 (independent 2026-09-26 audit, finding K7): was concrete-<see cref="UnitConverter"/>-only
     /// before this fix, so every caller holding the interface (every DI consumer in this codebase - the
     /// established convention is to inject <see cref="IUnitConverter"/>, never the concrete type) had no

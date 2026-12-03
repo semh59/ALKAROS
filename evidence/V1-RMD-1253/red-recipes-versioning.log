@@ -1,0 +1,60 @@
+D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\bin\Debug\net8.0\ALKAROS.Recipes.Versioning.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:02.07]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsAUnitWrittenWithSurroundingSpacesAndCase [FAIL]
+[xUnit.net 00:00:02.57]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.ActivateAndLockOfAnAlreadyActiveVersionDoNotRecheckAnExistingLegacyRow [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsAUnitWrittenWithSurroundingSpacesAndCase [20 ms]
+  Hata İletisi:
+   ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException : No conversion rule from '  PAKET ' to 'adet' for stock item 'Maden suyu'.
+  Yığın İzleme:
+     at ALKAROS.Recipes.Versioning.RecipeLifecycleService.EnsureUnitRulesAsync(IReadOnlyCollection`1 lines, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 44
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.AddIngredientToDraftAsync(Guid versionId, Guid ingredientItemId, Decimal quantity, String unitCode, Decimal lossPercentage, Int32 sortOrder, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 174
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsAUnitWrittenWithSurroundingSpacesAndCase() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 376
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.ActivateAndLockOfAnAlreadyActiveVersionDoNotRecheckAnExistingLegacyRow [422 ms]
+  Hata İletisi:
+   Did not expect any exception, but found ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException: No conversion rule from 'adet' to 'kg' for stock item 'Kıyma'.
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.EnsureUnitRulesAsync(IReadOnlyCollection`1 lines, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 44
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.ActivateVersionAsync(Guid recipeId, Int32 versionNumber, Nullable`1 activatedAt, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 213
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.NotThrowAsync(String because, Object[] becauseArgs).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.NotThrowInternal(Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.NotThrowAsync(String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.ActivateAndLockOfAnAlreadyActiveVersionDoNotRecheckAnExistingLegacyRow() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 404
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:02.93]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.FindIngredientUnitGapsListsALegacyRowWhoseStockItemDoesNotExist [FAIL]
+[xUnit.net 00:00:03.01]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientRejectsAStockItemThatDoesNotExist [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.FindIngredientUnitGapsListsALegacyRowWhoseStockItemDoesNotExist [80 ms]
+  Hata İletisi:
+   Expected var gap = (_lifecycleService.FindIngredientUnitGapsAsync()) to contain a single item matching (gap.StockItemId == 2f5ac099-6272-498f-a60c-5a9d354f4d79), but the collection is empty.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.ContainSingle(Expression`1 predicate, String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.FindIngredientUnitGapsListsALegacyRowWhoseStockItemDoesNotExist() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 361
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientRejectsAStockItemThatDoesNotExist [26 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Recipes.Versioning.StockItemMissingForIngredientException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientRejectsAStockItemThatDoesNotExist() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 348
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     4, Başarılı:    33, Atlanan:     0, Toplam:    37, Süre: 1 s - ALKAROS.Recipes.Versioning.Tests.dll (net8.0)

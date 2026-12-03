@@ -31,11 +31,16 @@ function fakeClient(versions: RecipeVersion[] = [version()], overrides: Partial<
     getMapping: vi.fn().mockResolvedValue(null),
     assignMapping: vi.fn().mockResolvedValue(undefined),
     removeMapping: vi.fn().mockResolvedValue(undefined),
+    listUnitGaps: vi.fn().mockResolvedValue([]),
     ...overrides,
   };
 }
 
 const none = new Set<string>();
+/** The cell texts of the first table row that holds a cell with exactly this text. */
+const rowCells = (text: string) => Array.from(document.querySelectorAll("tr"))
+  .map((row) => Array.from(row.cells, (cell) => cell.textContent ?? ""))
+  .find((cells) => cells.includes(text));
 async function open(client: RecipesClient) {
   await render(<RecipesSection capabilities={none} client={client} />);
   await press("Sürümleri göster");
@@ -137,6 +142,50 @@ describe("recipes section", () => {
     await type("c-factor", "6");
     await submit("Yeni dönüşüm");
     expect(client.createConversion).toHaveBeenCalledWith("koli", "adet", 6);
+  });
+
+  it("lists each gap in its own row with the recipe, version, item, unit and tracking unit, and what to do", async () => {
+    const gapped = fakeClient([version()], {
+      listUnitGaps: vi.fn().mockResolvedValue([{ recipeId: "r1", recipeVersionId: "v1", versionNumber: 1, stockItemId: "s1", stockItemName: "Un", unitCode: "adet", trackingUnitCode: "g" }]),
+    });
+    await render(<RecipesSection capabilities={none} client={gapped} />);
+    expect(document.body.textContent).toContain("Birim dönüşümü eksik malzemeler");
+    expect(document.body.textContent).toContain("Birim dönüşümü eksik satırlar için Birim dönüşümleri bölümünde kural tanımlayın.");
+    expect(rowCells("Un")).toEqual(["Pizza", "1", "Un", "adet", "g"]);
+  });
+
+  it("shows a gap whose stock item no longer exists as a missing item without a tracking unit", async () => {
+    const gapped = fakeClient([version()], {
+      listUnitGaps: vi.fn().mockResolvedValue([{ recipeId: "r1", recipeVersionId: "v1", versionNumber: 1, stockItemId: "s9", stockItemName: null, unitCode: "adet", trackingUnitCode: null }]),
+    });
+    await render(<RecipesSection capabilities={none} client={gapped} />);
+    expect(rowCells("Stok kalemi bulunamadı")).toEqual(["Pizza", "1", "Stok kalemi bulunamadı", "adet", "—"]);
+  });
+
+  it("reloads the unit-gap list after an ingredient is removed", async () => {
+    const client = fakeClient();
+    await open(client);
+    await press("Malzemeleri göster");
+    await press("Çıkar");
+    expect(client.listUnitGaps).toHaveBeenCalledTimes(2);
+  });
+
+  it("says every ingredient has a conversion rule when the unit-gap list is empty", async () => {
+    await render(<RecipesSection capabilities={none} client={fakeClient()} />);
+    expect(document.body.textContent).toContain("Tüm reçete malzemelerinin birim dönüşümü tanımlı.");
+  });
+
+  it("shows the server's Turkish reason when an ingredient's unit has no conversion rule", async () => {
+    const refused = fakeClient([version()], {
+      addIngredient: vi.fn().mockRejectedValue(new ManagementApiError(422, "UNIT_RULE_MISSING", "Un malzemesi için birim dönüşüm kuralı tanımlanmadan reçete kaydedilemez.")),
+    });
+    await open(refused);
+    await press("Malzemeleri göster");
+    await type("i-item", "s1");
+    await type("i-quantity", "2");
+    await type("i-unit", "adet");
+    await submit("Malzeme ekle");
+    expect(alertText()).toBe("Un malzemesi için birim dönüşüm kuralı tanımlanmadan reçete kaydedilemez.");
   });
 
   it("shows the server's Turkish refusal and a fixed sentence for an unknown failure", async () => {

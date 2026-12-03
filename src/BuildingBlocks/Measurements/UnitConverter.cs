@@ -120,6 +120,21 @@ public sealed class UnitConverter : IUnitConverter
         return _units.ContainsKey(unitCode.Trim());
     }
 
+    public bool HasStandardConversion(string fromUnitCode, string toUnitCode)
+    {
+        if (string.IsNullOrWhiteSpace(fromUnitCode) || string.IsNullOrWhiteSpace(toUnitCode))
+            return false;
+
+        var from = fromUnitCode.Trim().ToLowerInvariant();
+        var to = toUnitCode.Trim().ToLowerInvariant();
+        if (from == to)
+            return true;
+        if (!_units.TryGetValue(from, out var fromDef) || !_units.TryGetValue(to, out var toDef))
+            return false;
+
+        return fromDef.Dimension == toDef.Dimension && fromDef.Dimension != UnitDimension.Count;
+    }
+
     public UnitDimension GetDimension(string unitCode)
     {
         if (string.IsNullOrWhiteSpace(unitCode))

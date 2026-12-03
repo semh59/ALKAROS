@@ -30,6 +30,39 @@ public sealed class InvalidRecipeVersionException : InvalidOperationException
 }
 
 /// <summary>
+/// Thrown when a recipe ingredient's unit has no conversion rule to its stock item's tracking unit.
+/// <see cref="UserMessage"/> is the Turkish text shown to the manager.
+/// </summary>
+public sealed class IngredientUnitRuleMissingException : InvalidOperationException
+{
+    public IngredientUnitRuleMissingException(string stockItemName, string unitCode, string trackingUnitCode)
+        : base($"No conversion rule from '{unitCode}' to '{trackingUnitCode}' for stock item '{stockItemName}'.")
+    {
+        UserMessage =
+            $"'{stockItemName}' malzemesi için '{unitCode}' biriminden '{trackingUnitCode}' birimine birim dönüşüm kuralı tanımlanmadan reçete kaydedilemez. Önce birim dönüşümünü tanımlayın.";
+    }
+
+    public string UserMessage { get; }
+}
+
+/// <summary>
+/// Thrown when a recipe ingredient references a stock item that does not exist: its unit rule cannot be proven.
+/// <see cref="UserMessage"/> is the Turkish text shown to the manager.
+/// </summary>
+public sealed class StockItemMissingForIngredientException : InvalidOperationException
+{
+    public StockItemMissingForIngredientException(Guid stockItemId)
+        : base($"Stock item {stockItemId} referenced by a recipe ingredient was not found.")
+    {
+        StockItemId = stockItemId;
+        UserMessage = "Reçetedeki bir malzemenin stok kalemi bulunamadı; reçete kaydedilemez.";
+    }
+
+    public Guid StockItemId { get; }
+    public string UserMessage { get; }
+}
+
+/// <summary>
 /// Thrown when a recipe is not found.
 /// </summary>
 public sealed class RecipeNotFoundException : InvalidOperationException

@@ -5,6 +5,9 @@ export interface RecipeVersion {
   preparationMinutes: number; isLocked: boolean; ingredients: readonly RecipeIngredient[];
 }
 export interface UnitConversion { id: string; fromUnitCode: string; toUnitCode: string; factor: number }
+export interface IngredientUnitGap {
+  recipeId: string; recipeVersionId: string; versionNumber: number; stockItemId: string; stockItemName: string | null; unitCode: string; trackingUnitCode: string | null;
+}
 export interface StockItemOption { id: string; name: string; trackingUnitCode: string }
 export interface ProductOption { id: string; name: string }
 export interface ProductMapping { productId: string; recipeId: string; isActive: boolean; notes: string | null }

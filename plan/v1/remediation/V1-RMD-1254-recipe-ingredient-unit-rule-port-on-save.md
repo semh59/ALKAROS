@@ -1,7 +1,7 @@
 # V1-RMD-1254 - Birim dönüşüm kuralı olmayan reçete malzemesi kayıtta engellenir (V1-RMD-1253 yerine)
 
 - Task ID: V1-RMD-1254
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

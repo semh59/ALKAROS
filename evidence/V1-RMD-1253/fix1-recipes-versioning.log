@@ -1,0 +1,49 @@
+D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\bin\Debug\net8.0\ALKAROS.Recipes.Versioning.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.72]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.OptimisticConcurrencyThrowsWhenRowVersionMismatches [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.OptimisticConcurrencyThrowsWhenRowVersionMismatches [156 ms]
+  Hata İletisi:
+   ALKAROS.Recipes.Versioning.StockItemMissingForIngredientException : Stock item 38518def-d8fe-4842-9d81-6a7b0bca1806 referenced by a recipe ingredient was not found.
+  Yığın İzleme:
+     at ALKAROS.Recipes.Versioning.RecipeLifecycleService.EnsureUnitRulesAsync(IReadOnlyCollection`1 lines, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 42
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.AddIngredientToDraftAsync(Guid versionId, Guid ingredientItemId, Decimal quantity, String unitCode, Decimal lossPercentage, Int32 sortOrder, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 177
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.OptimisticConcurrencyThrowsWhenRowVersionMismatches() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 144
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:00.84]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddAndRetrieveRecipeWithVersionsPersistsAndLoadsCorrectly [FAIL]
+[xUnit.net 00:00:00.89]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.ActivateVersionTransactionallyArchivesPreviousAndActivatesTarget [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddAndRetrieveRecipeWithVersionsPersistsAndLoadsCorrectly [17 ms]
+  Hata İletisi:
+   ALKAROS.Recipes.Versioning.StockItemMissingForIngredientException : Stock item bfb324b6-01b0-45d8-9479-4e4fb4531ec1 referenced by a recipe ingredient was not found.
+  Yığın İzleme:
+     at ALKAROS.Recipes.Versioning.RecipeLifecycleService.EnsureUnitRulesAsync(IReadOnlyCollection`1 lines, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 42
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.AddIngredientToDraftAsync(Guid versionId, Guid ingredientItemId, Decimal quantity, String unitCode, Decimal lossPercentage, Int32 sortOrder, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 177
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddAndRetrieveRecipeWithVersionsPersistsAndLoadsCorrectly() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 96
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.ActivateVersionTransactionallyArchivesPreviousAndActivatesTarget [17 ms]
+  Hata İletisi:
+   ALKAROS.Recipes.Versioning.StockItemMissingForIngredientException : Stock item d4fe1733-beaa-4597-b45a-d7ae9b763f38 referenced by a recipe ingredient was not found.
+  Yığın İzleme:
+     at ALKAROS.Recipes.Versioning.RecipeLifecycleService.EnsureUnitRulesAsync(IReadOnlyCollection`1 lines, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 42
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.AddIngredientToDraftAsync(Guid versionId, Guid ingredientItemId, Decimal quantity, String unitCode, Decimal lossPercentage, Int32 sortOrder, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 177
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.ActivateVersionTransactionallyArchivesPreviousAndActivatesTarget() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 164
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.04]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.UpdateDraftVersionPersistsIngredientChanges [FAIL]
+[xUnit.net 00:00:01.29]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.DatabaseUniqueConstraintEnforcesSingleActiveVersionPerRecipe [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.UpdateDraftVersionPersistsIngredientChanges [15 ms]
+  Hata İletisi:
+   ALKAROS.Recipes.Versioning.StockItemMissingForIngredientException : Stock item 869741c6-44b3-44d1-93d5-8b15b9338720 referenced by a recipe ingredient was not found.
+  Yığın İzleme:
+     at ALKAROS.Recipes.Versioning.RecipeLifecycleService.EnsureUnitRulesAsync(IReadOnlyCollection`1 lines, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 42
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.AddIngredientToDraftAsync(Guid versionId, Guid ingredientItemId, Decimal quantity, String unitCode, Decimal lossPercentage, Int32 sortOrder, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 177
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.UpdateDraftVersionPersistsIngredientChanges() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 125
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.DatabaseUniqueConstraintEnforcesSingleActiveVersionPerRecipe [18 ms]
+  Hata İletisi:
+   ALKAROS.Recipes.Versioning.StockItemMissingForIngredientException : Stock item 574cf209-2e93-4431-a208-21c730c5a56b referenced by a recipe ingredient was not found.
+  Yığın İzleme:
+     at ALKAROS.Recipes.Versioning.RecipeLifecycleService.EnsureUnitRulesAsync(IReadOnlyCollection`1 lines, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 42
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.AddIngredientToDraftAsync(Guid versionId, Guid ingredientItemId, Decimal quantity, String unitCode, Decimal lossPercentage, Int32 sortOrder, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 177
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.DatabaseUniqueConstraintEnforcesSingleActiveVersionPerRecipe() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 206
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     5, Başarılı:    32, Atlanan:     0, Toplam:    37, Süre: 1 s - ALKAROS.Recipes.Versioning.Tests.dll (net8.0)

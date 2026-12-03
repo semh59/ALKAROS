@@ -1,0 +1,78 @@
+D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\bin\Debug\net8.0\ALKAROS.Recipes.Versioning.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:03.07]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientRejectsCountUnitWithoutAConversionRule [FAIL]
+[xUnit.net 00:00:03.10]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.CreateNextVersionRejectsAVersionKeepingAnIngredientWithoutAConversionRule [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientRejectsCountUnitWithoutAConversionRule [477 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientRejectsCountUnitWithoutAConversionRule() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 270
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.CreateNextVersionRejectsAVersionKeepingAnIngredientWithoutAConversionRule [33 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.CreateNextVersionRejectsAVersionKeepingAnIngredientWithoutAConversionRule() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 296
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:03.17]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.ActivateVersionRejectsAVersionWithAnIngredientWithoutAConversionRule [FAIL]
+[xUnit.net 00:00:03.25]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.FindIngredientUnitGapsListsTheRowUntilAConversionRuleExists [FAIL]
+[xUnit.net 00:00:03.31]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.LockVersionRejectsAVersionWithAnIngredientWithoutAConversionRule [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.ActivateVersionRejectsAVersionWithAnIngredientWithoutAConversionRule [30 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.ActivateVersionRejectsAVersionWithAnIngredientWithoutAConversionRule() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 308
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.FindIngredientUnitGapsListsTheRowUntilAConversionRuleExists [76 ms]
+  Hata İletisi:
+   Expected (_lifecycleService.FindIngredientUnitGapsAsync()) to contain a single item matching (gap.StockItemId == c9da8dc5-c218-490c-abfc-7a20c888cfbf) AndAlso (gap.UnitCode == "porsiyon") AndAlso (gap.TrackingUnitCode == "kg"), but the collection is empty.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.ContainSingle(Expression`1 predicate, String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.FindIngredientUnitGapsListsTheRowUntilAConversionRuleExists() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 331
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.LockVersionRejectsAVersionWithAnIngredientWithoutAConversionRule [26 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.LockVersionRejectsAVersionWithAnIngredientWithoutAConversionRule() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 320
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     5, Başarılı:    26, Atlanan:     0, Toplam:    31, Süre: 1 s - ALKAROS.Recipes.Versioning.Tests.dll (net8.0)

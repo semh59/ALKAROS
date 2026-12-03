@@ -424,6 +424,11 @@ export const managementText = {
     mappingSaved: "Eşleme kaydedildi.",
     mappingRemoved: "Eşleme kaldırıldı.",
     conversionAdded: "Dönüşüm eklendi.",
+    unitGapsHeading: "Birim dönüşümü eksik malzemeler",
+    unitGapsEmpty: "Tüm reçete malzemelerinin birim dönüşümü tanımlı.",
+    unitGapsHint: "Birim dönüşümü eksik satırlar için Birim dönüşümleri bölümünde kural tanımlayın. Stok kalemi bulunamayan satırlar taslakta çıkarılır.",
+    unitGapMissingItem: "Stok kalemi bulunamadı",
+    unitGapTrackingUnit: "Takip birimi",
   },
   staff: {
     tab: "Personel ve roller",

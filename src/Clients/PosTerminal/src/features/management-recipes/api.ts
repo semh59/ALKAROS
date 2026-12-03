@@ -1,5 +1,5 @@
 import { ManagementApiError, createRequester } from "../management/http";
-import type { ProductMapping, ProductOption, Recipe, RecipeVersion, StockItemOption, UnitConversion } from "./models";
+import type { IngredientUnitGap, ProductMapping, ProductOption, Recipe, RecipeVersion, StockItemOption, UnitConversion } from "./models";
 
 export interface IngredientInput { ingredientItemId: string; quantity: number; unitCode: string; lossPercentage: number }
 
@@ -15,6 +15,7 @@ export interface RecipesClient {
   lock: (versionId: string) => Promise<void>;
   listConversions: () => Promise<readonly UnitConversion[]>;
   createConversion: (fromUnitCode: string, toUnitCode: string, factor: number) => Promise<void>;
+  listUnitGaps: () => Promise<readonly IngredientUnitGap[]>;
   listStockItems: () => Promise<readonly StockItemOption[]>;
   listProducts: () => Promise<readonly ProductOption[]>;
   getMapping: (productId: string) => Promise<ProductMapping | null>;
@@ -39,6 +40,7 @@ export function createRecipesClient(fetcher: typeof fetch = fetch): RecipesClien
     lock: (versionId) => send("POST", `/recipes/versions/${versionId}/lock`),
     listConversions: () => json("/recipes/unit-conversions"),
     createConversion: (fromUnitCode, toUnitCode, factor) => send("POST", "/recipes/unit-conversions", { fromUnitCode, toUnitCode, factor }),
+    listUnitGaps: () => json("/recipes/unit-gaps"),
     listStockItems: () => json("/inventory/stock-items"),
     async listProducts() {
       const result = await json<{ items: ProductOption[] } | ProductOption[]>("/catalog/products?limit=100");

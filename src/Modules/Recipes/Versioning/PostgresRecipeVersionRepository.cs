@@ -99,23 +99,8 @@ public sealed class PostgresRecipeVersionRepository : IRecipeVersionRepository
         var partialVersion = MapVersionRow(reader);
         await reader.CloseAsync();
 
-        var ingredients = await LoadIngredientsAsync(conn, id, ct);
-        return new RecipeVersion(
-            id: partialVersion.Id,
-            recipeId: partialVersion.RecipeId,
-            versionNumber: partialVersion.VersionNumber,
-            status: partialVersion.Status,
-            yieldQuantity: partialVersion.YieldQuantity,
-            yieldUnitCode: partialVersion.YieldUnitCode,
-            preparationMinutes: partialVersion.PreparationMinutes,
-            instructions: partialVersion.Instructions,
-            isLocked: partialVersion.IsLocked,
-            effectiveFrom: partialVersion.EffectiveFrom,
-            effectiveTo: partialVersion.EffectiveTo,
-            createdAt: partialVersion.CreatedAt,
-            activatedAt: partialVersion.ActivatedAt,
-            rowVersion: partialVersion.RowVersion,
-            ingredients: ingredients);
+        var ingredients = await LoadIngredientsAsync(conn, new[] { id }, ct);
+        return WithIngredients(partialVersion, ingredients);
     }
 
     public async Task<RecipeVersion?> GetByRecipeAndVersionAsync(Guid recipeId, int versionNumber, CancellationToken ct = default)
@@ -148,37 +133,36 @@ public sealed class PostgresRecipeVersionRepository : IRecipeVersionRepository
     public async Task<IReadOnlyList<RecipeVersion>> GetAllVersionsAsync(Guid recipeId, CancellationToken ct = default)
     {
         string sql = $@"
-            SELECT id
+            SELECT id, recipe_id, version_number, status, effective_from, effective_to,
+                   yield_quantity, yield_unit_code, preparation_minutes, instructions,
+                   is_locked, created_at, activated_at, row_version
             FROM recipe.recipe_versions
             WHERE recipe_id = $1
             ORDER BY version_number ASC
             LIMIT {MaxUnpagedRows + 1};";
 
-        await using var cmd = _dataSource.CreateCommand(sql);
+        await using var conn = await _dataSource.OpenConnectionAsync(ct);
+        await using var cmd = new NpgsqlCommand(sql, conn);
         cmd.Parameters.AddWithValue(recipeId);
 
         await using var reader = await cmd.ExecuteReaderAsync(ct);
-        var ids = new List<Guid>();
+        var versions = new List<RecipeVersion>();
         while (await reader.ReadAsync(ct))
         {
-            ids.Add(reader.GetGuid(0));
+            versions.Add(MapVersionRow(reader));
         }
         await reader.CloseAsync();
 
-        if (ids.Count > MaxUnpagedRows)
+        if (versions.Count > MaxUnpagedRows)
         {
             throw new InvalidOperationException(
                 $"GetAllVersionsAsync returned more than {MaxUnpagedRows} rows; narrow the filter or paginate.");
         }
 
-        var list = new List<RecipeVersion>();
-        foreach (var id in ids)
-        {
-            var v = await GetByIdAsync(id, ct);
-            if (v != null) list.Add(v);
-        }
-
-        return list;
+        // One ingredient query for all versions of the recipe, not one per version.
+        var ingredients = (await LoadIngredientsAsync(conn, versions.Select(v => v.Id).ToArray(), ct))
+            .ToLookup(ingredient => ingredient.RecipeVersionId);
+        return versions.Select(v => WithIngredients(v, ingredients[v.Id].ToList())).ToList();
     }
 
     public async Task<int> GetMaxVersionNumberAsync(Guid recipeId, CancellationToken ct = default)
@@ -366,17 +350,17 @@ public sealed class PostgresRecipeVersionRepository : IRecipeVersionRepository
     }
 
     private static async Task<List<RecipeIngredientItem>> LoadIngredientsAsync(
-        NpgsqlConnection conn, Guid versionId, CancellationToken ct)
+        NpgsqlConnection conn, Guid[] versionIds, CancellationToken ct)
     {
         const string sql = @"
             SELECT id, recipe_version_id, ingredient_item_id, quantity, unit_code,
                    loss_percentage, sort_order, notes, created_at
             FROM recipe.recipe_ingredients
-            WHERE recipe_version_id = $1
+            WHERE recipe_version_id = ANY($1)
             ORDER BY sort_order ASC, created_at ASC;";
 
         await using var cmd = new NpgsqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue(versionId);
+        cmd.Parameters.AddWithValue(versionIds);
 
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         var list = new List<RecipeIngredientItem>();
@@ -396,6 +380,23 @@ public sealed class PostgresRecipeVersionRepository : IRecipeVersionRepository
 
         return list;
     }
+
+    private static RecipeVersion WithIngredients(RecipeVersion version, List<RecipeIngredientItem> ingredients) => new(
+        id: version.Id,
+        recipeId: version.RecipeId,
+        versionNumber: version.VersionNumber,
+        status: version.Status,
+        yieldQuantity: version.YieldQuantity,
+        yieldUnitCode: version.YieldUnitCode,
+        preparationMinutes: version.PreparationMinutes,
+        instructions: version.Instructions,
+        isLocked: version.IsLocked,
+        effectiveFrom: version.EffectiveFrom,
+        effectiveTo: version.EffectiveTo,
+        createdAt: version.CreatedAt,
+        activatedAt: version.ActivatedAt,
+        rowVersion: version.RowVersion,
+        ingredients: ingredients);
 
     private static RecipeVersion MapVersionRow(NpgsqlDataReader reader)
     {

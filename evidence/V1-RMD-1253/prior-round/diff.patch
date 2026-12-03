@@ -1,0 +1,749 @@
+diff --git a/src/BuildingBlocks/Measurements/IUnitConverter.cs b/src/BuildingBlocks/Measurements/IUnitConverter.cs
+index 92f1ad12b..796e0f4ed 100644
+--- a/src/BuildingBlocks/Measurements/IUnitConverter.cs
++++ b/src/BuildingBlocks/Measurements/IUnitConverter.cs
+@@ -11,6 +11,12 @@ public interface IUnitConverter
+     UnitDimension GetDimension(string unitCode);
+     bool IsKnownUnit(string unitCode);
+ 
++    /// <summary>
++    /// True when converting needs no operator rule: the same unit, or two known units of one physical dimension
++    /// (mass, volume). Count units (piece, box, ...) have no physical ratio, so two different ones need a rule.
++    /// </summary>
++    bool HasStandardConversion(string fromUnitCode, string toUnitCode);
++
+     /// <summary>
+     /// V1-RMD-319 (independent 2026-09-26 audit, finding K7): was concrete-<see cref="UnitConverter"/>-only
+     /// before this fix, so every caller holding the interface (every DI consumer in this codebase - the
+diff --git a/src/BuildingBlocks/Measurements/UnitConverter.cs b/src/BuildingBlocks/Measurements/UnitConverter.cs
+index 5ad67ac47..7e1ee2483 100644
+--- a/src/BuildingBlocks/Measurements/UnitConverter.cs
++++ b/src/BuildingBlocks/Measurements/UnitConverter.cs
+@@ -120,6 +120,19 @@ public sealed class UnitConverter : IUnitConverter
+         return _units.ContainsKey(unitCode.Trim());
+     }
+ 
++    public bool HasStandardConversion(string fromUnitCode, string toUnitCode)
++    {
++        if (string.IsNullOrWhiteSpace(fromUnitCode) || string.IsNullOrWhiteSpace(toUnitCode))
++            return false;
++
++        var from = fromUnitCode.Trim().ToLowerInvariant();
++        var to = toUnitCode.Trim().ToLowerInvariant();
++        if (!_units.TryGetValue(from, out var fromDef) || !_units.TryGetValue(to, out var toDef))
++            return false;
++
++        return from == to || (fromDef.Dimension == toDef.Dimension && fromDef.Dimension != UnitDimension.Count);
++    }
++
+     public UnitDimension GetDimension(string unitCode)
+     {
+         if (string.IsNullOrWhiteSpace(unitCode))
+diff --git a/src/Clients/PosTerminal/src/features/management-recipes/RecipesSection.test.tsx b/src/Clients/PosTerminal/src/features/management-recipes/RecipesSection.test.tsx
+index 8fad59fcb..9f485963f 100644
+--- a/src/Clients/PosTerminal/src/features/management-recipes/RecipesSection.test.tsx
++++ b/src/Clients/PosTerminal/src/features/management-recipes/RecipesSection.test.tsx
+@@ -31,6 +31,7 @@ function fakeClient(versions: RecipeVersion[] = [version()], overrides: Partial<
+     getMapping: vi.fn().mockResolvedValue(null),
+     assignMapping: vi.fn().mockResolvedValue(undefined),
+     removeMapping: vi.fn().mockResolvedValue(undefined),
++    listUnitGaps: vi.fn().mockResolvedValue([]),
+     ...overrides,
+   };
+ }
+@@ -139,6 +140,35 @@ describe("recipes section", () => {
+     expect(client.createConversion).toHaveBeenCalledWith("koli", "adet", 6);
+   });
+ 
++  it("lists the ingredients whose unit has no conversion rule, with the tracking unit and what to do", async () => {
++    const gapped = fakeClient([version()], {
++      listUnitGaps: vi.fn().mockResolvedValue([{ recipeId: "r1", recipeVersionId: "v1", versionNumber: 1, stockItemId: "s1", stockItemName: "Un", unitCode: "adet", trackingUnitCode: "g" }]),
++    });
++    await render(<RecipesSection capabilities={none} client={gapped} />);
++    expect(document.body.textContent).toContain("Birim dönüşümü eksik malzemeler");
++    expect(document.body.textContent).toContain("Pizza");
++    expect(document.body.textContent).toContain("adet");
++    expect(document.body.textContent).toContain("Bu birimler için aşağıdaki Birim dönüşümleri bölümünde kural tanımlayın.");
++  });
++
++  it("says every ingredient has a conversion rule when the unit-gap list is empty", async () => {
++    await render(<RecipesSection capabilities={none} client={fakeClient()} />);
++    expect(document.body.textContent).toContain("Tüm reçete malzemelerinin birim dönüşümü tanımlı.");
++  });
++
++  it("shows the server's Turkish reason when an ingredient's unit has no conversion rule", async () => {
++    const refused = fakeClient([version()], {
++      addIngredient: vi.fn().mockRejectedValue(new ManagementApiError(422, "UNIT_RULE_MISSING", "Un malzemesi için birim dönüşüm kuralı tanımlanmadan reçete kaydedilemez.")),
++    });
++    await open(refused);
++    await press("Malzemeleri göster");
++    await type("i-item", "s1");
++    await type("i-quantity", "2");
++    await type("i-unit", "adet");
++    await submit("Malzeme ekle");
++    expect(alertText()).toBe("Un malzemesi için birim dönüşüm kuralı tanımlanmadan reçete kaydedilemez.");
++  });
++
+   it("shows the server's Turkish refusal and a fixed sentence for an unknown failure", async () => {
+     const refused = fakeClient([version()], { activate: vi.fn().mockRejectedValue(new ManagementApiError(409, "CONFLICT", "Sürüm başka biri tarafından değiştirildi.")) });
+     await open(refused);
+diff --git a/src/Clients/PosTerminal/src/features/management-recipes/RecipesSection.tsx b/src/Clients/PosTerminal/src/features/management-recipes/RecipesSection.tsx
+index 80cd0254f..571943ac4 100644
+--- a/src/Clients/PosTerminal/src/features/management-recipes/RecipesSection.tsx
++++ b/src/Clients/PosTerminal/src/features/management-recipes/RecipesSection.tsx
+@@ -25,6 +25,8 @@ export function RecipesSection({ client }: ManagementSectionProps & { client?: R
+   const [versions, reloadVersions] = usePanel<readonly RecipeVersion[]>(useCallback(
+     () => openRecipeId ? api.listVersions(openRecipeId) : Promise.resolve([]), [api, openRecipeId]), t.loadFailed);
+   const [conversions, reloadConversions] = usePanel(useCallback(() => api.listConversions(), [api]), t.loadFailed);
++  const [unitGaps, reloadUnitGaps] = usePanel(useCallback(() => api.listUnitGaps(), [api]), t.loadFailed);
++  const reloadRules = () => { reloadConversions(); reloadUnitGaps(); };
+   const [lookups, reloadLookups] = usePanel(useCallback(
+     () => Promise.all([api.listStockItems(), api.listProducts()]).then(([stockItems, products]) => ({ stockItems, products })), [api]), t.loadFailed);
+   const [mapping, reloadMapping] = usePanel<ProductMapping | null>(useCallback(
+@@ -173,7 +175,7 @@ export function RecipesSection({ client }: ManagementSectionProps & { client?: R
+           event.preventDefault();
+           const factor = parseNumber(field("c-factor"));
+           if (factor === null) return invalid();
+-          void act(() => api.createConversion(field("c-from").trim(), field("c-to").trim(), factor), t.conversionAdded, reloadConversions, () => setFields({}));
++          void act(() => api.createConversion(field("c-from").trim(), field("c-to").trim(), factor), t.conversionAdded, reloadRules, () => setFields({}));
+         }}>
+           <h4>{t.newConversion}</h4>
+           <TextField id="c-from" label={t.fromUnit} value={field("c-from")} onChange={set("c-from")} />
+@@ -183,5 +185,16 @@ export function RecipesSection({ client }: ManagementSectionProps & { client?: R
+         </form>
+       </div>}
+     </PanelView>
++    <PanelView title={t.unitGapsHeading} loading={t.loading} failed={t.loadFailed} panel={unitGaps} onRetry={reloadUnitGaps}>
++      {(list) => list.length === 0 ? <p className="mrcp__empty">{t.unitGapsEmpty}</p> : <div>
++        <table>
++          <thead><tr><th>{t.unitGapRecipe}</th><th>{t.unitGapVersion}</th><th>{t.unitGapItem}</th><th>{t.unitGapUnit}</th><th>{t.unitGapTrackingUnit}</th></tr></thead>
++          <tbody>{list.map((gap) => <tr key={`${gap.recipeVersionId}-${gap.stockItemId}`}>
++            <td>{recipeName(gap.recipeId)}</td><td>{gap.versionNumber}</td><td>{gap.stockItemName}</td><td>{gap.unitCode}</td><td>{gap.trackingUnitCode}</td>
++          </tr>)}</tbody>
++        </table>
++        <p className="mrcp__empty">{t.unitGapsHint}</p>
++      </div>}
++    </PanelView>
+   </div>;
+ }
+diff --git a/src/Clients/PosTerminal/src/features/management-recipes/api.test.ts b/src/Clients/PosTerminal/src/features/management-recipes/api.test.ts
+index 254de5adc..951736a9a 100644
+--- a/src/Clients/PosTerminal/src/features/management-recipes/api.test.ts
++++ b/src/Clients/PosTerminal/src/features/management-recipes/api.test.ts
+@@ -13,6 +13,12 @@ function harness(status = 200, body: unknown = {}) {
+ }
+ 
+ describe("recipes client routes", () => {
++  it("reads the unit gaps from the server's route", async () => {
++    const { client, last } = harness(200, []);
++    await client.listUnitGaps();
++    expect(last()).toEqual({ url: `${base}/recipes/unit-gaps`, method: "GET", body: undefined });
++  });
++
+   it("maps every write to the server's route, method and body", async () => {
+     const { client, last } = harness();
+     const cases: [() => Promise<unknown>, string, string, unknown][] = [
+diff --git a/src/Clients/PosTerminal/src/features/management-recipes/api.ts b/src/Clients/PosTerminal/src/features/management-recipes/api.ts
+index b23256228..d88c33803 100644
+--- a/src/Clients/PosTerminal/src/features/management-recipes/api.ts
++++ b/src/Clients/PosTerminal/src/features/management-recipes/api.ts
+@@ -1,5 +1,5 @@
+ import { ManagementApiError, createRequester } from "../management/http";
+-import type { ProductMapping, ProductOption, Recipe, RecipeVersion, StockItemOption, UnitConversion } from "./models";
++import type { IngredientUnitGap, ProductMapping, ProductOption, Recipe, RecipeVersion, StockItemOption, UnitConversion } from "./models";
+ 
+ export interface IngredientInput { ingredientItemId: string; quantity: number; unitCode: string; lossPercentage: number }
+ 
+@@ -15,6 +15,7 @@ export interface RecipesClient {
+   lock: (versionId: string) => Promise<void>;
+   listConversions: () => Promise<readonly UnitConversion[]>;
+   createConversion: (fromUnitCode: string, toUnitCode: string, factor: number) => Promise<void>;
++  listUnitGaps: () => Promise<readonly IngredientUnitGap[]>;
+   listStockItems: () => Promise<readonly StockItemOption[]>;
+   listProducts: () => Promise<readonly ProductOption[]>;
+   getMapping: (productId: string) => Promise<ProductMapping | null>;
+@@ -39,6 +40,7 @@ export function createRecipesClient(fetcher: typeof fetch = fetch): RecipesClien
+     lock: (versionId) => send("POST", `/recipes/versions/${versionId}/lock`),
+     listConversions: () => json("/recipes/unit-conversions"),
+     createConversion: (fromUnitCode, toUnitCode, factor) => send("POST", "/recipes/unit-conversions", { fromUnitCode, toUnitCode, factor }),
++    listUnitGaps: () => json("/recipes/unit-gaps"),
+     listStockItems: () => json("/inventory/stock-items"),
+     async listProducts() {
+       const result = await json<{ items: ProductOption[] } | ProductOption[]>("/catalog/products?limit=100");
+diff --git a/src/Clients/PosTerminal/src/features/management-recipes/models.ts b/src/Clients/PosTerminal/src/features/management-recipes/models.ts
+index 272442f87..fd35379e4 100644
+--- a/src/Clients/PosTerminal/src/features/management-recipes/models.ts
++++ b/src/Clients/PosTerminal/src/features/management-recipes/models.ts
+@@ -5,6 +5,9 @@ export interface RecipeVersion {
+   preparationMinutes: number; isLocked: boolean; ingredients: readonly RecipeIngredient[];
+ }
+ export interface UnitConversion { id: string; fromUnitCode: string; toUnitCode: string; factor: number }
++export interface IngredientUnitGap {
++  recipeId: string; recipeVersionId: string; versionNumber: number; stockItemId: string; stockItemName: string; unitCode: string; trackingUnitCode: string;
++}
+ export interface StockItemOption { id: string; name: string; trackingUnitCode: string }
+ export interface ProductOption { id: string; name: string }
+ export interface ProductMapping { productId: string; recipeId: string; isActive: boolean; notes: string | null }
+diff --git a/src/Clients/PosTerminal/src/strings.ts b/src/Clients/PosTerminal/src/strings.ts
+index 668cc0cb7..ff1f69ace 100644
+--- a/src/Clients/PosTerminal/src/strings.ts
++++ b/src/Clients/PosTerminal/src/strings.ts
+@@ -424,6 +424,14 @@ export const managementText = {
+     mappingSaved: "Eşleme kaydedildi.",
+     mappingRemoved: "Eşleme kaldırıldı.",
+     conversionAdded: "Dönüşüm eklendi.",
++    unitGapsHeading: "Birim dönüşümü eksik malzemeler",
++    unitGapsEmpty: "Tüm reçete malzemelerinin birim dönüşümü tanımlı.",
++    unitGapsHint: "Bu birimler için aşağıdaki Birim dönüşümleri bölümünde kural tanımlayın.",
++    unitGapRecipe: "Reçete",
++    unitGapVersion: "Sürüm",
++    unitGapItem: "Malzeme",
++    unitGapUnit: "Birim",
++    unitGapTrackingUnit: "Takip birimi",
+   },
+   staff: {
+     tab: "Personel ve roller",
+diff --git a/src/Host/Experience/Recipes/RecipeCatalogMappingEndpoints.cs b/src/Host/Experience/Recipes/RecipeCatalogMappingEndpoints.cs
+index 774c1b502..10136a6bb 100644
+--- a/src/Host/Experience/Recipes/RecipeCatalogMappingEndpoints.cs
++++ b/src/Host/Experience/Recipes/RecipeCatalogMappingEndpoints.cs
+@@ -40,6 +40,7 @@ public static class RecipeCatalogMappingEndpoints
+         services.TryAddScoped<IUnitConversionRepository, PostgresUnitConversionRepository>();
+         services.TryAddScoped<IRecipeRepository, PostgresRecipeRepository>();
+         services.TryAddScoped<IRecipeVersionRepository, PostgresRecipeVersionRepository>();
++        services.TryAddScoped<IStockTrackingUnitReader, PostgresStockTrackingUnitReader>();
+         services.TryAddScoped<IRecipeLifecycleService, RecipeLifecycleService>();
+ 
+         services.TryAddScoped<IRoleRepository, PostgresRoleRepository>();
+@@ -172,6 +173,7 @@ public sealed class RecipeCatalogMappingEndpointFilter : IEndpointFilter
+         RecipeVersionImmutableException => (409, "VERSION_IMMUTABLE", "Etkinleştirilmiş ya da kilitlenmiş reçete sürümü değiştirilemez; yeni bir taslak sürüm oluşturun."),
+         RecipeVersionConflictException => (409, "VERSION_CONFLICT", "Reçete sürümü mevcut durumuyla bu işleme uygun değil."),
+         InvalidRecipeVersionException => (400, "VALIDATION_FAILED", "İstek doğrulanamadı: reçete sürümü bilgileri geçerli olmalı."),
++        IngredientUnitRuleMissingException rule => (422, "UNIT_RULE_MISSING", rule.UserMessage),
+         ArgumentException or BadHttpRequestException => (400, "VALIDATION_FAILED", "İstek doğrulanamadı."),
+         PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } => (409, "DUPLICATE_RESOURCE", "Aynı kimlikte bir kayıt zaten var."),
+         PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } => (400, "REFERENCE_NOT_FOUND", "Başvurulan bir kayıt mevcut değil."),
+@@ -180,6 +182,42 @@ public sealed class RecipeCatalogMappingEndpointFilter : IEndpointFilter
+     };
+ }
+ 
++/// <summary>
++/// The Host's <see cref="IStockTrackingUnitReader"/>. The Recipes module never reads inventory tables;
++/// the Host owns the cross-module read for the unit rule.
++/// </summary>
++public sealed class PostgresStockTrackingUnitReader : IStockTrackingUnitReader
++{
++    private readonly NpgsqlDataSource _dataSource;
++
++    public PostgresStockTrackingUnitReader(NpgsqlDataSource dataSource)
++    {
++        _dataSource = dataSource ?? throw new ArgumentNullException(nameof(dataSource));
++    }
++
++    public async Task<IReadOnlyDictionary<Guid, StockTrackingUnit>> GetAsync(
++        IReadOnlyCollection<Guid> stockItemIds,
++        CancellationToken ct = default)
++    {
++        var found = new Dictionary<Guid, StockTrackingUnit>();
++        if (stockItemIds.Count == 0)
++            return found;
++
++        await using var conn = await _dataSource.OpenConnectionAsync(ct);
++        await using var cmd = new NpgsqlCommand(
++            "SELECT id, name, tracking_unit_code FROM inventory.stock_items WHERE id = ANY(@ids);", conn);
++        cmd.Parameters.AddWithValue("ids", stockItemIds.ToArray());
++        await using var reader = await cmd.ExecuteReaderAsync(ct);
++        while (await reader.ReadAsync(ct))
++        {
++            var id = reader.GetGuid(0);
++            found[id] = new StockTrackingUnit(id, reader.GetString(1), reader.GetString(2));
++        }
++
++        return found;
++    }
++}
++
+ public sealed class RecipeCatalogMappingUnauthorizedException : Exception
+ {
+     public RecipeCatalogMappingUnauthorizedException() : base("A valid manager session is required.")
+diff --git a/src/Host/Experience/Recipes/RecipeManagementEndpoints.cs b/src/Host/Experience/Recipes/RecipeManagementEndpoints.cs
+index 7de353379..d33ae21fb 100644
+--- a/src/Host/Experience/Recipes/RecipeManagementEndpoints.cs
++++ b/src/Host/Experience/Recipes/RecipeManagementEndpoints.cs
+@@ -106,6 +106,11 @@ public static class RecipeManagementEndpoints
+             return Results.Created("/api/v1/management/recipes/unit-conversions", UnitConversionV1.From(conversion));
+         });
+ 
++        // Ingredient rows saved before their unit rule existed. Listed so the manager can define the
++        // missing rule; sales do not depend on this list.
++        group.MapGet("/unit-gaps", async (IRecipeLifecycleService lifecycle, CancellationToken cancellationToken) =>
++            Results.Ok((await lifecycle.FindIngredientUnitGapsAsync(cancellationToken)).Select(IngredientUnitGapV1.From).ToArray()));
++
+         return group;
+     }
+ }
+@@ -119,6 +124,13 @@ public sealed record AddRecipeIngredientV1(
+ 
+ public sealed record CreateUnitConversionV1(string FromUnitCode, string ToUnitCode, decimal Factor);
+ 
++public sealed record IngredientUnitGapV1(
++    Guid RecipeId, Guid RecipeVersionId, int VersionNumber, Guid StockItemId, string StockItemName, string UnitCode, string TrackingUnitCode)
++{
++    public static IngredientUnitGapV1 From(IngredientUnitGap gap) => new(
++        gap.RecipeId, gap.RecipeVersionId, gap.VersionNumber, gap.StockItemId, gap.StockItemName, gap.UnitCode, gap.TrackingUnitCode);
++}
++
+ public sealed record RecipeV1(Guid Id, string Code, string Name, string? Description, DateTimeOffset CreatedAt)
+ {
+     public static RecipeV1 From(Recipe recipe) => new(recipe.Id, recipe.Code, recipe.Name, recipe.Description, recipe.CreatedAt);
+diff --git a/src/Modules/Recipes/Versioning/Exceptions.cs b/src/Modules/Recipes/Versioning/Exceptions.cs
+index 7a7767684..69046272a 100644
+--- a/src/Modules/Recipes/Versioning/Exceptions.cs
++++ b/src/Modules/Recipes/Versioning/Exceptions.cs
+@@ -29,6 +29,22 @@ public sealed class InvalidRecipeVersionException : InvalidOperationException
+     }
+ }
+ 
++/// <summary>
++/// Thrown when a recipe ingredient's unit has no conversion rule to its stock item's tracking unit.
++/// <see cref="UserMessage"/> is the Turkish text shown to the manager.
++/// </summary>
++public sealed class IngredientUnitRuleMissingException : InvalidOperationException
++{
++    public IngredientUnitRuleMissingException(string stockItemName, string unitCode, string trackingUnitCode)
++        : base($"No conversion rule from '{unitCode}' to '{trackingUnitCode}' for stock item '{stockItemName}'.")
++    {
++        UserMessage =
++            $"'{stockItemName}' malzemesi için '{unitCode}' biriminden '{trackingUnitCode}' birimine birim dönüşüm kuralı tanımlanmadan reçete kaydedilemez. Önce birim dönüşümünü tanımlayın.";
++    }
++
++    public string UserMessage { get; }
++}
++
+ /// <summary>
+ /// Thrown when a recipe is not found.
+ /// </summary>
+diff --git a/src/Modules/Recipes/Versioning/IRecipeLifecycleService.cs b/src/Modules/Recipes/Versioning/IRecipeLifecycleService.cs
+index 312ac0618..84aee5446 100644
+--- a/src/Modules/Recipes/Versioning/IRecipeLifecycleService.cs
++++ b/src/Modules/Recipes/Versioning/IRecipeLifecycleService.cs
+@@ -40,4 +40,29 @@ public interface IRecipeLifecycleService
+     Task LockVersionForOperationalUseAsync(
+         Guid versionId,
+         CancellationToken ct = default);
++
++    /// <summary>Ingredient rows whose unit has no conversion rule to the stock item's tracking unit.</summary>
++    Task<IReadOnlyList<IngredientUnitGap>> FindIngredientUnitGapsAsync(CancellationToken ct = default);
+ }
++
++/// <summary>
++/// Reads the stock item facts the unit rule needs. Implemented by the Host because the Recipes module
++/// does not read inventory tables itself.
++/// </summary>
++public interface IStockTrackingUnitReader
++{
++    Task<IReadOnlyDictionary<Guid, StockTrackingUnit>> GetAsync(
++        IReadOnlyCollection<Guid> stockItemIds,
++        CancellationToken ct = default);
++}
++
++public sealed record StockTrackingUnit(Guid Id, string Name, string TrackingUnitCode);
++
++public sealed record IngredientUnitGap(
++    Guid RecipeId,
++    Guid RecipeVersionId,
++    int VersionNumber,
++    Guid StockItemId,
++    string StockItemName,
++    string UnitCode,
++    string TrackingUnitCode);
+diff --git a/src/Modules/Recipes/Versioning/RecipeLifecycleService.cs b/src/Modules/Recipes/Versioning/RecipeLifecycleService.cs
+index 455a0ffe2..e6bfa2f39 100644
+--- a/src/Modules/Recipes/Versioning/RecipeLifecycleService.cs
++++ b/src/Modules/Recipes/Versioning/RecipeLifecycleService.cs
+@@ -1,4 +1,5 @@
+ using ALKAROS.Measurements;
++using ALKAROS.Recipes.Units;
+ 
+ namespace ALKAROS.Recipes.Versioning;
+ 
+@@ -7,15 +8,79 @@ public sealed class RecipeLifecycleService : IRecipeLifecycleService
+     private readonly IRecipeRepository _recipeRepo;
+     private readonly IRecipeVersionRepository _versionRepo;
+     private readonly IUnitConverter _unitConverter;
++    private readonly IStockTrackingUnitReader _stockUnits;
++    private readonly IUnitConversionRepository _unitConversions;
+ 
+     public RecipeLifecycleService(
+         IRecipeRepository recipeRepo,
+         IRecipeVersionRepository versionRepo,
+-        IUnitConverter unitConverter)
++        IUnitConverter unitConverter,
++        IStockTrackingUnitReader stockUnits,
++        IUnitConversionRepository unitConversions)
+     {
+         _recipeRepo = recipeRepo ?? throw new ArgumentNullException(nameof(recipeRepo));
+         _versionRepo = versionRepo ?? throw new ArgumentNullException(nameof(versionRepo));
+         _unitConverter = unitConverter ?? throw new ArgumentNullException(nameof(unitConverter));
++        _stockUnits = stockUnits ?? throw new ArgumentNullException(nameof(stockUnits));
++        _unitConversions = unitConversions ?? throw new ArgumentNullException(nameof(unitConversions));
++    }
++
++    /// <summary>
++    /// Every ingredient line must have a unit rule to its stock item's tracking unit before a version
++    /// is saved, copied, activated or locked. A line whose stock item does not exist is not a unit question and is skipped.
++    /// </summary>
++    private async Task EnsureUnitRulesAsync(IReadOnlyCollection<(Guid StockItemId, string UnitCode)> lines, CancellationToken ct)
++    {
++        if (lines.Count == 0)
++            return;
++
++        var stockItems = await _stockUnits.GetAsync(lines.Select(line => line.StockItemId).Distinct().ToArray(), ct);
++        var rules = await _unitConversions.GetActiveConversionsAsync(ct);
++        foreach (var (stockItemId, unitCode) in lines)
++        {
++            if (!stockItems.TryGetValue(stockItemId, out var stockItem))
++                continue;
++            if (!HasConversionRule(unitCode, stockItem.TrackingUnitCode, rules))
++                throw new IngredientUnitRuleMissingException(stockItem.Name, unitCode, stockItem.TrackingUnitCode);
++        }
++    }
++
++    private bool HasConversionRule(string unitCode, string trackingUnitCode, IReadOnlyList<UnitConversion> rules) =>
++        _unitConverter.HasStandardConversion(unitCode, trackingUnitCode)
++        || rules.Any(rule =>
++            (string.Equals(rule.FromUnitCode, unitCode, StringComparison.OrdinalIgnoreCase)
++                && string.Equals(rule.ToUnitCode, trackingUnitCode, StringComparison.OrdinalIgnoreCase))
++            || (string.Equals(rule.FromUnitCode, trackingUnitCode, StringComparison.OrdinalIgnoreCase)
++                && string.Equals(rule.ToUnitCode, unitCode, StringComparison.OrdinalIgnoreCase)));
++
++    public async Task<IReadOnlyList<IngredientUnitGap>> FindIngredientUnitGapsAsync(CancellationToken ct = default)
++    {
++        var rows = new List<(Recipe Recipe, RecipeVersion Version, RecipeIngredientItem Ingredient)>();
++        foreach (var recipe in await _recipeRepo.GetAllAsync(ct))
++        {
++            foreach (var version in await _versionRepo.GetAllVersionsAsync(recipe.Id, ct))
++            {
++                foreach (var ingredient in version.Ingredients)
++                    rows.Add((recipe, version, ingredient));
++            }
++        }
++
++        var stockItems = await _stockUnits.GetAsync(rows.Select(row => row.Ingredient.IngredientItemId).Distinct().ToArray(), ct);
++        var rules = await _unitConversions.GetActiveConversionsAsync(ct);
++
++        return rows
++            .Where(row => stockItems.ContainsKey(row.Ingredient.IngredientItemId))
++            .Select(row => (row, stockItem: stockItems[row.Ingredient.IngredientItemId]))
++            .Where(item => !HasConversionRule(item.row.Ingredient.UnitCode, item.stockItem.TrackingUnitCode, rules))
++            .Select(item => new IngredientUnitGap(
++                item.row.Recipe.Id,
++                item.row.Version.Id,
++                item.row.Version.VersionNumber,
++                item.row.Ingredient.IngredientItemId,
++                item.stockItem.Name,
++                item.row.Ingredient.UnitCode,
++                item.stockItem.TrackingUnitCode))
++            .ToList();
+     }
+ 
+     public async Task<Recipe> CreateRecipeAsync(string code, string name, string? description = null, CancellationToken ct = default)
+@@ -82,6 +147,8 @@ public sealed class RecipeLifecycleService : IRecipeLifecycleService
+         var latestVersion = await _versionRepo.GetByRecipeAndVersionAsync(recipeId, maxVersion, ct)
+             ?? throw new InvalidRecipeVersionException($"Could not load latest version {maxVersion} for recipe {recipeId}.");
+ 
++        await EnsureUnitRulesAsync(latestVersion.Ingredients.Select(i => (i.IngredientItemId, i.UnitCode)).ToArray(), ct);
++
+         var nextVersionNumber = maxVersion + 1;
+         var newDraft = latestVersion.CloneAsDraft(nextVersionNumber);
+ 
+@@ -104,6 +171,7 @@ public sealed class RecipeLifecycleService : IRecipeLifecycleService
+ 
+         // Validate unit definition
+         _ = _unitConverter.GetDimension(unitCode);
++        await EnsureUnitRulesAsync(new[] { (ingredientItemId, unitCode) }, ct);
+ 
+         version.AddIngredient(
+             ingredientItemId: ingredientItemId,
+@@ -140,6 +208,10 @@ public sealed class RecipeLifecycleService : IRecipeLifecycleService
+         _ = await _recipeRepo.GetByIdAsync(recipeId, ct)
+             ?? throw new RecipeNotFoundException(recipeId);
+ 
++        var version = await _versionRepo.GetByRecipeAndVersionAsync(recipeId, versionNumber, ct);
++        if (version is not null)
++            await EnsureUnitRulesAsync(version.Ingredients.Select(i => (i.IngredientItemId, i.UnitCode)).ToArray(), ct);
++
+         await _versionRepo.ActivateVersionAsync(recipeId, versionNumber, activatedAt ?? DateTimeOffset.UtcNow, ct);
+     }
+ 
+@@ -150,6 +222,7 @@ public sealed class RecipeLifecycleService : IRecipeLifecycleService
+         var version = await _versionRepo.GetByIdAsync(versionId, ct)
+             ?? throw new InvalidRecipeVersionException($"RecipeVersion {versionId} not found.");
+ 
++        await EnsureUnitRulesAsync(version.Ingredients.Select(i => (i.IngredientItemId, i.UnitCode)).ToArray(), ct);
+         version.LockForOperationalUse();
+         await _versionRepo.LockVersionAsync(versionId, ct);
+     }
+diff --git a/tests/Architecture/ApiConventions/api_convention_allowlist.json b/tests/Architecture/ApiConventions/api_convention_allowlist.json
+index 00b53cffa..0e5bb879f 100644
+--- a/tests/Architecture/ApiConventions/api_convention_allowlist.json
++++ b/tests/Architecture/ApiConventions/api_convention_allowlist.json
+@@ -209,6 +209,10 @@
+       "reason": "Yetki hatasi cevabi yalniz code ve message tasiyor; status ve traceId yok (api-contract-standard.md bilinen sapma).",
+       "task": "V1-RMD-431"
+     },
++    "GET /api/v1/management/recipes/unit-gaps": {
++      "reason": "Yetki hatasi cevabi yalniz code ve message tasiyor; status ve traceId yok (api-contract-standard.md bilinen sapma).",
++      "task": "V1-RMD-1251"
++    },
+     "GET /api/v1/management/recipes/{recipeId:guid}/versions": {
+       "reason": "Yetki hatasi cevabi yalniz code ve message tasiyor; status ve traceId yok (api-contract-standard.md bilinen sapma).",
+       "task": "V1-RMD-431"
+diff --git a/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs b/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
+index 79035260b..d9e720eda 100644
+--- a/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
++++ b/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
+@@ -213,4 +213,16 @@ public sealed class DimensionSafeUnitTests
+ 
+         _converter.Convert(2m, "kg", "g").Should().Be(2000m);
+     }
++
++    [Theory]
++    [InlineData("kg", "g", true)]
++    [InlineData("g", "kg", true)]
++    [InlineData("adet", "adet", true)]
++    [InlineData("adet", "koli", false)]
++    [InlineData("kg", "adet", false)]
++    [InlineData("kg", "unknown-unit", false)]
++    public void HasStandardConversionAcceptsOnlyIdenticalOrPhysicallyCompatibleUnits(string from, string to, bool expected)
++    {
++        _converter.HasStandardConversion(from, to).Should().Be(expected);
++    }
+ }
+diff --git a/tests/Host/Experience/Recipes/RecipeManagementHttpTests.cs b/tests/Host/Experience/Recipes/RecipeManagementHttpTests.cs
+index c03878355..a8f1e032d 100644
+--- a/tests/Host/Experience/Recipes/RecipeManagementHttpTests.cs
++++ b/tests/Host/Experience/Recipes/RecipeManagementHttpTests.cs
+@@ -2,6 +2,7 @@ using System.Net;
+ using System.Net.Http.Json;
+ using System.Text.Json;
+ using ALKAROS.Measurements;
++using ALKAROS.Recipes.Versioning;
+ using Microsoft.AspNetCore.Builder;
+ using Microsoft.AspNetCore.Hosting;
+ using Microsoft.AspNetCore.Hosting.Server;
+@@ -58,6 +59,60 @@ public sealed class RecipeManagementHttpTests : IAsyncLifetime
+         Assert.Equal(HttpStatusCode.Forbidden, (await denied.PostAsJsonAsync(Base, new CreateRecipeV1("RCP-X", "Yok"))).StatusCode);
+     }
+ 
++    [Fact]
++    public async Task AnIngredientWithoutAConversionRuleIsRefusedWithAUnitRuleMissingError()
++    {
++        using var client = CreateClient(RecipeCatalogMappingTestDatabase.ManagerToken);
++        var stockItem = await _database.SeedStockItemAsync("ING-" + Guid.NewGuid().ToString("N")[..8]);
++        var recipe = await CreateRecipeAsync(client);
++        var draft = await CreateDraftAsync(client, recipe.Id);
++
++        var refused = await client.PostAsJsonAsync(
++            $"{Base}/versions/{draft.Id:D}/ingredients", new AddRecipeIngredientV1(stockItem, 2m, "adet"));
++
++        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
++        var error = (await refused.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error");
++        Assert.Equal("UNIT_RULE_MISSING", error.GetProperty("code").GetString());
++        Assert.Contains("birim dönüşüm kuralı", error.GetProperty("message").GetString());
++    }
++
++    [Fact]
++    public async Task UnitGapsEndpointListsIngredientsWhoseUnitHasNoRule()
++    {
++        using var client = CreateClient(RecipeCatalogMappingTestDatabase.ManagerToken);
++        var stockItem = await _database.SeedStockItemAsync("ING-" + Guid.NewGuid().ToString("N")[..8]);
++        var recipe = await CreateRecipeAsync(client);
++        var draft = await CreateDraftAsync(client, recipe.Id);
++        // A row saved before the rule existed: the domain adds it directly, bypassing the lifecycle check.
++        var versions = new PostgresRecipeVersionRepository(_database.DataSource);
++        var version = await versions.GetByIdAsync(draft.Id);
++        version!.AddIngredient(ingredientItemId: stockItem, quantity: 2m, unitCode: "adet", lossPercentage: 0m, sortOrder: 1, notes: null);
++        await versions.UpdateAsync(version);
++
++        var response = await client.GetAsync($"{Base}/unit-gaps");
++
++        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
++        var gaps = await response.Content.ReadFromJsonAsync<JsonElement>();
++        Assert.Contains(gaps.EnumerateArray(), gap =>
++            gap.GetProperty("stockItemId").GetGuid() == stockItem
++            && gap.GetProperty("unitCode").GetString() == "adet"
++            && gap.GetProperty("trackingUnitCode").GetString() == "kg");
++    }
++
++    private static async Task<RecipeV1> CreateRecipeAsync(HttpClient client)
++    {
++        var created = await client.PostAsJsonAsync(Base, new CreateRecipeV1("RCP-" + Guid.NewGuid().ToString("N")[..8], "Kek"));
++        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
++        return (await created.Content.ReadFromJsonAsync<RecipeV1>())!;
++    }
++
++    private static async Task<RecipeVersionV1> CreateDraftAsync(HttpClient client, Guid recipeId)
++    {
++        var response = await client.PostAsJsonAsync($"{Base}/{recipeId:D}/versions", new CreateRecipeDraftV1(1m, "portion"));
++        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
++        return (await response.Content.ReadFromJsonAsync<RecipeVersionV1>())!;
++    }
++
+     [Fact]
+     public async Task AManagerBuildsActivatesAndThenCannotChangeAVersionedRecipe()
+     {
+diff --git a/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs b/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
+index f2569d819..d9c22fafa 100644
+--- a/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
++++ b/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
+@@ -1,4 +1,5 @@
+ using ALKAROS.Measurements;
++using ALKAROS.Recipes.Units;
+ using ALKAROS.TestHelpers;
+ using FluentAssertions;
+ using Npgsql;
+@@ -41,6 +42,8 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
+     private readonly RecipeVersioningTestDb _db;
+     private readonly PostgresRecipeRepository _recipeRepo;
+     private readonly PostgresRecipeVersionRepository _versionRepo;
++    private readonly PostgresUnitConversionRepository _unitConversions;
++    private readonly InMemoryStockTrackingUnitReader _stockUnits = new();
+     private readonly RecipeLifecycleService _lifecycleService;
+ 
+     public RecipeVersionDatabaseTests(RecipeVersioningTestDb db)
+@@ -48,7 +51,30 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
+         _db = db;
+         _recipeRepo = new PostgresRecipeRepository(db.DataSource);
+         _versionRepo = new PostgresRecipeVersionRepository(db.DataSource);
+-        _lifecycleService = new RecipeLifecycleService(_recipeRepo, _versionRepo, new UnitConverter());
++        _unitConversions = new PostgresUnitConversionRepository(db.DataSource);
++        _lifecycleService = new RecipeLifecycleService(_recipeRepo, _versionRepo, new UnitConverter(), _stockUnits, _unitConversions);
++    }
++
++    /// <summary>Test double for the stock item lookup: this test database applies only the recipe migrations.</summary>
++    private sealed class InMemoryStockTrackingUnitReader : IStockTrackingUnitReader
++    {
++        private readonly Dictionary<Guid, StockTrackingUnit> _items = new();
++
++        public Guid Add(string name, string trackingUnitCode)
++        {
++            var id = Guid.NewGuid();
++            _items[id] = new StockTrackingUnit(id, name, trackingUnitCode);
++            return id;
++        }
++
++        public Task<IReadOnlyDictionary<Guid, StockTrackingUnit>> GetAsync(
++            IReadOnlyCollection<Guid> stockItemIds, CancellationToken ct = default)
++        {
++            IReadOnlyDictionary<Guid, StockTrackingUnit> found = stockItemIds
++                .Where(_items.ContainsKey)
++                .ToDictionary(id => id, id => _items[id]);
++            return Task.FromResult(found);
++        }
+     }
+ 
+     [Fact]
+@@ -219,4 +245,102 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
+         var count = await cmd.ExecuteScalarAsync();
+         count.Should().NotBeNull();
+     }
++
++    [Fact]
++    public async Task AddIngredientAcceptsIdenticalAndPhysicallyCompatibleUnits()
++    {
++        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Un hamuru");
++        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
++
++        await _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Un", "kg"), 250m, "g");
++        await _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Şeker", "kg"), 1m, "kg");
++
++        (await _versionRepo.GetByIdAsync(draft.Id))!.Ingredients.Should().HaveCount(2);
++    }
++
++    [Fact]
++    public async Task AddIngredientRejectsCountUnitWithoutAConversionRule()
++    {
++        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Kek");
++        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
++        var flour = _stockUnits.Add("Un", "kg");
++
++        var act = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, flour, 2m, "adet");
++
++        var rejected = await act.Should().ThrowAsync<IngredientUnitRuleMissingException>();
++        rejected.Which.UserMessage.Should().Contain("birim dönüşüm kuralı");
++        rejected.Which.UserMessage.Should().Contain("Un");
++    }
++
++    [Fact]
++    public async Task AddIngredientAcceptsCountUnitWithAnActiveConversionRule()
++    {
++        await _unitConversions.AddConversionAsync(new UnitConversion(Guid.NewGuid(), "koli", "adet", 12m));
++        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Kola bardağı");
++        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
++
++        await _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Kola", "adet"), 1m, "koli");
++
++        (await _versionRepo.GetByIdAsync(draft.Id))!.Ingredients.Should().ContainSingle();
++    }
++
++    [Fact]
++    public async Task CreateNextVersionRejectsAVersionKeepingAnIngredientWithoutAConversionRule()
++    {
++        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Şekerli su");
++        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
++        await AddLegacyIngredientAsync(draft.Id, _stockUnits.Add("Şeker", "kg"), "adet");
++
++        var act = () => _lifecycleService.CreateNextVersionDraftAsync(recipe.Id);
++
++        await act.Should().ThrowAsync<IngredientUnitRuleMissingException>();
++    }
++
++    [Fact]
++    public async Task ActivateVersionRejectsAVersionWithAnIngredientWithoutAConversionRule()
++    {
++        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Tuzlu su");
++        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
++        await AddLegacyIngredientAsync(draft.Id, _stockUnits.Add("Tuz", "kg"), "adet");
++
++        var act = () => _lifecycleService.ActivateVersionAsync(recipe.Id, 1);
++
++        await act.Should().ThrowAsync<IngredientUnitRuleMissingException>();
++    }
++
++    [Fact]
++    public async Task LockVersionRejectsAVersionWithAnIngredientWithoutAConversionRule()
++    {
++        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Ayran");
++        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
++        await AddLegacyIngredientAsync(draft.Id, _stockUnits.Add("Yoğurt", "kg"), "adet");
++
++        var act = () => _lifecycleService.LockVersionForOperationalUseAsync(draft.Id);
++
++        await act.Should().ThrowAsync<IngredientUnitRuleMissingException>();
++    }
++
++    [Fact]
++    public async Task FindIngredientUnitGapsListsTheRowUntilAConversionRuleExists()
++    {
++        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Tuzlu kurabiye");
++        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
++        var salt = _stockUnits.Add("Tuz", "kg");
++        await AddLegacyIngredientAsync(draft.Id, salt, "porsiyon");
++
++        (await _lifecycleService.FindIngredientUnitGapsAsync())
++            .Should().ContainSingle(gap => gap.StockItemId == salt && gap.UnitCode == "porsiyon" && gap.TrackingUnitCode == "kg");
++
++        await _unitConversions.AddConversionAsync(new UnitConversion(Guid.NewGuid(), "porsiyon", "kg", 0.25m));
++
++        (await _lifecycleService.FindIngredientUnitGapsAsync()).Should().NotContain(gap => gap.StockItemId == salt);
++    }
++
++    /// <summary>Adds an ingredient through the domain only, so the unit rule is bypassed as for rows saved before it existed.</summary>
++    private async Task AddLegacyIngredientAsync(Guid versionId, Guid stockItemId, string unitCode)
++    {
++        var version = await _versionRepo.GetByIdAsync(versionId) ?? throw new InvalidOperationException("Version not found.");
++        version.AddIngredient(ingredientItemId: stockItemId, quantity: 1m, unitCode: unitCode, lossPercentage: 0m, sortOrder: 1, notes: null);
++        await _versionRepo.UpdateAsync(version);
++    }
+ }

@@ -1,0 +1,23 @@
+Allowlist: plan/v1/remediation/V1-RMD-1254-*.md (Status/Assignee), evidence/V1-RMD-1254/**, evidence/V1-RMD-1253/**, Owned surface paths of the plan.
+Changed tracked paths (git diff --name-only):
+src/BuildingBlocks/Measurements/IUnitConverter.cs
+src/BuildingBlocks/Measurements/UnitConverter.cs
+src/Clients/PosTerminal/src/features/management-recipes/RecipesSection.test.tsx
+src/Clients/PosTerminal/src/features/management-recipes/RecipesSection.tsx
+src/Clients/PosTerminal/src/features/management-recipes/api.test.ts
+src/Clients/PosTerminal/src/features/management-recipes/api.ts
+src/Clients/PosTerminal/src/features/management-recipes/models.ts
+src/Clients/PosTerminal/src/strings.ts
+src/Host/Experience/Recipes/RecipeCatalogMappingEndpoints.cs
+src/Host/Experience/Recipes/RecipeManagementEndpoints.cs
+src/Modules/Recipes/RecipesModule.cs
+src/Modules/Recipes/Versioning/Exceptions.cs
+src/Modules/Recipes/Versioning/IRecipeLifecycleService.cs
+src/Modules/Recipes/Versioning/PostgresRecipeVersionRepository.cs
+src/Modules/Recipes/Versioning/RecipeLifecycleService.cs
+tests/Architecture/ApiConventions/api_convention_allowlist.json
+tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
+tests/Host/Experience/Recipes/RecipeManagementHttpTests.cs
+tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
+Each path verified against the plan Owned surface: all OK.
+Untracked paths outside evidence/V1-RMD-1253 and evidence/V1-RMD-1254: none

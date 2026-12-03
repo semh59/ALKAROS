@@ -1,0 +1,159 @@
+D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\bin\Debug\net8.0\ALKAROS.Recipes.Versioning.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.86]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsAUnitWrittenWithSurroundingSpacesAndCase [FAIL]
+[xUnit.net 00:00:00.97]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsCountUnitWithAnActiveConversionRule [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsAUnitWrittenWithSurroundingSpacesAndCase [15 ms]
+  Hata İletisi:
+   ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException : No conversion rule from 'PAKET' to 'adet' for stock item 'Maden suyu'.
+  Yığın İzleme:
+     at ALKAROS.Recipes.Versioning.RecipeLifecycleService.EnsureUnitRulesAsync(IReadOnlyCollection`1 lines, CancellationToken ct, Boolean copying) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 50
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.AddIngredientToDraftAsync(Guid versionId, Guid ingredientItemId, Decimal quantity, String unitCode, Decimal lossPercentage, Int32 sortOrder, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 193
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsAUnitWrittenWithSurroundingSpacesAndCase() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 376
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsCountUnitWithAnActiveConversionRule [13 ms]
+  Hata İletisi:
+   ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException : No conversion rule from 'koli' to 'adet' for stock item 'Kola'.
+  Yığın İzleme:
+     at ALKAROS.Recipes.Versioning.RecipeLifecycleService.EnsureUnitRulesAsync(IReadOnlyCollection`1 lines, CancellationToken ct, Boolean copying) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 50
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.AddIngredientToDraftAsync(Guid versionId, Guid ingredientItemId, Decimal quantity, String unitCode, Decimal lossPercentage, Int32 sortOrder, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 193
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsCountUnitWithAnActiveConversionRule() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 282
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.07]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsAConversionRuleDefinedInTheReverseDirection [FAIL]
+[xUnit.net 00:00:01.22]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.FindIngredientUnitGapsListsTheRowUntilAConversionRuleExists [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsAConversionRuleDefinedInTheReverseDirection [14 ms]
+  Hata İletisi:
+   ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException : No conversion rule from 'piece' to 'box' for stock item 'Ürün'.
+  Yığın İzleme:
+     at ALKAROS.Recipes.Versioning.RecipeLifecycleService.EnsureUnitRulesAsync(IReadOnlyCollection`1 lines, CancellationToken ct, Boolean copying) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 50
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.AddIngredientToDraftAsync(Guid versionId, Guid ingredientItemId, Decimal quantity, String unitCode, Decimal lossPercentage, Int32 sortOrder, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 193
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsAConversionRuleDefinedInTheReverseDirection() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 388
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.FindIngredientUnitGapsListsTheRowUntilAConversionRuleExists [146 ms]
+  Hata İletisi:
+   Expected (_lifecycleService.FindIngredientUnitGapsAsync()) 
+{
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {42e1be47-20de-45ce-85c7-51c58b9b3573}, 
+        RecipeVersionId = {0efde6cc-7b40-47dd-8740-258740060f35}, 
+        StockItemId = {b6a519c5-47fd-4c53-bc2f-b177a124c060}, 
+        StockItemName = <null>, 
+        TrackingUnitCode = <null>, 
+        UnitCode = "g", 
+        VersionNumber = 1
+    }, 
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {42e1be47-20de-45ce-85c7-51c58b9b3573}, 
+        RecipeVersionId = {0efde6cc-7b40-47dd-8740-258740060f35}, 
+        StockItemId = {43ab11b3-0645-49e6-8d09-3ee0ffa905f7}, 
+        StockItemName = <null>, 
+        TrackingUnitCode = <null>, 
+        UnitCode = "g", 
+        VersionNumber = 1
+    }, 
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {a67b7fd4-5cff-47e4-a856-bcb0f36eba12}, 
+        RecipeVersionId = {23ebe618-7fd7-4600-9500-5581c1eb6351}, 
+        StockItemId = {7a265a0a-b5cc-45fe-adfe-1db69a15240f}, 
+        StockItemName = <null>, 
+        TrackingUnitCode = <null>, 
+        UnitCode = "adet", 
+        VersionNumber = 1
+    }, 
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {6837b24c-00d9-44f3-a7e4-9147fd4cc746}, 
+        RecipeVersionId = {b2254970-1708-49d8-add9-348aa210596e}, 
+        StockItemId = {52c27c18-d642-4083-9245-228052d10bce}, 
+        StockItemName = <null>, 
+        TrackingUnitCode = <null>, 
+        UnitCode = "g", 
+        VersionNumber = 1
+    }, 
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {37273c86-e7a2-4028-b98d-0a309e83f714}, 
+        RecipeVersionId = {3dacb9d0-1d3c-4402-8f33-92c6a1aa240a}, 
+        StockItemId = {1aab4869-3d18-4302-b014-2209644da919}, 
+        StockItemName = <null>, 
+        TrackingUnitCode = <null>, 
+        UnitCode = "adet", 
+        VersionNumber = 1
+    }, 
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {b84406ce-962f-4c6d-9d99-b845f0d917bc}, 
+        RecipeVersionId = {c9ff89e2-914e-40a6-b561-c54f64a875a5}, 
+        StockItemId = {c26ea5d2-9278-414f-81fb-daa1463f94ed}, 
+        StockItemName = "Tuz", 
+        TrackingUnitCode = "kg", 
+        UnitCode = "porsiyon", 
+        VersionNumber = 1
+    }, 
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {35367577-11fb-44c5-889f-a5ae4483587a}, 
+        RecipeVersionId = {b34bd048-e276-41ab-bfe9-c862a519ba3b}, 
+        StockItemId = {01ddbe95-96a6-4c6d-887c-299d7b00668c}, 
+        StockItemName = <null>, 
+        TrackingUnitCode = <null>, 
+        UnitCode = "adet", 
+        VersionNumber = 1
+    }, 
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {db03af2d-c154-4962-b3a7-224ff1d4628a}, 
+        RecipeVersionId = {36b0b41a-fc2a-48be-9fff-36f0f78048fb}, 
+        StockItemId = {935f7bb5-18d1-4791-8a11-66749ff6c134}, 
+        StockItemName = <null>, 
+        TrackingUnitCode = <null>, 
+        UnitCode = "g", 
+        VersionNumber = 1
+    }, 
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {db03af2d-c154-4962-b3a7-224ff1d4628a}, 
+        RecipeVersionId = {00315691-76af-4f8c-939d-47660aa08683}, 
+        StockItemId = {935f7bb5-18d1-4791-8a11-66749ff6c134}, 
+        StockItemName = <null>, 
+        TrackingUnitCode = <null>, 
+        UnitCode = "g", 
+        VersionNumber = 2
+    }, 
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {db03af2d-c154-4962-b3a7-224ff1d4628a}, 
+        RecipeVersionId = {00315691-76af-4f8c-939d-47660aa08683}, 
+        StockItemId = {86dd7b30-1ace-46c3-8dad-c9aa1dcc8e54}, 
+        StockItemName = <null>, 
+        TrackingUnitCode = <null>, 
+        UnitCode = "g", 
+        VersionNumber = 2
+    }
+} to not have any items matching (gap.StockItemId == c26ea5d2-9278-414f-81fb-daa1463f94ed), but found 
+{
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {b84406ce-962f-4c6d-9d99-b845f0d917bc}, 
+        RecipeVersionId = {c9ff89e2-914e-40a6-b561-c54f64a875a5}, 
+        StockItemId = {c26ea5d2-9278-414f-81fb-daa1463f94ed}, 
+        StockItemName = "Tuz", 
+        TrackingUnitCode = "kg", 
+        UnitCode = "porsiyon", 
+        VersionNumber = 1
+    }
+}.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(Expression`1 predicate, String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.FindIngredientUnitGapsListsTheRowUntilAConversionRuleExists() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 336
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     4, Başarılı:    34, Atlanan:     0, Toplam:    38, Süre: 1 s - ALKAROS.Recipes.Versioning.Tests.dll (net8.0)

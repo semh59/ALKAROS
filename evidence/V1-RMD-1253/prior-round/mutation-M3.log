@@ -1,0 +1,51 @@
+D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\bin\Debug\net8.0\ALKAROS.Recipes.Versioning.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.95]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsCountUnitWithAnActiveConversionRule [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsCountUnitWithAnActiveConversionRule [16 ms]
+  Hata İletisi:
+   ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException : No conversion rule from 'koli' to 'adet' for stock item 'Kola'.
+  Yığın İzleme:
+     at ALKAROS.Recipes.Versioning.RecipeLifecycleService.EnsureUnitRulesAsync(IReadOnlyCollection`1 lines, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 44
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.AddIngredientToDraftAsync(Guid versionId, Guid ingredientItemId, Decimal quantity, String unitCode, Decimal lossPercentage, Int32 sortOrder, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 174
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsCountUnitWithAnActiveConversionRule() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 282
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.21]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.FindIngredientUnitGapsListsTheRowUntilAConversionRuleExists [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.FindIngredientUnitGapsListsTheRowUntilAConversionRuleExists [172 ms]
+  Hata İletisi:
+   Expected (_lifecycleService.FindIngredientUnitGapsAsync()) 
+{
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {385ccbee-8d28-4b93-aa6a-e325e76c2178}, 
+        RecipeVersionId = {29193eaf-98e0-4a21-988c-a99c4a8d0413}, 
+        StockItemId = {8c5839cc-b8d6-4723-b7e7-8361d4495a25}, 
+        StockItemName = "Tuz", 
+        TrackingUnitCode = "kg", 
+        UnitCode = "porsiyon", 
+        VersionNumber = 1
+    }
+} to not have any items matching (gap.StockItemId == 8c5839cc-b8d6-4723-b7e7-8361d4495a25), but found 
+{
+    ALKAROS.Recipes.Versioning.IngredientUnitGap
+    {
+        RecipeId = {385ccbee-8d28-4b93-aa6a-e325e76c2178}, 
+        RecipeVersionId = {29193eaf-98e0-4a21-988c-a99c4a8d0413}, 
+        StockItemId = {8c5839cc-b8d6-4723-b7e7-8361d4495a25}, 
+        StockItemName = "Tuz", 
+        TrackingUnitCode = "kg", 
+        UnitCode = "porsiyon", 
+        VersionNumber = 1
+    }
+}.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(Expression`1 predicate, String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.FindIngredientUnitGapsListsTheRowUntilAConversionRuleExists() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 336
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     2, Başarılı:    29, Atlanan:     0, Toplam:    31, Süre: 951 ms - ALKAROS.Recipes.Versioning.Tests.dll (net8.0)

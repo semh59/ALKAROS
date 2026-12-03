@@ -1,0 +1,2 @@
+Module composition failed: Some services are not able to be constructed (Error while validating the service descriptor 'ServiceType: ALKAROS.Recipes.Versioning.IRecipeLifecycleService Lifetime: Transient ImplementationType: ALKAROS.Recipes.Versioning.RecipeLifecycleService': Unable to resolve service for type 'ALKAROS.Recipes.Versioning.IStockTrackingUnitReader' while attempting to activate 'ALKAROS.Recipes.Versioning.RecipeLifecycleService'.)
+exit: 2

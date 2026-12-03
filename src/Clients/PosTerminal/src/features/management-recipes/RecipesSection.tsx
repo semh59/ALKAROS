@@ -25,6 +25,9 @@ export function RecipesSection({ client }: ManagementSectionProps & { client?: R
   const [versions, reloadVersions] = usePanel<readonly RecipeVersion[]>(useCallback(
     () => openRecipeId ? api.listVersions(openRecipeId) : Promise.resolve([]), [api, openRecipeId]), t.loadFailed);
   const [conversions, reloadConversions] = usePanel(useCallback(() => api.listConversions(), [api]), t.loadFailed);
+  const [unitGaps, reloadUnitGaps] = usePanel(useCallback(() => api.listUnitGaps(), [api]), t.loadFailed);
+  const reloadRules = () => { reloadConversions(); reloadUnitGaps(); };
+  const reloadRowsAndGaps = () => { reloadVersions(); reloadUnitGaps(); };
   const [lookups, reloadLookups] = usePanel(useCallback(
     () => Promise.all([api.listStockItems(), api.listProducts()]).then(([stockItems, products]) => ({ stockItems, products })), [api]), t.loadFailed);
   const [mapping, reloadMapping] = usePanel<ProductMapping | null>(useCallback(
@@ -88,7 +91,7 @@ export function RecipesSection({ client }: ManagementSectionProps & { client?: R
             <TextField id="v-unit" label={t.yieldUnit} value={field("v-unit")} onChange={set("v-unit")} />
             <Button data-telemetry-id="b.management-recipes.recipessection.5" type="submit" disabled={busy}>{t.firstVersion}</Button>
           </form> : <Button data-telemetry-id="b.management-recipes.recipessection.6" variant="secondary" disabled={busy}
-            onClick={() => void act(() => api.createNextVersion(openRecipeId), t.versionAdded, reloadVersions)}>{t.nextVersion}</Button>}
+            onClick={() => void act(() => api.createNextVersion(openRecipeId), t.versionAdded, reloadRowsAndGaps)}>{t.nextVersion}</Button>}
 
           {openVersion && <div className="mrcp__sub">
             <h4>{t.ingredients} · {t.version} {openVersion.versionNumber}</h4>
@@ -98,7 +101,7 @@ export function RecipesSection({ client }: ManagementSectionProps & { client?: R
                 <td>{stockName(ingredient.ingredientItemId)}</td>
                 <td>{formatQuantity(ingredient.quantity)} {ingredient.unitCode}</td><td>{formatQuantity(ingredient.lossPercentage)}</td>
                 <td>{openVersion.status === "Draft" && <Button data-telemetry-id="b.management-recipes.recipessection.7" variant="quiet" disabled={busy}
-                  onClick={() => void act(() => api.removeIngredient(openVersion.id, ingredient.ingredientItemId), t.ingredientRemoved, reloadVersions)}>{t.remove}</Button>}</td>
+                  onClick={() => void act(() => api.removeIngredient(openVersion.id, ingredient.ingredientItemId), t.ingredientRemoved, reloadRowsAndGaps)}>{t.remove}</Button>}</td>
               </tr>)}</tbody>
             </table>}
             {openVersion.status === "Draft" && <form className="mrcp__form" aria-label={t.addIngredient} onSubmit={(event) => {
@@ -108,7 +111,7 @@ export function RecipesSection({ client }: ManagementSectionProps & { client?: R
               if (quantity === null || loss === null) return invalid();
               void act(() => api.addIngredient(openVersion.id, {
                 ingredientItemId: field("i-item"), quantity, unitCode: field("i-unit").trim(), lossPercentage: loss,
-              }), t.ingredientAdded, reloadVersions, () => setFields({}));
+              }), t.ingredientAdded, reloadRowsAndGaps, () => setFields({}));
             }}>
               <SelectField id="i-item" label={t.ingredient} value={field("i-item")} onChange={(event) => {
                 const unit = stockItems.find((item) => item.id === event.target.value)?.trackingUnitCode ?? "";
@@ -173,7 +176,7 @@ export function RecipesSection({ client }: ManagementSectionProps & { client?: R
           event.preventDefault();
           const factor = parseNumber(field("c-factor"));
           if (factor === null) return invalid();
-          void act(() => api.createConversion(field("c-from").trim(), field("c-to").trim(), factor), t.conversionAdded, reloadConversions, () => setFields({}));
+          void act(() => api.createConversion(field("c-from").trim(), field("c-to").trim(), factor), t.conversionAdded, reloadRules, () => setFields({}));
         }}>
           <h4>{t.newConversion}</h4>
           <TextField id="c-from" label={t.fromUnit} value={field("c-from")} onChange={set("c-from")} />
@@ -181,6 +184,17 @@ export function RecipesSection({ client }: ManagementSectionProps & { client?: R
           <TextField id="c-factor" label={t.factor} inputMode="decimal" value={field("c-factor")} onChange={set("c-factor")} />
           <Button data-telemetry-id="b.management-recipes.recipessection.12" type="submit" disabled={busy}>{t.add}</Button>
         </form>
+      </div>}
+    </PanelView>
+    <PanelView title={t.unitGapsHeading} loading={t.loading} failed={t.loadFailed} panel={unitGaps} onRetry={reloadUnitGaps}>
+      {(list) => list.length === 0 ? <p className="mrcp__empty">{t.unitGapsEmpty}</p> : <div>
+        <table>
+          <thead><tr><th>{t.recipe}</th><th>{t.version}</th><th>{t.ingredient}</th><th>{t.unit}</th><th>{t.unitGapTrackingUnit}</th></tr></thead>
+          <tbody>{list.map((gap) => <tr key={`${gap.recipeVersionId}-${gap.stockItemId}`}>
+            <td>{recipeName(gap.recipeId)}</td><td>{gap.versionNumber}</td><td>{gap.stockItemName ?? t.unitGapMissingItem}</td><td>{gap.unitCode}</td><td>{gap.trackingUnitCode ?? "—"}</td>
+          </tr>)}</tbody>
+        </table>
+        <p className="mrcp__empty">{t.unitGapsHint}</p>
       </div>}
     </PanelView>
   </div>;

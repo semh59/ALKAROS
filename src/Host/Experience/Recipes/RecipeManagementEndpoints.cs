@@ -106,6 +106,11 @@ public static class RecipeManagementEndpoints
             return Results.Created("/api/v1/management/recipes/unit-conversions", UnitConversionV1.From(conversion));
         });
 
+        // Ingredient rows saved before their unit rule existed. Listed so the manager can define the
+        // missing rule; sales do not depend on this list.
+        group.MapGet("/unit-gaps", async (IRecipeLifecycleService lifecycle, CancellationToken cancellationToken) =>
+            Results.Ok((await lifecycle.FindIngredientUnitGapsAsync(cancellationToken)).Select(IngredientUnitGapV1.From).ToArray()));
+
         return group;
     }
 }
@@ -118,6 +123,13 @@ public sealed record AddRecipeIngredientV1(
     Guid IngredientItemId, decimal Quantity, string UnitCode, decimal LossPercentage = 0m, int SortOrder = 0, string? Notes = null);
 
 public sealed record CreateUnitConversionV1(string FromUnitCode, string ToUnitCode, decimal Factor);
+
+public sealed record IngredientUnitGapV1(
+    Guid RecipeId, Guid RecipeVersionId, int VersionNumber, Guid StockItemId, string? StockItemName, string UnitCode, string? TrackingUnitCode)
+{
+    public static IngredientUnitGapV1 From(IngredientUnitGap gap) => new(
+        gap.RecipeId, gap.RecipeVersionId, gap.VersionNumber, gap.StockItemId, gap.StockItemName, gap.UnitCode, gap.TrackingUnitCode);
+}
 
 public sealed record RecipeV1(Guid Id, string Code, string Name, string? Description, DateTimeOffset CreatedAt)
 {

@@ -213,4 +213,17 @@ public sealed class DimensionSafeUnitTests
 
         _converter.Convert(2m, "kg", "g").Should().Be(2000m);
     }
+
+    [Theory]
+    [InlineData("kg", "g", true)]
+    [InlineData("g", "kg", true)]
+    [InlineData("adet", "adet", true)]
+    [InlineData("tepsi", "tepsi", true)]
+    [InlineData("adet", "koli", false)]
+    [InlineData("kg", "adet", false)]
+    [InlineData("kg", "unknown-unit", false)]
+    public void HasStandardConversionAcceptsOnlyIdenticalOrPhysicallyCompatibleUnits(string from, string to, bool expected)
+    {
+        _converter.HasStandardConversion(from, to).Should().Be(expected);
+    }
 }

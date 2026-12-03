@@ -1,0 +1,13 @@
+  Geri y�klenecek projeler belirleniyor...
+  D:\PROJECT\ALKAROS\tests\BuildingBlocks\Measurements\ALKAROS.Measurements.Tests.csproj geri y�klendi (1,19 sn i�inde).
+  Geri y�kleme i�in 2 proje i�inden 1 tanesi g�ncel.
+  ALKAROS.Measurements -> D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\bin\Debug\net8.0\ALKAROS.Measurements.dll
+D:\PROJECT\ALKAROS\tests\BuildingBlocks\Measurements\DimensionSafeUnitTests.cs(226,20): error CS1061: 'UnitConverter' bir 'HasStandardConversion' tanımı içermiyor ve 'UnitConverter' türünde bir ilk bağımsız değişken kabul eden hiçbir erişilebilir 'HasStandardConversion' genişletme yöntemi bulunamadı (bir kullanma yönergeniz veya derleme başvurunuz eksik olabilir mi?) [D:\PROJECT\ALKAROS\tests\BuildingBlocks\Measurements\ALKAROS.Measurements.Tests.csproj]
+
+Oluşturma BAŞARISIZ OLDU.
+
+D:\PROJECT\ALKAROS\tests\BuildingBlocks\Measurements\DimensionSafeUnitTests.cs(226,20): error CS1061: 'UnitConverter' bir 'HasStandardConversion' tanımı içermiyor ve 'UnitConverter' türünde bir ilk bağımsız değişken kabul eden hiçbir erişilebilir 'HasStandardConversion' genişletme yöntemi bulunamadı (bir kullanma yönergeniz veya derleme başvurunuz eksik olabilir mi?) [D:\PROJECT\ALKAROS\tests\BuildingBlocks\Measurements\ALKAROS.Measurements.Tests.csproj]
+    0 Uyarı
+    1 Hata
+
+Geçen Süre 00:00:08.53

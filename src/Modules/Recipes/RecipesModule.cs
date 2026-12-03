@@ -35,6 +35,7 @@ public sealed class RecipesModule : IModule
         context.RegisterTransient<IRecipeRepository, PostgresRecipeRepository>();
         context.RegisterTransient<IRecipeVersionRepository, PostgresRecipeVersionRepository>();
         context.RegisterTransient<IRecipeLifecycleService, RecipeLifecycleService>();
+        context.RegisterTransient<IStockTrackingUnitReader, PostgresStockTrackingUnitReader>();
 
         context.RegisterTransient<IRecipeCostSnapshotRepository, PostgresRecipeCostSnapshotRepository>();
         context.RegisterTransient<IStockCostResolver, PostgresStockCostResolver>();

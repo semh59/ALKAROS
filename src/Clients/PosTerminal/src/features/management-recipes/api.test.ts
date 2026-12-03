@@ -13,6 +13,12 @@ function harness(status = 200, body: unknown = {}) {
 }
 
 describe("recipes client routes", () => {
+  it("reads the unit gaps from the server's route", async () => {
+    const { client, last } = harness(200, []);
+    await client.listUnitGaps();
+    expect(last()).toEqual({ url: `${base}/recipes/unit-gaps`, method: "GET", body: undefined });
+  });
+
   it("maps every write to the server's route, method and body", async () => {
     const { client, last } = harness();
     const cases: [() => Promise<unknown>, string, string, unknown][] = [

@@ -1,0 +1,20 @@
+Baseline: 4676df490 (InProgress baseline)
+Allowlist check (Owned surface of V1-RMD-1251):
+  src/BuildingBlocks/Measurements/IUnitConverter.cs
+  src/BuildingBlocks/Measurements/UnitConverter.cs
+  src/Clients/PosTerminal/src/features/management-recipes/RecipesSection.test.tsx
+  src/Clients/PosTerminal/src/features/management-recipes/RecipesSection.tsx
+  src/Clients/PosTerminal/src/features/management-recipes/api.test.ts
+  src/Clients/PosTerminal/src/features/management-recipes/api.ts
+  src/Clients/PosTerminal/src/features/management-recipes/models.ts
+  src/Clients/PosTerminal/src/strings.ts
+  src/Host/Experience/Recipes/RecipeCatalogMappingEndpoints.cs
+  src/Host/Experience/Recipes/RecipeManagementEndpoints.cs
+  src/Modules/Recipes/Versioning/Exceptions.cs
+  src/Modules/Recipes/Versioning/IRecipeLifecycleService.cs
+  src/Modules/Recipes/Versioning/RecipeLifecycleService.cs
+  tests/Architecture/ApiConventions/api_convention_allowlist.json
+  tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
+  tests/Host/Experience/Recipes/RecipeManagementHttpTests.cs
+  tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
+Changed: 17 files, allowlist violations: 0

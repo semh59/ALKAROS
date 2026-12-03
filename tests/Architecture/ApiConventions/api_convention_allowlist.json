@@ -209,6 +209,10 @@
       "reason": "Yetki hatasi cevabi yalniz code ve message tasiyor; status ve traceId yok (api-contract-standard.md bilinen sapma).",
       "task": "V1-RMD-431"
     },
+    "GET /api/v1/management/recipes/unit-gaps": {
+      "reason": "Yetki hatasi cevabi yalniz code ve message tasiyor; status ve traceId yok (api-contract-standard.md bilinen sapma).",
+      "task": "V1-RMD-1254"
+    },
     "GET /api/v1/management/recipes/{recipeId:guid}/versions": {
       "reason": "Yetki hatasi cevabi yalniz code ve message tasiyor; status ve traceId yok (api-contract-standard.md bilinen sapma).",
       "task": "V1-RMD-431"

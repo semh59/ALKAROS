@@ -1,0 +1,61 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/management-recipes/RecipesSection.test.tsx (12 tests | 2 failed) 634ms
+     × lists the ingredients whose unit has no conversion rule, with the tracking unit and what to do 18ms
+     × says every ingredient has a conversion rule when the unit-gap list is empty 13ms
+ ❯ src/features/management-recipes/api.test.ts (5 tests | 1 failed) 38ms
+     × reads the unit gaps from the server's route 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/management-recipes/api.test.ts > recipes client routes > reads the unit gaps from the server's route
+TypeError: client.listUnitGaps is not a function
+ ❯ src/features/management-recipes/api.test.ts:18:18
+     16|   it("reads the unit gaps from the server's route", async () => {
+     17|     const { client, last } = harness(200, []);
+     18|     await client.listUnitGaps();
+       |                  ^
+     19|     expect(last()).toEqual({ url: `${base}/recipes/unit-gaps`, method:…
+     20|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/features/management-recipes/RecipesSection.test.tsx > recipes section > lists the ingredients whose unit has no conversion rule, with the tracking unit and what to do
+AssertionError: expected 'TariflerKodAdİşlemlerPIZPizzaSürümler…' to contain 'Birim dönüşümü eksik malzemeler'
+
+Expected: "Birim dönüşümü eksik malzemeler"
+Received: "TariflerKodAdİşlemlerPIZPizzaSürümleri gösterYeni tarifKodAdAçıklamaEkleÜrün–tarif eşlemesiÜrünSeçinMargaritaBirim dönüşümleriKaynak birimHedef birimÇarpankasaadet12Yeni dönüşümKaynak birimHedef birimÇarpanEkle"
+
+ ❯ src/features/management-recipes/RecipesSection.test.tsx:148:39
+    146|     });
+    147|     await render(<RecipesSection capabilities={none} client={gapped} /…
+    148|     expect(document.body.textContent).toContain("Birim dönüşümü eksik …
+       |                                       ^
+    149|     expect(document.body.textContent).toContain("Pizza");
+    150|     expect(document.body.textContent).toContain("adet");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/features/management-recipes/RecipesSection.test.tsx > recipes section > says every ingredient has a conversion rule when the unit-gap list is empty
+AssertionError: expected 'TariflerKodAdİşlemlerPIZPizzaSürümler…' to contain 'Tüm reçete malzemelerinin birim dönüş…'
+
+Expected: "Tüm reçete malzemelerinin birim dönüşümü tanımlı."
+Received: "TariflerKodAdİşlemlerPIZPizzaSürümleri gösterYeni tarifKodAdAçıklamaEkleÜrün–tarif eşlemesiÜrünSeçinMargaritaBirim dönüşümleriKaynak birimHedef birimÇarpankasaadet12Yeni dönüşümKaynak birimHedef birimÇarpanEkle"
+
+ ❯ src/features/management-recipes/RecipesSection.test.tsx:156:39
+    154|   it("says every ingredient has a conversion rule when the unit-gap li…
+    155|     await render(<RecipesSection capabilities={none} client={fakeClien…
+    156|     expect(document.body.textContent).toContain("Tüm reçete malzemeler…
+       |                                       ^
+    157|   });
+    158|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 14 passed (17)
+   Start at  13:23:27
+   Duration  3.47s (transform 992ms, setup 0ms, import 1.36s, tests 672ms, environment 922ms)
+

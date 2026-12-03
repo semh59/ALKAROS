@@ -1,4 +1,5 @@
 using ALKAROS.Measurements;
+using ALKAROS.Recipes.Units;
 using ALKAROS.TestHelpers;
 using FluentAssertions;
 using Npgsql;
@@ -41,6 +42,8 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
     private readonly RecipeVersioningTestDb _db;
     private readonly PostgresRecipeRepository _recipeRepo;
     private readonly PostgresRecipeVersionRepository _versionRepo;
+    private readonly PostgresUnitConversionRepository _unitConversions;
+    private readonly InMemoryStockTrackingUnitReader _stockUnits = new();
     private readonly RecipeLifecycleService _lifecycleService;
 
     public RecipeVersionDatabaseTests(RecipeVersioningTestDb db)
@@ -48,7 +51,30 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
         _db = db;
         _recipeRepo = new PostgresRecipeRepository(db.DataSource);
         _versionRepo = new PostgresRecipeVersionRepository(db.DataSource);
-        _lifecycleService = new RecipeLifecycleService(_recipeRepo, _versionRepo, new UnitConverter());
+        _unitConversions = new PostgresUnitConversionRepository(db.DataSource);
+        _lifecycleService = new RecipeLifecycleService(_recipeRepo, _versionRepo, new UnitConverter(), _stockUnits, _unitConversions);
+    }
+
+    /// <summary>Test double for the stock item lookup: this test database applies only the recipe migrations.</summary>
+    private sealed class InMemoryStockTrackingUnitReader : IStockTrackingUnitReader
+    {
+        private readonly Dictionary<Guid, StockTrackingUnit> _items = new();
+
+        public Guid Add(string name, string trackingUnitCode)
+        {
+            var id = Guid.NewGuid();
+            _items[id] = new StockTrackingUnit(name, trackingUnitCode);
+            return id;
+        }
+
+        public Task<IReadOnlyDictionary<Guid, StockTrackingUnit>> GetAsync(
+            IReadOnlyCollection<Guid> stockItemIds, CancellationToken ct = default)
+        {
+            IReadOnlyDictionary<Guid, StockTrackingUnit> found = stockItemIds
+                .Where(_items.ContainsKey)
+                .ToDictionary(id => id, id => _items[id]);
+            return Task.FromResult(found);
+        }
     }
 
     [Fact]
@@ -64,8 +90,8 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
             preparationMinutes: 15,
             instructions: "Bake at 250C for 10 min");
 
-        var flourId = Guid.NewGuid();
-        var cheeseId = Guid.NewGuid();
+        var flourId = _stockUnits.Add("Un", "kg");
+        var cheeseId = _stockUnits.Add("Peynir", "kg");
 
         await _lifecycleService.AddIngredientToDraftAsync(draft.Id, flourId, 250m, "g", lossPercentage: 2m, sortOrder: 1, notes: "Type 00 flour");
         await _lifecycleService.AddIngredientToDraftAsync(draft.Id, cheeseId, 150m, "g", lossPercentage: 0m, sortOrder: 2, notes: "Fresh mozzarella");
@@ -93,8 +119,8 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
         var recipe = await _lifecycleService.CreateRecipeAsync(code, "Pasta Bolognese");
         var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 2m, "portion");
 
-        var meatId = Guid.NewGuid();
-        var onionId = Guid.NewGuid();
+        var meatId = _stockUnits.Add("Kıyma", "kg");
+        var onionId = _stockUnits.Add("Soğan", "kg");
 
         await _lifecycleService.AddIngredientToDraftAsync(draft.Id, meatId, 300m, "g");
         await _lifecycleService.AddIngredientToDraftAsync(draft.Id, onionId, 50m, "g");
@@ -114,13 +140,13 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
         var recipe = await _lifecycleService.CreateRecipeAsync(code, "Risotto");
         var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 2m, "portion");
 
-        var riceId = Guid.NewGuid();
+        var riceId = _stockUnits.Add("Pirinç", "kg");
         await _lifecycleService.AddIngredientToDraftAsync(draft.Id, riceId, 200m, "g");
 
         var staleCopy = await _versionRepo.GetByIdAsync(draft.Id);
 
         // Update once to advance row_version
-        var mushroomId = Guid.NewGuid();
+        var mushroomId = _stockUnits.Add("Mantar", "kg");
         await _lifecycleService.AddIngredientToDraftAsync(draft.Id, mushroomId, 100m, "g");
 
         // Attempt update with stale row_version
@@ -135,7 +161,7 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
         var code = "RECIPE-" + Guid.NewGuid().ToString("N")[..8];
         var recipe = await _lifecycleService.CreateRecipeAsync(code, "Caesar Salad");
         var v1Draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
-        await _lifecycleService.AddIngredientToDraftAsync(v1Draft.Id, Guid.NewGuid(), 100m, "g");
+        await _lifecycleService.AddIngredientToDraftAsync(v1Draft.Id, _stockUnits.Add("Un", "kg"), 100m, "g");
 
         // Activate V1
         var v1ActivatedAt = DateTimeOffset.UtcNow.AddHours(-2);
@@ -151,7 +177,7 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
         var v2Draft = await _lifecycleService.CreateNextVersionDraftAsync(recipe.Id);
         v2Draft.VersionNumber.Should().Be(2);
         v2Draft.Status.Should().Be(RecipeVersionStatus.Draft);
-        await _lifecycleService.AddIngredientToDraftAsync(v2Draft.Id, Guid.NewGuid(), 20m, "g");
+        await _lifecycleService.AddIngredientToDraftAsync(v2Draft.Id, _stockUnits.Add("Şeker", "kg"), 20m, "g");
 
         // Activate V2
         var v2ActivatedAt = DateTimeOffset.UtcNow;
@@ -177,7 +203,7 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
         var recipe = await _lifecycleService.CreateRecipeAsync(code, "Burger");
 
         var v1 = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
-        await _lifecycleService.AddIngredientToDraftAsync(v1.Id, Guid.NewGuid(), 150m, "g");
+        await _lifecycleService.AddIngredientToDraftAsync(v1.Id, _stockUnits.Add("Tuz", "kg"), 150m, "g");
         await _lifecycleService.ActivateVersionAsync(recipe.Id, 1);
 
         var v2 = await _lifecycleService.CreateNextVersionDraftAsync(recipe.Id);
@@ -218,5 +244,207 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
         await using var cmd = _db.DataSource.CreateCommand("SELECT count(*) FROM recipe.recipes;");
         var count = await cmd.ExecuteScalarAsync();
         count.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task AddIngredientAcceptsIdenticalAndPhysicallyCompatibleUnits()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Un hamuru");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+
+        await _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Un", "kg"), 250m, "g");
+        await _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Şeker", "kg"), 1m, "kg");
+
+        (await _versionRepo.GetByIdAsync(draft.Id))!.Ingredients.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task AddIngredientRejectsCountUnitWithoutAConversionRule()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Kek");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+        var flour = _stockUnits.Add("Un", "kg");
+
+        var act = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, flour, 2m, "adet");
+
+        var rejected = await act.Should().ThrowAsync<IngredientUnitRuleMissingException>();
+        rejected.Which.UserMessage.Should().Contain("birim dönüşüm kuralı");
+        rejected.Which.UserMessage.Should().Contain("Un");
+    }
+
+    [Fact]
+    public async Task AddIngredientAcceptsCountUnitWithAnActiveConversionRule()
+    {
+        await _unitConversions.AddConversionAsync(new UnitConversion(Guid.NewGuid(), "koli", "adet", 12m));
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Kola bardağı");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+
+        await _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Kola", "adet"), 1m, "koli");
+
+        (await _versionRepo.GetByIdAsync(draft.Id))!.Ingredients.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task CreateNextVersionRejectsAVersionKeepingAnIngredientWithoutAConversionRule()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Şekerli su");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+        await AddLegacyIngredientAsync(draft.Id, _stockUnits.Add("Şeker", "kg"), "adet");
+
+        var act = () => _lifecycleService.CreateNextVersionDraftAsync(recipe.Id);
+
+        await act.Should().ThrowAsync<IngredientUnitRuleMissingException>();
+    }
+
+    [Fact]
+    public async Task ActivateVersionRejectsAVersionWithAnIngredientWithoutAConversionRule()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Tuzlu su");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+        await AddLegacyIngredientAsync(draft.Id, _stockUnits.Add("Tuz", "kg"), "adet");
+
+        var act = () => _lifecycleService.ActivateVersionAsync(recipe.Id, 1);
+
+        await act.Should().ThrowAsync<IngredientUnitRuleMissingException>();
+    }
+
+    [Fact]
+    public async Task LockVersionRejectsAVersionWithAnIngredientWithoutAConversionRule()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Ayran");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+        await AddLegacyIngredientAsync(draft.Id, _stockUnits.Add("Yoğurt", "kg"), "adet");
+
+        var act = () => _lifecycleService.LockVersionForOperationalUseAsync(draft.Id);
+
+        await act.Should().ThrowAsync<IngredientUnitRuleMissingException>();
+    }
+
+    [Fact]
+    public async Task FindIngredientUnitGapsListsTheRowUntilAConversionRuleExists()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Tuzlu kurabiye");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+        var salt = _stockUnits.Add("Tuz", "kg");
+        await AddLegacyIngredientAsync(draft.Id, salt, "porsiyon");
+
+        (await _lifecycleService.FindIngredientUnitGapsAsync())
+            .Should().ContainSingle(gap => gap.StockItemId == salt && gap.UnitCode == "porsiyon" && gap.TrackingUnitCode == "kg");
+
+        await _unitConversions.AddConversionAsync(new UnitConversion(Guid.NewGuid(), "porsiyon", "kg", 0.25m));
+
+        (await _lifecycleService.FindIngredientUnitGapsAsync()).Should().NotContain(gap => gap.StockItemId == salt);
+    }
+
+    [Fact]
+    public async Task AddIngredientRejectsAStockItemThatDoesNotExist()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Hayalet");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+        var missingStockItemId = Guid.NewGuid();
+
+        var act = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, missingStockItemId, 1m, "g");
+
+        var rejected = await act.Should().ThrowAsync<StockItemMissingForIngredientException>();
+        rejected.Which.StockItemId.Should().Be(missingStockItemId);
+        rejected.Which.UserMessage.Should().Contain("stok kalemi bulunamadı");
+    }
+
+    [Fact]
+    public async Task FindIngredientUnitGapsListsALegacyRowWhoseStockItemDoesNotExist()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Eski satır");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+        var missingStockItemId = Guid.NewGuid();
+        await AddLegacyIngredientAsync(draft.Id, missingStockItemId, "g");
+
+        var gap = (await _lifecycleService.FindIngredientUnitGapsAsync())
+            .Should().ContainSingle(gap => gap.StockItemId == missingStockItemId).Which;
+
+        gap.RecipeVersionId.Should().Be(draft.Id);
+        gap.StockItemName.Should().BeNull();
+        gap.TrackingUnitCode.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task AddIngredientAcceptsAUnitWrittenWithSurroundingSpacesAndCase()
+    {
+        await _unitConversions.AddConversionAsync(new UnitConversion(Guid.NewGuid(), "paket", "adet", 6m));
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Meşrubat");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+
+        await _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Maden suyu", "adet"), 1m, "  PAKET ");
+
+        (await _versionRepo.GetByIdAsync(draft.Id))!.Ingredients.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task AddIngredientAcceptsAConversionRuleDefinedInTheReverseDirection()
+    {
+        await _unitConversions.AddConversionAsync(new UnitConversion(Guid.NewGuid(), "box", "piece", 10m));
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Kutulu ürün");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+
+        await _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Ürün", "box"), 2m, "piece");
+
+        (await _versionRepo.GetByIdAsync(draft.Id))!.Ingredients.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task ActivateAndLockOfAnAlreadyActiveVersionDoNotRecheckAnExistingLegacyRow()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Eski aktif");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+        await AddLegacyIngredientAsync(draft.Id, _stockUnits.Add("Kıyma", "kg"), "adet");
+        await _versionRepo.ActivateVersionAsync(recipe.Id, 1, DateTimeOffset.UtcNow);
+
+        var activate = () => _lifecycleService.ActivateVersionAsync(recipe.Id, 1);
+        var lock_ = () => _lifecycleService.LockVersionForOperationalUseAsync(draft.Id);
+
+        await activate.Should().NotThrowAsync();
+        await lock_.Should().NotThrowAsync();
+    }
+
+    [Fact]
+    public async Task FindIngredientUnitGapsReportsEveryVersionOfARecipe()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "İki sürüm");
+        var first = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+        var salt = _stockUnits.Add("Tuz paketi", "kg");
+        await AddLegacyIngredientAsync(first.Id, salt, "tepsi");
+        var second = (await _versionRepo.GetByIdAsync(first.Id))!.CloneAsDraft(2);
+        await _versionRepo.AddAsync(second);
+        var other = _stockUnits.Add("Karabiber", "kg");
+        await AddLegacyIngredientAsync(second.Id, other, "tepsi");
+
+        var gaps = await _lifecycleService.FindIngredientUnitGapsAsync();
+
+        gaps.Where(gap => gap.RecipeVersionId == first.Id).Select(gap => gap.StockItemId).Should().BeEquivalentTo(new[] { salt });
+        gaps.Where(gap => gap.RecipeVersionId == second.Id).Select(gap => gap.StockItemId).Should().BeEquivalentTo(new[] { salt, other });
+    }
+
+    [Fact]
+    public async Task CreateNextVersionKeepsAnIngredientWhoseStockItemNoLongerExists()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Silinmiş malzeme");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+        var missingStockItemId = Guid.NewGuid();
+        await AddLegacyIngredientAsync(draft.Id, missingStockItemId, "g");
+
+        var next = await _lifecycleService.CreateNextVersionDraftAsync(recipe.Id);
+
+        next.Ingredients.Should().ContainSingle(ingredient => ingredient.IngredientItemId == missingStockItemId);
+        Func<Task> activate = () => _lifecycleService.ActivateVersionAsync(recipe.Id, next.VersionNumber);
+        Func<Task> lockVersion = () => _lifecycleService.LockVersionForOperationalUseAsync(next.Id);
+        await activate.Should().ThrowAsync<StockItemMissingForIngredientException>();
+        await lockVersion.Should().ThrowAsync<StockItemMissingForIngredientException>();
+    }
+
+    /// <summary>Adds an ingredient through the domain only, so the unit rule is bypassed as for rows saved before it existed.</summary>
+    private async Task AddLegacyIngredientAsync(Guid versionId, Guid stockItemId, string unitCode)
+    {
+        var version = await _versionRepo.GetByIdAsync(versionId) ?? throw new InvalidOperationException("Version not found.");
+        version.AddIngredient(ingredientItemId: stockItemId, quantity: 1m, unitCode: unitCode, lossPercentage: 0m, sortOrder: 1, notes: null);
+        await _versionRepo.UpdateAsync(version);
     }
 }
