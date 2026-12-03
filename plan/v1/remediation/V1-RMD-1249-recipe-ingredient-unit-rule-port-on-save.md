@@ -1,7 +1,7 @@
 # V1-RMD-1249 - Birim dönüşüm kuralı olmayan reçete malzemesi kayıtta engellenir (V1-RMD-1247 yerine)
 
 - Task ID: V1-RMD-1249
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
@@ -117,6 +117,17 @@ Migration, csproj, lock dosyası ve paket değişmez. Yeni dosya eklenmez: `src/
 - V1-RMD-275
 - V1-RMD-319
 - V1-RMD-660
+
+## Blocker
+
+- Kapsam eksiği: `tests/Architecture/ApiConventions/api_convention_allowlist.json` bu görevin Owned surface listesinde yok.
+  Yeni `GET /api/v1/management/recipes/unit-gaps` uç noktası aynı grubun diğer GET uçları gibi yetki hatasında yalnız
+  `code` ve `message` döner; mimari test `EveryRefusalCarriesTheErrorEnvelope` bu uç için allowlist girdisi ister
+  (diğer recipes GET uçları V1-RMD-431 gerekçesiyle listelidir). Kanıt: `evidence/V1-RMD-1249/green-arch-apiconventions.log`.
+- Yazılmamış kısım: yönetim ekranı (`management-recipes`) Türkçe kural hatası ve kötü satır listesi. Bu UI dosyaları ve
+  `strings.ts` sınırlı ek olarak listelidir; arka uç yeşildir.
+- Görev ancak Semih `tests/Architecture/ApiConventions/api_convention_allowlist.json` dosyasının bu görevin sınırlı ekine
+  eklenmesine karar verirse açılır (ayrı plan commit'i). Bu girdi olmadan uç noktası kabul edilemez.
 
 ## Acceptance evidence
 
