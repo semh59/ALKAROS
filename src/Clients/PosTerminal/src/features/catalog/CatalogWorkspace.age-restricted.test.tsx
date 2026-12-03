@@ -69,7 +69,7 @@ describe("18 yaş sınırlı checkbox of the product form", () => {
     await click(button(document.querySelector(".catalog-details")!, "Ürünü düzenle"));
 
     expect(document.getElementById("catalog-age-restricted-hint")?.textContent).toBe(
-      "Açıksa bu ürün mutfak biletinde ve mutfak yazıcısı çıktısında 18 yaş uyarısı alır. Bu ürünü içeren NFC siparişi otomatik kabul edilmez: sipariş garson onayını bekler; masa boşsa bu durumda rezerve olur.",
+      "Açıksa bu ürün mutfak biletinde ve mutfak yazıcısı çıktısında 18 yaş uyarısı alır. Bu ürünü içeren NFC siparişi garson onayından önce mutfağa iletilir, ama otomatik kabul edilmez. Garson onaylamazsa ve mutfak siparişin hiçbir kalemine başlamadıysa, sipariş ayarlanan süre dolunca otomatik reddedilir. Masa boşsa sipariş masayı rezerve eder.",
     );
   });
 });

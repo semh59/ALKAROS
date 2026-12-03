@@ -1,0 +1,3 @@
+ .../src/features/catalog/CatalogWorkspace.age-restricted.test.tsx       | 2 +-
+ src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.tsx       | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)

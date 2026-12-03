@@ -1,0 +1,2 @@
+src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.age-restricted.test.tsx
+src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.tsx

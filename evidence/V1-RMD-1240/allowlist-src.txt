@@ -1,0 +1,4 @@
+src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.age-restricted.test.tsx
+src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.tsx
+evidence/V1-RMD-1240/
+plan/v1/remediation/V1-RMD-1240-age-restricted-hint-nfc-kitchen-timing.md

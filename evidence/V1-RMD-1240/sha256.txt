@@ -1,0 +1,2 @@
+e80ec4cc16e8c3235d6d4316d07a6447ffe43dd93318010c6715de148786116d *src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.tsx
+600bea43ffdad8169991e9e469a3ebd3d91fb50de6413b016edb2f137687c9ce *src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.age-restricted.test.tsx

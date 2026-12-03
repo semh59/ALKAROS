@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/catalog/CatalogWorkspace.age-restricted.test.tsx (5 tests | 1 failed) 218ms
+     × describes the checkbox by its help text element 25ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/catalog/CatalogWorkspace.age-restricted.test.tsx > 18 yaş sınırlı checkbox of the product form > describes the checkbox by its help text element
+AssertionError: expected null to be 'catalog-age-restricted-hint' // Object.is equality
+
+- Expected:
+"catalog-age-restricted-hint"
+
++ Received:
+null
+
+ ❯ src/features/catalog/CatalogWorkspace.age-restricted.test.tsx:63:50
+     61|     const box = document.querySelector<HTMLInputElement>("#catalog-age…
+     62|
+     63|     expect(box.getAttribute("aria-describedby")).toBe("catalog-age-res…
+       |                                                  ^
+     64|     expect(document.getElementById("catalog-age-restricted-hint")).not…
+     65|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  10:51:25
+   Duration  1.86s (transform 214ms, setup 0ms, import 325ms, tests 218ms, environment 1.05s)
+
