@@ -1,0 +1,3 @@
+test exit 1
+Başarısız! - Başarısız:     1, Başarılı:     3, Atlanan:     0, Toplam:     4, Süre: 148 ms - ALKAROS.QrOrdering.CustomerSession.Tests.dll (net8.0)
+RESTORE_CMP_OK

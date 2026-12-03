@@ -1,7 +1,7 @@
 # V1-RMD-1235 - Masa QR token'ı rotate veya revoke edildiğinde o masanın müşteri oturumlarının kapanması
 
 - Task ID: V1-RMD-1235
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

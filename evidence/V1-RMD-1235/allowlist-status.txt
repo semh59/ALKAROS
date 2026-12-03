@@ -1,0 +1,5 @@
+ M src/Modules/QrOrdering/TokenLifecycle/PostgresTableTokenRepository.cs
+ M tests/Modules/QrOrdering/RelaySecurity/ALKAROS.QrOrdering.RelaySecurity.Tests.csproj
+ M tests/Modules/QrOrdering/TokenLifecycle/ALKAROS.QrOrdering.TokenLifecycle.Tests.csproj
+?? evidence/V1-RMD-1235/
+?? tests/Modules/QrOrdering/CustomerSession/TableTokenSessionRevocationTests.cs

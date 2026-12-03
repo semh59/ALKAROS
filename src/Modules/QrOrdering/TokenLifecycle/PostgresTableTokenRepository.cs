@@ -79,18 +79,10 @@ public sealed class PostgresTableTokenRepository : ITableTokenRepository
 
     public async Task RevokeAsync(Guid tokenId, DateTimeOffset revokedAt, string reason, CancellationToken cancellationToken = default)
     {
-        await using var command = _dataSource.CreateCommand(
-            """
-            UPDATE qr_ordering.table_tokens
-            SET revoked_at = @revoked_at, revoked_reason = @revoked_reason
-            WHERE token_id = @token_id AND revoked_at IS NULL;
-            """);
-        command.Parameters.Add("token_id", NpgsqlDbType.Uuid).Value = tokenId;
-        command.Parameters.Add("revoked_at", NpgsqlDbType.TimestampTz).Value = revokedAt;
-        command.Parameters.Add("revoked_reason", NpgsqlDbType.Text).Value = reason;
-        var affected = await command.ExecuteNonQueryAsync(cancellationToken);
-        if (affected == 0)
-            throw new TableTokenNotFoundException($"Token {tokenId} was not found or already revoked.");
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+        await RevokeTokenAndTableSessionsAsync(connection, transaction, tokenId, revokedAt, reason, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 
     public async Task RotateAsync(Guid previousTokenId, string revokedReason, TableToken newToken, CancellationToken cancellationToken = default)
@@ -99,20 +91,7 @@ public sealed class PostgresTableTokenRepository : ITableTokenRepository
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
 
-        await using (var revokeCommand = new NpgsqlCommand(
-            """
-            UPDATE qr_ordering.table_tokens
-            SET revoked_at = @revoked_at, revoked_reason = @revoked_reason
-            WHERE token_id = @token_id AND revoked_at IS NULL;
-            """, connection, transaction))
-        {
-            revokeCommand.Parameters.Add("token_id", NpgsqlDbType.Uuid).Value = previousTokenId;
-            revokeCommand.Parameters.Add("revoked_at", NpgsqlDbType.TimestampTz).Value = newToken.IssuedAt;
-            revokeCommand.Parameters.Add("revoked_reason", NpgsqlDbType.Text).Value = revokedReason;
-            var affected = await revokeCommand.ExecuteNonQueryAsync(cancellationToken);
-            if (affected == 0)
-                throw new TableTokenNotFoundException($"Token {previousTokenId} was not found or already revoked.");
-        }
+        await RevokeTokenAndTableSessionsAsync(connection, transaction, previousTokenId, newToken.IssuedAt, revokedReason, cancellationToken);
 
         await using (var insertCommand = new NpgsqlCommand(
             """
@@ -126,6 +105,47 @@ public sealed class PostgresTableTokenRepository : ITableTokenRepository
         }
 
         await transaction.CommitAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Revokes a token and ends its table's open customer sessions inside the caller's transaction, so a token change
+    /// and the sessions it ends commit or roll back together.
+    /// </summary>
+    private static async Task RevokeTokenAndTableSessionsAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction transaction,
+        Guid tokenId,
+        DateTimeOffset revokedAt,
+        string reason,
+        CancellationToken cancellationToken)
+    {
+        await using (var revokeToken = new NpgsqlCommand(
+            """
+            UPDATE qr_ordering.table_tokens
+            SET revoked_at = @revoked_at, revoked_reason = @revoked_reason
+            WHERE token_id = @token_id AND revoked_at IS NULL;
+            """, connection, transaction))
+        {
+            revokeToken.Parameters.Add("token_id", NpgsqlDbType.Uuid).Value = tokenId;
+            revokeToken.Parameters.Add("revoked_at", NpgsqlDbType.TimestampTz).Value = revokedAt;
+            revokeToken.Parameters.Add("revoked_reason", NpgsqlDbType.Text).Value = reason;
+            var affected = await revokeToken.ExecuteNonQueryAsync(cancellationToken);
+            if (affected == 0)
+                throw new TableTokenNotFoundException($"Token {tokenId} was not found or already revoked.");
+        }
+
+        // Sessions are keyed by table, not by token; the token row was just updated in this transaction, so the lookup resolves.
+        await using var revokeSessions = new NpgsqlCommand(
+            """
+            UPDATE qr_ordering.customer_sessions
+            SET revoked_at = @revoked_at, revoked_reason = @revoked_reason
+            WHERE table_id = (SELECT table_id FROM qr_ordering.table_tokens WHERE token_id = @token_id)
+              AND revoked_at IS NULL;
+            """, connection, transaction);
+        revokeSessions.Parameters.Add("token_id", NpgsqlDbType.Uuid).Value = tokenId;
+        revokeSessions.Parameters.Add("revoked_at", NpgsqlDbType.TimestampTz).Value = revokedAt;
+        revokeSessions.Parameters.Add("revoked_reason", NpgsqlDbType.Text).Value = reason;
+        await revokeSessions.ExecuteNonQueryAsync(cancellationToken);
     }
 
     /// <summary>Binds the five columns every insert always sets; revoked_at/revoked_reason are each caller's own concern.</summary>

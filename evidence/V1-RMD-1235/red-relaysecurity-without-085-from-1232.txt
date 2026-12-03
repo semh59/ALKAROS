@@ -1,0 +1,26 @@
+D:\PROJECT\ALKAROS\tests\Modules\QrOrdering\RelaySecurity\bin\Debug\net8.0\ALKAROS.QrOrdering.RelaySecurity.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:01.69]     ALKAROS.QrOrdering.RelaySecurity.Tests.RelayRequestValidatorTests.ARevokedTokenIsRejectedWithTheTokenServicesOwnReason [FAIL]
+  Başarısız ALKAROS.QrOrdering.RelaySecurity.Tests.RelayRequestValidatorTests.ARevokedTokenIsRejectedWithTheTokenServicesOwnReason [26 ms]
+  Hata İletisi:
+   Npgsql.PostgresException : 42P01: relation "qr_ordering.customer_sessions" does not exist
+
+POSITION: 8
+  Yığın İzleme:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at ALKAROS.QrOrdering.TokenLifecycle.PostgresTableTokenRepository.RevokeTokenAndTableSessionsAsync(NpgsqlConnection connection, NpgsqlTransaction transaction, Guid tokenId, DateTimeOffset revokedAt, String reason, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\QrOrdering\TokenLifecycle\PostgresTableTokenRepository.cs:line 148
+   at ALKAROS.QrOrdering.TokenLifecycle.PostgresTableTokenRepository.RevokeTokenAndTableSessionsAsync(NpgsqlConnection connection, NpgsqlTransaction transaction, Guid tokenId, DateTimeOffset revokedAt, String reason, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\QrOrdering\TokenLifecycle\PostgresTableTokenRepository.cs:line 148
+   at ALKAROS.QrOrdering.TokenLifecycle.PostgresTableTokenRepository.RevokeAsync(Guid tokenId, DateTimeOffset revokedAt, String reason, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\QrOrdering\TokenLifecycle\PostgresTableTokenRepository.cs:line 84
+   at ALKAROS.QrOrdering.TokenLifecycle.PostgresTableTokenRepository.RevokeAsync(Guid tokenId, DateTimeOffset revokedAt, String reason, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\QrOrdering\TokenLifecycle\PostgresTableTokenRepository.cs:line 85
+   at ALKAROS.QrOrdering.TokenLifecycle.PostgresTableTokenRepository.RevokeAsync(Guid tokenId, DateTimeOffset revokedAt, String reason, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\QrOrdering\TokenLifecycle\PostgresTableTokenRepository.cs:line 85
+   at ALKAROS.QrOrdering.TokenLifecycle.TableTokenService.RevokeAsync(Guid tableId, String reason, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\QrOrdering\TokenLifecycle\TableTokenService.cs:line 106
+   at ALKAROS.QrOrdering.RelaySecurity.Tests.RelayRequestValidatorTests.ARevokedTokenIsRejectedWithTheTokenServicesOwnReason() in D:\PROJECT\ALKAROS\tests\Modules\QrOrdering\RelaySecurity\RelayRequestValidatorTests.cs:line 109
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     6, Atlanan:     0, Toplam:     7, Süre: 357 ms - ALKAROS.QrOrdering.RelaySecurity.Tests.dll (net8.0)

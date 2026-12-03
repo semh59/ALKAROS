@@ -1,0 +1,215 @@
+diff --git a/src/Modules/QrOrdering/TokenLifecycle/PostgresTableTokenRepository.cs b/src/Modules/QrOrdering/TokenLifecycle/PostgresTableTokenRepository.cs
+index c9160048b..4f8b876dc 100644
+--- a/src/Modules/QrOrdering/TokenLifecycle/PostgresTableTokenRepository.cs
++++ b/src/Modules/QrOrdering/TokenLifecycle/PostgresTableTokenRepository.cs
+@@ -79,18 +79,10 @@ public sealed class PostgresTableTokenRepository : ITableTokenRepository
+ 
+     public async Task RevokeAsync(Guid tokenId, DateTimeOffset revokedAt, string reason, CancellationToken cancellationToken = default)
+     {
+-        await using var command = _dataSource.CreateCommand(
+-            """
+-            UPDATE qr_ordering.table_tokens
+-            SET revoked_at = @revoked_at, revoked_reason = @revoked_reason
+-            WHERE token_id = @token_id AND revoked_at IS NULL;
+-            """);
+-        command.Parameters.Add("token_id", NpgsqlDbType.Uuid).Value = tokenId;
+-        command.Parameters.Add("revoked_at", NpgsqlDbType.TimestampTz).Value = revokedAt;
+-        command.Parameters.Add("revoked_reason", NpgsqlDbType.Text).Value = reason;
+-        var affected = await command.ExecuteNonQueryAsync(cancellationToken);
+-        if (affected == 0)
+-            throw new TableTokenNotFoundException($"Token {tokenId} was not found or already revoked.");
++        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
++        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
++        await RevokeTokenAndTableSessionsAsync(connection, transaction, tokenId, revokedAt, reason, cancellationToken);
++        await transaction.CommitAsync(cancellationToken);
+     }
+ 
+     public async Task RotateAsync(Guid previousTokenId, string revokedReason, TableToken newToken, CancellationToken cancellationToken = default)
+@@ -99,20 +91,7 @@ public sealed class PostgresTableTokenRepository : ITableTokenRepository
+         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+ 
+-        await using (var revokeCommand = new NpgsqlCommand(
+-            """
+-            UPDATE qr_ordering.table_tokens
+-            SET revoked_at = @revoked_at, revoked_reason = @revoked_reason
+-            WHERE token_id = @token_id AND revoked_at IS NULL;
+-            """, connection, transaction))
+-        {
+-            revokeCommand.Parameters.Add("token_id", NpgsqlDbType.Uuid).Value = previousTokenId;
+-            revokeCommand.Parameters.Add("revoked_at", NpgsqlDbType.TimestampTz).Value = newToken.IssuedAt;
+-            revokeCommand.Parameters.Add("revoked_reason", NpgsqlDbType.Text).Value = revokedReason;
+-            var affected = await revokeCommand.ExecuteNonQueryAsync(cancellationToken);
+-            if (affected == 0)
+-                throw new TableTokenNotFoundException($"Token {previousTokenId} was not found or already revoked.");
+-        }
++        await RevokeTokenAndTableSessionsAsync(connection, transaction, previousTokenId, newToken.IssuedAt, revokedReason, cancellationToken);
+ 
+         await using (var insertCommand = new NpgsqlCommand(
+             """
+@@ -128,6 +107,47 @@ public sealed class PostgresTableTokenRepository : ITableTokenRepository
+         await transaction.CommitAsync(cancellationToken);
+     }
+ 
++    /// <summary>
++    /// Revokes a token and ends its table's open customer sessions inside the caller's transaction, so a token change
++    /// and the sessions it ends commit or roll back together.
++    /// </summary>
++    private static async Task RevokeTokenAndTableSessionsAsync(
++        NpgsqlConnection connection,
++        NpgsqlTransaction transaction,
++        Guid tokenId,
++        DateTimeOffset revokedAt,
++        string reason,
++        CancellationToken cancellationToken)
++    {
++        await using (var revokeToken = new NpgsqlCommand(
++            """
++            UPDATE qr_ordering.table_tokens
++            SET revoked_at = @revoked_at, revoked_reason = @revoked_reason
++            WHERE token_id = @token_id AND revoked_at IS NULL;
++            """, connection, transaction))
++        {
++            revokeToken.Parameters.Add("token_id", NpgsqlDbType.Uuid).Value = tokenId;
++            revokeToken.Parameters.Add("revoked_at", NpgsqlDbType.TimestampTz).Value = revokedAt;
++            revokeToken.Parameters.Add("revoked_reason", NpgsqlDbType.Text).Value = reason;
++            var affected = await revokeToken.ExecuteNonQueryAsync(cancellationToken);
++            if (affected == 0)
++                throw new TableTokenNotFoundException($"Token {tokenId} was not found or already revoked.");
++        }
++
++        // Sessions are keyed by table, not by token; the token row was just updated in this transaction, so the lookup resolves.
++        await using var revokeSessions = new NpgsqlCommand(
++            """
++            UPDATE qr_ordering.customer_sessions
++            SET revoked_at = @revoked_at, revoked_reason = @revoked_reason
++            WHERE table_id = (SELECT table_id FROM qr_ordering.table_tokens WHERE token_id = @token_id)
++              AND revoked_at IS NULL;
++            """, connection, transaction);
++        revokeSessions.Parameters.Add("token_id", NpgsqlDbType.Uuid).Value = tokenId;
++        revokeSessions.Parameters.Add("revoked_at", NpgsqlDbType.TimestampTz).Value = revokedAt;
++        revokeSessions.Parameters.Add("revoked_reason", NpgsqlDbType.Text).Value = reason;
++        await revokeSessions.ExecuteNonQueryAsync(cancellationToken);
++    }
++
+     /// <summary>Binds the five columns every insert always sets; revoked_at/revoked_reason are each caller's own concern.</summary>
+     private static void BindNewTokenParameters(NpgsqlCommand command, TableToken token)
+     {
+diff --git a/tests/Modules/QrOrdering/RelaySecurity/ALKAROS.QrOrdering.RelaySecurity.Tests.csproj b/tests/Modules/QrOrdering/RelaySecurity/ALKAROS.QrOrdering.RelaySecurity.Tests.csproj
+index 048545f4a..4b0d9e667 100644
+--- a/tests/Modules/QrOrdering/RelaySecurity/ALKAROS.QrOrdering.RelaySecurity.Tests.csproj
++++ b/tests/Modules/QrOrdering/RelaySecurity/ALKAROS.QrOrdering.RelaySecurity.Tests.csproj
+@@ -23,6 +23,7 @@
+     <None Include="..\..\..\..\database\migrations\V1\V1-TBL-001\010-tables.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="..\..\..\..\database\migrations\V12\V12-QRS-001\078-qr-ordering-table-tokens.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="..\..\..\..\database\migrations\V12\V12-QRS-002\081-qr-ordering-relay-request-nonces.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="..\..\..\..\database\migrations\V12\V12-QRS-003\085-qr-ordering-customer-sessions.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+   </ItemGroup>
+ 
+ </Project>
+diff --git a/tests/Modules/QrOrdering/TokenLifecycle/ALKAROS.QrOrdering.TokenLifecycle.Tests.csproj b/tests/Modules/QrOrdering/TokenLifecycle/ALKAROS.QrOrdering.TokenLifecycle.Tests.csproj
+index c787e2381..ea8934f1d 100644
+--- a/tests/Modules/QrOrdering/TokenLifecycle/ALKAROS.QrOrdering.TokenLifecycle.Tests.csproj
++++ b/tests/Modules/QrOrdering/TokenLifecycle/ALKAROS.QrOrdering.TokenLifecycle.Tests.csproj
+@@ -22,6 +22,7 @@
+   <ItemGroup>
+     <None Include="..\..\..\..\database\migrations\V1\V1-TBL-001\010-tables.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="..\..\..\..\database\migrations\V12\V12-QRS-001\078-qr-ordering-table-tokens.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="..\..\..\..\database\migrations\V12\V12-QRS-003\085-qr-ordering-customer-sessions.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+   </ItemGroup>
+ 
+ </Project>
+diff --git a/tests/Modules/QrOrdering/CustomerSession/TableTokenSessionRevocationTests.cs b/tests/Modules/QrOrdering/CustomerSession/TableTokenSessionRevocationTests.cs
+new file mode 100644
+index 000000000..3f06e9588
+--- /dev/null
++++ b/tests/Modules/QrOrdering/CustomerSession/TableTokenSessionRevocationTests.cs
+@@ -0,0 +1,88 @@
++namespace ALKAROS.QrOrdering.CustomerSession.Tests;
++
++using ALKAROS.QrOrdering.CustomerSession.Tests.Fixtures;
++using ALKAROS.QrOrdering.TokenLifecycle;
++using Xunit;
++
++/// <summary>
++/// A table's customer sessions end in the same transaction that rotates or revokes the table token,
++/// against a real Postgres database.
++/// </summary>
++public sealed class TableTokenSessionRevocationTests : IClassFixture<QrOrderingCustomerSessionTestDatabase>
++{
++    private readonly QrOrderingCustomerSessionTestDatabase _database;
++    private readonly TableTokenService _tableTokens;
++    private readonly CustomerSessionService _sessions;
++
++    public TableTokenSessionRevocationTests(QrOrderingCustomerSessionTestDatabase database)
++    {
++        _database = database;
++        _tableTokens = new TableTokenService(new PostgresTableTokenRepository(database.DataSource));
++        _sessions = new CustomerSessionService(new PostgresCustomerSessionRepository(database.DataSource), _tableTokens);
++    }
++
++    [Fact]
++    public async Task RotatingTheTableTokenEndsItsOpenSessions()
++    {
++        var tableId = await _database.SeedTableAsync();
++        var issued = await OpenSessionAsync(tableId);
++
++        await _tableTokens.RotateAsync(tableId);
++
++        var result = await _sessions.ValidateAsync(issued.RawToken!);
++        Assert.False(result.IsValid);
++        Assert.Equal("REVOKED", result.FailureReason);
++    }
++
++    [Fact]
++    public async Task RevokingTheTableTokenEndsItsOpenSessions()
++    {
++        var tableId = await _database.SeedTableAsync();
++        var issued = await OpenSessionAsync(tableId);
++
++        await _tableTokens.RevokeAsync(tableId, "table closed early");
++
++        var result = await _sessions.ValidateAsync(issued.RawToken!);
++        Assert.False(result.IsValid);
++        Assert.Equal("REVOKED", result.FailureReason);
++    }
++
++    [Fact]
++    public async Task ReplacingAnExpiredTableTokenEndsItsOpenSessions()
++    {
++        var tableId = await _database.SeedTableAsync();
++        var issued = await OpenSessionAsync(tableId);
++        await _database.ExecuteAsync(
++            "UPDATE qr_ordering.table_tokens SET issued_at = now() - interval '2 hours', expires_at = now() - interval '1 hour' WHERE table_id = @table_id AND revoked_at IS NULL;",
++            ("table_id", tableId));
++
++        await _tableTokens.IssueAsync(tableId);
++
++        var result = await _sessions.ValidateAsync(issued.RawToken!);
++        Assert.False(result.IsValid);
++        Assert.Equal("REVOKED", result.FailureReason);
++    }
++
++    [Fact]
++    public async Task SessionsOfOtherTablesSurviveATokenRotation()
++    {
++        var tableId = await _database.SeedTableAsync();
++        var otherTableId = await _database.SeedTableAsync();
++        await OpenSessionAsync(tableId);
++        var other = await OpenSessionAsync(otherTableId);
++
++        await _tableTokens.RotateAsync(tableId);
++
++        var result = await _sessions.ValidateAsync(other.RawToken!);
++        Assert.True(result.IsValid);
++        Assert.Equal(otherTableId, result.TableId);
++    }
++
++    private async Task<CustomerSessionIssueResult> OpenSessionAsync(Guid tableId)
++    {
++        var rawTableToken = await _tableTokens.IssueAsync(tableId);
++        var issued = await _sessions.IssueAsync(rawTableToken);
++        Assert.True(issued.IsValid);
++        return issued;
++    }
++}

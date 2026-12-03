@@ -1,0 +1,15 @@
+test exit 0
+Başarılı!  - Başarısız:     0, Başarılı:    31, Atlanan:     0, Toplam:    31, Süre: 649 ms - ALKAROS.QrOrdering.CustomerSession.Tests.dll (net8.0)
+CS_RC=0
+test exit 0
+Başarılı!  - Başarısız:     0, Başarılı:    25, Atlanan:     0, Toplam:    25, Süre: 1 s - ALKAROS.QrOrdering.TokenLifecycle.Tests.dll (net8.0)
+TL_RC=0
+test exit 0
+Başarılı!  - Başarısız:     0, Başarılı:     7, Atlanan:     0, Toplam:     7, Süre: 336 ms - ALKAROS.QrOrdering.RelaySecurity.Tests.dll (net8.0)
+RS_RC=0
+test exit 0
+Başarılı!  - Başarısız:     0, Başarılı:    19, Atlanan:     0, Toplam:    19, Süre: 8 s - ALKAROS.Host.Experience.RelaySettings.Tests.dll (net8.0)
+RSET_RC=0
+test exit 0
+Başarılı!  - Başarısız:     0, Başarılı:    35, Atlanan:     0, Toplam:    35, Süre: 16 s - ALKAROS.Host.Experience.QrOrdering.Tests.dll (net8.0)
+HQ_RC=0
