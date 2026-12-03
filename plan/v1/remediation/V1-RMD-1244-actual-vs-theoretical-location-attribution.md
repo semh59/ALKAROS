@@ -1,7 +1,7 @@
 # V1-RMD-1244 - Fark raporunda teorik tüketim iki lokasyonda çift sayılıyor
 
 - Task ID: V1-RMD-1244
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
