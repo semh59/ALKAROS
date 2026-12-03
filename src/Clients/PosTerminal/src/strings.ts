@@ -1017,6 +1017,7 @@ export const managementText = {
     to: "Bitiş",
     run: "Raporu getir",
     excluded: "Açılış veya kapanış sayımı eksik olduğu için dışarıda kalan kalem sayısı",
+    excludedAmbiguousLocation: "Teorik tüketimi tek bir konuma bağlanamayıp rapor dışı kalan kalem sayısı (varsayılan konumu yok ve tam bir konumda sayılmıyor, ya da varsayılan konumunda sayımı yok)",
     code: "Kod",
     name: "Ad",
     type: "Tür",

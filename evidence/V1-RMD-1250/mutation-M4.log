@@ -1,0 +1,74 @@
+D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\bin\Debug\net8.0\ALKAROS.Reporting.MenuInventory.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.73]     ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesUncountedItemWithoutDefaultLocation [FAIL]
+[xUnit.net 00:00:00.86]     ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesItemWhoseDefaultLocationHasNoCount [FAIL]
+[xUnit.net 00:00:00.90]     ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemEvenWhenFilteredToOneLocation [FAIL]
+[xUnit.net 00:00:00.94]     ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemCountedAtSeveralLocationsWithoutUsage [FAIL]
+  Başarısız ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesUncountedItemWithoutDefaultLocation [97 ms]
+  Hata İletisi:
+   Expected (report.ExcludedForAmbiguousLocationCount - before) to be 1, but found 0 (difference of -1).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesUncountedItemWithoutDefaultLocation() in D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\MenuInventoryReportingDatabaseTests.cs:line 1003
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesItemWhoseDefaultLocationHasNoCount [34 ms]
+  Hata İletisi:
+   Expected (report.ExcludedForAmbiguousLocationCount - before) to be 1 because usage with no counted default location is excluded, but found 2.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesItemWhoseDefaultLocationHasNoCount() in D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\MenuInventoryReportingDatabaseTests.cs:line 963
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemEvenWhenFilteredToOneLocation [35 ms]
+  Hata İletisi:
+   Expected (report.ExcludedForAmbiguousLocationCount - before) to be 1 because the item is excluded whatever the filter, but found 4.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemEvenWhenFilteredToOneLocation() in D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\MenuInventoryReportingDatabaseTests.cs:line 941
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemCountedAtSeveralLocationsWithoutUsage [44 ms]
+  Hata İletisi:
+   Expected (report.ExcludedForAmbiguousLocationCount - before) to be 1, but found 4.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemCountedAtSeveralLocationsWithoutUsage() in D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\MenuInventoryReportingDatabaseTests.cs:line 984
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.12]     ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemCountedAtSeveralLocations [FAIL]
+  Başarısız ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemCountedAtSeveralLocations [66 ms]
+  Hata İletisi:
+   Expected (report.ExcludedForAmbiguousLocationCount - before) to be 1 because one item, not one row per counted location or usage record, but found 4.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemCountedAtSeveralLocations() in D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\MenuInventoryReportingDatabaseTests.cs:line 920
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     5, Başarılı:    14, Atlanan:     0, Toplam:    19, Süre: 862 ms - ALKAROS.Reporting.MenuInventory.Tests.dll (net8.0)

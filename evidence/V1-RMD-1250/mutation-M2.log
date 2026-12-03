@@ -1,0 +1,58 @@
+D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\bin\Debug\net8.0\ALKAROS.Reporting.MenuInventory.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.96]     ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemEvenWhenFilteredToOneLocation [FAIL]
+  Başarısız ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemEvenWhenFilteredToOneLocation [156 ms]
+  Hata İletisi:
+   Expected report.Items 
+{
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 40.0000M, 
+        ClosingCount = 60.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 100.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-3fbbeba0", 
+        StockItemId = {2e5a2116-4ef0-4c64-b046-c0c3e321e4f9}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {deb49f9d-c4f5-417f-b3ba-4d3bd2bdd0d9}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = -0.3846153846153846153846153846M, 
+        VarianceQuantity = -25.0000M
+    }
+} to not have any items matching (i.StockItemId == 2e5a2116-4ef0-4c64-b046-c0c3e321e4f9), but found 
+{
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 40.0000M, 
+        ClosingCount = 60.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 100.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-3fbbeba0", 
+        StockItemId = {2e5a2116-4ef0-4c64-b046-c0c3e321e4f9}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {deb49f9d-c4f5-417f-b3ba-4d3bd2bdd0d9}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = -0.3846153846153846153846153846M, 
+        VarianceQuantity = -25.0000M
+    }
+}.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(Expression`1 predicate, String because, Object[] becauseArgs)
+   at ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemEvenWhenFilteredToOneLocation() in D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\MenuInventoryReportingDatabaseTests.cs:line 940
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:    18, Atlanan:     0, Toplam:    19, Süre: 849 ms - ALKAROS.Reporting.MenuInventory.Tests.dll (net8.0)

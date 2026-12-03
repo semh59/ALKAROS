@@ -47,6 +47,7 @@ export interface VarianceItem {
 export interface VarianceReport {
   items: readonly VarianceItem[];
   excludedForMissingCountsCount: number;
+  excludedForAmbiguousLocationCount: number;
 }
 
 export type MappingTarget = "product" | "modifier";

@@ -139,6 +139,7 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
             <td>{row.variancePercentage === null ? "—" : `%${stat(row.variancePercentage * 100)}`}</td></tr>)}</tbody>
         </table>}
         {report.excludedForMissingCountsCount > 0 && <p className="stock__hint">{t.excluded}: {report.excludedForMissingCountsCount}</p>}
+        {report.excludedForAmbiguousLocationCount > 0 && <p className="stock__hint">{t.excludedAmbiguousLocation}: {report.excludedForAmbiguousLocationCount}</p>}
       </div>}
     </PanelView>
 

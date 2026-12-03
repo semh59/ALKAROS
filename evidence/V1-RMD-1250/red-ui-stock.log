@@ -1,0 +1,25 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/management-stock/StockSection.test.tsx (18 tests | 1 failed) 1250ms
+     × tells the manager how many items were left out because their usage has no single location 53ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/management-stock/StockSection.test.tsx > stock section > tells the manager how many items were left out because their usage has no single location
+AssertionError: expected 'Kritik stokAdKonumEldeki miktarKullan…' to contain 'Teorik tüketimi tek bir konuma bağlan…'
+
+Expected: "Teorik tüketimi tek bir konuma bağlanamayıp rapor dışı kalan kalem sayısı (varsayılan konumu yok ve tam bir konumda sayılmıyor, ya da varsayılan konumunda sayımı yok): 2"
+Received: "Kritik stokAdKonumEldeki miktarKullanılabilirEşikDurumUnAna depo3 kg2 kg5KritikGerçek ve teorik kullanım farkıBaşlangıçBitişRaporu getirKayıt yok.: 2Stok kalemleriKodAdTürBirimYeniden sipariş noktasıİşlemUN-01UnHammaddekg5Sayım girFire kaydetSipariş noktasıKonumu değiştirYeni stok kalemiKodAdTürHammaddePorsiyonAmbalajHizmet kalemiBirimVarsayılan konumYokAna depoYeniden sipariş noktasıEkleStok eşlemeleriEşleme türüÜrünSeçenekÜrün veya seçenekSeçinMercimek çorbasıFire geçmişiKaynak türüÜretimPorsiyon ayırmaElle kayıtBozulmaSon kullanma tarihiHazırlık hasarıKaynak kaydı numarasıFire kayıtlarını gösterStok konumlarıKodAdTürDurumDEPOAna depoSoğuk hava deposuAktifYeni stok konumuKodAdTürDepoMutfakBarSoğuk hava deposuKuru depoKasa reyonuEkle"
+
+ ❯ src/features/management-stock/StockSection.test.tsx:102:39
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 19 passed (20)
+   Start at  13:09:36
+   Duration  6.54s (transform 625ms, setup 0ms, import 936ms, tests 1.38s, environment 3.45s)
+

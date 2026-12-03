@@ -28,6 +28,7 @@ function fakeClient(overrides: Partial<StockClient> = {}): StockClient {
     getVariance: vi.fn().mockResolvedValue({
       items: [{ stockItemId: "i1", stockItemName: "Un", trackingUnitCode: "kg", locationName: "Ana depo", actualUsage: 10, theoreticalUsage: 8, varianceQuantity: 2, variancePercentage: 0.25 }],
       excludedForMissingCountsCount: 4,
+      excludedForAmbiguousLocationCount: 0,
     }),
     listTargets: vi.fn().mockImplementation(async (kind: string) => kind === "product"
       ? [{ id: "p1", name: "Mercimek çorbası" }] : [{ id: "m1", name: "Ekstra peynir" }]),
@@ -91,6 +92,14 @@ describe("stock section", () => {
     await render(<StockSection client={fakeClient()} capabilities={manager} />);
     expect(buttons()).toEqual(expect.arrayContaining(["Sayım gir", "Fire kaydet", "Sipariş noktası", "Ekle"]));
     expect(document.body.textContent).toContain("Açılış veya kapanış sayımı eksik olduğu için dışarıda kalan kalem sayısı: 4");
+  });
+
+  it("tells the manager how many items were left out because their usage has no single location", async () => {
+    const client = fakeClient({
+      getVariance: vi.fn().mockResolvedValue({ items: [], excludedForMissingCountsCount: 0, excludedForAmbiguousLocationCount: 2 }),
+    });
+    await render(<StockSection client={client} capabilities={manager} />);
+    expect(document.body.textContent).toContain("Teorik tüketimi tek bir konuma bağlanamayıp rapor dışı kalan kalem sayısı (varsayılan konumu yok ve tam bir konumda sayılmıyor, ya da varsayılan konumunda sayımı yok): 2");
   });
 
   it("shows Turkish labels and never a raw enum value", async () => {

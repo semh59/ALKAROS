@@ -18,6 +18,9 @@ namespace ALKAROS.Host.Experience.InventoryReporting.Tests;
 [Collection("Inventory reporting PostgreSQL HTTP")]
 public sealed class InventoryReportingHttpTests : IAsyncLifetime
 {
+    private static readonly System.Text.Json.JsonSerializerOptions s_jsonOptions =
+        new(System.Text.Json.JsonSerializerDefaults.Web);
+
     private readonly InventoryReportingTestDatabase _database = new();
     private WebApplication? _application;
     private Uri? _baseAddress;
@@ -98,7 +101,10 @@ public sealed class InventoryReportingHttpTests : IAsyncLifetime
             $"/api/v1/management/inventory/reports/actual-vs-theoretical?from={Uri.EscapeDataString(from)}&to={Uri.EscapeDataString(to)}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var report = await response.Content.ReadFromJsonAsync<ActualVsTheoreticalReport>();
+        var body = await response.Content.ReadAsStringAsync();
+        // The client reads this exact camelCase property to explain an excluded item.
+        Assert.Contains("\"excludedForAmbiguousLocationCount\":0", body);
+        var report = System.Text.Json.JsonSerializer.Deserialize<ActualVsTheoreticalReport>(body, s_jsonOptions);
         Assert.Empty(report!.Items);
     }
 

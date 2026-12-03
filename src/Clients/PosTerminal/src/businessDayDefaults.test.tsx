@@ -23,7 +23,7 @@ describe("default business dates use the Istanbul business day", () => {
     vi.setSystemTime(new Date(instant));
     await render(<ClosingSection capabilities={new Set(["reports.view"])} client={lenient()} />);
     expect(value("closing-date")).toBe(day);
-    await render(<StockSection capabilities={new Set(["inventory.manage"])} client={lenient({ getVariance: { items: [], excludedForMissingCountsCount: 0 } })} />);
+    await render(<StockSection capabilities={new Set(["inventory.manage"])} client={lenient({ getVariance: { items: [], excludedForMissingCountsCount: 0, excludedForAmbiguousLocationCount: 0 } })} />);
     expect([value("stock-from"), value("stock-to")]).toEqual([day, day]);
     await render(<MenusSection capabilities={new Set(["menu.manage"])} client={lenient({ getDailyMenu: null })} />);
     expect(value("d-date")).toBe(day);

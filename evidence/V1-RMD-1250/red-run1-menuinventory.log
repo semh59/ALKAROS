@@ -1,0 +1,370 @@
+D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\bin\Debug\net8.0\ALKAROS.Reporting.MenuInventory.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.64]     ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportAttributesTheoreticalUsageOnlyToTheDefaultLocation [FAIL]
+[xUnit.net 00:00:00.73]     ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesItemWhoseDefaultLocationHasNoCount [FAIL]
+[xUnit.net 00:00:00.76]     ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemEvenWhenFilteredToOneLocation [FAIL]
+  Başarısız ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportAttributesTheoreticalUsageOnlyToTheDefaultLocation [90 ms]
+  Hata İletisi:
+   Expected rows.Single(r => r.StockLocationId == otherLocationId).TheoreticalUsage to be 0M because the 65kg is consumed at the default location; the Bar row must not repeat it, but found 65.0000M (difference of 65.0000).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)
+   at ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportAttributesTheoreticalUsageOnlyToTheDefaultLocation() in D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\MenuInventoryReportingDatabaseTests.cs:line 873
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesItemWhoseDefaultLocationHasNoCount [45 ms]
+  Hata İletisi:
+   Expected report.Items ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 0.0000M, 
+        ClosingCount = 10.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 0.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 10.0000M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-099cf941", 
+        StockItemId = {9aa19209-766e-4c0b-b8c8-adddd3215e41}, 
+        StockItemName = "AvT Production Dough", 
+        StockLocationId = {4a93fe17-184f-4496-9667-9551714acf47}, 
+        TheoreticalUsage = 0M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = <null>, 
+        VarianceQuantity = 0.0000M
+    }, 
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 5.0000M, 
+        ClosingCount = 15.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 20.0000M, 
+        ProductionConsumption = 5.0000M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-1f58f814", 
+        StockItemId = {5704f40e-bb92-414d-ae2d-f3fdb6216702}, 
+        StockItemName = "AvT Production Flour", 
+        StockLocationId = {4a93fe17-184f-4496-9667-9551714acf47}, 
+        TheoreticalUsage = 0M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = 0M, 
+        VarianceQuantity = 0.0000M
+    }, 
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 5.0000M, 
+        ClosingCount = 15.0000M, 
+        LocationName = "Bar", 
+        OpeningCount = 20.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-72875f91", 
+        StockItemId = {a87eea87-94a6-4bef-ac63-643e91d5b317}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {7dfca7b0-592d-4035-abdf-20d198effed2}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = -0.9230769230769230769230769231M, 
+        VarianceQuantity = -60.0000M
+    }, 
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 5.0000M, 
+        ClosingCount = 15.0000M, 
+        LocationName = "Bar", 
+        OpeningCount = 20.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-6db0d0f8", 
+        StockItemId = {e3797344-38d7-49d4-a08c-125ee4f3d98b}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {1318e142-2c91-4bb8-ab60-b87f4e6fabea}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = -0.9230769230769230769230769231M, 
+        VarianceQuantity = -60.0000M
+    }, 
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 40.0000M, 
+        ClosingCount = 60.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 100.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-72875f91", 
+        StockItemId = {a87eea87-94a6-4bef-ac63-643e91d5b317}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {6ed7e4a6-0460-4e15-944f-58db9ef1af87}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = -0.3846153846153846153846153846M, 
+        VarianceQuantity = -25.0000M
+    }ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 40.0000M, 
+        ClosingCount = 60.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 100.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-9bdf7979", 
+        StockItemId = {90c00e39-ed52-44a3-84f3-60f7529cb770}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {f899825c-8eea-42c3-86e6-9ec577319f1b}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+
+(Output has exceeded the maximum of 100 lines. Increase FormattingOptions.MaxLines on AssertionScope or AssertionOptions to include more lines.)
+        VariancePercentage = -0.3846153846153846153846153846M,  to not have any items matching (i.StockItemId == e3797344-38d7-49d4-a08c-125ee4f3d98b), but found 
+{
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 5.0000M, 
+        ClosingCount = 15.0000M, 
+        LocationName = "Bar", 
+        OpeningCount = 20.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-6db0d0f8", 
+        StockItemId = {e3797344-38d7-49d4-a08c-125ee4f3d98b}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {1318e142-2c91-4bb8-ab60-b87f4e6fabea}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = -0.9230769230769230769230769231M, 
+        VarianceQuantity = -60.0000M
+    }
+}.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(Expression`1 predicate, String because, Object[] becauseArgs)
+   at ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesItemWhoseDefaultLocationHasNoCount() in D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\MenuInventoryReportingDatabaseTests.cs:line 958
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemEvenWhenFilteredToOneLocation [31 ms]
+  Hata İletisi:
+   Expected report.Items 
+{
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 40.0000M, 
+        ClosingCount = 60.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 100.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-ec1524b7", 
+        StockItemId = {3c317b7e-ac08-4226-a608-b640b8907334}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {915c1d31-da30-4d97-8351-90b1340ef5dc}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = -0.3846153846153846153846153846M, 
+        VarianceQuantity = -25.0000M
+    }
+} to not have any items matching (i.StockItemId == 3c317b7e-ac08-4226-a608-b640b8907334), but found 
+{
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 40.0000M, 
+        ClosingCount = 60.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 100.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-ec1524b7", 
+        StockItemId = {3c317b7e-ac08-4226-a608-b640b8907334}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {915c1d31-da30-4d97-8351-90b1340ef5dc}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = -0.3846153846153846153846153846M, 
+        VarianceQuantity = -25.0000M
+    }
+}.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(Expression`1 predicate, String because, Object[] becauseArgs)
+   at ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemEvenWhenFilteredToOneLocation() in D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\MenuInventoryReportingDatabaseTests.cs:line 936
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:00.87]     ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemCountedAtSeveralLocations [FAIL]
+  Başarısız ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemCountedAtSeveralLocations [41 ms]
+  Hata İletisi:
+   Expected report.Items ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 2.0000M, 
+        ClosingCount = 8.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 10.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-49efa58e", 
+        StockItemId = {ca9b3919-be37-47f8-a486-d2aba4a21330}, 
+        StockItemName = "AvT Minced Meat", 
+        StockLocationId = {801fc04b-3fe4-4286-bef0-aa27b107254b}, 
+        TheoreticalUsage = 2.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = 0M, 
+        VarianceQuantity = 0.0000M
+    }, 
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 0.0000M, 
+        ClosingCount = 10.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 0.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 10.0000M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-099cf941", 
+        StockItemId = {9aa19209-766e-4c0b-b8c8-adddd3215e41}, 
+        StockItemName = "AvT Production Dough", 
+        StockLocationId = {4a93fe17-184f-4496-9667-9551714acf47}, 
+        TheoreticalUsage = 0M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = <null>, 
+        VarianceQuantity = 0.0000M
+    }, 
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 5.0000M, 
+        ClosingCount = 15.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 20.0000M, 
+        ProductionConsumption = 5.0000M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-1f58f814", 
+        StockItemId = {5704f40e-bb92-414d-ae2d-f3fdb6216702}, 
+        StockItemName = "AvT Production Flour", 
+        StockLocationId = {4a93fe17-184f-4496-9667-9551714acf47}, 
+        TheoreticalUsage = 0M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = 0M, 
+        VarianceQuantity = 0.0000M
+    }, 
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 5.0000M, 
+        ClosingCount = 15.0000M, 
+        LocationName = "Bar", 
+        OpeningCount = 20.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-9ab7ada6", 
+        StockItemId = {62ff2f84-1ea3-4add-b1e0-329c9340d85f}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {db576a60-cf6a-4daa-9f28-a897ba51d411}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = -0.9230769230769230769230769231M, 
+        VarianceQuantity = -60.0000M
+    }, 
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 5.0000M, 
+        ClosingCount = 15.0000M, 
+        LocationName = "Bar", 
+        OpeningCount = 20.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-72875f91", 
+        StockItemId = {a87eea87-94a6-4bef-ac63-643e91d5b317}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {7dfca7b0-592d-4035-abdf-20d198effed2}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = -0.9230769230769230769230769231M, 
+        VarianceQuantity = -60.0000M
+    }ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 5.0000M, 
+        ClosingCount = 15.0000M, 
+        LocationName = "Bar", 
+        OpeningCount = 20.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-6db0d0f8", 
+        StockItemId = {e3797344-38d7-49d4-a08c-125ee4f3d98b}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {1318e142-2c91-4bb8-ab60-b87f4e6fabea}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+
+(Output has exceeded the maximum of 100 lines. Increase FormattingOptions.MaxLines on AssertionScope or AssertionOptions to include more lines.)
+        VariancePercentage = -0.9230769230769230769230769231M,  to not have any items matching (i.StockItemId == 62ff2f84-1ea3-4add-b1e0-329c9340d85f), but found 
+{
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 5.0000M, 
+        ClosingCount = 15.0000M, 
+        LocationName = "Bar", 
+        OpeningCount = 20.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-9ab7ada6", 
+        StockItemId = {62ff2f84-1ea3-4add-b1e0-329c9340d85f}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {db576a60-cf6a-4daa-9f28-a897ba51d411}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = -0.9230769230769230769230769231M, 
+        VarianceQuantity = -60.0000M
+    }, 
+    ALKAROS.Reporting.MenuInventory.ActualVsTheoreticalReportItem
+    {
+        ActualUsage = 40.0000M, 
+        ClosingCount = 60.0000M, 
+        LocationName = "Central Kitchen", 
+        OpeningCount = 100.0000M, 
+        ProductionConsumption = 0M, 
+        ProductionOutput = 0M, 
+        PurchaseReceipts = 0M, 
+        StockItemCode = "SKU-9ab7ada6", 
+        StockItemId = {62ff2f84-1ea3-4add-b1e0-329c9340d85f}, 
+        StockItemName = "AvT Syrup", 
+        StockLocationId = {03b5a4e7-714f-4168-b5b0-42004d1b803f}, 
+        TheoreticalUsage = 65.0000M, 
+        TrackingUnitCode = "kg", 
+        VariancePercentage = -0.3846153846153846153846153846M, 
+        VarianceQuantity = -25.0000M
+    }
+}.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotContain(Expression`1 predicate, String because, Object[] becauseArgs)
+   at ALKAROS.Reporting.MenuInventory.Tests.MenuInventoryReportingDatabaseTests.ActualVsTheoreticalReportExcludesNullDefaultItemCountedAtSeveralLocations() in D:\PROJECT\ALKAROS\tests\Modules\Reporting\MenuInventory\MenuInventoryReportingDatabaseTests.cs:line 915
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     4, Başarılı:    13, Atlanan:     0, Toplam:    17, Süre: 631 ms - ALKAROS.Reporting.MenuInventory.Tests.dll (net8.0)

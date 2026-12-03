@@ -109,11 +109,11 @@ public sealed record CriticalStockReport(
 /// V11-RPT-003: classic restaurant actual-vs-theoretical (AvT) variance.
 /// <see cref="TheoreticalUsage"/> comes from V11-RCP-004's recipe-exploded
 /// shadow ledger (<c>recipe.theoretical_consumption_records</c>) — that
-/// ledger is item-level only, with no location column, so when the same
-/// stock item is physically counted in more than one location, its
-/// theoretical usage is attributed identically to each location's row
-/// (a documented simplification, not a bug: most items live in exactly one
-/// location). <see cref="ActualUsage"/> is
+/// ledger is item-level only, with no location column, so each item's
+/// theoretical usage is placed at one location: its default location, or the
+/// single location it was counted at. Usage that cannot be placed leaves the
+/// whole item out (see <see cref="ActualVsTheoreticalReport.ExcludedForAmbiguousLocationCount"/>).
+/// <see cref="ActualUsage"/> is
 /// <c>OpeningCount + PurchaseReceipts + ProductionOutput - ClosingCount</c>, computed from real
 /// <c>inventory.stock_physical_counts</c> rows, never estimated.
 /// V1-RMD-420 (V1-RMD-398 G-05): what a completed production batch consumed is recorded, explained usage, and
@@ -149,7 +149,15 @@ public sealed record ActualVsTheoreticalReportQuery(
 /// were still excluded from <paramref name="Items"/> because they were
 /// missing an opening or closing count for THIS period — never estimated,
 /// per the report's own "no false precision" rule.
+/// <paramref name="ExcludedForAmbiguousLocationCount"/> is how many stock
+/// items had theoretical usage that no single location could take (no
+/// default location and not counted at exactly one location, or a default
+/// location with no count of the item). An item with no default location and
+/// counts at several locations is counted even without usage in the period.
+/// Such items are left out of <paramref name="Items"/> entirely; the count
+/// ignores the location filter.
 /// </summary>
 public sealed record ActualVsTheoreticalReport(
     IReadOnlyList<ActualVsTheoreticalReportItem> Items,
-    int ExcludedForMissingCountsCount);
+    int ExcludedForMissingCountsCount,
+    int ExcludedForAmbiguousLocationCount);

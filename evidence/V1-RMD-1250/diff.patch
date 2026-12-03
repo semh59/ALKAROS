@@ -1,0 +1,550 @@
+diff --git a/src/Clients/PosTerminal/src/businessDayDefaults.test.tsx b/src/Clients/PosTerminal/src/businessDayDefaults.test.tsx
+index 2b17b2149..1176a93b4 100644
+--- a/src/Clients/PosTerminal/src/businessDayDefaults.test.tsx
++++ b/src/Clients/PosTerminal/src/businessDayDefaults.test.tsx
+@@ -23,7 +23,7 @@ describe("default business dates use the Istanbul business day", () => {
+     vi.setSystemTime(new Date(instant));
+     await render(<ClosingSection capabilities={new Set(["reports.view"])} client={lenient()} />);
+     expect(value("closing-date")).toBe(day);
+-    await render(<StockSection capabilities={new Set(["inventory.manage"])} client={lenient({ getVariance: { items: [], excludedForMissingCountsCount: 0 } })} />);
++    await render(<StockSection capabilities={new Set(["inventory.manage"])} client={lenient({ getVariance: { items: [], excludedForMissingCountsCount: 0, excludedForAmbiguousLocationCount: 0 } })} />);
+     expect([value("stock-from"), value("stock-to")]).toEqual([day, day]);
+     await render(<MenusSection capabilities={new Set(["menu.manage"])} client={lenient({ getDailyMenu: null })} />);
+     expect(value("d-date")).toBe(day);
+diff --git a/src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx b/src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx
+index c5946e9ba..aaf516f4e 100644
+--- a/src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx
++++ b/src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx
+@@ -28,6 +28,7 @@ function fakeClient(overrides: Partial<StockClient> = {}): StockClient {
+     getVariance: vi.fn().mockResolvedValue({
+       items: [{ stockItemId: "i1", stockItemName: "Un", trackingUnitCode: "kg", locationName: "Ana depo", actualUsage: 10, theoreticalUsage: 8, varianceQuantity: 2, variancePercentage: 0.25 }],
+       excludedForMissingCountsCount: 4,
++      excludedForAmbiguousLocationCount: 0,
+     }),
+     listTargets: vi.fn().mockImplementation(async (kind: string) => kind === "product"
+       ? [{ id: "p1", name: "Mercimek çorbası" }] : [{ id: "m1", name: "Ekstra peynir" }]),
+@@ -93,6 +94,14 @@ describe("stock section", () => {
+     expect(document.body.textContent).toContain("Açılış veya kapanış sayımı eksik olduğu için dışarıda kalan kalem sayısı: 4");
+   });
+ 
++  it("tells the manager how many items were left out because their usage has no single location", async () => {
++    const client = fakeClient({
++      getVariance: vi.fn().mockResolvedValue({ items: [], excludedForMissingCountsCount: 0, excludedForAmbiguousLocationCount: 2 }),
++    });
++    await render(<StockSection client={client} capabilities={manager} />);
++    expect(document.body.textContent).toContain("Teorik tüketimi tek bir konuma bağlanamayıp rapor dışı kalan kalem sayısı (varsayılan konumu yok ve tam bir konumda sayılmıyor, ya da varsayılan konumunda sayımı yok): 2");
++  });
++
+   it("shows Turkish labels and never a raw enum value", async () => {
+     await render(<StockSection client={fakeClient()} capabilities={manager} />);
+     const text = document.body.textContent ?? "";
+diff --git a/src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx b/src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx
+index 83631e90e..ce06b7312 100644
+--- a/src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx
++++ b/src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx
+@@ -139,6 +139,7 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
+             <td>{row.variancePercentage === null ? "—" : `%${stat(row.variancePercentage * 100)}`}</td></tr>)}</tbody>
+         </table>}
+         {report.excludedForMissingCountsCount > 0 && <p className="stock__hint">{t.excluded}: {report.excludedForMissingCountsCount}</p>}
++        {report.excludedForAmbiguousLocationCount > 0 && <p className="stock__hint">{t.excludedAmbiguousLocation}: {report.excludedForAmbiguousLocationCount}</p>}
+       </div>}
+     </PanelView>
+ 
+diff --git a/src/Clients/PosTerminal/src/features/management-stock/models.ts b/src/Clients/PosTerminal/src/features/management-stock/models.ts
+index 948aad6c7..f7286c8fd 100644
+--- a/src/Clients/PosTerminal/src/features/management-stock/models.ts
++++ b/src/Clients/PosTerminal/src/features/management-stock/models.ts
+@@ -47,6 +47,7 @@ export interface VarianceItem {
+ export interface VarianceReport {
+   items: readonly VarianceItem[];
+   excludedForMissingCountsCount: number;
++  excludedForAmbiguousLocationCount: number;
+ }
+ 
+ export type MappingTarget = "product" | "modifier";
+diff --git a/src/Clients/PosTerminal/src/strings.ts b/src/Clients/PosTerminal/src/strings.ts
+index 264ee5d1b..668cc0cb7 100644
+--- a/src/Clients/PosTerminal/src/strings.ts
++++ b/src/Clients/PosTerminal/src/strings.ts
+@@ -1017,6 +1017,7 @@ export const managementText = {
+     to: "Bitiş",
+     run: "Raporu getir",
+     excluded: "Açılış veya kapanış sayımı eksik olduğu için dışarıda kalan kalem sayısı",
++    excludedAmbiguousLocation: "Teorik tüketimi tek bir konuma bağlanamayıp rapor dışı kalan kalem sayısı (varsayılan konumu yok ve tam bir konumda sayılmıyor, ya da varsayılan konumunda sayımı yok)",
+     code: "Kod",
+     name: "Ad",
+     type: "Tür",
+diff --git a/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs b/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
+index 52fd34735..3c77ac316 100644
+--- a/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
++++ b/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
+@@ -466,6 +466,58 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
+             TotalCriticalItemsCount: criticalCount);
+     }
+ 
++    // Theoretical usage is placed at the item's default location, or at the single location the item was counted at
++    // when it has no default. Usage that cannot be placed excludes the whole item: its rows are left out and the item is
++    // counted once, never repeated on every location and never silently dropped.
++    private const string AttributionCtes = """
++        counted_locations AS (
++            SELECT stock_item_id,
++                   COUNT(DISTINCT stock_location_id) AS location_count,
++                   (ARRAY_AGG(DISTINCT stock_location_id))[1] AS only_location_id
++            FROM inventory.stock_physical_counts
++            WHERE counted_at <= @to
++            GROUP BY stock_item_id
++        ),
++        theoretical_usage AS (
++            -- An order item voided before the kitchen started had its stock given back (its Order Consumption movement
++            -- reversed); the immutable theoretical ledger still holds its row, which must not count as expected usage.
++            SELECT tc.stock_item_id, tc.quantity, si.default_location_id
++            FROM recipe.theoretical_consumption_records tc
++            JOIN inventory.stock_items si ON si.id = tc.stock_item_id
++            WHERE tc.recorded_at > @from AND tc.recorded_at <= @to
++              AND NOT EXISTS (
++                  SELECT 1
++                  FROM inventory.stock_movements consumed
++                  JOIN inventory.stock_movements reversal
++                    ON reversal.source_type = 'StockMovement'
++                   AND reversal.source_reference_id = consumed.stock_movement_id
++                   AND reversal.movement_type = 'Reversal'
++                  WHERE consumed.source_type = 'Order'
++                    AND consumed.source_reference_id = tc.order_item_id
++                    AND consumed.movement_type = 'Consumption')
++        ),
++        unattributable AS (
++            SELECT cl.stock_item_id
++            FROM counted_locations cl
++            JOIN inventory.stock_items si ON si.id = cl.stock_item_id
++            WHERE si.default_location_id IS NULL AND cl.location_count > 1
++            UNION
++            SELECT tu.stock_item_id
++            FROM theoretical_usage tu
++            LEFT JOIN counted_locations cl ON cl.stock_item_id = tu.stock_item_id
++            WHERE (tu.default_location_id IS NULL AND COALESCE(cl.location_count, 0) = 0)
++               OR (tu.default_location_id IS NOT NULL AND NOT EXISTS (
++                      SELECT 1
++                      FROM inventory.stock_physical_counts c
++                      WHERE c.stock_item_id = tu.stock_item_id
++                        AND c.stock_location_id = tu.default_location_id
++                        AND c.counted_at <= @to))
++        )
++        """;
++
++    private const string UnattributableCountSql =
++        "WITH " + AttributionCtes + " SELECT COUNT(DISTINCT stock_item_id) FROM unattributable;";
++
+     public async Task<ActualVsTheoreticalReport> GetActualVsTheoreticalReportAsync(
+         ActualVsTheoreticalReportQuery query,
+         CancellationToken ct = default)
+@@ -473,14 +525,16 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
+         ArgumentNullException.ThrowIfNull(query);
+ 
+         await using var conn = await _dataSource.OpenConnectionAsync(ct);
++        // One snapshot for the excluded-item count and the rows, so a count written mid-report cannot make them disagree.
++        await using var tx = await conn.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
+ 
+         // Candidate (item, location) pairs: anything with at least one
+         // physical count on record at or before the period's end — the
+         // opening/closing LATERAL joins below then resolve the nearest
+         // count on each side, and a pair missing either side is excluded
+         // in the C# loop (never estimated).
+-        const string sql = """
+-            WITH candidate_pairs AS (
++        const string sql = "WITH " + AttributionCtes + """
++            , candidate_pairs AS (
+                 SELECT DISTINCT stock_item_id, stock_location_id
+                 FROM inventory.stock_physical_counts
+                 WHERE counted_at <= @to
+@@ -530,33 +584,35 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
+                 GROUP BY stock_item_id, stock_location_id
+             ) production ON production.stock_item_id = cp.stock_item_id AND production.stock_location_id = cp.stock_location_id
+             LEFT JOIN (
+-                -- V1-RMD-418 (V1-RMD-398 G-02): an order item voided before the kitchen started had its stock
+-                -- given back (its Order Consumption movement reversed); the immutable theoretical ledger still
+-                -- holds its row, which would count uneaten food as expected usage.
+-                SELECT tc.stock_item_id, SUM(tc.quantity) AS qty
+-                FROM recipe.theoretical_consumption_records tc
+-                WHERE tc.recorded_at > @from AND tc.recorded_at <= @to
+-                  AND NOT EXISTS (
+-                      SELECT 1
+-                      FROM inventory.stock_movements consumed
+-                      JOIN inventory.stock_movements reversal
+-                        ON reversal.source_type = 'StockMovement'
+-                       AND reversal.source_reference_id = consumed.stock_movement_id
+-                       AND reversal.movement_type = 'Reversal'
+-                      WHERE consumed.source_type = 'Order'
+-                        AND consumed.source_reference_id = tc.order_item_id
+-                        AND consumed.movement_type = 'Consumption')
+-                GROUP BY tc.stock_item_id
+-            ) theoretical ON theoretical.stock_item_id = cp.stock_item_id
++                SELECT placed.stock_item_id, placed.stock_location_id, SUM(placed.quantity) AS qty
++                FROM (
++                    SELECT tu.stock_item_id, tu.quantity,
++                           COALESCE(tu.default_location_id,
++                                    CASE WHEN cl.location_count = 1 THEN cl.only_location_id END) AS stock_location_id
++                    FROM theoretical_usage tu
++                    LEFT JOIN counted_locations cl ON cl.stock_item_id = tu.stock_item_id
++                ) placed
++                WHERE placed.stock_location_id IS NOT NULL
++                GROUP BY placed.stock_item_id, placed.stock_location_id
++            ) theoretical ON theoretical.stock_item_id = cp.stock_item_id AND theoretical.stock_location_id = cp.stock_location_id
++            WHERE cp.stock_item_id NOT IN (SELECT stock_item_id FROM unattributable)
+             ORDER BY si.name, loc.name;
+             """;
+ 
+         await using var cmd = conn.CreateCommand();
++        cmd.Transaction = tx;
+         cmd.CommandText = sql;
+         AddParameter(cmd, "from", query.FromTime);
+         AddParameter(cmd, "to", query.ToTime);
+         AddParameter(cmd, "locId", query.LocationId.HasValue ? query.LocationId.Value : DBNull.Value);
+ 
++        await using var countCmd = conn.CreateCommand();
++        countCmd.Transaction = tx;
++        countCmd.CommandText = UnattributableCountSql;
++        AddParameter(countCmd, "from", query.FromTime);
++        AddParameter(countCmd, "to", query.ToTime);
++        var excludedAmbiguous = Convert.ToInt32(await countCmd.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture);
++
+         var items = new List<ActualVsTheoreticalReportItem>();
+         var excluded = 0;
+ 
+@@ -603,7 +659,8 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
+ 
+         return new ActualVsTheoreticalReport(
+             Items: items,
+-            ExcludedForMissingCountsCount: excluded);
++            ExcludedForMissingCountsCount: excluded,
++            ExcludedForAmbiguousLocationCount: excludedAmbiguous);
+     }
+ 
+     private static void AddParameter(DbCommand cmd, string name, object value)
+diff --git a/src/Modules/Reporting/MenuInventory/ReportingModels.cs b/src/Modules/Reporting/MenuInventory/ReportingModels.cs
+index c43851a3a..a884431cf 100644
+--- a/src/Modules/Reporting/MenuInventory/ReportingModels.cs
++++ b/src/Modules/Reporting/MenuInventory/ReportingModels.cs
+@@ -109,11 +109,11 @@ public sealed record CriticalStockReport(
+ /// V11-RPT-003: classic restaurant actual-vs-theoretical (AvT) variance.
+ /// <see cref="TheoreticalUsage"/> comes from V11-RCP-004's recipe-exploded
+ /// shadow ledger (<c>recipe.theoretical_consumption_records</c>) — that
+-/// ledger is item-level only, with no location column, so when the same
+-/// stock item is physically counted in more than one location, its
+-/// theoretical usage is attributed identically to each location's row
+-/// (a documented simplification, not a bug: most items live in exactly one
+-/// location). <see cref="ActualUsage"/> is
++/// ledger is item-level only, with no location column, so each item's
++/// theoretical usage is placed at one location: its default location, or the
++/// single location it was counted at. Usage that cannot be placed leaves the
++/// whole item out (see <see cref="ActualVsTheoreticalReport.ExcludedForAmbiguousLocationCount"/>).
++/// <see cref="ActualUsage"/> is
+ /// <c>OpeningCount + PurchaseReceipts + ProductionOutput - ClosingCount</c>, computed from real
+ /// <c>inventory.stock_physical_counts</c> rows, never estimated.
+ /// V1-RMD-420 (V1-RMD-398 G-05): what a completed production batch consumed is recorded, explained usage, and
+@@ -149,7 +149,15 @@ public sealed record ActualVsTheoreticalReportQuery(
+ /// were still excluded from <paramref name="Items"/> because they were
+ /// missing an opening or closing count for THIS period — never estimated,
+ /// per the report's own "no false precision" rule.
++/// <paramref name="ExcludedForAmbiguousLocationCount"/> is how many stock
++/// items had theoretical usage that no single location could take (no
++/// default location and not counted at exactly one location, or a default
++/// location with no count of the item). An item with no default location and
++/// counts at several locations is counted even without usage in the period.
++/// Such items are left out of <paramref name="Items"/> entirely; the count
++/// ignores the location filter.
+ /// </summary>
+ public sealed record ActualVsTheoreticalReport(
+     IReadOnlyList<ActualVsTheoreticalReportItem> Items,
+-    int ExcludedForMissingCountsCount);
++    int ExcludedForMissingCountsCount,
++    int ExcludedForAmbiguousLocationCount);
+diff --git a/tests/Host/Experience/InventoryReporting/InventoryReportingHttpTests.cs b/tests/Host/Experience/InventoryReporting/InventoryReportingHttpTests.cs
+index f36fd718f..349be5088 100644
+--- a/tests/Host/Experience/InventoryReporting/InventoryReportingHttpTests.cs
++++ b/tests/Host/Experience/InventoryReporting/InventoryReportingHttpTests.cs
+@@ -18,6 +18,9 @@ namespace ALKAROS.Host.Experience.InventoryReporting.Tests;
+ [Collection("Inventory reporting PostgreSQL HTTP")]
+ public sealed class InventoryReportingHttpTests : IAsyncLifetime
+ {
++    private static readonly System.Text.Json.JsonSerializerOptions s_jsonOptions =
++        new(System.Text.Json.JsonSerializerDefaults.Web);
++
+     private readonly InventoryReportingTestDatabase _database = new();
+     private WebApplication? _application;
+     private Uri? _baseAddress;
+@@ -98,7 +101,10 @@ public sealed class InventoryReportingHttpTests : IAsyncLifetime
+             $"/api/v1/management/inventory/reports/actual-vs-theoretical?from={Uri.EscapeDataString(from)}&to={Uri.EscapeDataString(to)}");
+         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+ 
+-        var report = await response.Content.ReadFromJsonAsync<ActualVsTheoreticalReport>();
++        var body = await response.Content.ReadAsStringAsync();
++        // The client reads this exact camelCase property to explain an excluded item.
++        Assert.Contains("\"excludedForAmbiguousLocationCount\":0", body);
++        var report = System.Text.Json.JsonSerializer.Deserialize<ActualVsTheoreticalReport>(body, s_jsonOptions);
+         Assert.Empty(report!.Items);
+     }
+ 
+diff --git a/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs b/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
+index dae2aaf65..e47ecc357 100644
+--- a/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
++++ b/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
+@@ -850,6 +850,241 @@ public sealed class MenuInventoryReportingDatabaseTests : IClassFixture<MenuInve
+         report.ExcludedForMissingCountsCount.Should().BeGreaterThanOrEqualTo(1);
+     }
+ 
++    /// <summary>
++    /// Theoretical usage is consumed at the item's default location (where order consumption writes its
++    /// stock movement). A second counted location must not repeat it.
++    /// </summary>
++    [Fact]
++    public async Task ActualVsTheoreticalReportAttributesTheoreticalUsageOnlyToTheDefaultLocation()
++    {
++        var (_, _, _, versionId, defaultLocationId) = await SeedDataAsync();
++        var otherLocationId = await CreateStockLocationAsync("Bar");
++        var from = DateTimeOffset.UtcNow.AddDays(-7);
++        var to = DateTimeOffset.UtcNow;
++        var stockItemId = await SeedStockItemAsync(defaultLocationId);
++        await SeedCountsAsync(stockItemId, from, to, (defaultLocationId, 100m, 60m), (otherLocationId, 20m, 15m));
++        await SeedTheoreticalUsageAsync(stockItemId, versionId, 65m, to.AddDays(-3));
++
++        var report = await _service.GetActualVsTheoreticalReportAsync(new ActualVsTheoreticalReportQuery(from, to));
++
++        var rows = report.Items.Where(i => i.StockItemId == stockItemId).ToList();
++        rows.Should().HaveCount(2);
++        rows.Single(r => r.StockLocationId == defaultLocationId).TheoreticalUsage.Should().Be(65m);
++        rows.Single(r => r.StockLocationId == otherLocationId).TheoreticalUsage.Should().Be(0m,
++            "the 65kg is consumed at the default location; the Bar row must not repeat it");
++    }
++
++    /// <summary>
++    /// With no default location, an item counted at exactly one location is attributed there.
++    /// </summary>
++    [Fact]
++    public async Task ActualVsTheoreticalReportAttributesNullDefaultToTheSingleCountedLocation()
++    {
++        var (_, _, _, versionId, locationId) = await SeedDataAsync();
++        var from = DateTimeOffset.UtcNow.AddDays(-7);
++        var to = DateTimeOffset.UtcNow;
++        var before = await AmbiguousCountAsync(from, to, locationId: null);
++        var stockItemId = await SeedStockItemAsync(defaultLocationId: null);
++        await SeedCountsAsync(stockItemId, from, to, (locationId, 100m, 60m));
++        await SeedTheoreticalUsageAsync(stockItemId, versionId, 65m, to.AddDays(-3));
++
++        var report = await _service.GetActualVsTheoreticalReportAsync(new ActualVsTheoreticalReportQuery(from, to));
++
++        var row = report.Items.Should().ContainSingle(i => i.StockItemId == stockItemId).Subject;
++        row.StockLocationId.Should().Be(locationId);
++        row.TheoreticalUsage.Should().Be(65m);
++        (report.ExcludedForAmbiguousLocationCount - before).Should().Be(0, "a single counted location is never excluded");
++    }
++
++    /// <summary>
++    /// With no default location and counts at several locations, the item's usage has no single place to go: the item
++    /// is excluded and counted once, not once per counted location.
++    /// </summary>
++    [Fact]
++    public async Task ActualVsTheoreticalReportExcludesNullDefaultItemCountedAtSeveralLocations()
++    {
++        var (_, _, _, versionId, locationId) = await SeedDataAsync();
++        var otherLocationId = await CreateStockLocationAsync("Bar");
++        var from = DateTimeOffset.UtcNow.AddDays(-7);
++        var to = DateTimeOffset.UtcNow;
++        var before = await AmbiguousCountAsync(from, to, locationId: null);
++        var stockItemId = await SeedStockItemAsync(defaultLocationId: null);
++        await SeedCountsAsync(stockItemId, from, to, (locationId, 100m, 60m), (otherLocationId, 20m, 15m));
++        await SeedTheoreticalUsageAsync(stockItemId, versionId, 65m, to.AddDays(-3));
++
++        await SeedTheoreticalUsageAsync(stockItemId, versionId, 20m, to.AddDays(-2));
++
++        var report = await _service.GetActualVsTheoreticalReportAsync(new ActualVsTheoreticalReportQuery(from, to));
++
++        report.Items.Should().NotContain(i => i.StockItemId == stockItemId);
++        (report.ExcludedForAmbiguousLocationCount - before).Should().Be(1, "one item, not one row per counted location or usage record");
++    }
++
++    /// <summary>
++    /// A location filter must not hide the item's other counted locations from the ambiguity check.
++    /// </summary>
++    [Fact]
++    public async Task ActualVsTheoreticalReportExcludesNullDefaultItemEvenWhenFilteredToOneLocation()
++    {
++        var (_, _, _, versionId, locationId) = await SeedDataAsync();
++        var otherLocationId = await CreateStockLocationAsync("Bar");
++        var from = DateTimeOffset.UtcNow.AddDays(-7);
++        var to = DateTimeOffset.UtcNow;
++        var before = await AmbiguousCountAsync(from, to, locationId);
++        var stockItemId = await SeedStockItemAsync(defaultLocationId: null);
++        await SeedCountsAsync(stockItemId, from, to, (locationId, 100m, 60m), (otherLocationId, 20m, 15m));
++        await SeedTheoreticalUsageAsync(stockItemId, versionId, 65m, to.AddDays(-3));
++
++        var report = await _service.GetActualVsTheoreticalReportAsync(new ActualVsTheoreticalReportQuery(from, to, locationId));
++
++        report.Items.Should().NotContain(i => i.StockItemId == stockItemId);
++        (report.ExcludedForAmbiguousLocationCount - before).Should().Be(1, "the item is excluded whatever the filter");
++    }
++
++    /// <summary>
++    /// The default location has no count of the item, so its usage cannot be placed anywhere; it must be reported as
++    /// excluded instead of silently disappearing or being shown as zero at the counted location.
++    /// </summary>
++    [Fact]
++    public async Task ActualVsTheoreticalReportExcludesItemWhoseDefaultLocationHasNoCount()
++    {
++        var (_, _, _, versionId, defaultLocationId) = await SeedDataAsync();
++        var countedLocationId = await CreateStockLocationAsync("Bar");
++        var from = DateTimeOffset.UtcNow.AddDays(-7);
++        var to = DateTimeOffset.UtcNow;
++        var before = await AmbiguousCountAsync(from, to, locationId: null);
++        var stockItemId = await SeedStockItemAsync(defaultLocationId);
++        await SeedCountsAsync(stockItemId, from, to, (countedLocationId, 20m, 15m));
++        await SeedTheoreticalUsageAsync(stockItemId, versionId, 65m, to.AddDays(-3));
++
++        var report = await _service.GetActualVsTheoreticalReportAsync(new ActualVsTheoreticalReportQuery(from, to));
++
++        report.Items.Should().NotContain(i => i.StockItemId == stockItemId);
++        (report.ExcludedForAmbiguousLocationCount - before).Should().Be(1, "usage with no counted default location is excluded");
++    }
++
++    /// <summary>
++    /// No default location and counted at several locations: the item is excluded even without usage in the period,
++    /// because its rows cannot be placed on one location.
++    /// </summary>
++    [Fact]
++    public async Task ActualVsTheoreticalReportExcludesNullDefaultItemCountedAtSeveralLocationsWithoutUsage()
++    {
++        var (_, _, _, _, locationId) = await SeedDataAsync();
++        var otherLocationId = await CreateStockLocationAsync("Bar");
++        var from = DateTimeOffset.UtcNow.AddDays(-7);
++        var to = DateTimeOffset.UtcNow;
++        var before = await AmbiguousCountAsync(from, to, locationId: null);
++        var stockItemId = await SeedStockItemAsync(defaultLocationId: null);
++        await SeedCountsAsync(stockItemId, from, to, (locationId, 100m, 60m), (otherLocationId, 20m, 15m));
++
++        var report = await _service.GetActualVsTheoreticalReportAsync(new ActualVsTheoreticalReportQuery(from, to));
++
++        report.Items.Should().NotContain(i => i.StockItemId == stockItemId);
++        (report.ExcludedForAmbiguousLocationCount - before).Should().Be(1);
++    }
++
++    /// <summary>
++    /// No default location and no count at all: the usage has no location to be placed at, so it is reported as excluded.
++    /// </summary>
++    [Fact]
++    public async Task ActualVsTheoreticalReportExcludesUncountedItemWithoutDefaultLocation()
++    {
++        var (_, _, _, versionId, _) = await SeedDataAsync();
++        var from = DateTimeOffset.UtcNow.AddDays(-7);
++        var to = DateTimeOffset.UtcNow;
++        var before = await AmbiguousCountAsync(from, to, locationId: null);
++        var stockItemId = await SeedStockItemAsync(defaultLocationId: null);
++        await SeedTheoreticalUsageAsync(stockItemId, versionId, 65m, to.AddDays(-3));
++
++        var report = await _service.GetActualVsTheoreticalReportAsync(new ActualVsTheoreticalReportQuery(from, to));
++
++        report.Items.Should().NotContain(i => i.StockItemId == stockItemId);
++        (report.ExcludedForAmbiguousLocationCount - before).Should().Be(1);
++    }
++
++    private async Task<int> AmbiguousCountAsync(DateTimeOffset from, DateTimeOffset to, Guid? locationId)
++    {
++        var report = await _service.GetActualVsTheoreticalReportAsync(new ActualVsTheoreticalReportQuery(from, to, locationId));
++        return report.ExcludedForAmbiguousLocationCount;
++    }
++
++    private async Task<Guid> CreateStockLocationAsync(string name)
++    {
++        var id = Guid.NewGuid();
++        await using var conn = await _db.DataSource.OpenConnectionAsync();
++        await using var cmd = new NpgsqlCommand(
++            """
++            INSERT INTO inventory.stock_locations (id, code, name, location_type, is_active, row_version)
++            VALUES (@id, @code, @name, 'Bar', true, 1);
++            """, conn);
++        cmd.Parameters.AddWithValue("id", id);
++        cmd.Parameters.AddWithValue("code", "LOC-" + Guid.NewGuid().ToString("N")[..8]);
++        cmd.Parameters.AddWithValue("name", name);
++        await cmd.ExecuteNonQueryAsync();
++        return id;
++    }
++
++    private async Task<Guid> SeedStockItemAsync(Guid? defaultLocationId)
++    {
++        var id = Guid.NewGuid();
++        await using var conn = await _db.DataSource.OpenConnectionAsync();
++        await using var cmd = new NpgsqlCommand(
++            """
++            INSERT INTO inventory.stock_items (id, code, name, item_type, tracking_unit_code, is_active, row_version, default_location_id)
++            VALUES (@id, @code, 'AvT Syrup', 'RawMaterial', 'kg', true, 1, @loc);
++            """, conn);
++        cmd.Parameters.AddWithValue("id", id);
++        cmd.Parameters.AddWithValue("code", "SKU-" + Guid.NewGuid().ToString("N")[..8]);
++        cmd.Parameters.AddWithValue("loc", (object?)defaultLocationId ?? DBNull.Value);
++        await cmd.ExecuteNonQueryAsync();
++        return id;
++    }
++
++    /// <summary>Opening count before the period and closing count inside it, per (location, opening, closing).</summary>
++    private async Task SeedCountsAsync(
++        Guid stockItemId, DateTimeOffset from, DateTimeOffset to, params (Guid LocationId, decimal Opening, decimal Closing)[] counts)
++    {
++        await using var conn = await _db.DataSource.OpenConnectionAsync();
++        foreach (var (locationId, opening, closing) in counts)
++        {
++            await InsertCountAsync(conn, stockItemId, locationId, opening, from.AddDays(-1));
++            await InsertCountAsync(conn, stockItemId, locationId, closing, to.AddHours(-1));
++        }
++    }
++
++    private static async Task InsertCountAsync(NpgsqlConnection conn, Guid stockItemId, Guid locationId, decimal quantity, DateTimeOffset countedAt)
++    {
++        await using var cmd = new NpgsqlCommand(
++            """
++            INSERT INTO inventory.stock_physical_counts
++                (id, stock_item_id, stock_location_id, counted_quantity, previous_on_hand_quantity, counted_by_user_id, counted_at)
++            VALUES (gen_random_uuid(), @item, @loc, @qty, @qty, gen_random_uuid(), @at);
++            """, conn);
++        cmd.Parameters.AddWithValue("item", stockItemId);
++        cmd.Parameters.AddWithValue("loc", locationId);
++        cmd.Parameters.AddWithValue("qty", quantity);
++        cmd.Parameters.AddWithValue("at", countedAt);
++        await cmd.ExecuteNonQueryAsync();
++    }
++
++    private async Task SeedTheoreticalUsageAsync(Guid stockItemId, Guid versionId, decimal quantity, DateTimeOffset recordedAt)
++    {
++        await using var conn = await _db.DataSource.OpenConnectionAsync();
++        await using var cmd = new NpgsqlCommand(
++            """
++            INSERT INTO recipe.theoretical_consumption_records
++                (id, order_item_id, product_id, recipe_id, recipe_version_id, stock_item_id, quantity, unit_code, recorded_at)
++            SELECT gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), rv.recipe_id, rv.id, @item, @qty, 'kg', @recordedAt
++            FROM recipe.recipe_versions rv WHERE rv.id = @versionId;
++            """, conn);
++        cmd.Parameters.AddWithValue("item", stockItemId);
++        cmd.Parameters.AddWithValue("versionId", versionId);
++        cmd.Parameters.AddWithValue("qty", quantity);
++        cmd.Parameters.AddWithValue("recordedAt", recordedAt);
++        await cmd.ExecuteNonQueryAsync();
++    }
++
+     private async Task<(Guid menuId, Guid itemId, Guid productId, Guid versionId, Guid locationId)> SeedDataAsync()
+     {
+         var menuId = Guid.NewGuid();
+@@ -896,14 +1131,14 @@ public sealed class MenuInventoryReportingDatabaseTests : IClassFixture<MenuInve
+         await rCmd.ExecuteNonQueryAsync();
+ 
+         // Daily Menu
+-        var bDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(Random.Shared.Next(-500, 500)));
++        // business_date is UNIQUE and this fixture shares one database, so each menu takes the next free day.
+         const string menuSql = """
+             INSERT INTO menu.daily_menus (daily_menu_id, business_date, status, row_version, created_at, updated_at)
+-            VALUES (@mId, @bDate, 'Open', 1, NOW(), NOW());
++            SELECT @mId, COALESCE(MAX(business_date) + 1, DATE '2026-01-01'), 'Open', 1, NOW(), NOW()
++            FROM menu.daily_menus;
+             """;
+         await using var mCmd = new NpgsqlCommand(menuSql, conn);
+         mCmd.Parameters.AddWithValue("mId", menuId);
+-        mCmd.Parameters.AddWithValue("bDate", bDate);
+         await mCmd.ExecuteNonQueryAsync();
+ 
+         // Daily Menu Item

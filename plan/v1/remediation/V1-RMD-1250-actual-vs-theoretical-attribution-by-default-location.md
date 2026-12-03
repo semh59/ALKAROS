@@ -1,7 +1,7 @@
 # V1-RMD-1250 - Fark raporunda teorik tüketim varsayılan veya tek sayım lokasyonuna bağlanır (V1-RMD-1246 yerine)
 
 - Task ID: V1-RMD-1250
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

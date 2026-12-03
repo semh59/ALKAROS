@@ -466,6 +466,58 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
             TotalCriticalItemsCount: criticalCount);
     }
 
+    // Theoretical usage is placed at the item's default location, or at the single location the item was counted at
+    // when it has no default. Usage that cannot be placed excludes the whole item: its rows are left out and the item is
+    // counted once, never repeated on every location and never silently dropped.
+    private const string AttributionCtes = """
+        counted_locations AS (
+            SELECT stock_item_id,
+                   COUNT(DISTINCT stock_location_id) AS location_count,
+                   (ARRAY_AGG(DISTINCT stock_location_id))[1] AS only_location_id
+            FROM inventory.stock_physical_counts
+            WHERE counted_at <= @to
+            GROUP BY stock_item_id
+        ),
+        theoretical_usage AS (
+            -- An order item voided before the kitchen started had its stock given back (its Order Consumption movement
+            -- reversed); the immutable theoretical ledger still holds its row, which must not count as expected usage.
+            SELECT tc.stock_item_id, tc.quantity, si.default_location_id
+            FROM recipe.theoretical_consumption_records tc
+            JOIN inventory.stock_items si ON si.id = tc.stock_item_id
+            WHERE tc.recorded_at > @from AND tc.recorded_at <= @to
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM inventory.stock_movements consumed
+                  JOIN inventory.stock_movements reversal
+                    ON reversal.source_type = 'StockMovement'
+                   AND reversal.source_reference_id = consumed.stock_movement_id
+                   AND reversal.movement_type = 'Reversal'
+                  WHERE consumed.source_type = 'Order'
+                    AND consumed.source_reference_id = tc.order_item_id
+                    AND consumed.movement_type = 'Consumption')
+        ),
+        unattributable AS (
+            SELECT cl.stock_item_id
+            FROM counted_locations cl
+            JOIN inventory.stock_items si ON si.id = cl.stock_item_id
+            WHERE si.default_location_id IS NULL AND cl.location_count > 1
+            UNION
+            SELECT tu.stock_item_id
+            FROM theoretical_usage tu
+            LEFT JOIN counted_locations cl ON cl.stock_item_id = tu.stock_item_id
+            WHERE (tu.default_location_id IS NULL AND COALESCE(cl.location_count, 0) = 0)
+               OR (tu.default_location_id IS NOT NULL AND NOT EXISTS (
+                      SELECT 1
+                      FROM inventory.stock_physical_counts c
+                      WHERE c.stock_item_id = tu.stock_item_id
+                        AND c.stock_location_id = tu.default_location_id
+                        AND c.counted_at <= @to))
+        )
+        """;
+
+    private const string UnattributableCountSql =
+        "WITH " + AttributionCtes + " SELECT COUNT(DISTINCT stock_item_id) FROM unattributable;";
+
     public async Task<ActualVsTheoreticalReport> GetActualVsTheoreticalReportAsync(
         ActualVsTheoreticalReportQuery query,
         CancellationToken ct = default)
@@ -473,14 +525,16 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
         ArgumentNullException.ThrowIfNull(query);
 
         await using var conn = await _dataSource.OpenConnectionAsync(ct);
+        // One snapshot for the excluded-item count and the rows, so a count written mid-report cannot make them disagree.
+        await using var tx = await conn.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
 
         // Candidate (item, location) pairs: anything with at least one
         // physical count on record at or before the period's end — the
         // opening/closing LATERAL joins below then resolve the nearest
         // count on each side, and a pair missing either side is excluded
         // in the C# loop (never estimated).
-        const string sql = """
-            WITH candidate_pairs AS (
+        const string sql = "WITH " + AttributionCtes + """
+            , candidate_pairs AS (
                 SELECT DISTINCT stock_item_id, stock_location_id
                 FROM inventory.stock_physical_counts
                 WHERE counted_at <= @to
@@ -530,32 +584,34 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
                 GROUP BY stock_item_id, stock_location_id
             ) production ON production.stock_item_id = cp.stock_item_id AND production.stock_location_id = cp.stock_location_id
             LEFT JOIN (
-                -- V1-RMD-418 (V1-RMD-398 G-02): an order item voided before the kitchen started had its stock
-                -- given back (its Order Consumption movement reversed); the immutable theoretical ledger still
-                -- holds its row, which would count uneaten food as expected usage.
-                SELECT tc.stock_item_id, SUM(tc.quantity) AS qty
-                FROM recipe.theoretical_consumption_records tc
-                WHERE tc.recorded_at > @from AND tc.recorded_at <= @to
-                  AND NOT EXISTS (
-                      SELECT 1
-                      FROM inventory.stock_movements consumed
-                      JOIN inventory.stock_movements reversal
-                        ON reversal.source_type = 'StockMovement'
-                       AND reversal.source_reference_id = consumed.stock_movement_id
-                       AND reversal.movement_type = 'Reversal'
-                      WHERE consumed.source_type = 'Order'
-                        AND consumed.source_reference_id = tc.order_item_id
-                        AND consumed.movement_type = 'Consumption')
-                GROUP BY tc.stock_item_id
-            ) theoretical ON theoretical.stock_item_id = cp.stock_item_id
+                SELECT placed.stock_item_id, placed.stock_location_id, SUM(placed.quantity) AS qty
+                FROM (
+                    SELECT tu.stock_item_id, tu.quantity,
+                           COALESCE(tu.default_location_id,
+                                    CASE WHEN cl.location_count = 1 THEN cl.only_location_id END) AS stock_location_id
+                    FROM theoretical_usage tu
+                    LEFT JOIN counted_locations cl ON cl.stock_item_id = tu.stock_item_id
+                ) placed
+                WHERE placed.stock_location_id IS NOT NULL
+                GROUP BY placed.stock_item_id, placed.stock_location_id
+            ) theoretical ON theoretical.stock_item_id = cp.stock_item_id AND theoretical.stock_location_id = cp.stock_location_id
+            WHERE cp.stock_item_id NOT IN (SELECT stock_item_id FROM unattributable)
             ORDER BY si.name, loc.name;
             """;
 
         await using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
         cmd.CommandText = sql;
         AddParameter(cmd, "from", query.FromTime);
         AddParameter(cmd, "to", query.ToTime);
         AddParameter(cmd, "locId", query.LocationId.HasValue ? query.LocationId.Value : DBNull.Value);
+
+        await using var countCmd = conn.CreateCommand();
+        countCmd.Transaction = tx;
+        countCmd.CommandText = UnattributableCountSql;
+        AddParameter(countCmd, "from", query.FromTime);
+        AddParameter(countCmd, "to", query.ToTime);
+        var excludedAmbiguous = Convert.ToInt32(await countCmd.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture);
 
         var items = new List<ActualVsTheoreticalReportItem>();
         var excluded = 0;
@@ -603,7 +659,8 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
 
         return new ActualVsTheoreticalReport(
             Items: items,
-            ExcludedForMissingCountsCount: excluded);
+            ExcludedForMissingCountsCount: excluded,
+            ExcludedForAmbiguousLocationCount: excludedAmbiguous);
     }
 
     private static void AddParameter(DbCommand cmd, string name, object value)

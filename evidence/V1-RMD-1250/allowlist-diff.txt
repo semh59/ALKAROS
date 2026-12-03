@@ -1,0 +1,12 @@
+Baseline: fe179c759 (InProgress baseline)
+Allowlist check (Owned surface of V1-RMD-1250):
+  src/Clients/PosTerminal/src/businessDayDefaults.test.tsx
+  src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx
+  src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx
+  src/Clients/PosTerminal/src/features/management-stock/models.ts
+  src/Clients/PosTerminal/src/strings.ts
+  src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
+  src/Modules/Reporting/MenuInventory/ReportingModels.cs
+  tests/Host/Experience/InventoryReporting/InventoryReportingHttpTests.cs
+  tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
+Changed: 9 files, allowlist violations: 0
