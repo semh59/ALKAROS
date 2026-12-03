@@ -8,14 +8,14 @@
 
 ## Goal
 
-V1-RMD-1247 kayıt yollarını kapatır; eski kötü satırlar ve kural tanımlanmadan önce kaydedilen veriler ise çalışma
+V1-RMD-1249 kayıt yollarını kapatır; eski kötü satırlar ve kural tanımlanmadan önce kaydedilen veriler ise çalışma
 zamanında hâlâ `UnitConverter` 1:1 yolundan geçebilir. Bu görev üç çalışma zamanı yolunu düzeltir, satışı durdurmadan:
 
 - Üretim partisi tüketimi (`ProductionStockEffectService`): kural yoksa parti reddedilir (üretim satış değildir). Bugün
   `Convert` aynı `Count` boyutunda 1:1 döner; sessiz yanlış stok düşümü olur.
 - Sipariş teorik tüketimi (`OrderStockConsumptionService.RecordTheoreticalConsumptionAsync`): kural yoksa o malzeme
   satırı teorik kayda yazılmaz, uyarı günlüğe düşer ve sipariş tamamlanır. Bugün `TryConvert` 1:1 kabul eder.
-  Satış, stok düşümü ve ödeme akışı etkilenmez; sayım raporunda kötü satır V1-RMD-1247 raporunda görünür.
+  Satış, stok düşümü ve ödeme akışı etkilenmez; sayım raporunda kötü satır V1-RMD-1249 raporunda görünür.
 - Reçete maliyet anlık görüntüsü (`RecipeCostSnapshotService`): kural yoksa anlık görüntü yazılmaz; Türkçe 422
   `UNIT_RULE_MISSING` döner. Bugün `Convert` 1:1 kabul eder ve yanlış maliyeti kalıcı yazar.
 
@@ -35,9 +35,9 @@ Kod kanıtı (bu görev açılmadan okundu):
 - `evidence/V1-RMD-1248/**`
 - `tests/Host/Experience/Orders/TheoreticalConsumption/OrderTheoreticalConsumptionUnitRuleTests.cs` (yeni; satış tamamlanır ve kötü satır teorik kayda girmez)
 - Sınırlı ek — yollar ilgili görevlerin sahipliğinde kalır (geri-tik olmadan):
-  - src/BuildingBlocks/Measurements/IUnitConverter.cs (V1-RMD-319, V1-RMD-660, V1-RMD-1247 sahipliğinde; yalnız `HasDefinedConversion`)
-  - src/BuildingBlocks/Measurements/UnitConverter.cs (V1-RMD-319, V1-RMD-660, V1-RMD-1247 sahipliğinde; yalnız `HasDefinedConversion` uygulaması)
-  - tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs (V1-RMD-319, V1-RMD-660, V1-RMD-1247 sahipliğinde; yalnız `HasDefinedConversion` testleri)
+  - src/BuildingBlocks/Measurements/IUnitConverter.cs (V1-RMD-319, V1-RMD-660, V1-RMD-1249 sahipliğinde; yalnız `HasDefinedConversion`)
+  - src/BuildingBlocks/Measurements/UnitConverter.cs (V1-RMD-319, V1-RMD-660, V1-RMD-1249 sahipliğinde; yalnız `HasDefinedConversion` uygulaması)
+  - tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs (V1-RMD-319, V1-RMD-660, V1-RMD-1249 sahipliğinde; yalnız `HasDefinedConversion` testleri)
   - src/Modules/Production/StockEffects/ProductionStockEffectService.cs (V1-RMD-344, V1-RMD-419, V1-RMD-777, V11-RMD-002 sahipliğinde; yalnız iki dönüşüm noktasında kural kontrolü)
   - src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs (V1-RMD-144, V1-RMD-152, V1-RMD-357, V1-RMD-486, V1-RMD-1244 sahipliğinde; yalnız `RecordTheoreticalConsumptionAsync` kural kontrolü ve `ILogger` kurucu parametresi)
   - src/Modules/Recipes/CostSnapshots/IRecipeCostSnapshotService.cs (V1-RMD-333, V11-RCP-002 sahipliğinde; yalnız dönüşüm noktasında kural kontrolü)
@@ -84,7 +84,7 @@ standart kayıttır. Migration, csproj, lock dosyası ve paket değişmez.
 
 ## Out of scope
 
-- Mevcut kötü satırların düzeltilmesi, silinmesi veya 1:1 dönüştürülmesi (raporlama V1-RMD-1247'de).
+- Mevcut kötü satırların düzeltilmesi, silinmesi veya 1:1 dönüştürülmesi (raporlama V1-RMD-1249'de).
 - Stok hareketi, fire, sayım, satın alma ve envanter ayarlama birim kontrolleri (`CanConvert` 1:1 kabulü): ayrı görev.
 - Üretim partisi tüketimi için `SourceLocationId` ve teorik tüketim konum kuralı (V1-RMD-1246 kapsamı dışı).
 - Sipariş tüketiminin NULL varsayılan lokasyonda durdurması (mevcut davranış, ayrı karar).
@@ -92,7 +92,7 @@ standart kayıttır. Migration, csproj, lock dosyası ve paket değişmez.
 
 ## Dependencies
 
-- V1-RMD-1247
+- V1-RMD-1249
 
 ## Acceptance evidence
 
