@@ -1,7 +1,7 @@
 # V1-RMD-1248 - Birim kuralı olmayan reçete birimi çalışma zamanında sessizce 1:1 dönüştürülmez
 
 - Task ID: V1-RMD-1248
-- Status: Planned
+- Status: Blocked
 - Assignee: Unassigned
 - Work type: implementation
 - Surface state: Existing
@@ -33,7 +33,6 @@ Kod kanıtı (bu görev açılmadan okundu):
 
 - `plan/v1/remediation/V1-RMD-1248-recipe-unit-rule-runtime-no-silent-conversion.md` (yalnız Status ve Assignee satırları)
 - `evidence/V1-RMD-1248/**`
-- `tests/Host/Experience/Orders/TheoreticalConsumption/OrderTheoreticalConsumptionUnitRuleTests.cs` (yeni; satış tamamlanır ve kötü satır teorik kayda girmez)
 - Sınırlı ek — yollar ilgili görevlerin sahipliğinde kalır (geri-tik olmadan):
   - src/BuildingBlocks/Measurements/IUnitConverter.cs (V1-RMD-319, V1-RMD-660, V1-RMD-1249 sahipliğinde; yalnız `HasDefinedConversion`)
   - src/BuildingBlocks/Measurements/UnitConverter.cs (V1-RMD-319, V1-RMD-660, V1-RMD-1249 sahipliğinde; yalnız `HasDefinedConversion` uygulaması)
@@ -93,6 +92,11 @@ standart kayıttır. Migration, csproj, lock dosyası ve paket değişmez.
 ## Dependencies
 
 - V1-RMD-1249
+
+## Blocker
+
+- Plan kusuru: kapsam V1-RMD-1252 ile değiştirildi (bağımlılık V1-RMD-1251 olarak güncellendi). Bu görev ancak
+  kapsamı V1-RMD-1252'ye taşındığında kapatılır; kanıt `evidence/V1-RMD-1252/` altında izlenir.
 
 ## Acceptance evidence
 

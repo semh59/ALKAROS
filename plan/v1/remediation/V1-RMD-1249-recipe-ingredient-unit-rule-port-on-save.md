@@ -120,7 +120,9 @@ Migration, csproj, lock dosyası ve paket değişmez. Yeni dosya eklenmez: `src/
 
 ## Blocker
 
-- Kapsam eksiği: `tests/Architecture/ApiConventions/api_convention_allowlist.json` bu görevin Owned surface listesinde yok.
+- Plan kusuru: kapsam V1-RMD-1251 ile değiştirildi (`api_convention_allowlist.json`, `strings.ts` ve yönetim ekranı
+  kapsama alındı). Bu görev kapatılmaz; kanıt `evidence/V1-RMD-1251/` altında izlenir.
+- Önceki blocker (tarihçe): kapsam eksiği: `tests/Architecture/ApiConventions/api_convention_allowlist.json` bu görevin Owned surface listesinde yok.
   Yeni `GET /api/v1/management/recipes/unit-gaps` uç noktası aynı grubun diğer GET uçları gibi yetki hatasında yalnız
   `code` ve `message` döner; mimari test `EveryRefusalCarriesTheErrorEnvelope` bu uç için allowlist girdisi ister
   (diğer recipes GET uçları V1-RMD-431 gerekçesiyle listelidir). Kanıt: `evidence/V1-RMD-1249/green-arch-apiconventions.log`.

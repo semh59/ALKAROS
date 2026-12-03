@@ -100,7 +100,9 @@ lock dosyası ve constructor değişmez. Client türü `models.ts` içindeki `ex
 
 ## Blocker
 
-- Kapsam eksiği: `src/Clients/PosTerminal/src/strings.ts` (paylaşılan Türkçe sözlük, `managementText.stock`) bu görevin
+- Plan kusuru: kapsam V1-RMD-1250 ile değiştirildi (CTO kararı 2026-12-03; `strings.ts` ve istemci testleri
+  kapsama alındı; sayaç kalem sayısına çevrildi). Bu görev kapatılmaz; kanıt `evidence/V1-RMD-1250/` altında izlenir.
+- Önceki blocker (tarihçe): kapsam eksiği: `src/Clients/PosTerminal/src/strings.ts` (paylaşılan Türkçe sözlük, `managementText.stock`) bu görevin
   Owned surface listesinde yok. Yeni UI metni (`excludedAmbiguousLocation`) yalnız oraya yazılabilir; kapsam bekçisi
   yazmayı reddetti. Satır içi Türkçe metin `features/management-stock` için kullanılmaz.
 - Arka uç kısmı yeşil: `evidence/V1-RMD-1246/red.log`, `green-menuinventory.log`, `green-host-reporting.log`.
