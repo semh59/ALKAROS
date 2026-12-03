@@ -1,7 +1,7 @@
 # V1-RMD-1237 - Ürünün "18 yaş sınırlı" bayrağının katalog yönetiminden yazılabilmesi (tam yüzey)
 
 - Task ID: V1-RMD-1237
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

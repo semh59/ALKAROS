@@ -49,7 +49,9 @@ public sealed record ProductV1(
     // null when never set. See Product.PrepTimeMinutes.
     int? PrepTimeMinutes = null,
     // Whether the product may be ordered in half-unit steps (1.5); see Product.AllowsHalfPortion.
-    bool AllowsHalfPortion = false);
+    bool AllowsHalfPortion = false,
+    // Whether the product is 18+ only; see Product.IsAgeRestricted.
+    bool IsAgeRestricted = false);
 
 public sealed record CreateProductV1(
     Guid Id,
@@ -76,7 +78,9 @@ public sealed record UpdateProductDetailsV1(
     string? Description = null,
     int DisplayOrder = 0,
     // null keeps the stored value, so a client that does not know the flag leaves it alone.
-    bool? AllowsHalfPortion = null);
+    bool? AllowsHalfPortion = null,
+    // null keeps the stored value, as for AllowsHalfPortion.
+    bool? IsAgeRestricted = null);
 
 public sealed record SetProductAvailabilityV1(bool IsAvailable);
 

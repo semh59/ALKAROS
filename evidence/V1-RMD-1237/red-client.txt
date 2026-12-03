@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/catalog/CatalogWorkspace.age-restricted.test.tsx (3 tests | 2 failed) 168ms
+     × shows the stored flag (true) on edit and sends it toggled (false) with the details 35ms
+     × shows the stored flag (false) on edit and sends it toggled (true) with the details 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/catalog/CatalogWorkspace.age-restricted.test.tsx > 18 yaş sınırlı checkbox of the product form > shows the stored flag (true) on edit and sends it toggled (false) with the details
+ FAIL  src/features/catalog/CatalogWorkspace.age-restricted.test.tsx > 18 yaş sınırlı checkbox of the product form > shows the stored flag (false) on edit and sends it toggled (true) with the details
+TypeError: Cannot read properties of null (reading 'checked')
+ ❯ src/features/catalog/CatalogWorkspace.age-restricted.test.tsx:50:16
+     48|     const dialog = document.querySelector('[role="dialog"]')!;
+     49|     const box = dialog.querySelector<HTMLInputElement>("#catalog-age-r…
+     50|     expect(box.checked).toBe(stored);
+       |                ^
+     51|     expect(dialog.textContent).toContain("18 yaş sınırlı");
+     52|     await click(box);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  09:54:19
+   Duration  3.35s (transform 302ms, setup 0ms, import 477ms, tests 168ms, environment 2.08s)
+

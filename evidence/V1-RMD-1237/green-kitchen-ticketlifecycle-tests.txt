@@ -1,0 +1,4 @@
+D:\PROJECT\ALKAROS\tests\Modules\Kitchen\TicketLifecycle\bin\Debug\net8.0\ALKAROS.Kitchen.TicketLifecycle.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+
+Başarılı!  - Başarısız:     0, Başarılı:    32, Atlanan:     0, Toplam:    32, Süre: 864 ms - ALKAROS.Kitchen.TicketLifecycle.Tests.dll (net8.0)

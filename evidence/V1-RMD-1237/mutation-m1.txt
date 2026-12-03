@@ -1,0 +1,22 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\Catalog\bin\Debug\net8.0\ALKAROS.Host.Experience.Catalog.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:01.31]     ALKAROS.Host.Experience.Catalog.Tests.CatalogManagementHttpTests.TheProductListReturnsTheAgeRestrictionFlag [FAIL]
+[xUnit.net 00:00:01.43]     ALKAROS.Host.Experience.Catalog.Tests.CatalogManagementHttpTests.TheAgeRestrictionFlagIsCreatedOffSwitchedByTheDetailsUpdateAndLeftAloneWhenOmitted [FAIL]
+  Başarısız ALKAROS.Host.Experience.Catalog.Tests.CatalogManagementHttpTests.TheProductListReturnsTheAgeRestrictionFlag [495 ms]
+  Hata İletisi:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Catalog.Tests.CatalogManagementHttpTests.TheProductListReturnsTheAgeRestrictionFlag() in D:\PROJECT\ALKAROS\tests\Host\Experience\Catalog\CatalogManagementHttpTests.cs:line 441
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Host.Experience.Catalog.Tests.CatalogManagementHttpTests.TheAgeRestrictionFlagIsCreatedOffSwitchedByTheDetailsUpdateAndLeftAloneWhenOmitted [85 ms]
+  Hata İletisi:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Catalog.Tests.CatalogManagementHttpTests.TheAgeRestrictionFlagIsCreatedOffSwitchedByTheDetailsUpdateAndLeftAloneWhenOmitted() in D:\PROJECT\ALKAROS\tests\Host\Experience\Catalog\CatalogManagementHttpTests.cs:line 410
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     2, Başarılı:     0, Atlanan:     0, Toplam:     2, Süre: 611 ms - ALKAROS.Host.Experience.Catalog.Tests.dll (net8.0)

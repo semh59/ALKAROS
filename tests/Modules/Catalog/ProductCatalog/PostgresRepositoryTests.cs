@@ -30,6 +30,7 @@ public sealed class PostgresRepositoryTests : IClassFixture<CatalogTestDatabase>
         EnsureRowVersionColumn(database.DataSource);
         EnsurePrepTimeColumn(database.DataSource);
         EnsureHalfPortionColumn(database.DataSource);
+        EnsureAgeRestrictedColumn(database.DataSource);
         _categories = new PostgresCategoryRepository(database.DataSource);
         _taxProfiles = new PostgresTaxProfileRepository(database.DataSource);
         _modifierGroups = new PostgresModifierGroupRepository(database.DataSource);
@@ -71,6 +72,13 @@ public sealed class PostgresRepositoryTests : IClassFixture<CatalogTestDatabase>
     {
         using var command = dataSource.CreateCommand(
             "ALTER TABLE catalog.products ADD COLUMN IF NOT EXISTS allows_half_portion BOOLEAN NOT NULL DEFAULT FALSE;");
+        command.ExecuteNonQuery();
+    }
+
+    private static void EnsureAgeRestrictedColumn(NpgsqlDataSource dataSource)
+    {
+        using var command = dataSource.CreateCommand(
+            "ALTER TABLE catalog.products ADD COLUMN IF NOT EXISTS is_age_restricted BOOLEAN NOT NULL DEFAULT FALSE;");
         command.ExecuteNonQuery();
     }
 
@@ -319,6 +327,24 @@ public sealed class PostgresRepositoryTests : IClassFixture<CatalogTestDatabase>
         var renamed = reloaded.WithPrepTimeMinutes(10);
         await _products.UpdateAsync(renamed, reloaded.RowVersion);
         Assert.True((await _products.GetByIdAsync(id))!.AllowsHalfPortion);
+    }
+
+    [Fact]
+    public async Task TheAgeRestrictionFlagDefaultsToOffAndSurvivesAnUpdateAndASuspension()
+    {
+        var id = Guid.NewGuid();
+        await _products.AddAsync(new Product(id, "SKU-AGE", "Rakı", ProductType.MenuItem, StockMode.Untracked));
+        Assert.False((await _products.GetByIdAsync(id))!.IsAgeRestricted);
+
+        var flagged = (await _products.GetByIdAsync(id))!.WithIsAgeRestricted(true);
+        await _products.UpdateAsync(flagged, flagged.RowVersion);
+        var reloaded = (await _products.GetByIdAsync(id))!;
+        Assert.True(reloaded.IsAgeRestricted);
+
+        await _products.UpdateAsync(reloaded.Suspend(), reloaded.RowVersion);
+        var suspended = (await _products.GetByIdAsync(id))!;
+        Assert.False(suspended.IsAvailable);
+        Assert.True(suspended.IsAgeRestricted);
     }
 
     [Fact]

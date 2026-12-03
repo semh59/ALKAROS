@@ -1,0 +1,13 @@
+D:\PROJECT\ALKAROS\tests\Modules\Catalog\ProductCatalog\bin\Debug\net8.0\ALKAROS.Catalog.ProductCatalog.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.72]     ALKAROS.Catalog.ProductCatalog.Tests.PostgresRepositoryTests.TheAgeRestrictionFlagDefaultsToOffAndSurvivesAnUpdateAndASuspension [FAIL]
+  Başarısız ALKAROS.Catalog.ProductCatalog.Tests.PostgresRepositoryTests.TheAgeRestrictionFlagDefaultsToOffAndSurvivesAnUpdateAndASuspension [89 ms]
+  Hata İletisi:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Yığın İzleme:
+     at ALKAROS.Catalog.ProductCatalog.Tests.PostgresRepositoryTests.TheAgeRestrictionFlagDefaultsToOffAndSurvivesAnUpdateAndASuspension() in D:\PROJECT\ALKAROS\tests\Modules\Catalog\ProductCatalog\PostgresRepositoryTests.cs:line 347
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     0, Atlanan:     0, Toplam:     1, Süre: 89 ms - ALKAROS.Catalog.ProductCatalog.Tests.dll (net8.0)

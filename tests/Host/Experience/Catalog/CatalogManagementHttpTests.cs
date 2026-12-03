@@ -393,6 +393,55 @@ public sealed class CatalogManagementHttpTests : IClassFixture<CatalogApiTestDat
     }
 
     [Fact]
+    public async Task TheAgeRestrictionFlagIsCreatedOffSwitchedByTheDetailsUpdateAndLeftAloneWhenOmitted()
+    {
+        using var client = CreateClient(CatalogApiTestDatabase.ManagerToken);
+        var productId = Guid.NewGuid();
+        var sku = "AGE-" + Guid.NewGuid().ToString("N")[..8];
+        using var created = await client.PostAsJsonAsync("/api/v1/management/catalog/products",
+            new CreateProductV1(productId, sku, "Rakı", ProductType.MenuItem, StockMode.Untracked, TaxProfileId: CatalogApiTestDatabase.TaxProfileId));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        Assert.False((await created.Content.ReadFromJsonAsync<ProductV1>())!.IsAgeRestricted);
+
+        using var on = await client.PostAsJsonAsync(
+            $"/api/v1/management/catalog/products/{productId:D}/details",
+            new UpdateProductDetailsV1(sku, "Rakı", null, CatalogApiTestDatabase.TaxProfileId, IsAgeRestricted: true));
+        Assert.Equal(HttpStatusCode.OK, on.StatusCode);
+        Assert.True((await on.Content.ReadFromJsonAsync<ProductV1>())!.IsAgeRestricted);
+
+        using var renamed = await client.PostAsJsonAsync(
+            $"/api/v1/management/catalog/products/{productId:D}/details",
+            new UpdateProductDetailsV1(sku, "Rakı büyük", null, CatalogApiTestDatabase.TaxProfileId));
+        Assert.True((await renamed.Content.ReadFromJsonAsync<ProductV1>())!.IsAgeRestricted);
+        Assert.True(await ScalarAsync<bool>("SELECT is_age_restricted FROM catalog.products WHERE product_id = @value;", productId));
+
+        using var off = await client.PostAsJsonAsync(
+            $"/api/v1/management/catalog/products/{productId:D}/details",
+            new UpdateProductDetailsV1(sku, "Rakı büyük", null, CatalogApiTestDatabase.TaxProfileId, IsAgeRestricted: false));
+        Assert.False((await off.Content.ReadFromJsonAsync<ProductV1>())!.IsAgeRestricted);
+        Assert.False(await ScalarAsync<bool>("SELECT is_age_restricted FROM catalog.products WHERE product_id = @value;", productId));
+    }
+
+    [Fact]
+    public async Task TheProductListReturnsTheAgeRestrictionFlag()
+    {
+        using var client = CreateClient(CatalogApiTestDatabase.ManagerToken);
+        var productId = Guid.NewGuid();
+        var sku = "AGEL-" + Guid.NewGuid().ToString("N")[..8];
+        using var created = await client.PostAsJsonAsync("/api/v1/management/catalog/products",
+            new CreateProductV1(productId, sku, "Rakı", ProductType.MenuItem, StockMode.Untracked, TaxProfileId: CatalogApiTestDatabase.TaxProfileId));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        using var flagged = await client.PostAsJsonAsync(
+            $"/api/v1/management/catalog/products/{productId:D}/details",
+            new UpdateProductDetailsV1(sku, "Rakı", null, CatalogApiTestDatabase.TaxProfileId, IsAgeRestricted: true));
+        Assert.Equal(HttpStatusCode.OK, flagged.StatusCode);
+
+        var page = await client.GetFromJsonAsync<CatalogPageV1<ProductV1>>("/api/v1/management/catalog/products?limit=100");
+
+        Assert.True(page!.Items.Single(p => p.Id == productId).IsAgeRestricted);
+    }
+
+    [Fact]
     public async Task AnOutOfRangePrepTimeIsRejected()
     {
         // Product.WithPrepTimeMinutes throws ArgumentOutOfRangeException,

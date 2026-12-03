@@ -9,7 +9,7 @@ import { CatalogWorkspace, type CatalogData } from "./index";
 
 const product = (allowsHalfPortion: boolean) => ({
   id: "product-1", sku: "ESP-01", name: "Espresso", productType: "MenuItem", stockMode: "Untracked", categoryId: "cat-1", taxProfileId: "tax-1",
-  description: null, printerRoutePolicy: null, displayOrder: 1, currentPrice: 95, active: true, isAvailable: true, prepTimeMinutes: null, allowsHalfPortion,
+  description: null, printerRoutePolicy: null, displayOrder: 1, currentPrice: 95, active: true, isAvailable: true, prepTimeMinutes: null, allowsHalfPortion, isAgeRestricted: false,
 });
 const data = (allowsHalfPortion: boolean): CatalogData => ({
   categories: [{ id: "cat-1", code: "HOT", name: "Sıcak içecek", parentId: null, sortOrder: 1, active: true }],

@@ -48,6 +48,8 @@ export interface CatalogProduct {
   prepTimeMinutes: number | null;
   /** Whether the waiter app may offer half portions (0.5 steps) for this product. */
   allowsHalfPortion: boolean;
+  /** Whether the product is 18+ only; the kitchen ticket shows a warning for it. */
+  isAgeRestricted: boolean;
 }
 
 export interface CatalogModifierGroup {
@@ -101,7 +103,7 @@ export interface CatalogAssignment {
 export type CatalogCreateInput =
   | { kind: "categories"; value: Omit<CatalogCategory, "active" | "parentId"> & { parentId?: string | null; active?: boolean } }
   | { kind: "taxes"; value: Omit<CatalogTaxProfile, "active"> & { active?: boolean } }
-  | { kind: "products"; value: Omit<CatalogProduct, "active" | "isAvailable" | "prepTimeMinutes" | "allowsHalfPortion"> & { active?: boolean; isAvailable?: boolean; prepTimeMinutes?: number | null; allowsHalfPortion?: boolean } }
+  | { kind: "products"; value: Omit<CatalogProduct, "active" | "isAvailable" | "prepTimeMinutes" | "allowsHalfPortion" | "isAgeRestricted"> & { active?: boolean; isAvailable?: boolean; prepTimeMinutes?: number | null; allowsHalfPortion?: boolean } }
   | { kind: "modifierGroups"; value: Omit<CatalogModifierGroup, "active"> & { active?: boolean } }
   | { kind: "modifiers"; value: Omit<CatalogModifier, "active"> & { active?: boolean } }
   | { kind: "assignments"; value: CatalogAssignment }
@@ -115,6 +117,7 @@ export interface CatalogProductDetailsInput {
   description: string | null;
   displayOrder: number;
   allowsHalfPortion?: boolean;
+  isAgeRestricted?: boolean;
 }
 
 export interface CatalogWorkspaceProps {

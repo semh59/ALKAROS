@@ -1,0 +1,664 @@
+diff --git a/src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.half-portion.test.tsx b/src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.half-portion.test.tsx
+index a01f9de4a..2956a93b6 100644
+--- a/src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.half-portion.test.tsx
++++ b/src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.half-portion.test.tsx
+@@ -9,7 +9,7 @@ import { CatalogWorkspace, type CatalogData } from "./index";
+ 
+ const product = (allowsHalfPortion: boolean) => ({
+   id: "product-1", sku: "ESP-01", name: "Espresso", productType: "MenuItem", stockMode: "Untracked", categoryId: "cat-1", taxProfileId: "tax-1",
+-  description: null, printerRoutePolicy: null, displayOrder: 1, currentPrice: 95, active: true, isAvailable: true, prepTimeMinutes: null, allowsHalfPortion,
++  description: null, printerRoutePolicy: null, displayOrder: 1, currentPrice: 95, active: true, isAvailable: true, prepTimeMinutes: null, allowsHalfPortion, isAgeRestricted: false,
+ });
+ const data = (allowsHalfPortion: boolean): CatalogData => ({
+   categories: [{ id: "cat-1", code: "HOT", name: "Sıcak içecek", parentId: null, sortOrder: 1, active: true }],
+diff --git a/src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.test.tsx b/src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.test.tsx
+index d63117d3d..49707f70e 100644
+--- a/src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.test.tsx
++++ b/src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.test.tsx
+@@ -12,7 +12,7 @@ import { CatalogApiError, CatalogWorkspace, type CatalogData } from "./index";
+ const data: CatalogData = {
+   categories: [{ id: "cat-1", code: "HOT", name: "Sıcak içecek", parentId: null, sortOrder: 1, active: true }],
+   taxes: [{ id: "tax-1", code: "VAT10", name: "KDV %10", vatRate: 10, active: true }],
+-  products: [{ id: "product-1", sku: "ESP-01", name: "Espresso", productType: "MenuItem", stockMode: "Untracked", categoryId: "cat-1", taxProfileId: "tax-1", description: null, printerRoutePolicy: null, displayOrder: 1, currentPrice: 95, active: true, isAvailable: true, prepTimeMinutes: null, allowsHalfPortion: false }],
++  products: [{ id: "product-1", sku: "ESP-01", name: "Espresso", productType: "MenuItem", stockMode: "Untracked", categoryId: "cat-1", taxProfileId: "tax-1", description: null, printerRoutePolicy: null, displayOrder: 1, currentPrice: 95, active: true, isAvailable: true, prepTimeMinutes: null, allowsHalfPortion: false, isAgeRestricted: false }],
+   modifierGroups: [{ id: "group-1", code: "MILK", name: "Süt seçimi", selectionType: "SelectOne", minSelections: 0, maxSelections: 1, active: true }],
+   modifiers: [{ id: "modifier-1", modifierGroupId: "group-1", code: "OAT", name: "Yulaf sütü", priceDelta: 15, productId: null, active: true }],
+   prices: [{ id: "price-1", productId: "product-1", priceType: "SalePrice", price: 95, currencyCode: "TRY", effectiveFrom: "2026-01-01T00:00:00Z", effectiveTo: null }],
+diff --git a/src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.tsx b/src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.tsx
+index a5d07dd3e..ece2ba385 100644
+--- a/src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.tsx
++++ b/src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.tsx
+@@ -44,13 +44,14 @@ type Draft = {
+   maxSelections: string;
+   prepTimeMinutes: string;
+   allowsHalfPortion: boolean;
++  isAgeRestricted: boolean;
+ };
+ 
+ const emptyDraft = (): Draft => ({
+   code: "", name: "", description: "", sku: "", productType: "MenuItem", stockMode: "QuantityTracked",
+   categoryId: "", taxProfileId: "", modifierGroupId: "", productId: "", priceType: "SalePrice",
+   price: "", vatRate: "10", sortOrder: "0", priceDelta: "0", effectiveFrom: venueDateTimeInput(new Date()),
+-  selectionType: "SelectOne", minSelections: "0", maxSelections: "1", prepTimeMinutes: "", allowsHalfPortion: false,
++  selectionType: "SelectOne", minSelections: "0", maxSelections: "1", prepTimeMinutes: "", allowsHalfPortion: false, isAgeRestricted: false,
+ });
+ 
+ // Found by an independent audit (2026-09-07): modifierGroups was missing
+@@ -87,7 +88,7 @@ export function CatalogWorkspace({ state, data, canManage, onRefresh, onCreate,
+   const [editing, setEditing] = useState<CatalogProduct | null>(null);
+   const openProductEditor = (product: CatalogProduct) => {
+     setEditing(product);
+-    setDraft({ ...emptyDraft(), sku: product.sku, name: product.name, categoryId: product.categoryId ?? "", taxProfileId: product.taxProfileId ?? "", allowsHalfPortion: product.allowsHalfPortion });
++    setDraft({ ...emptyDraft(), sku: product.sku, name: product.name, categoryId: product.categoryId ?? "", taxProfileId: product.taxProfileId ?? "", allowsHalfPortion: product.allowsHalfPortion, isAgeRestricted: product.isAgeRestricted });
+     setFormErrors([]);
+     setFeedback(null);
+     setEditorOpen(true);
+@@ -114,7 +115,7 @@ export function CatalogWorkspace({ state, data, canManage, onRefresh, onCreate,
+       }
+       setSubmitting(true);
+       try {
+-        await onUpdateProduct(editing.id, { sku: draft.sku.trim(), name: draft.name.trim(), categoryId: draft.categoryId || null, taxProfileId: draft.taxProfileId || null, description: editing.description, displayOrder: editing.displayOrder, allowsHalfPortion: draft.allowsHalfPortion });
++        await onUpdateProduct(editing.id, { sku: draft.sku.trim(), name: draft.name.trim(), categoryId: draft.categoryId || null, taxProfileId: draft.taxProfileId || null, description: editing.description, displayOrder: editing.displayOrder, allowsHalfPortion: draft.allowsHalfPortion, isAgeRestricted: draft.isAgeRestricted });
+         setEditorOpen(false);
+         setFeedback({ tone: "success", message: `${draft.name.trim()} güncellendi.` });
+       } catch (reason) {
+@@ -247,7 +248,7 @@ function CatalogDetails({ kind, row, product, data, canAssign, onEdit, assignGro
+ }
+ 
+ function CatalogEditor({ open, editing, kind, draft, data, errors, submitting, onDraft, onClose, onSubmit }: { open: boolean; editing: boolean; submitting: boolean; kind: CatalogEntityKind; draft: Draft; data: CatalogData; errors: readonly string[]; onDraft: (draft: Draft) => void; onClose: () => void; onSubmit: (event: FormEvent) => void }) {
+-  return <ModalDialog open={open} title={editing ? "Ürünü düzenle" : `Yeni ${catalogAddLabels[kind].toLocaleLowerCase("tr-TR")}`} onClose={onClose}><form className="catalog-form" onSubmit={onSubmit}><ValidationSummary title="Formu kontrol edin" errors={errors} />{kind === "categories" && <><TextField label="Kod" value={draft.code} onChange={(event) => onDraft({ ...draft, code: event.target.value })} placeholder="SALON" /><TextField label="Kategori adı" value={draft.name} onChange={(event) => onDraft({ ...draft, name: event.target.value })} placeholder="Salon" /><TextField label="Sıra" type="number" min={0} value={draft.sortOrder} onChange={(event) => onDraft({ ...draft, sortOrder: event.target.value })} /></>}{kind === "taxes" && <><TextField label="Kod" value={draft.code} onChange={(event) => onDraft({ ...draft, code: event.target.value })} placeholder="VAT10" /><TextField label="Vergi profili" value={draft.name} onChange={(event) => onDraft({ ...draft, name: event.target.value })} placeholder="KDV %10" /><TextField label="KDV oranı" type="number" min={0} max={100} step="0.01" value={draft.vatRate} onChange={(event) => onDraft({ ...draft, vatRate: event.target.value })} /></>}{kind === "products" && <><TextField label="SKU" value={draft.sku} onChange={(event) => onDraft({ ...draft, sku: event.target.value })} placeholder="ESP-01" /><TextField label="Ürün adı" value={draft.name} onChange={(event) => onDraft({ ...draft, name: event.target.value })} placeholder="Espresso" />{!editing && <><SelectField label="Ürün tipi" value={draft.productType} onChange={(event) => onDraft({ ...draft, productType: event.target.value })}><option value="MenuItem">{productTypeLabels.MenuItem}</option><option value="Modifier">{productTypeLabels.Modifier}</option><option value="AddOn">{productTypeLabels.AddOn}</option><option value="Packaging">{productTypeLabels.Packaging}</option><option value="ServiceItem">{productTypeLabels.ServiceItem}</option></SelectField><SelectField label="Stok modu" hint={stockModeHint} value={draft.stockMode} onChange={(event) => onDraft({ ...draft, stockMode: event.target.value })}>{selectableStockModes.map((mode) => <option key={mode} value={mode}>{stockModeLabels[mode]}</option>)}</SelectField></>}<SelectField label="KDV profili" value={draft.taxProfileId} onChange={(event) => onDraft({ ...draft, taxProfileId: event.target.value })}><option value="">KDV profili seçin</option>{data.taxes.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.name} · %{item.vatRate}</option>)}</SelectField><SelectField label="Kategori (opsiyonel)" value={draft.categoryId} onChange={(event) => onDraft({ ...draft, categoryId: event.target.value })}><option value="">Kategorisiz</option>{data.categories.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</SelectField>{!editing && <><TextField label="Satış fiyatı (TRY)" type="number" min={0} step="0.01" value={draft.price} onChange={(event) => onDraft({ ...draft, price: event.target.value })} /><TextField label="Hazırlama süresi (dk, opsiyonel)" type="number" min={1} max={180} value={draft.prepTimeMinutes} onChange={(event) => onDraft({ ...draft, prepTimeMinutes: event.target.value })} /></>}<div className="catalog-form__check"><input type="checkbox" id="catalog-half-portion" checked={draft.allowsHalfPortion} onChange={(event) => onDraft({ ...draft, allowsHalfPortion: event.target.checked })} /><div><label htmlFor="catalog-half-portion">Yarım porsiyon olur</label><small>Açıksa garson uygulaması bu üründe yarım adet (0,5) seçtirir.</small></div></div></>}{kind === "modifierGroups" && <><TextField label="Kod" value={draft.code} onChange={(event) => onDraft({ ...draft, code: event.target.value })} placeholder="MILK" /><TextField label="Grup adı" value={draft.name} onChange={(event) => onDraft({ ...draft, name: event.target.value })} placeholder="Süt seçimi" /><SelectField label="Seçim türü" value={draft.selectionType} onChange={(event) => onDraft({ ...draft, selectionType: event.target.value })}><option value="SelectOne">{selectionTypeLabels.SelectOne}</option><option value="SelectMany">{selectionTypeLabels.SelectMany}</option></SelectField><TextField label="Minimum seçim" type="number" min={0} value={draft.minSelections} onChange={(event) => onDraft({ ...draft, minSelections: event.target.value })} /><TextField label="Maksimum seçim" type="number" min={1} value={draft.maxSelections} onChange={(event) => onDraft({ ...draft, maxSelections: event.target.value })} /></>}{kind === "modifiers" && <><TextField label="Kod" value={draft.code} onChange={(event) => onDraft({ ...draft, code: event.target.value })} placeholder="SYC-S" /><TextField label="Modifikatör adı" value={draft.name} onChange={(event) => onDraft({ ...draft, name: event.target.value })} placeholder="Soya sütü" /><SelectField label="Grup" value={draft.modifierGroupId} onChange={(event) => onDraft({ ...draft, modifierGroupId: event.target.value })}><option value="">Grup seçin</option>{data.modifierGroups.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</SelectField><TextField label="Fiyat farkı (TRY)" type="number" step="0.01" value={draft.priceDelta} onChange={(event) => onDraft({ ...draft, priceDelta: event.target.value })} /></>}{kind === "prices" && <><SelectField label="Ürün" value={draft.productId} onChange={(event) => onDraft({ ...draft, productId: event.target.value })}><option value="">Ürün seçin</option>{data.products.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.sku}</option>)}</SelectField><TextField label="Fiyat (TRY)" type="number" min={0} step="0.01" value={draft.price} onChange={(event) => onDraft({ ...draft, price: event.target.value })} /><TextField label="Geçerlilik başlangıcı" type="datetime-local" value={draft.effectiveFrom} onChange={(event) => onDraft({ ...draft, effectiveFrom: event.target.value })} /></>}<div className="catalog-form__actions"><Button data-telemetry-id="b.catalog.catalogworkspace.12" variant="secondary" onClick={onClose}>Vazgeç</Button><Button data-telemetry-id="b.catalog.catalogworkspace.13" type="submit" disabled={submitting}>{editing ? "Kaydet" : "Kaydı oluştur"}</Button></div></form></ModalDialog>;
++  return <ModalDialog open={open} title={editing ? "Ürünü düzenle" : `Yeni ${catalogAddLabels[kind].toLocaleLowerCase("tr-TR")}`} onClose={onClose}><form className="catalog-form" onSubmit={onSubmit}><ValidationSummary title="Formu kontrol edin" errors={errors} />{kind === "categories" && <><TextField label="Kod" value={draft.code} onChange={(event) => onDraft({ ...draft, code: event.target.value })} placeholder="SALON" /><TextField label="Kategori adı" value={draft.name} onChange={(event) => onDraft({ ...draft, name: event.target.value })} placeholder="Salon" /><TextField label="Sıra" type="number" min={0} value={draft.sortOrder} onChange={(event) => onDraft({ ...draft, sortOrder: event.target.value })} /></>}{kind === "taxes" && <><TextField label="Kod" value={draft.code} onChange={(event) => onDraft({ ...draft, code: event.target.value })} placeholder="VAT10" /><TextField label="Vergi profili" value={draft.name} onChange={(event) => onDraft({ ...draft, name: event.target.value })} placeholder="KDV %10" /><TextField label="KDV oranı" type="number" min={0} max={100} step="0.01" value={draft.vatRate} onChange={(event) => onDraft({ ...draft, vatRate: event.target.value })} /></>}{kind === "products" && <><TextField label="SKU" value={draft.sku} onChange={(event) => onDraft({ ...draft, sku: event.target.value })} placeholder="ESP-01" /><TextField label="Ürün adı" value={draft.name} onChange={(event) => onDraft({ ...draft, name: event.target.value })} placeholder="Espresso" />{!editing && <><SelectField label="Ürün tipi" value={draft.productType} onChange={(event) => onDraft({ ...draft, productType: event.target.value })}><option value="MenuItem">{productTypeLabels.MenuItem}</option><option value="Modifier">{productTypeLabels.Modifier}</option><option value="AddOn">{productTypeLabels.AddOn}</option><option value="Packaging">{productTypeLabels.Packaging}</option><option value="ServiceItem">{productTypeLabels.ServiceItem}</option></SelectField><SelectField label="Stok modu" hint={stockModeHint} value={draft.stockMode} onChange={(event) => onDraft({ ...draft, stockMode: event.target.value })}>{selectableStockModes.map((mode) => <option key={mode} value={mode}>{stockModeLabels[mode]}</option>)}</SelectField></>}<SelectField label="KDV profili" value={draft.taxProfileId} onChange={(event) => onDraft({ ...draft, taxProfileId: event.target.value })}><option value="">KDV profili seçin</option>{data.taxes.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.name} · %{item.vatRate}</option>)}</SelectField><SelectField label="Kategori (opsiyonel)" value={draft.categoryId} onChange={(event) => onDraft({ ...draft, categoryId: event.target.value })}><option value="">Kategorisiz</option>{data.categories.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</SelectField>{!editing && <><TextField label="Satış fiyatı (TRY)" type="number" min={0} step="0.01" value={draft.price} onChange={(event) => onDraft({ ...draft, price: event.target.value })} /><TextField label="Hazırlama süresi (dk, opsiyonel)" type="number" min={1} max={180} value={draft.prepTimeMinutes} onChange={(event) => onDraft({ ...draft, prepTimeMinutes: event.target.value })} /></>}<div className="catalog-form__check"><input type="checkbox" id="catalog-half-portion" checked={draft.allowsHalfPortion} onChange={(event) => onDraft({ ...draft, allowsHalfPortion: event.target.checked })} /><div><label htmlFor="catalog-half-portion">Yarım porsiyon olur</label><small>Açıksa garson uygulaması bu üründe yarım adet (0,5) seçtirir.</small></div></div>{editing && <div className="catalog-form__check"><input type="checkbox" id="catalog-age-restricted" checked={draft.isAgeRestricted} onChange={(event) => onDraft({ ...draft, isAgeRestricted: event.target.checked })} /><div><label htmlFor="catalog-age-restricted">18 yaş sınırlı</label><small>Açıksa ürün mutfak biletinde 18 yaş uyarısı alır.</small></div></div>}</>}{kind === "modifierGroups" && <><TextField label="Kod" value={draft.code} onChange={(event) => onDraft({ ...draft, code: event.target.value })} placeholder="MILK" /><TextField label="Grup adı" value={draft.name} onChange={(event) => onDraft({ ...draft, name: event.target.value })} placeholder="Süt seçimi" /><SelectField label="Seçim türü" value={draft.selectionType} onChange={(event) => onDraft({ ...draft, selectionType: event.target.value })}><option value="SelectOne">{selectionTypeLabels.SelectOne}</option><option value="SelectMany">{selectionTypeLabels.SelectMany}</option></SelectField><TextField label="Minimum seçim" type="number" min={0} value={draft.minSelections} onChange={(event) => onDraft({ ...draft, minSelections: event.target.value })} /><TextField label="Maksimum seçim" type="number" min={1} value={draft.maxSelections} onChange={(event) => onDraft({ ...draft, maxSelections: event.target.value })} /></>}{kind === "modifiers" && <><TextField label="Kod" value={draft.code} onChange={(event) => onDraft({ ...draft, code: event.target.value })} placeholder="SYC-S" /><TextField label="Modifikatör adı" value={draft.name} onChange={(event) => onDraft({ ...draft, name: event.target.value })} placeholder="Soya sütü" /><SelectField label="Grup" value={draft.modifierGroupId} onChange={(event) => onDraft({ ...draft, modifierGroupId: event.target.value })}><option value="">Grup seçin</option>{data.modifierGroups.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</SelectField><TextField label="Fiyat farkı (TRY)" type="number" step="0.01" value={draft.priceDelta} onChange={(event) => onDraft({ ...draft, priceDelta: event.target.value })} /></>}{kind === "prices" && <><SelectField label="Ürün" value={draft.productId} onChange={(event) => onDraft({ ...draft, productId: event.target.value })}><option value="">Ürün seçin</option>{data.products.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.sku}</option>)}</SelectField><TextField label="Fiyat (TRY)" type="number" min={0} step="0.01" value={draft.price} onChange={(event) => onDraft({ ...draft, price: event.target.value })} /><TextField label="Geçerlilik başlangıcı" type="datetime-local" value={draft.effectiveFrom} onChange={(event) => onDraft({ ...draft, effectiveFrom: event.target.value })} /></>}<div className="catalog-form__actions"><Button data-telemetry-id="b.catalog.catalogworkspace.12" variant="secondary" onClick={onClose}>Vazgeç</Button><Button data-telemetry-id="b.catalog.catalogworkspace.13" type="submit" disabled={submitting}>{editing ? "Kaydet" : "Kaydı oluştur"}</Button></div></form></ModalDialog>;
+ }
+ 
+ function validate(kind: CatalogEntityKind, draft: Draft, editing = false): string[] {
+diff --git a/src/Clients/PosTerminal/src/features/catalog/models.ts b/src/Clients/PosTerminal/src/features/catalog/models.ts
+index 6d8e9bf5e..8853056de 100644
+--- a/src/Clients/PosTerminal/src/features/catalog/models.ts
++++ b/src/Clients/PosTerminal/src/features/catalog/models.ts
+@@ -48,6 +48,8 @@ export interface CatalogProduct {
+   prepTimeMinutes: number | null;
+   /** Whether the waiter app may offer half portions (0.5 steps) for this product. */
+   allowsHalfPortion: boolean;
++  /** Whether the product is 18+ only; the kitchen ticket shows a warning for it. */
++  isAgeRestricted: boolean;
+ }
+ 
+ export interface CatalogModifierGroup {
+@@ -101,7 +103,7 @@ export interface CatalogAssignment {
+ export type CatalogCreateInput =
+   | { kind: "categories"; value: Omit<CatalogCategory, "active" | "parentId"> & { parentId?: string | null; active?: boolean } }
+   | { kind: "taxes"; value: Omit<CatalogTaxProfile, "active"> & { active?: boolean } }
+-  | { kind: "products"; value: Omit<CatalogProduct, "active" | "isAvailable" | "prepTimeMinutes" | "allowsHalfPortion"> & { active?: boolean; isAvailable?: boolean; prepTimeMinutes?: number | null; allowsHalfPortion?: boolean } }
++  | { kind: "products"; value: Omit<CatalogProduct, "active" | "isAvailable" | "prepTimeMinutes" | "allowsHalfPortion" | "isAgeRestricted"> & { active?: boolean; isAvailable?: boolean; prepTimeMinutes?: number | null; allowsHalfPortion?: boolean } }
+   | { kind: "modifierGroups"; value: Omit<CatalogModifierGroup, "active"> & { active?: boolean } }
+   | { kind: "modifiers"; value: Omit<CatalogModifier, "active"> & { active?: boolean } }
+   | { kind: "assignments"; value: CatalogAssignment }
+@@ -115,6 +117,7 @@ export interface CatalogProductDetailsInput {
+   description: string | null;
+   displayOrder: number;
+   allowsHalfPortion?: boolean;
++  isAgeRestricted?: boolean;
+ }
+ 
+ export interface CatalogWorkspaceProps {
+diff --git a/src/Host/Experience/Catalog/CatalogManagementContracts.cs b/src/Host/Experience/Catalog/CatalogManagementContracts.cs
+index 2e72e76bb..0d31f7e64 100644
+--- a/src/Host/Experience/Catalog/CatalogManagementContracts.cs
++++ b/src/Host/Experience/Catalog/CatalogManagementContracts.cs
+@@ -49,7 +49,9 @@ public sealed record ProductV1(
+     // null when never set. See Product.PrepTimeMinutes.
+     int? PrepTimeMinutes = null,
+     // Whether the product may be ordered in half-unit steps (1.5); see Product.AllowsHalfPortion.
+-    bool AllowsHalfPortion = false);
++    bool AllowsHalfPortion = false,
++    // Whether the product is 18+ only; see Product.IsAgeRestricted.
++    bool IsAgeRestricted = false);
+ 
+ public sealed record CreateProductV1(
+     Guid Id,
+@@ -76,7 +78,9 @@ public sealed record UpdateProductDetailsV1(
+     string? Description = null,
+     int DisplayOrder = 0,
+     // null keeps the stored value, so a client that does not know the flag leaves it alone.
+-    bool? AllowsHalfPortion = null);
++    bool? AllowsHalfPortion = null,
++    // null keeps the stored value, as for AllowsHalfPortion.
++    bool? IsAgeRestricted = null);
+ 
+ public sealed record SetProductAvailabilityV1(bool IsAvailable);
+ 
+diff --git a/src/Host/Experience/Catalog/CatalogManagementStore.cs b/src/Host/Experience/Catalog/CatalogManagementStore.cs
+index 5db81d91e..e273a2583 100644
+--- a/src/Host/Experience/Catalog/CatalogManagementStore.cs
++++ b/src/Host/Experience/Catalog/CatalogManagementStore.cs
+@@ -122,6 +122,8 @@ public sealed class CatalogManagementStore
+             request.DisplayOrder);
+         if (request.AllowsHalfPortion is { } allowsHalfPortion)
+             updated = updated.WithAllowsHalfPortion(allowsHalfPortion);
++        if (request.IsAgeRestricted is { } isAgeRestricted)
++            updated = updated.WithIsAgeRestricted(isAgeRestricted);
+         await _products.UpdateAsync(updated, product.RowVersion, cancellationToken);
+         return ToDto(updated);
+     }
+@@ -361,7 +363,7 @@ public sealed class CatalogManagementStore
+             """
+             SELECT product_id, sku, name, product_type, stock_mode, category_id, tax_profile_id,
+                    description, printer_route_policy, display_order, current_price, active, is_available,
+-                   prep_time_minutes, allows_half_portion
++                   prep_time_minutes, allows_half_portion, is_age_restricted
+             FROM catalog.products
+             WHERE NOT @has_cursor
+                OR (sku COLLATE "C", product_id) > (@cursor_code COLLATE "C", @cursor_id)
+@@ -380,7 +382,7 @@ public sealed class CatalogManagementStore
+                 reader.IsDBNull(7) ? null : reader.GetString(7),
+                 reader.IsDBNull(8) ? null : reader.GetString(8),
+                 reader.GetInt32(9), reader.IsDBNull(10) ? null : reader.GetDecimal(10), reader.GetBoolean(11),
+-                reader.GetBoolean(12), reader.IsDBNull(13) ? null : reader.GetInt32(13), reader.GetBoolean(14)),
++                reader.GetBoolean(12), reader.IsDBNull(13) ? null : reader.GetInt32(13), reader.GetBoolean(14), reader.GetBoolean(15)),
+             item => EncodeCursor(new CursorPayload("products", item.Sku, null, item.Id)),
+             cancellationToken);
+     }
+@@ -678,7 +680,8 @@ public sealed class CatalogManagementStore
+             value.Active,
+             value.IsAvailable,
+             value.PrepTimeMinutes,
+-            value.AllowsHalfPortion);
++            value.AllowsHalfPortion,
++            value.IsAgeRestricted);
+ 
+     private static ModifierGroupV1 ToDto(ModifierGroup value)
+         => new(
+diff --git a/src/Modules/Catalog/ProductCatalog/PostgresProductRepository.cs b/src/Modules/Catalog/ProductCatalog/PostgresProductRepository.cs
+index 506efac5d..93d6b226c 100644
+--- a/src/Modules/Catalog/ProductCatalog/PostgresProductRepository.cs
++++ b/src/Modules/Catalog/ProductCatalog/PostgresProductRepository.cs
+@@ -24,7 +24,7 @@ public sealed class PostgresProductRepository : IProductRepository
+             $"""
+             SELECT product_id, sku, name, product_type, stock_mode, category_id, tax_profile_id,
+                    description, printer_route_policy, display_order, current_price, active, is_available,
+-                   row_version, prep_time_minutes, allows_half_portion
++                   row_version, prep_time_minutes, allows_half_portion, is_age_restricted
+             FROM {Table}
+             WHERE product_id = @id;
+             """);
+@@ -45,7 +45,7 @@ public sealed class PostgresProductRepository : IProductRepository
+             $"""
+             SELECT product_id, sku, name, product_type, stock_mode, category_id, tax_profile_id,
+                    description, printer_route_policy, display_order, current_price, active, is_available,
+-                   row_version, prep_time_minutes, allows_half_portion
++                   row_version, prep_time_minutes, allows_half_portion, is_age_restricted
+             FROM {Table}
+             WHERE sku = @sku;
+             """);
+@@ -66,7 +66,7 @@ public sealed class PostgresProductRepository : IProductRepository
+             $"""
+             SELECT product_id, sku, name, product_type, stock_mode, category_id, tax_profile_id,
+                    description, printer_route_policy, display_order, current_price, active, is_available,
+-                   row_version, prep_time_minutes, allows_half_portion
++                   row_version, prep_time_minutes, allows_half_portion, is_age_restricted
+             FROM {Table}
+             WHERE category_id = @category_id
+             ORDER BY display_order, sku
+@@ -93,7 +93,7 @@ public sealed class PostgresProductRepository : IProductRepository
+             $"""
+             SELECT product_id, sku, name, product_type, stock_mode, category_id, tax_profile_id,
+                    description, printer_route_policy, display_order, current_price, active, is_available,
+-                   row_version, prep_time_minutes, allows_half_portion
++                   row_version, prep_time_minutes, allows_half_portion, is_age_restricted
+             FROM {Table}
+             ORDER BY display_order, sku
+             LIMIT {MaxUnpagedRows + 1};
+@@ -119,10 +119,10 @@ public sealed class PostgresProductRepository : IProductRepository
+             INSERT INTO {Table} (
+                 product_id, sku, name, product_type, stock_mode, category_id, tax_profile_id,
+                 description, printer_route_policy, display_order, current_price, active, is_available,
+-                row_version, prep_time_minutes, allows_half_portion)
++                row_version, prep_time_minutes, allows_half_portion, is_age_restricted)
+             VALUES (@id, @sku, @name, @product_type, @stock_mode, @category_id, @tax_profile_id,
+                     @description, @printer_route_policy, @display_order, @current_price, @active, @is_available,
+-                    @row_version, @prep_time_minutes, @allows_half_portion);
++                    @row_version, @prep_time_minutes, @allows_half_portion, @is_age_restricted);
+             """);
+         command.Parameters.AddWithValue("id", product.Id);
+         command.Parameters.AddWithValue("sku", product.Sku);
+@@ -140,6 +140,7 @@ public sealed class PostgresProductRepository : IProductRepository
+         command.Parameters.AddWithValue("row_version", product.RowVersion);
+         command.Parameters.AddWithValue("prep_time_minutes", (object?)product.PrepTimeMinutes ?? DBNull.Value);
+         command.Parameters.AddWithValue("allows_half_portion", product.AllowsHalfPortion);
++        command.Parameters.AddWithValue("is_age_restricted", product.IsAgeRestricted);
+ 
+         await command.ExecuteNonQueryAsync(cancellationToken);
+     }
+@@ -167,6 +168,7 @@ public sealed class PostgresProductRepository : IProductRepository
+                 is_available = @is_available,
+                 prep_time_minutes = @prep_time_minutes,
+                 allows_half_portion = @allows_half_portion,
++                is_age_restricted = @is_age_restricted,
+                 row_version = row_version + 1
+             WHERE product_id = @id AND row_version = @expected_row_version
+             RETURNING product_id;
+@@ -185,6 +187,7 @@ public sealed class PostgresProductRepository : IProductRepository
+         command.Parameters.AddWithValue("is_available", product.IsAvailable);
+         command.Parameters.AddWithValue("prep_time_minutes", (object?)product.PrepTimeMinutes ?? DBNull.Value);
+         command.Parameters.AddWithValue("allows_half_portion", product.AllowsHalfPortion);
++        command.Parameters.AddWithValue("is_age_restricted", product.IsAgeRestricted);
+         command.Parameters.AddWithValue("expected_row_version", expectedRowVersion);
+ 
+         var result = await command.ExecuteScalarAsync(cancellationToken);
+@@ -222,6 +225,7 @@ public sealed class PostgresProductRepository : IProductRepository
+             reader.GetBoolean(12),
+             reader.GetInt64(13),
+             reader.IsDBNull(14) ? null : reader.GetInt32(14),
+-            reader.GetBoolean(15));
++            reader.GetBoolean(15),
++            reader.GetBoolean(16));
+     }
+ }
+\ No newline at end of file
+diff --git a/src/Modules/Catalog/ProductCatalog/Product.cs b/src/Modules/Catalog/ProductCatalog/Product.cs
+index 296fbd69e..bd3e98959 100644
+--- a/src/Modules/Catalog/ProductCatalog/Product.cs
++++ b/src/Modules/Catalog/ProductCatalog/Product.cs
+@@ -23,7 +23,8 @@ public sealed class Product
+         bool isAvailable = true,
+         long rowVersion = 1,
+         int? prepTimeMinutes = null,
+-        bool allowsHalfPortion = false)
++        bool allowsHalfPortion = false,
++        bool isAgeRestricted = false)
+     {
+         if (string.IsNullOrWhiteSpace(sku))
+             throw new ArgumentException("Product SKU cannot be empty.", nameof(sku));
+@@ -50,6 +51,7 @@ public sealed class Product
+         RowVersion = rowVersion;
+         PrepTimeMinutes = prepTimeMinutes;
+         AllowsHalfPortion = allowsHalfPortion;
++        IsAgeRestricted = isAgeRestricted;
+     }
+ 
+     public Guid Id { get; }
+@@ -92,6 +94,9 @@ public sealed class Product
+     /// <summary>Whether the product may be ordered in half-unit steps (1.5); every other product is sold in whole units.</summary>
+     public bool AllowsHalfPortion { get; }
+ 
++    /// <summary>Whether the product is 18+ only; its kitchen ticket items are flagged for the kitchen.</summary>
++    public bool IsAgeRestricted { get; }
++
+     /// <summary>Hides the product from sales clients without deleting it.</summary>
+     public Product Suspend() => IsAvailable ? WithAvailability(false) : this;
+ 
+@@ -101,20 +106,25 @@ public sealed class Product
+     /// <summary>Sets or clears (null) the manager-entered prep-time estimate.</summary>
+     public Product WithPrepTimeMinutes(int? prepTimeMinutes) => new(
+         Id, Sku, Name, ProductType, StockMode, CategoryId, TaxProfileId, Description,
+-        PrinterRoutePolicy, DisplayOrder, CurrentPrice, Active, IsAvailable, RowVersion, prepTimeMinutes, AllowsHalfPortion);
++        PrinterRoutePolicy, DisplayOrder, CurrentPrice, Active, IsAvailable, RowVersion, prepTimeMinutes, AllowsHalfPortion, IsAgeRestricted);
+ 
+     /// <summary>Sets whether the product may be ordered in half-unit steps.</summary>
+     public Product WithAllowsHalfPortion(bool allowsHalfPortion) => allowsHalfPortion == AllowsHalfPortion ? this : new(
+         Id, Sku, Name, ProductType, StockMode, CategoryId, TaxProfileId, Description,
+-        PrinterRoutePolicy, DisplayOrder, CurrentPrice, Active, IsAvailable, RowVersion, PrepTimeMinutes, allowsHalfPortion);
++        PrinterRoutePolicy, DisplayOrder, CurrentPrice, Active, IsAvailable, RowVersion, PrepTimeMinutes, allowsHalfPortion, IsAgeRestricted);
++
++    /// <summary>Sets whether the product is 18+ only.</summary>
++    public Product WithIsAgeRestricted(bool isAgeRestricted) => isAgeRestricted == IsAgeRestricted ? this : new(
++        Id, Sku, Name, ProductType, StockMode, CategoryId, TaxProfileId, Description,
++        PrinterRoutePolicy, DisplayOrder, CurrentPrice, Active, IsAvailable, RowVersion, PrepTimeMinutes, AllowsHalfPortion, isAgeRestricted);
+ 
+     /// <summary>Corrects the manager-entered identity, classification and display fields.</summary>
+     public Product WithDetails(
+         string sku, string name, Guid? categoryId, Guid? taxProfileId, string? description, int displayOrder) => new(
+         Id, sku, name, ProductType, StockMode, categoryId, taxProfileId, description,
+-        PrinterRoutePolicy, displayOrder, CurrentPrice, Active, IsAvailable, RowVersion, PrepTimeMinutes, AllowsHalfPortion);
++        PrinterRoutePolicy, displayOrder, CurrentPrice, Active, IsAvailable, RowVersion, PrepTimeMinutes, AllowsHalfPortion, IsAgeRestricted);
+ 
+     private Product WithAvailability(bool isAvailable) => new(
+         Id, Sku, Name, ProductType, StockMode, CategoryId, TaxProfileId, Description,
+-        PrinterRoutePolicy, DisplayOrder, CurrentPrice, Active, isAvailable, RowVersion, PrepTimeMinutes, AllowsHalfPortion);
++        PrinterRoutePolicy, DisplayOrder, CurrentPrice, Active, isAvailable, RowVersion, PrepTimeMinutes, AllowsHalfPortion, IsAgeRestricted);
+ }
+diff --git a/tests/Host/Experience/Catalog/ALKAROS.Host.Experience.Catalog.Tests.csproj b/tests/Host/Experience/Catalog/ALKAROS.Host.Experience.Catalog.Tests.csproj
+index bf62b547f..f4f28dae7 100644
+--- a/tests/Host/Experience/Catalog/ALKAROS.Host.Experience.Catalog.Tests.csproj
++++ b/tests/Host/Experience/Catalog/ALKAROS.Host.Experience.Catalog.Tests.csproj
+@@ -33,6 +33,7 @@
+     <None Include="..\..\..\..\database\migrations\V1\V1-RMD-103\053-catalog-products-row-version.up.sql" Link="Fixtures\sql\053-catalog-products-row-version.up.sql" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="..\..\..\..\database\migrations\V1\V1-WTR-017\103-products-prep-time.up.sql" Link="Fixtures\sql\103-products-prep-time.up.sql" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="..\..\..\..\database\migrations\V1\V1-RMD-800\216-product-half-portion.up.sql" Link="Fixtures\sql\216-product-half-portion.up.sql" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="..\..\..\..\database\migrations\V12\V12-NFC-002\084-catalog-products-age-restricted.up.sql" Link="Fixtures\sql\084-catalog-products-age-restricted.up.sql" CopyToOutputDirectory="PreserveNewest" />
+   </ItemGroup>
+ 
+ </Project>
+diff --git a/tests/Host/Experience/Catalog/CatalogManagementHttpTests.cs b/tests/Host/Experience/Catalog/CatalogManagementHttpTests.cs
+index 73acbfada..86c5fb20f 100644
+--- a/tests/Host/Experience/Catalog/CatalogManagementHttpTests.cs
++++ b/tests/Host/Experience/Catalog/CatalogManagementHttpTests.cs
+@@ -392,6 +392,55 @@ public sealed class CatalogManagementHttpTests : IClassFixture<CatalogApiTestDat
+         Assert.True(page!.Items.Single(p => p.Id == productId).AllowsHalfPortion);
+     }
+ 
++    [Fact]
++    public async Task TheAgeRestrictionFlagIsCreatedOffSwitchedByTheDetailsUpdateAndLeftAloneWhenOmitted()
++    {
++        using var client = CreateClient(CatalogApiTestDatabase.ManagerToken);
++        var productId = Guid.NewGuid();
++        var sku = "AGE-" + Guid.NewGuid().ToString("N")[..8];
++        using var created = await client.PostAsJsonAsync("/api/v1/management/catalog/products",
++            new CreateProductV1(productId, sku, "Rakı", ProductType.MenuItem, StockMode.Untracked, TaxProfileId: CatalogApiTestDatabase.TaxProfileId));
++        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
++        Assert.False((await created.Content.ReadFromJsonAsync<ProductV1>())!.IsAgeRestricted);
++
++        using var on = await client.PostAsJsonAsync(
++            $"/api/v1/management/catalog/products/{productId:D}/details",
++            new UpdateProductDetailsV1(sku, "Rakı", null, CatalogApiTestDatabase.TaxProfileId, IsAgeRestricted: true));
++        Assert.Equal(HttpStatusCode.OK, on.StatusCode);
++        Assert.True((await on.Content.ReadFromJsonAsync<ProductV1>())!.IsAgeRestricted);
++
++        using var renamed = await client.PostAsJsonAsync(
++            $"/api/v1/management/catalog/products/{productId:D}/details",
++            new UpdateProductDetailsV1(sku, "Rakı büyük", null, CatalogApiTestDatabase.TaxProfileId));
++        Assert.True((await renamed.Content.ReadFromJsonAsync<ProductV1>())!.IsAgeRestricted);
++        Assert.True(await ScalarAsync<bool>("SELECT is_age_restricted FROM catalog.products WHERE product_id = @value;", productId));
++
++        using var off = await client.PostAsJsonAsync(
++            $"/api/v1/management/catalog/products/{productId:D}/details",
++            new UpdateProductDetailsV1(sku, "Rakı büyük", null, CatalogApiTestDatabase.TaxProfileId, IsAgeRestricted: false));
++        Assert.False((await off.Content.ReadFromJsonAsync<ProductV1>())!.IsAgeRestricted);
++        Assert.False(await ScalarAsync<bool>("SELECT is_age_restricted FROM catalog.products WHERE product_id = @value;", productId));
++    }
++
++    [Fact]
++    public async Task TheProductListReturnsTheAgeRestrictionFlag()
++    {
++        using var client = CreateClient(CatalogApiTestDatabase.ManagerToken);
++        var productId = Guid.NewGuid();
++        var sku = "AGEL-" + Guid.NewGuid().ToString("N")[..8];
++        using var created = await client.PostAsJsonAsync("/api/v1/management/catalog/products",
++            new CreateProductV1(productId, sku, "Rakı", ProductType.MenuItem, StockMode.Untracked, TaxProfileId: CatalogApiTestDatabase.TaxProfileId));
++        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
++        using var flagged = await client.PostAsJsonAsync(
++            $"/api/v1/management/catalog/products/{productId:D}/details",
++            new UpdateProductDetailsV1(sku, "Rakı", null, CatalogApiTestDatabase.TaxProfileId, IsAgeRestricted: true));
++        Assert.Equal(HttpStatusCode.OK, flagged.StatusCode);
++
++        var page = await client.GetFromJsonAsync<CatalogPageV1<ProductV1>>("/api/v1/management/catalog/products?limit=100");
++
++        Assert.True(page!.Items.Single(p => p.Id == productId).IsAgeRestricted);
++    }
++
+     [Fact]
+     public async Task AnOutOfRangePrepTimeIsRejected()
+     {
+diff --git a/tests/Host/Experience/Orders/Comp/ALKAROS.Host.Experience.Orders.Comp.Tests.csproj b/tests/Host/Experience/Orders/Comp/ALKAROS.Host.Experience.Orders.Comp.Tests.csproj
+index f7aa7bca3..96c8ac173 100644
+--- a/tests/Host/Experience/Orders/Comp/ALKAROS.Host.Experience.Orders.Comp.Tests.csproj
++++ b/tests/Host/Experience/Orders/Comp/ALKAROS.Host.Experience.Orders.Comp.Tests.csproj
+@@ -32,6 +32,7 @@
+     <None Include="../../../../../database/migrations/V1/V1-IAM-003/009-identity-device-sessions.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-CAT-001/006-catalog.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-RMD-800/216-product-half-portion.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../../database/migrations/V12/V12-NFC-002/084-catalog-products-age-restricted.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-OPS-001/015-audit-log.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-TBL-001/010-tables.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-ORD-001/011-orders.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+diff --git a/tests/Host/Experience/Orders/Void/ALKAROS.Host.Experience.Orders.Void.Tests.csproj b/tests/Host/Experience/Orders/Void/ALKAROS.Host.Experience.Orders.Void.Tests.csproj
+index 1ebb6c499..cb4badd6e 100644
+--- a/tests/Host/Experience/Orders/Void/ALKAROS.Host.Experience.Orders.Void.Tests.csproj
++++ b/tests/Host/Experience/Orders/Void/ALKAROS.Host.Experience.Orders.Void.Tests.csproj
+@@ -25,6 +25,7 @@
+     <None Include="../../../../../database/migrations/V1/V1-IAM-003/009-identity-device-sessions.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-CAT-001/006-catalog.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-RMD-800/216-product-half-portion.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../../database/migrations/V12/V12-NFC-002/084-catalog-products-age-restricted.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-OPS-001/015-audit-log.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-TBL-001/010-tables.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-ORD-001/011-orders.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+diff --git a/tests/Host/Experience/QrOrdering/ALKAROS.Host.Experience.QrOrdering.Tests.csproj b/tests/Host/Experience/QrOrdering/ALKAROS.Host.Experience.QrOrdering.Tests.csproj
+index b97af4301..fba364c6f 100644
+--- a/tests/Host/Experience/QrOrdering/ALKAROS.Host.Experience.QrOrdering.Tests.csproj
++++ b/tests/Host/Experience/QrOrdering/ALKAROS.Host.Experience.QrOrdering.Tests.csproj
+@@ -23,6 +23,7 @@
+     <None Include="../../../../database/migrations/V1/V1-TBL-001/010-tables.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V1/V1-CAT-001/006-catalog.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V1/V1-RMD-800/216-product-half-portion.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../database/migrations/V12/V12-NFC-002/084-catalog-products-age-restricted.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-INV-004/059-stock-master.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-INV-009/118-stock-items-reorder-point.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-INV-001/060-stock-movements.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+diff --git a/tests/Modules/Catalog/ProductCatalog/PostgresRepositoryTests.cs b/tests/Modules/Catalog/ProductCatalog/PostgresRepositoryTests.cs
+index c0f15d864..f66b774da 100644
+--- a/tests/Modules/Catalog/ProductCatalog/PostgresRepositoryTests.cs
++++ b/tests/Modules/Catalog/ProductCatalog/PostgresRepositoryTests.cs
+@@ -30,6 +30,7 @@ public sealed class PostgresRepositoryTests : IClassFixture<CatalogTestDatabase>
+         EnsureRowVersionColumn(database.DataSource);
+         EnsurePrepTimeColumn(database.DataSource);
+         EnsureHalfPortionColumn(database.DataSource);
++        EnsureAgeRestrictedColumn(database.DataSource);
+         _categories = new PostgresCategoryRepository(database.DataSource);
+         _taxProfiles = new PostgresTaxProfileRepository(database.DataSource);
+         _modifierGroups = new PostgresModifierGroupRepository(database.DataSource);
+@@ -74,6 +75,13 @@ public sealed class PostgresRepositoryTests : IClassFixture<CatalogTestDatabase>
+         command.ExecuteNonQuery();
+     }
+ 
++    private static void EnsureAgeRestrictedColumn(NpgsqlDataSource dataSource)
++    {
++        using var command = dataSource.CreateCommand(
++            "ALTER TABLE catalog.products ADD COLUMN IF NOT EXISTS is_age_restricted BOOLEAN NOT NULL DEFAULT FALSE;");
++        command.ExecuteNonQuery();
++    }
++
+     [Fact]
+     public async Task CategoryRoundTripPersistsAndReturnsAllFields()
+     {
+@@ -321,6 +329,24 @@ public sealed class PostgresRepositoryTests : IClassFixture<CatalogTestDatabase>
+         Assert.True((await _products.GetByIdAsync(id))!.AllowsHalfPortion);
+     }
+ 
++    [Fact]
++    public async Task TheAgeRestrictionFlagDefaultsToOffAndSurvivesAnUpdateAndASuspension()
++    {
++        var id = Guid.NewGuid();
++        await _products.AddAsync(new Product(id, "SKU-AGE", "Rakı", ProductType.MenuItem, StockMode.Untracked));
++        Assert.False((await _products.GetByIdAsync(id))!.IsAgeRestricted);
++
++        var flagged = (await _products.GetByIdAsync(id))!.WithIsAgeRestricted(true);
++        await _products.UpdateAsync(flagged, flagged.RowVersion);
++        var reloaded = (await _products.GetByIdAsync(id))!;
++        Assert.True(reloaded.IsAgeRestricted);
++
++        await _products.UpdateAsync(reloaded.Suspend(), reloaded.RowVersion);
++        var suspended = (await _products.GetByIdAsync(id))!;
++        Assert.False(suspended.IsAvailable);
++        Assert.True(suspended.IsAgeRestricted);
++    }
++
+     [Fact]
+     public async Task ProductWithoutCategoryAndTaxProfileIsAllowed()
+     {
+diff --git a/tests/Modules/Kitchen/TicketLifecycle/KitchenOrderSubmissionDispatcherTests.cs b/tests/Modules/Kitchen/TicketLifecycle/KitchenOrderSubmissionDispatcherTests.cs
+index 83d170de2..f438e600c 100644
+--- a/tests/Modules/Kitchen/TicketLifecycle/KitchenOrderSubmissionDispatcherTests.cs
++++ b/tests/Modules/Kitchen/TicketLifecycle/KitchenOrderSubmissionDispatcherTests.cs
+@@ -3,9 +3,81 @@ namespace ALKAROS.Kitchen.TicketLifecycle.Tests;
+ using ALKAROS.Kitchen.Routing;
+ using ALKAROS.Kitchen.TicketLifecycle;
+ using ALKAROS.Orders.OrderAggregate;
++using ALKAROS.Orders.SubmitOrder;
+ using FluentAssertions;
+ using Xunit;
+ 
++/// <summary>
++/// Regression guard: an order containing an age-restricted product must
++/// produce a kitchen ticket item flagged for the kitchen, while an unflagged
++/// product's item is not flagged.
++/// </summary>
++public sealed class AgeRestrictedTicketItemTests : IClassFixture<KitchenTestDatabase>
++{
++    private readonly KitchenTestDatabase _database;
++
++    public AgeRestrictedTicketItemTests(KitchenTestDatabase database)
++    {
++        _database = database;
++    }
++
++    [Fact]
++    public async Task ATicketItemOfAnAgeRestrictedProductIsFlaggedForTheKitchen()
++    {
++        var productId = Guid.NewGuid();
++        var plainProductId = Guid.NewGuid();
++        await using (var command = _database.DataSource.CreateCommand(
++            """
++            INSERT INTO catalog.products (product_id, sku, name, product_type, stock_mode, current_price, is_age_restricted)
++            VALUES (@product_id, @sku, 'Rakı', 1, 1, 300, TRUE);
++            """))
++        {
++            command.Parameters.AddWithValue("product_id", productId);
++            command.Parameters.AddWithValue("sku", "AGE-" + Guid.NewGuid().ToString("N")[..8]);
++            await command.ExecuteNonQueryAsync();
++        }
++
++        await using (var command = _database.DataSource.CreateCommand(
++            """
++            INSERT INTO catalog.products (product_id, sku, name, product_type, stock_mode, current_price)
++            VALUES (@product_id, @sku, 'Ayran', 1, 1, 50);
++            """))
++        {
++            command.Parameters.AddWithValue("product_id", plainProductId);
++            command.Parameters.AddWithValue("sku", "PLAIN-" + Guid.NewGuid().ToString("N")[..8]);
++            await command.ExecuteNonQueryAsync();
++        }
++
++        var orderId = Guid.NewGuid();
++        var order = new Order(
++            orderId,
++            OrderSource.Waiter,
++            "ORD-" + Guid.NewGuid().ToString("N")[..8],
++            [
++                new OrderItem(Guid.NewGuid(), orderId, productId, "Rakı", 1, 300m, 10m, skuSnapshot: "RAKI-01"),
++                new OrderItem(Guid.NewGuid(), orderId, plainProductId, "Ayran", 1, 50m, 10m, skuSnapshot: "AYRAN-01"),
++            ]);
++        var orders = new PostgresOrderRepository(_database.DataSource);
++        await orders.AddAsync(order);
++        var tickets = new PostgresKitchenTicketRepository(_database.DataSource);
++        var handler = new SubmitOrderHandler(
++            _database.DataSource,
++            orders,
++            dispatcher: new KitchenOrderSubmissionDispatcher(tickets, "MainKitchen"));
++
++        await handler.HandleAsync(new SubmitOrderCommand(
++            "cashier-age-restricted",
++            "submit-age-" + Guid.NewGuid().ToString("N"),
++            orderId,
++            order.RowVersion));
++
++        var ticket = (await tickets.GetByOrderIdAsync(orderId)).Single();
++        ticket.Items.Should().HaveCount(2);
++        ticket.Items.Single(item => item.OrderItemId == order.Items[0].Id).IsAgeRestricted.Should().BeTrue();
++        ticket.Items.Single(item => item.OrderItemId == order.Items[1].Id).IsAgeRestricted.Should().BeFalse();
++    }
++}
++
+ /// <summary>
+ /// Covers the routing decision that lets a submitted order land on several
+ /// kitchen stations instead of a single env-var-pinned one
+diff --git a/tests/Modules/OnlineOrdering/AvailabilityPublishing/ALKAROS.OnlineOrdering.AvailabilityPublishing.Tests.csproj b/tests/Modules/OnlineOrdering/AvailabilityPublishing/ALKAROS.OnlineOrdering.AvailabilityPublishing.Tests.csproj
+index caf655960..66d7b64e9 100644
+--- a/tests/Modules/OnlineOrdering/AvailabilityPublishing/ALKAROS.OnlineOrdering.AvailabilityPublishing.Tests.csproj
++++ b/tests/Modules/OnlineOrdering/AvailabilityPublishing/ALKAROS.OnlineOrdering.AvailabilityPublishing.Tests.csproj
+@@ -27,6 +27,7 @@
+     <None Include="../../../../database/migrations/V1/V1-RMD-103/053-catalog-products-row-version.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V1/V1-WTR-017/103-products-prep-time.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V1/V1-RMD-800/216-product-half-portion.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../database/migrations/V12/V12-NFC-002/084-catalog-products-age-restricted.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-INV-004/059-stock-master.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-INV-009/118-stock-items-reorder-point.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-INV-001/060-stock-movements.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+diff --git a/tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs b/tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs
+index 6c655b004..bb3b6b2a1 100644
+--- a/tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs
++++ b/tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs
+@@ -28,7 +28,7 @@ public sealed class AvailabilityTestDatabase : PgTestDatabase
+         foreach (var file in new[]
+                  {
+                      "006-catalog.up.sql", "040-wave9-schema-additions.up.sql", "053-catalog-products-row-version.up.sql",
+-                     "103-products-prep-time.up.sql", "216-product-half-portion.up.sql", "059-stock-master.up.sql", "118-stock-items-reorder-point.up.sql",
++                     "103-products-prep-time.up.sql", "084-catalog-products-age-restricted.up.sql", "216-product-half-portion.up.sql", "059-stock-master.up.sql", "118-stock-items-reorder-point.up.sql",
+                      "060-stock-movements.up.sql", "061-stock-balances.up.sql", "063-waste-records.up.sql",
+                      "064-portion-reservations.up.sql", "065-reservation-balance-projection.up.sql",
+                      "087-inventory-stock-balances-non-negative.up.sql", "144-yemeksepeti-product-mappings.up.sql",
+diff --git a/tests/Modules/OnlineOrdering/CatalogPublishing/ALKAROS.OnlineOrdering.CatalogPublishing.Tests.csproj b/tests/Modules/OnlineOrdering/CatalogPublishing/ALKAROS.OnlineOrdering.CatalogPublishing.Tests.csproj
+index 9873ef946..5bc8f3cde 100644
+--- a/tests/Modules/OnlineOrdering/CatalogPublishing/ALKAROS.OnlineOrdering.CatalogPublishing.Tests.csproj
++++ b/tests/Modules/OnlineOrdering/CatalogPublishing/ALKAROS.OnlineOrdering.CatalogPublishing.Tests.csproj
+@@ -26,6 +26,7 @@
+     <None Include="../../../../database/migrations/V1/V1-RMD-103/053-catalog-products-row-version.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V1/V1-WTR-017/103-products-prep-time.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V1/V1-RMD-800/216-product-half-portion.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../database/migrations/V12/V12-NFC-002/084-catalog-products-age-restricted.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-MNU-003/066-static-menu.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V1/V1-FND-002/002-inbox-messages.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V1/V1-FND-002/003-outbox-messages.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+diff --git a/tests/Modules/OnlineOrdering/CatalogPublishing/CatalogPublicationTests.cs b/tests/Modules/OnlineOrdering/CatalogPublishing/CatalogPublicationTests.cs
+index fc1d357ea..e3fe7f327 100644
+--- a/tests/Modules/OnlineOrdering/CatalogPublishing/CatalogPublicationTests.cs
++++ b/tests/Modules/OnlineOrdering/CatalogPublishing/CatalogPublicationTests.cs
+@@ -18,7 +18,7 @@ public sealed class CatalogPublishingTestDatabase : PgTestDatabase
+                  {
+                      "002-inbox-messages.up.sql", "003-outbox-messages.up.sql", "006-catalog.up.sql",
+                      "033-message-lease-generation.up.sql", "040-wave9-schema-additions.up.sql",
+-                     "053-catalog-products-row-version.up.sql", "066-static-menu.up.sql", "103-products-prep-time.up.sql", "216-product-half-portion.up.sql",
++                     "053-catalog-products-row-version.up.sql", "066-static-menu.up.sql", "103-products-prep-time.up.sql", "084-catalog-products-age-restricted.up.sql", "216-product-half-portion.up.sql",
+                      "144-yemeksepeti-product-mappings.up.sql", "147-online-catalog-publications.up.sql",
+                      "152-online-publishing-ordering.up.sql", "154-provider-neutral-inbox-and-mapping.up.sql"
+                  })
+diff --git a/tests/Modules/OnlineOrdering/Yemeksepeti/OrderNormalization/ALKAROS.OnlineOrdering.Yemeksepeti.OrderNormalization.Tests.csproj b/tests/Modules/OnlineOrdering/Yemeksepeti/OrderNormalization/ALKAROS.OnlineOrdering.Yemeksepeti.OrderNormalization.Tests.csproj
+index 75b0c303a..8919c9f3c 100644
+--- a/tests/Modules/OnlineOrdering/Yemeksepeti/OrderNormalization/ALKAROS.OnlineOrdering.Yemeksepeti.OrderNormalization.Tests.csproj
++++ b/tests/Modules/OnlineOrdering/Yemeksepeti/OrderNormalization/ALKAROS.OnlineOrdering.Yemeksepeti.OrderNormalization.Tests.csproj
+@@ -26,6 +26,7 @@
+     <None Include="../../../../../database/migrations/V1/V1-RMD-103/053-catalog-products-row-version.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-WTR-017/103-products-prep-time.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-RMD-800/216-product-half-portion.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../../database/migrations/V12/V12-NFC-002/084-catalog-products-age-restricted.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V12/V12-MAP-001/*.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V12/V12-ONL-008/*.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+   </ItemGroup>
+diff --git a/tests/Modules/OnlineOrdering/Yemeksepeti/OrderNormalization/YemeksepetiOrderNormalizerTests.cs b/tests/Modules/OnlineOrdering/Yemeksepeti/OrderNormalization/YemeksepetiOrderNormalizerTests.cs
+index 8a2f76e39..53c47531c 100644
+--- a/tests/Modules/OnlineOrdering/Yemeksepeti/OrderNormalization/YemeksepetiOrderNormalizerTests.cs
++++ b/tests/Modules/OnlineOrdering/Yemeksepeti/OrderNormalization/YemeksepetiOrderNormalizerTests.cs
+@@ -19,7 +19,7 @@ public sealed class NormalizationTestDatabase : PgTestDatabase
+                      "040-wave9-schema-additions.up.sql",
+                      "053-catalog-products-row-version.up.sql",
+                      "103-products-prep-time.up.sql",
+-                     "216-product-half-portion.up.sql",
++                     "084-catalog-products-age-restricted.up.sql", "216-product-half-portion.up.sql",
+                      "144-yemeksepeti-product-mappings.up.sql",
+                      "154-provider-neutral-inbox-and-mapping.up.sql"
+                  })
+diff --git a/tests/Modules/OnlineOrdering/Yemeksepeti/ProductMapping/ALKAROS.OnlineOrdering.Yemeksepeti.ProductMapping.Tests.csproj b/tests/Modules/OnlineOrdering/Yemeksepeti/ProductMapping/ALKAROS.OnlineOrdering.Yemeksepeti.ProductMapping.Tests.csproj
+index e37391490..4250b3d35 100644
+--- a/tests/Modules/OnlineOrdering/Yemeksepeti/ProductMapping/ALKAROS.OnlineOrdering.Yemeksepeti.ProductMapping.Tests.csproj
++++ b/tests/Modules/OnlineOrdering/Yemeksepeti/ProductMapping/ALKAROS.OnlineOrdering.Yemeksepeti.ProductMapping.Tests.csproj
+@@ -26,6 +26,7 @@
+     <None Include="../../../../../database/migrations/V1/V1-RMD-103/053-catalog-products-row-version.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-WTR-017/103-products-prep-time.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-RMD-800/216-product-half-portion.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../../database/migrations/V12/V12-NFC-002/084-catalog-products-age-restricted.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V12/V12-MAP-001/*.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V12/V12-ONL-008/*.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+   </ItemGroup>
+diff --git a/tests/Modules/OnlineOrdering/Yemeksepeti/ProductMapping/ProductMappingTestDatabase.cs b/tests/Modules/OnlineOrdering/Yemeksepeti/ProductMapping/ProductMappingTestDatabase.cs
+index dc92307c4..9e94b9107 100644
+--- a/tests/Modules/OnlineOrdering/Yemeksepeti/ProductMapping/ProductMappingTestDatabase.cs
++++ b/tests/Modules/OnlineOrdering/Yemeksepeti/ProductMapping/ProductMappingTestDatabase.cs
+@@ -15,7 +15,7 @@ public sealed class ProductMappingTestDatabase : PgTestDatabase
+                      "040-wave9-schema-additions.up.sql",
+                      "053-catalog-products-row-version.up.sql",
+                      "103-products-prep-time.up.sql",
+-                     "216-product-half-portion.up.sql",
++                     "084-catalog-products-age-restricted.up.sql", "216-product-half-portion.up.sql",
+                      "144-yemeksepeti-product-mappings.up.sql",
+                      "154-provider-neutral-inbox-and-mapping.up.sql"
+                  })

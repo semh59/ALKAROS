@@ -122,6 +122,8 @@ public sealed class CatalogManagementStore
             request.DisplayOrder);
         if (request.AllowsHalfPortion is { } allowsHalfPortion)
             updated = updated.WithAllowsHalfPortion(allowsHalfPortion);
+        if (request.IsAgeRestricted is { } isAgeRestricted)
+            updated = updated.WithIsAgeRestricted(isAgeRestricted);
         await _products.UpdateAsync(updated, product.RowVersion, cancellationToken);
         return ToDto(updated);
     }
@@ -361,7 +363,7 @@ public sealed class CatalogManagementStore
             """
             SELECT product_id, sku, name, product_type, stock_mode, category_id, tax_profile_id,
                    description, printer_route_policy, display_order, current_price, active, is_available,
-                   prep_time_minutes, allows_half_portion
+                   prep_time_minutes, allows_half_portion, is_age_restricted
             FROM catalog.products
             WHERE NOT @has_cursor
                OR (sku COLLATE "C", product_id) > (@cursor_code COLLATE "C", @cursor_id)
@@ -380,7 +382,7 @@ public sealed class CatalogManagementStore
                 reader.IsDBNull(7) ? null : reader.GetString(7),
                 reader.IsDBNull(8) ? null : reader.GetString(8),
                 reader.GetInt32(9), reader.IsDBNull(10) ? null : reader.GetDecimal(10), reader.GetBoolean(11),
-                reader.GetBoolean(12), reader.IsDBNull(13) ? null : reader.GetInt32(13), reader.GetBoolean(14)),
+                reader.GetBoolean(12), reader.IsDBNull(13) ? null : reader.GetInt32(13), reader.GetBoolean(14), reader.GetBoolean(15)),
             item => EncodeCursor(new CursorPayload("products", item.Sku, null, item.Id)),
             cancellationToken);
     }
@@ -678,7 +680,8 @@ public sealed class CatalogManagementStore
             value.Active,
             value.IsAvailable,
             value.PrepTimeMinutes,
-            value.AllowsHalfPortion);
+            value.AllowsHalfPortion,
+            value.IsAgeRestricted);
 
     private static ModifierGroupV1 ToDto(ModifierGroup value)
         => new(

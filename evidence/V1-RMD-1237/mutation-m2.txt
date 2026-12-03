@@ -1,0 +1,85 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/catalog/CatalogWorkspace.age-restricted.test.tsx (3 tests | 2 failed) 205ms
+     × shows the stored flag (true) on edit and sends it toggled (false) with the details 67ms
+     × shows the stored flag (false) on edit and sends it toggled (true) with the details 41ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/catalog/CatalogWorkspace.age-restricted.test.tsx > 18 yaş sınırlı checkbox of the product form > shows the stored flag (true) on edit and sends it toggled (false) with the details
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'product-1', ObjectContaining{…} ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+    "product-1",
+-   ObjectContaining {
+-     "isAgeRestricted": false,
++   {
++     "allowsHalfPortion": false,
++     "categoryId": "cat-1",
++     "description": null,
++     "displayOrder": 1,
++     "name": "Rakı",
++     "sku": "RAK-01",
++     "taxProfileId": "tax-1",
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/features/catalog/CatalogWorkspace.age-restricted.test.tsx:55:29
+     53|     await click(button(dialog, "Kaydet"));
+     54|
+     55|     expect(onUpdateProduct).toHaveBeenCalledWith("product-1", expect.o…
+       |                             ^
+     56|   });
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/features/catalog/CatalogWorkspace.age-restricted.test.tsx > 18 yaş sınırlı checkbox of the product form > shows the stored flag (false) on edit and sends it toggled (true) with the details
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'product-1', ObjectContaining{…} ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+    "product-1",
+-   ObjectContaining {
+-     "isAgeRestricted": true,
++   {
++     "allowsHalfPortion": false,
++     "categoryId": "cat-1",
++     "description": null,
++     "displayOrder": 1,
++     "name": "Rakı",
++     "sku": "RAK-01",
++     "taxProfileId": "tax-1",
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/features/catalog/CatalogWorkspace.age-restricted.test.tsx:55:29
+     53|     await click(button(dialog, "Kaydet"));
+     54|
+     55|     expect(onUpdateProduct).toHaveBeenCalledWith("product-1", expect.o…
+       |                             ^
+     56|   });
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  10:02:02
+   Duration  2.37s (transform 238ms, setup 0ms, import 353ms, tests 205ms, environment 1.48s)
+

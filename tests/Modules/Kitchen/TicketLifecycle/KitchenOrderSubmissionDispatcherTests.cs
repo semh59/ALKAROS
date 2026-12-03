@@ -3,8 +3,80 @@ namespace ALKAROS.Kitchen.TicketLifecycle.Tests;
 using ALKAROS.Kitchen.Routing;
 using ALKAROS.Kitchen.TicketLifecycle;
 using ALKAROS.Orders.OrderAggregate;
+using ALKAROS.Orders.SubmitOrder;
 using FluentAssertions;
 using Xunit;
+
+/// <summary>
+/// Regression guard: an order containing an age-restricted product must
+/// produce a kitchen ticket item flagged for the kitchen, while an unflagged
+/// product's item is not flagged.
+/// </summary>
+public sealed class AgeRestrictedTicketItemTests : IClassFixture<KitchenTestDatabase>
+{
+    private readonly KitchenTestDatabase _database;
+
+    public AgeRestrictedTicketItemTests(KitchenTestDatabase database)
+    {
+        _database = database;
+    }
+
+    [Fact]
+    public async Task ATicketItemOfAnAgeRestrictedProductIsFlaggedForTheKitchen()
+    {
+        var productId = Guid.NewGuid();
+        var plainProductId = Guid.NewGuid();
+        await using (var command = _database.DataSource.CreateCommand(
+            """
+            INSERT INTO catalog.products (product_id, sku, name, product_type, stock_mode, current_price, is_age_restricted)
+            VALUES (@product_id, @sku, 'Rakı', 1, 1, 300, TRUE);
+            """))
+        {
+            command.Parameters.AddWithValue("product_id", productId);
+            command.Parameters.AddWithValue("sku", "AGE-" + Guid.NewGuid().ToString("N")[..8]);
+            await command.ExecuteNonQueryAsync();
+        }
+
+        await using (var command = _database.DataSource.CreateCommand(
+            """
+            INSERT INTO catalog.products (product_id, sku, name, product_type, stock_mode, current_price)
+            VALUES (@product_id, @sku, 'Ayran', 1, 1, 50);
+            """))
+        {
+            command.Parameters.AddWithValue("product_id", plainProductId);
+            command.Parameters.AddWithValue("sku", "PLAIN-" + Guid.NewGuid().ToString("N")[..8]);
+            await command.ExecuteNonQueryAsync();
+        }
+
+        var orderId = Guid.NewGuid();
+        var order = new Order(
+            orderId,
+            OrderSource.Waiter,
+            "ORD-" + Guid.NewGuid().ToString("N")[..8],
+            [
+                new OrderItem(Guid.NewGuid(), orderId, productId, "Rakı", 1, 300m, 10m, skuSnapshot: "RAKI-01"),
+                new OrderItem(Guid.NewGuid(), orderId, plainProductId, "Ayran", 1, 50m, 10m, skuSnapshot: "AYRAN-01"),
+            ]);
+        var orders = new PostgresOrderRepository(_database.DataSource);
+        await orders.AddAsync(order);
+        var tickets = new PostgresKitchenTicketRepository(_database.DataSource);
+        var handler = new SubmitOrderHandler(
+            _database.DataSource,
+            orders,
+            dispatcher: new KitchenOrderSubmissionDispatcher(tickets, "MainKitchen"));
+
+        await handler.HandleAsync(new SubmitOrderCommand(
+            "cashier-age-restricted",
+            "submit-age-" + Guid.NewGuid().ToString("N"),
+            orderId,
+            order.RowVersion));
+
+        var ticket = (await tickets.GetByOrderIdAsync(orderId)).Single();
+        ticket.Items.Should().HaveCount(2);
+        ticket.Items.Single(item => item.OrderItemId == order.Items[0].Id).IsAgeRestricted.Should().BeTrue();
+        ticket.Items.Single(item => item.OrderItemId == order.Items[1].Id).IsAgeRestricted.Should().BeFalse();
+    }
+}
 
 /// <summary>
 /// Covers the routing decision that lets a submitted order land on several
