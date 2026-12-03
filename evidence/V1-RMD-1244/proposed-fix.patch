@@ -1,0 +1,117 @@
+diff --git a/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs b/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
+index 52fd34735..5c48d3040 100644
+--- a/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
++++ b/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
+@@ -533,8 +533,11 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
+                 -- V1-RMD-418 (V1-RMD-398 G-02): an order item voided before the kitchen started had its stock
+                 -- given back (its Order Consumption movement reversed); the immutable theoretical ledger still
+                 -- holds its row, which would count uneaten food as expected usage.
+-                SELECT tc.stock_item_id, SUM(tc.quantity) AS qty
++                -- V1-RMD-1244: consumption is only ever written at the item's default location, so that is where
++                -- its theoretical usage belongs; grouping by item alone repeated it on every location it is counted at.
++                SELECT tc.stock_item_id, si_t.default_location_id AS stock_location_id, SUM(tc.quantity) AS qty
+                 FROM recipe.theoretical_consumption_records tc
++                JOIN inventory.stock_items si_t ON si_t.id = tc.stock_item_id
+                 WHERE tc.recorded_at > @from AND tc.recorded_at <= @to
+                   AND NOT EXISTS (
+                       SELECT 1
+@@ -546,8 +549,8 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
+                       WHERE consumed.source_type = 'Order'
+                         AND consumed.source_reference_id = tc.order_item_id
+                         AND consumed.movement_type = 'Consumption')
+-                GROUP BY tc.stock_item_id
+-            ) theoretical ON theoretical.stock_item_id = cp.stock_item_id
++                GROUP BY tc.stock_item_id, si_t.default_location_id
++            ) theoretical ON theoretical.stock_item_id = cp.stock_item_id AND theoretical.stock_location_id = cp.stock_location_id
+             ORDER BY si.name, loc.name;
+             """;
+ 
+diff --git a/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs b/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
+index dae2aaf65..819e3fdbe 100644
+--- a/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
++++ b/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
+@@ -850,6 +850,84 @@ public sealed class MenuInventoryReportingDatabaseTests : IClassFixture<MenuInve
+         report.ExcludedForMissingCountsCount.Should().BeGreaterThanOrEqualTo(1);
+     }
+ 
++    /// <summary>
++    /// V1-RMD-1244: theoretical usage is consumed at the item's default location only (the location every real
++    /// consumption movement is written to). An item also counted at a second location must not repeat it there.
++    /// </summary>
++    [Fact]
++    public async Task ActualVsTheoreticalReportAttributesTheoreticalUsageOnlyToTheDefaultLocation()
++    {
++        var (_, _, _, versionId, defaultLocationId) = await SeedDataAsync();
++        var otherLocationId = Guid.NewGuid();
++        var stockItemId = Guid.NewGuid();
++        var from = DateTimeOffset.UtcNow.AddDays(-7);
++        var to = DateTimeOffset.UtcNow;
++
++        await using (var conn = await _db.DataSource.OpenConnectionAsync())
++        {
++            await using (var cmd = new NpgsqlCommand(
++                """
++                INSERT INTO inventory.stock_locations (id, code, name, location_type, is_active, row_version)
++                VALUES (@otherLoc, @otherCode, 'Bar', 'Bar', true, 1);
++
++                INSERT INTO inventory.stock_items (id, code, name, item_type, tracking_unit_code, is_active, row_version, default_location_id)
++                VALUES (@item, @itemCode, 'AvT Syrup', 'RawMaterial', 'kg', true, 1, @defaultLoc);
++                """, conn))
++            {
++                cmd.Parameters.AddWithValue("otherLoc", otherLocationId);
++                cmd.Parameters.AddWithValue("otherCode", "LOC-" + Guid.NewGuid().ToString("N")[..8]);
++                cmd.Parameters.AddWithValue("item", stockItemId);
++                cmd.Parameters.AddWithValue("itemCode", "SKU-" + Guid.NewGuid().ToString("N")[..8]);
++                cmd.Parameters.AddWithValue("defaultLoc", defaultLocationId);
++                await cmd.ExecuteNonQueryAsync();
++            }
++
++            // Counted at both locations: default 100 -> 60, Bar 20 -> 15 (each side has its own opening and closing).
++            await using (var cmd = new NpgsqlCommand(
++                """
++                INSERT INTO inventory.stock_physical_counts
++                    (id, stock_item_id, stock_location_id, counted_quantity, previous_on_hand_quantity, counted_by_user_id, counted_at)
++                VALUES
++                    (gen_random_uuid(), @item, @defaultLoc, 100.0000, 100.0000, gen_random_uuid(), @openAt),
++                    (gen_random_uuid(), @item, @defaultLoc, 60.0000, 60.0000, gen_random_uuid(), @closeAt),
++                    (gen_random_uuid(), @item, @otherLoc, 20.0000, 20.0000, gen_random_uuid(), @openAt),
++                    (gen_random_uuid(), @item, @otherLoc, 15.0000, 15.0000, gen_random_uuid(), @closeAt);
++                """, conn))
++            {
++                cmd.Parameters.AddWithValue("item", stockItemId);
++                cmd.Parameters.AddWithValue("defaultLoc", defaultLocationId);
++                cmd.Parameters.AddWithValue("otherLoc", otherLocationId);
++                cmd.Parameters.AddWithValue("openAt", from.AddDays(-1));
++                cmd.Parameters.AddWithValue("closeAt", to.AddHours(-1));
++                await cmd.ExecuteNonQueryAsync();
++            }
++
++            // One 65kg theoretical usage, recorded in the period.
++            await using (var cmd = new NpgsqlCommand(
++                """
++                INSERT INTO recipe.theoretical_consumption_records
++                    (id, order_item_id, product_id, recipe_id, recipe_version_id, stock_item_id, quantity, unit_code, recorded_at)
++                SELECT gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), rv.recipe_id, rv.id, @item, 65.0000, 'kg', @recordedAt
++                FROM recipe.recipe_versions rv WHERE rv.id = @versionId;
++                """, conn))
++            {
++                cmd.Parameters.AddWithValue("item", stockItemId);
++                cmd.Parameters.AddWithValue("versionId", versionId);
++                cmd.Parameters.AddWithValue("recordedAt", to.AddDays(-3));
++                await cmd.ExecuteNonQueryAsync();
++            }
++        }
++
++        var report = await _service.GetActualVsTheoreticalReportAsync(
++            new ActualVsTheoreticalReportQuery(from, to));
++
++        var rows = report.Items.Where(i => i.StockItemId == stockItemId).ToList();
++        rows.Should().HaveCount(2);
++        rows.Single(r => r.StockLocationId == defaultLocationId).TheoreticalUsage.Should().Be(65m);
++        rows.Single(r => r.StockLocationId == otherLocationId).TheoreticalUsage.Should().Be(0m,
++            "the 65kg is consumed at the default location; the Bar row must not repeat it");
++    }
++
+     private async Task<(Guid menuId, Guid itemId, Guid productId, Guid versionId, Guid locationId)> SeedDataAsync()
+     {
+         var menuId = Guid.NewGuid();
