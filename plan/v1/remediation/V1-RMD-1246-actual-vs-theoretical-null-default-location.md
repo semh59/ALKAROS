@@ -1,7 +1,7 @@
 # V1-RMD-1246 - Fark raporunda NULL varsayılan lokasyonlu teorik tüketim sayım lokasyonuna bağlanır
 
 - Task ID: V1-RMD-1246
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
@@ -97,6 +97,16 @@ lock dosyası ve constructor değişmez. Client türü `models.ts` içindeki `ex
 - V1-RMD-420
 - V1-RMD-1239
 - V1-RMD-1243
+
+## Blocker
+
+- Kapsam eksiği: `src/Clients/PosTerminal/src/strings.ts` (paylaşılan Türkçe sözlük, `managementText.stock`) bu görevin
+  Owned surface listesinde yok. Yeni UI metni (`excludedAmbiguousLocation`) yalnız oraya yazılabilir; kapsam bekçisi
+  yazmayı reddetti. Satır içi Türkçe metin `features/management-stock` için kullanılmaz.
+- Arka uç kısmı yeşil: `evidence/V1-RMD-1246/red.log`, `green-menuinventory.log`, `green-host-reporting.log`.
+  Arka uç değişikliği ayrı tutuldu; UI kısmı ve client kapıları çalıştırılmadı.
+- Görev ancak Semih `strings.ts` dosyasının bu görevin sınırlı ekine eklenmesine karar verirse açılır (ayrı plan commit'i);
+  UI ipucunun kapsamdan çıkarılması kararı da bu görevi ancak yeni plan ile yeniden açar.
 
 ## Acceptance evidence
 
