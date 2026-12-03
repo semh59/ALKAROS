@@ -1,0 +1,32 @@
+# Path comparison scan, src/Host, after fix (Ordinal kalan yerler)
+src/Host/DualScreen/DualScreenApplication.cs:484:            var loopbackReadinessProbe = context.Request.Path.Equals("/health/ready", StringComparison.OrdinalIgnoreCase)
+src/Host/DualScreen/DualScreenApplication.cs:563:                var isApi = path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase);
+src/Host/DualScreen/DualScreenApplication.cs:564:                var isDisplayApi = path.StartsWithSegments("/api/v1/customer-displays", StringComparison.OrdinalIgnoreCase);
+src/Host/DualScreen/DualScreenApplication.cs:565:                var isDisplayHub = path.StartsWithSegments(CustomerDisplayHub.Route, StringComparison.OrdinalIgnoreCase);
+src/Host/DualScreen/DualScreenApplication.cs:623:                var isApi = path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
+src/Host/DualScreen/DualScreenApplication.cs:624:                    || path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase);
+src/Host/DualScreen/DualScreenApplication.cs:625:                var isNfcApi = path.StartsWithSegments("/api/v1/nfc", StringComparison.OrdinalIgnoreCase)
+src/Host/DualScreen/DualScreenApplication.cs:626:                    || path.StartsWithSegments("/api/v1/qr", StringComparison.OrdinalIgnoreCase);
+src/Host/DualScreen/DualScreenApplication.cs:674:            if (context.Request.Path.StartsWithSegments("/api/v1/qr", StringComparison.OrdinalIgnoreCase)
+src/Host/DualScreen/DualScreenApplication.cs:719:                    && context.Request.Path.StartsWithSegments("/nfc", StringComparison.Ordinal))
+src/Host/DualScreen/DualScreenApplication.cs:739:            context.Response.Headers["Cache-Control"] = context.Request.Path.StartsWithSegments("/api")
+src/Host/DualScreen/DualScreenApplication.cs:889:        if (policy is null && context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase))
+src/Host/DualScreen/DualScreenApplication.cs:965:                || template.Contains("{**path}", StringComparison.Ordinal)
+src/Host/DualScreen/DualScreenApplication.Screensaver.cs:70:                && context.Request.Path.StartsWithSegments(
+
+# Caddy (deploy/docker/Caddyfile): path matcher case-insensitive per Caddy docs; display vhost handle /api/* proxies uppercase to api with header display, so the Host gate is the only protection there.
+21:# level so it covers every handle (static files AND the reverse-proxied API/
+44:	handle {
+61:	handle /api/* {
+66:	handle /hubs/* {
+71:	handle /health/* {
+95:	handle /api/* {
+100:	handle /hubs/* {
+127:	handle /api/v1/nfc/* {
+132:	handle /api/v1/qr/* {
+137:	# handle_path strips the matched prefix before the file root below sees
+141:	handle_path /nfc/* {
+146:	handle_path /qr/* {
+153:	# while testing this vhost for the first time, no handler here matched
+156:	# spa_static's own catch-all `handle {}`; this vhost has no such import.
+157:	handle {

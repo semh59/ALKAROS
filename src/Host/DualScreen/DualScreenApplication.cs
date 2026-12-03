@@ -481,7 +481,7 @@ public static partial class DualScreenApplication
                 && options.AllowInsecureLoopbackDevelopment
                 && IPAddress.IsLoopback(context.Connection.LocalIpAddress ?? IPAddress.None)
                 && IPAddress.IsLoopback(context.Connection.RemoteIpAddress ?? IPAddress.None);
-            var loopbackReadinessProbe = context.Request.Path.Equals("/health/ready", StringComparison.Ordinal)
+            var loopbackReadinessProbe = context.Request.Path.Equals("/health/ready", StringComparison.OrdinalIgnoreCase)
                 && IPAddress.IsLoopback(context.Connection.LocalIpAddress ?? IPAddress.None)
                 && IPAddress.IsLoopback(context.Connection.RemoteIpAddress ?? IPAddress.None);
             // V12-CWB-001: found while first exercising the real loopback
@@ -560,9 +560,9 @@ public static partial class DualScreenApplication
                             "display",
                             StringComparison.Ordinal));
                 var path = context.Request.Path;
-                var isApi = path.StartsWithSegments("/api", StringComparison.Ordinal);
-                var isDisplayApi = path.StartsWithSegments("/api/v1/customer-displays", StringComparison.Ordinal);
-                var isDisplayHub = path.StartsWithSegments(CustomerDisplayHub.Route, StringComparison.Ordinal);
+                var isApi = path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase);
+                var isDisplayApi = path.StartsWithSegments("/api/v1/customer-displays", StringComparison.OrdinalIgnoreCase);
+                var isDisplayHub = path.StartsWithSegments(CustomerDisplayHub.Route, StringComparison.OrdinalIgnoreCase);
 
                 if (onDisplayOrigin && isApi && !isDisplayApi)
                 {
@@ -620,10 +620,10 @@ public static partial class DualScreenApplication
                         && IPAddress.IsLoopback(remoteAddress))
                     || FromRelayNetwork(context, nfcTrustedNetworks);
                 var path = context.Request.Path;
-                var isApi = path.StartsWithSegments("/api", StringComparison.Ordinal)
-                    || path.StartsWithSegments("/hubs", StringComparison.Ordinal);
-                var isNfcApi = path.StartsWithSegments("/api/v1/nfc", StringComparison.Ordinal)
-                    || path.StartsWithSegments("/api/v1/qr", StringComparison.Ordinal);
+                var isApi = path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
+                    || path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase);
+                var isNfcApi = path.StartsWithSegments("/api/v1/nfc", StringComparison.OrdinalIgnoreCase)
+                    || path.StartsWithSegments("/api/v1/qr", StringComparison.OrdinalIgnoreCase);
 
                 if (onNfcOrigin && isApi && !isNfcApi)
                 {
@@ -671,7 +671,7 @@ public static partial class DualScreenApplication
 
         app.Use(async (context, next) =>
         {
-            if (context.Request.Path.StartsWithSegments("/api/v1/qr", StringComparison.Ordinal)
+            if (context.Request.Path.StartsWithSegments("/api/v1/qr", StringComparison.OrdinalIgnoreCase)
                 && !await RelayBodyWithinLimitAsync(context.Request))
             {
                 await Error(context, StatusCodes.Status413PayloadTooLarge, "PAYLOAD_TOO_LARGE",

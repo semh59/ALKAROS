@@ -1,0 +1,244 @@
+diff --git a/src/Host/DualScreen/DualScreenApplication.cs b/src/Host/DualScreen/DualScreenApplication.cs
+index adcd39a08..d45c5e59b 100644
+--- a/src/Host/DualScreen/DualScreenApplication.cs
++++ b/src/Host/DualScreen/DualScreenApplication.cs
+@@ -481,7 +481,7 @@ public static partial class DualScreenApplication
+                 && options.AllowInsecureLoopbackDevelopment
+                 && IPAddress.IsLoopback(context.Connection.LocalIpAddress ?? IPAddress.None)
+                 && IPAddress.IsLoopback(context.Connection.RemoteIpAddress ?? IPAddress.None);
+-            var loopbackReadinessProbe = context.Request.Path.Equals("/health/ready", StringComparison.Ordinal)
++            var loopbackReadinessProbe = context.Request.Path.Equals("/health/ready", StringComparison.OrdinalIgnoreCase)
+                 && IPAddress.IsLoopback(context.Connection.LocalIpAddress ?? IPAddress.None)
+                 && IPAddress.IsLoopback(context.Connection.RemoteIpAddress ?? IPAddress.None);
+             // V12-CWB-001: found while first exercising the real loopback
+@@ -560,9 +560,9 @@ public static partial class DualScreenApplication
+                             "display",
+                             StringComparison.Ordinal));
+                 var path = context.Request.Path;
+-                var isApi = path.StartsWithSegments("/api", StringComparison.Ordinal);
+-                var isDisplayApi = path.StartsWithSegments("/api/v1/customer-displays", StringComparison.Ordinal);
+-                var isDisplayHub = path.StartsWithSegments(CustomerDisplayHub.Route, StringComparison.Ordinal);
++                var isApi = path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase);
++                var isDisplayApi = path.StartsWithSegments("/api/v1/customer-displays", StringComparison.OrdinalIgnoreCase);
++                var isDisplayHub = path.StartsWithSegments(CustomerDisplayHub.Route, StringComparison.OrdinalIgnoreCase);
+ 
+                 if (onDisplayOrigin && isApi && !isDisplayApi)
+                 {
+@@ -620,10 +620,10 @@ public static partial class DualScreenApplication
+                         && IPAddress.IsLoopback(remoteAddress))
+                     || FromRelayNetwork(context, nfcTrustedNetworks);
+                 var path = context.Request.Path;
+-                var isApi = path.StartsWithSegments("/api", StringComparison.Ordinal)
+-                    || path.StartsWithSegments("/hubs", StringComparison.Ordinal);
+-                var isNfcApi = path.StartsWithSegments("/api/v1/nfc", StringComparison.Ordinal)
+-                    || path.StartsWithSegments("/api/v1/qr", StringComparison.Ordinal);
++                var isApi = path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
++                    || path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase);
++                var isNfcApi = path.StartsWithSegments("/api/v1/nfc", StringComparison.OrdinalIgnoreCase)
++                    || path.StartsWithSegments("/api/v1/qr", StringComparison.OrdinalIgnoreCase);
+ 
+                 if (onNfcOrigin && isApi && !isNfcApi)
+                 {
+@@ -671,7 +671,7 @@ public static partial class DualScreenApplication
+ 
+         app.Use(async (context, next) =>
+         {
+-            if (context.Request.Path.StartsWithSegments("/api/v1/qr", StringComparison.Ordinal)
++            if (context.Request.Path.StartsWithSegments("/api/v1/qr", StringComparison.OrdinalIgnoreCase)
+                 && !await RelayBodyWithinLimitAsync(context.Request))
+             {
+                 await Error(context, StatusCodes.Status413PayloadTooLarge, "PAYLOAD_TOO_LARGE",
+diff --git a/tests/Host/MigrationComposition/DualScreen/RelayRequestBodyLimitTests.cs b/tests/Host/MigrationComposition/DualScreen/RelayRequestBodyLimitTests.cs
+index 1af2eee7f..26bfde73d 100644
+--- a/tests/Host/MigrationComposition/DualScreen/RelayRequestBodyLimitTests.cs
++++ b/tests/Host/MigrationComposition/DualScreen/RelayRequestBodyLimitTests.cs
+@@ -44,6 +44,18 @@ public sealed class RelayRequestBodyLimitTests : IDisposable
+         Assert.Contains("PAYLOAD_TOO_LARGE", await response.Content.ReadAsStringAsync());
+     }
+ 
++    [Fact]
++    public async Task UppercaseChunkedQrBodyOverTheLimitIsRejectedWithTheTurkishPayloadError()
++    {
++        await using var app = await StartAsync();
++        using var client = CreateClient(app);
++
++        using var response = await client.SendAsync(QrPost(new byte[RelayAbusePolicy.MaxPayloadBytes + 1], chunked: true, path: "/API/V1/QR/TEST-ECHO"));
++
++        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
++        Assert.Contains("PAYLOAD_TOO_LARGE", await response.Content.ReadAsStringAsync());
++    }
++
+     [Fact]
+     public async Task ChunkedQrBodyWithinTheLimitIsNotRejectedForItsSize()
+     {
+@@ -79,9 +91,9 @@ public sealed class RelayRequestBodyLimitTests : IDisposable
+         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+     }
+ 
+-    private static HttpRequestMessage QrPost(byte[] body, bool chunked)
++    private static HttpRequestMessage QrPost(byte[] body, bool chunked, string path = QrProbePath)
+     {
+-        var request = new HttpRequestMessage(HttpMethod.Post, QrProbePath) { Content = new ByteArrayContent(body) };
++        var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = new ByteArrayContent(body) };
+         request.Headers.TransferEncodingChunked = chunked;
+         request.Headers.TryAddWithoutValidation("X-Forwarded-For", "198.51.100.70");
+         request.Headers.TryAddWithoutValidation("X-Forwarded-Proto", "https");
+diff --git a/tests/Host/MigrationComposition/DualScreen/PathCaseOriginGateTests.cs b/tests/Host/MigrationComposition/DualScreen/PathCaseOriginGateTests.cs
+new file mode 100644
+index 000000000..ad426062b
+--- /dev/null
++++ b/tests/Host/MigrationComposition/DualScreen/PathCaseOriginGateTests.cs
+@@ -0,0 +1,153 @@
++using System.Net;
++using System.Net.Sockets;
++using ALKAROS.Host.DualScreen;
++using Microsoft.AspNetCore.Builder;
++using IPNetwork = Microsoft.AspNetCore.HttpOverrides.IPNetwork;
++using Xunit;
++
++namespace ALKAROS.Host.Tests.DualScreen;
++
++/// <summary>
++/// Origin gates decide by path prefix. ASP.NET routing matches paths case-insensitively, so a request with
++/// an uppercase prefix must not slip past a gate that compares case-sensitively.
++/// </summary>
++public sealed class PathCaseOriginGateTests
++{
++    private const string ConnectionString = "Host=127.0.0.1;Port=5432;Database=alkaros;Username=alkaros;Password=not-used";
++    private const string DisplayOriginHeader = "X-Alkaros-Origin";
++    private static readonly IPNetwork LoopbackRelayNetwork = new(IPAddress.Parse("127.0.0.0"), 8);
++
++    static PathCaseOriginGateTests()
++    {
++        Environment.SetEnvironmentVariable(DualScreenApplication.KitchenStationEnvironmentVariable, "grill-1");
++    }
++
++    private static int FreeLoopbackPort()
++    {
++        var listener = new TcpListener(IPAddress.Loopback, 0);
++        listener.Start();
++        try
++        {
++            return ((IPEndPoint)listener.LocalEndpoint).Port;
++        }
++        finally
++        {
++            listener.Stop();
++        }
++    }
++
++    private static async Task<WebApplication> Start(int port, IPNetwork? nfcNetwork = null, bool displayOrigin = false)
++    {
++        var options = new DualScreenOptions(
++            ConnectionString,
++            WebRoot: string.Empty,
++            $"http://127.0.0.1:{port}",
++            TrustedProxies: [IPAddress.Loopback],
++            ApiOnly: true,
++            NfcTrustedNetworks: nfcNetwork is null ? null : new List<IPNetwork> { nfcNetwork },
++            CustomerDisplayOriginHeader: displayOrigin ? DisplayOriginHeader : null);
++        var app = DualScreenApplication.Build(options);
++        await app.StartAsync();
++        return app;
++    }
++
++    private static async Task<HttpResponseMessage> GetAsync(HttpClient client, int port, string path, string? origin = null)
++    {
++        using var request = new HttpRequestMessage(HttpMethod.Get, $"http://127.0.0.1:{port}{path}");
++        request.Headers.TryAddWithoutValidation("X-Forwarded-For", "203.0.113.9");
++        request.Headers.TryAddWithoutValidation("X-Forwarded-Proto", "https");
++        if (origin is not null)
++            request.Headers.TryAddWithoutValidation(DisplayOriginHeader, origin);
++
++        return await client.SendAsync(request);
++    }
++
++    [Theory]
++    [InlineData("/API/V1/AUTH/SESSION/CURRENT")]
++    [InlineData("/Api/v1/auth/session/current")]
++    [InlineData("/API/V1/TERMINALS/00000000-0000-0000-0000-000000000001/CATALOG")]
++    [InlineData("/HUBS/customer-display")]
++    public async Task AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(string path)
++    {
++        var port = FreeLoopbackPort();
++        await using var app = await Start(port, LoopbackRelayNetwork);
++        using var client = new HttpClient();
++
++        using var response = await GetAsync(client, port, path);
++
++        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
++        Assert.Contains("NFC/QR", await response.Content.ReadAsStringAsync());
++    }
++
++    [Theory]
++    [InlineData("/API/V1/NFC/TABLES/00000000-0000-0000-0000-000000000001/CATALOG")]
++    [InlineData("/API/V1/QR/MENU")]
++    public async Task AnUppercaseNfcOrQrPathFromAMainOriginPeerIsRefusedByTheOriginGate(string path)
++    {
++        var port = FreeLoopbackPort();
++        await using var app = await Start(port, new IPNetwork(IPAddress.Parse("10.99.0.0"), 16));
++        using var client = new HttpClient();
++
++        using var response = await GetAsync(client, port, path);
++
++        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
++        Assert.Contains("NFC/QR", await response.Content.ReadAsStringAsync());
++    }
++
++    [Fact]
++    public async Task TheUppercaseReadinessProbeGetsTheSameLoopbackExemptionAsLowercase()
++    {
++        var port = FreeLoopbackPort();
++        await using var app = await Start(port);
++        using var client = new HttpClient();
++
++        using var lower = await client.GetAsync($"http://127.0.0.1:{port}/health/ready");
++        using var upper = await client.GetAsync($"http://127.0.0.1:{port}/HEALTH/READY");
++
++        Assert.NotEqual(HttpStatusCode.BadRequest, lower.StatusCode);
++        Assert.Equal(lower.StatusCode, upper.StatusCode);
++    }
++
++    [Theory]
++    [InlineData("/API/V1/QR/MENU")]
++    [InlineData("/API/V1/NFC/TABLES/00000000-0000-0000-0000-000000000001/CATALOG")]
++    public async Task AnUppercaseQrOrNfcPathFromTheNfcOriginIsNotRefusedByTheOriginGate(string path)
++    {
++        var port = FreeLoopbackPort();
++        await using var app = await Start(port, LoopbackRelayNetwork);
++        using var client = new HttpClient();
++
++        using var response = await GetAsync(client, port, path);
++
++        Assert.NotEqual(HttpStatusCode.NotFound, response.StatusCode);
++        Assert.DoesNotContain("NFC/QR", await response.Content.ReadAsStringAsync());
++    }
++
++    [Theory]
++    [InlineData("/API/V1/CUSTOMER-DISPLAYS/00000000-0000-0000-0000-000000000001")]
++    [InlineData("/HUBS/CUSTOMER-DISPLAY")]
++    public async Task AnUppercaseDisplayPathFromTheMainOriginIsRefusedByTheDisplayGate(string path)
++    {
++        var port = FreeLoopbackPort();
++        await using var app = await Start(port, displayOrigin: true);
++        using var client = new HttpClient();
++
++        using var response = await GetAsync(client, port, path);
++
++        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
++        Assert.Contains("sunulur", await response.Content.ReadAsStringAsync());
++    }
++
++    [Fact]
++    public async Task AnUppercaseStaffPathFromTheDisplayOriginIsRefusedByTheDisplayGate()
++    {
++        var port = FreeLoopbackPort();
++        await using var app = await Start(port, displayOrigin: true);
++        using var client = new HttpClient();
++
++        using var response = await GetAsync(client, port, "/API/V1/AUTH/SESSION/CURRENT", origin: "display");
++
++        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
++        Assert.Contains("sunulmuyor", await response.Content.ReadAsStringAsync());
++    }
++}

@@ -1,0 +1,114 @@
+D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\bin\Debug\net8.0\ALKAROS.Host.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:13.04]     ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(path: "/API/V1/TERMINALS/00000000-0000-0000-0000-00000000"···) [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(path: "/API/V1/TERMINALS/00000000-0000-0000-0000-00000000"···) [12 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: NotFound
+Actual:   Unauthorized
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 78
+   at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 79
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:24.15]     ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(path: "/Api/v1/auth/session/current") [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(path: "/Api/v1/auth/session/current") [11 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: NotFound
+Actual:   Unauthorized
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 78
+   at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 79
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:35.37]     ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(path: "/API/V1/AUTH/SESSION/CURRENT") [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(path: "/API/V1/AUTH/SESSION/CURRENT") [11 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: NotFound
+Actual:   Unauthorized
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 78
+   at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 79
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:46.53]     ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(path: "/HUBS/customer-display") [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(path: "/HUBS/customer-display") [11 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: NotFound
+Actual:   BadRequest
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 78
+   at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheNfcOriginIsRefusedByTheOriginGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 79
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:57.78]     ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseDisplayPathFromTheMainOriginIsRefusedByTheDisplayGate(path: "/HUBS/CUSTOMER-DISPLAY") [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseDisplayPathFromTheMainOriginIsRefusedByTheDisplayGate(path: "/HUBS/CUSTOMER-DISPLAY") [11 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: NotFound
+Actual:   BadRequest
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseDisplayPathFromTheMainOriginIsRefusedByTheDisplayGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 137
+   at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseDisplayPathFromTheMainOriginIsRefusedByTheDisplayGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 138
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:09.13]     ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseDisplayPathFromTheMainOriginIsRefusedByTheDisplayGate(path: "/API/V1/CUSTOMER-DISPLAYS/00000000-0000-0000-0000-"···) [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseDisplayPathFromTheMainOriginIsRefusedByTheDisplayGate(path: "/API/V1/CUSTOMER-DISPLAYS/00000000-0000-0000-0000-"···) [11 s]
+  Hata İletisi:
+   Assert.Contains() Failure: Sub-string not found
+String:    "{"error":{"code":"NOT_FOUND","message":"İ"···
+Not found: "sunulur"
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseDisplayPathFromTheMainOriginIsRefusedByTheDisplayGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 138
+   at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseDisplayPathFromTheMainOriginIsRefusedByTheDisplayGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 138
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:20.57]     ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheDisplayOriginIsRefusedByTheDisplayGate [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheDisplayOriginIsRefusedByTheDisplayGate [11 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: NotFound
+Actual:   Unauthorized
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheDisplayOriginIsRefusedByTheDisplayGate() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 150
+   at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseStaffPathFromTheDisplayOriginIsRefusedByTheDisplayGate() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 151
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:58.67]     ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseNfcOrQrPathFromAMainOriginPeerIsRefusedByTheOriginGate(path: "/API/V1/NFC/TABLES/00000000-0000-0000-0000-0000000"···) [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseNfcOrQrPathFromAMainOriginPeerIsRefusedByTheOriginGate(path: "/API/V1/NFC/TABLES/00000000-0000-0000-0000-0000000"···) [13 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: NotFound
+Actual:   ServiceUnavailable
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseNfcOrQrPathFromAMainOriginPeerIsRefusedByTheOriginGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 93
+   at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseNfcOrQrPathFromAMainOriginPeerIsRefusedByTheOriginGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 94
+--- End of stack trace from previous location ---
+[xUnit.net 00:02:10.15]     ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseNfcOrQrPathFromAMainOriginPeerIsRefusedByTheOriginGate(path: "/API/V1/QR/MENU") [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseNfcOrQrPathFromAMainOriginPeerIsRefusedByTheOriginGate(path: "/API/V1/QR/MENU") [11 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: NotFound
+Actual:   Unauthorized
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseNfcOrQrPathFromAMainOriginPeerIsRefusedByTheOriginGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 93
+   at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.AnUppercaseNfcOrQrPathFromAMainOriginPeerIsRefusedByTheOriginGate(String path) in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 94
+--- End of stack trace from previous location ---
+[xUnit.net 00:02:23.77]     ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.TheUppercaseReadinessProbeGetsTheSameLoopbackExemptionAsLowercase [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.TheUppercaseReadinessProbeGetsTheSameLoopbackExemptionAsLowercase [13 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: ServiceUnavailable
+Actual:   BadRequest
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.TheUppercaseReadinessProbeGetsTheSameLoopbackExemptionAsLowercase() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 108
+   at ALKAROS.Host.Tests.DualScreen.PathCaseOriginGateTests.TheUppercaseReadinessProbeGetsTheSameLoopbackExemptionAsLowercase() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\PathCaseOriginGateTests.cs:line 108
+--- End of stack trace from previous location ---
+[xUnit.net 00:02:43.43]     ALKAROS.Host.Tests.DualScreen.RelayRequestBodyLimitTests.UppercaseChunkedQrBodyOverTheLimitIsRejectedWithTheTurkishPayloadError [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.RelayRequestBodyLimitTests.UppercaseChunkedQrBodyOverTheLimitIsRejectedWithTheTurkishPayloadError [19 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: RequestEntityTooLarge
+Actual:   OK
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.RelayRequestBodyLimitTests.UppercaseChunkedQrBodyOverTheLimitIsRejectedWithTheTurkishPayloadError() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\RelayRequestBodyLimitTests.cs:line 55
+   at ALKAROS.Host.Tests.DualScreen.RelayRequestBodyLimitTests.UppercaseChunkedQrBodyOverTheLimitIsRejectedWithTheTurkishPayloadError() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\RelayRequestBodyLimitTests.cs:line 56
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:    11, Başarılı:     6, Atlanan:     0, Toplam:    17, Süre: 3 m 58 s - ALKAROS.Host.Tests.dll (net8.0)

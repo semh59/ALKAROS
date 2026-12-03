@@ -45,6 +45,18 @@ public sealed class RelayRequestBodyLimitTests : IDisposable
     }
 
     [Fact]
+    public async Task UppercaseChunkedQrBodyOverTheLimitIsRejectedWithTheTurkishPayloadError()
+    {
+        await using var app = await StartAsync();
+        using var client = CreateClient(app);
+
+        using var response = await client.SendAsync(QrPost(new byte[RelayAbusePolicy.MaxPayloadBytes + 1], chunked: true, path: "/API/V1/QR/TEST-ECHO"));
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Contains("PAYLOAD_TOO_LARGE", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task ChunkedQrBodyWithinTheLimitIsNotRejectedForItsSize()
     {
         await using var app = await StartAsync();
@@ -79,9 +91,9 @@ public sealed class RelayRequestBodyLimitTests : IDisposable
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
     }
 
-    private static HttpRequestMessage QrPost(byte[] body, bool chunked)
+    private static HttpRequestMessage QrPost(byte[] body, bool chunked, string path = QrProbePath)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, QrProbePath) { Content = new ByteArrayContent(body) };
+        var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = new ByteArrayContent(body) };
         request.Headers.TransferEncodingChunked = chunked;
         request.Headers.TryAddWithoutValidation("X-Forwarded-For", "198.51.100.70");
         request.Headers.TryAddWithoutValidation("X-Forwarded-Proto", "https");

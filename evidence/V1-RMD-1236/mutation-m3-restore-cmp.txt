@@ -1,0 +1,4 @@
+test exit 1
+Başarısız! - Başarısız:    11, Başarılı:     6, Atlanan:     0, Toplam:    17, Süre: 3 m 58 s - ALKAROS.Host.Tests.dll (net8.0)
+rc 0
+RESTORE_CMP_OK

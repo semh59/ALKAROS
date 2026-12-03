@@ -1,7 +1,7 @@
 # V1-RMD-1236 - Origin kapıları ve QR gövde sınırının büyük/küçük harf duyarlı yol karşılaştırması
 
 - Task ID: V1-RMD-1236
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
