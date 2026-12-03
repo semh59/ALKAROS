@@ -590,6 +590,45 @@ public sealed class NfcOrderingHttpTests : IAsyncLifetime
         Assert.Contains("İstek doğrulanamadı.", await response.Content.ReadAsStringAsync());
     }
 
+    [Fact]
+    public async Task AnExtraQuantityOverTheLineLimitIsRejectedAsAValidationError()
+    {
+        var tableId = await _database.SeedTableAsync();
+        var product = await _database.SeedProductAsync("Burger", 100m);
+        var (cheese, _) = await _database.SeedModifierGroupAsync(product, minSelections: 0, maxSelections: 2);
+        await using var app = await StartAsync();
+        using var client = CreateClient(app);
+        var ordersBefore = await _database.OrderCountAsync();
+
+        using var response = await client.PostAsJsonAsync(
+            OrdersPath(tableId),
+            new NfcOrderRequest(
+                [new NfcOrderItemRequestDto(Guid.NewGuid(), product, 1, Modifiers: [new OrderItemModifierSelectionDto(cheese, 1000m)])],
+                Guid.NewGuid()));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("İstek doğrulanamadı.", await response.Content.ReadAsStringAsync());
+        Assert.Equal(ordersBefore, await _database.OrderCountAsync());
+    }
+
+    [Fact]
+    public async Task AnExtraQuantityAtTheLineLimitIsAccepted()
+    {
+        var tableId = await _database.SeedTableAsync();
+        var product = await _database.SeedProductAsync("Burger", 100m);
+        var (cheese, _) = await _database.SeedModifierGroupAsync(product, minSelections: 0, maxSelections: 2);
+        await using var app = await StartAsync();
+        using var client = CreateClient(app);
+
+        using var response = await client.PostAsJsonAsync(
+            OrdersPath(tableId),
+            new NfcOrderRequest(
+                [new NfcOrderItemRequestDto(Guid.NewGuid(), product, 1, Modifiers: [new OrderItemModifierSelectionDto(cheese, 999m)])],
+                Guid.NewGuid()));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
     private static string OrdersPath(Guid tableId) => $"/api/v1/nfc/tables/{tableId:D}/orders";
 
     private async Task<WebApplication> StartAsync(Action<IServiceCollection>? configure = null)

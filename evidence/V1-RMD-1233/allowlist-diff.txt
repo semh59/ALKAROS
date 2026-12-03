@@ -1,0 +1,48 @@
+ M src/Host/DualScreen/DualScreenApplication.cs
+ M src/Host/Experience/NfcOrdering/NfcOrderingStore.cs
+ M tests/Host/Experience/NfcOrdering/NfcOrderingHttpTests.cs
+?? evidence/V1-RMD-1233/
+?? tests/Host/MigrationComposition/DualScreen/RelayRequestBodyLimitTests.cs
+evidence/V1-RMD-1233/RESULT.md
+evidence/V1-RMD-1233/allowlist-diff.txt
+evidence/V1-RMD-1233/build-composition.txt
+evidence/V1-RMD-1233/build-echo-host.txt
+evidence/V1-RMD-1233/build-final-host.txt
+evidence/V1-RMD-1233/build-final-host2.txt
+evidence/V1-RMD-1233/build-final-nfc.txt
+evidence/V1-RMD-1233/build-final-nfc2.txt
+evidence/V1-RMD-1233/build-green-host.txt
+evidence/V1-RMD-1233/build-green-nfc.txt
+evidence/V1-RMD-1233/build-green-qrordering.txt
+evidence/V1-RMD-1233/build-green2-host.txt
+evidence/V1-RMD-1233/build-mutation-m1-final.txt
+evidence/V1-RMD-1233/build-mutation-m1.txt
+evidence/V1-RMD-1233/build-mutation-m2-final.txt
+evidence/V1-RMD-1233/build-mutation-m2.txt
+evidence/V1-RMD-1233/build-mutation-m3.txt
+evidence/V1-RMD-1233/build-red-host.txt
+evidence/V1-RMD-1233/build-red-nfc.txt
+evidence/V1-RMD-1233/build-relaysettings.txt
+evidence/V1-RMD-1233/build-review-fix-host.txt
+evidence/V1-RMD-1233/build-review-fix-nfc.txt
+evidence/V1-RMD-1233/final-green-body-limit.txt
+evidence/V1-RMD-1233/final-green-nfc-all.txt
+evidence/V1-RMD-1233/green-access-hardening.txt
+evidence/V1-RMD-1233/green-body-limit.txt
+evidence/V1-RMD-1233/green-nfc-all.txt
+evidence/V1-RMD-1233/green-production-composition.txt
+evidence/V1-RMD-1233/green-qrordering.txt
+evidence/V1-RMD-1233/green-table-qr-management.txt
+evidence/V1-RMD-1233/green-tunnel-isolation.txt
+evidence/V1-RMD-1233/mutation-m1-chunked-skip.txt
+evidence/V1-RMD-1233/mutation-m1-final.txt
+evidence/V1-RMD-1233/mutation-m2-final.txt
+evidence/V1-RMD-1233/mutation-m2-nfc-modifier-check.txt
+evidence/V1-RMD-1233/mutation-m3-body-not-restored.txt
+evidence/V1-RMD-1233/red-body-limit-tests.txt
+evidence/V1-RMD-1233/red-nfc-tests.txt
+evidence/V1-RMD-1233/sha256-final.txt
+src/Host/DualScreen/DualScreenApplication.cs
+src/Host/Experience/NfcOrdering/NfcOrderingStore.cs
+tests/Host/Experience/NfcOrdering/NfcOrderingHttpTests.cs
+tests/Host/MigrationComposition/DualScreen/RelayRequestBodyLimitTests.cs

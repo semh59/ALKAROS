@@ -100,6 +100,9 @@ public sealed class NfcOrderingStore
             if (line.Quantity > MaxQuantityPerItem)
                 throw new ArgumentException(
                     $"Quantity for product {line.ProductId} cannot exceed {MaxQuantityPerItem}.", nameof(request));
+            if (line.Modifiers is { } modifiers && modifiers.Any(modifier => modifier.Quantity > MaxQuantityPerItem))
+                throw new ArgumentException(
+                    $"Modifier quantity for product {line.ProductId} cannot exceed {MaxQuantityPerItem}.", nameof(request));
             if (line.SpecialInstructions is { Length: > MaxSpecialInstructionsLength })
                 throw new ArgumentException(
                     $"Special instructions cannot exceed {MaxSpecialInstructionsLength} characters.", nameof(request));

@@ -643,19 +643,36 @@ public static partial class DualScreenApplication
             });
         }
 
-        // V12-CWB-001: RelayAbusePolicy.MaxPayloadBytes bounds a relay-facing
-        // QR request's body before it is ever parsed — the relay's public
-        // internet exposure has no other body-size backstop the way the
-        // LAN-only NFC/cashier surfaces implicitly have. Checked against the
-        // declared Content-Length only (Kestrel's own default request-body
-        // ceiling remains the backstop for a client that omits or lies about
-        // it); QR's own per-item/per-line bounds (QrPendingOrderStore) are
-        // the primary defense for order submission itself.
+        // RelayAbusePolicy.MaxPayloadBytes bounds a relay-facing QR request's
+        // body before it is ever parsed — the relay's public internet exposure
+        // has no other body-size backstop the way the LAN-only NFC/cashier
+        // surfaces implicitly have. QR's own per-item/per-line bounds
+        // (QrPendingOrderStore) are the primary defense for order submission.
+        // A chunked body declares no Content-Length, so the bytes actually read
+        // are bounded instead.
+        static async Task<bool> RelayBodyWithinLimitAsync(HttpRequest request)
+        {
+            if (request.ContentLength is { } declared)
+                return declared <= RelayAbusePolicy.MaxPayloadBytes;
+
+            var buffered = new MemoryStream();
+            var chunk = new byte[1024];
+            int read;
+            while ((read = await request.Body.ReadAsync(chunk)) > 0)
+            {
+                if (buffered.Length + read > RelayAbusePolicy.MaxPayloadBytes)
+                    return false;
+                buffered.Write(chunk, 0, read);
+            }
+            buffered.Position = 0;
+            request.Body = buffered;
+            return true;
+        }
+
         app.Use(async (context, next) =>
         {
             if (context.Request.Path.StartsWithSegments("/api/v1/qr", StringComparison.Ordinal)
-                && context.Request.ContentLength is { } contentLength
-                && contentLength > RelayAbusePolicy.MaxPayloadBytes)
+                && !await RelayBodyWithinLimitAsync(context.Request))
             {
                 await Error(context, StatusCodes.Status413PayloadTooLarge, "PAYLOAD_TOO_LARGE",
                     "İstek çok büyük.").ExecuteAsync(context);
