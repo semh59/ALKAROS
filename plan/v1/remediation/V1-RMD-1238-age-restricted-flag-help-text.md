@@ -1,7 +1,7 @@
 # V1-RMD-1238 - "18 yaş sınırlı" kutusunun yardım metni ve erişilebilir açıklaması
 
 - Task ID: V1-RMD-1238
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

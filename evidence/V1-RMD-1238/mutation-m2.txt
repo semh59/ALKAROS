@@ -1,0 +1,25 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/catalog/CatalogWorkspace.age-restricted.test.tsx (5 tests | 1 failed) 368ms
+     × states the kitchen ticket warning and the NFC waiter hold 46ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/catalog/CatalogWorkspace.age-restricted.test.tsx > 18 yaş sınırlı checkbox of the product form > states the kitchen ticket warning and the NFC waiter hold
+AssertionError: expected 'Açıksa ürün mutfak biletinde 18 yaş u…' to be 'Açıksa bu ürün mutfak biletinde ve mu…' // Object.is equality
+
+Expected: "Açıksa bu ürün mutfak biletinde ve mutfak yazıcısı çıktısında 18 yaş uyarısı alır. Bu ürünü içeren NFC siparişi otomatik kabul edilmez: sipariş garson onayını bekler; masa boşsa bu durumda rezerve olur."
+Received: "Açıksa ürün mutfak biletinde 18 yaş uyarısı alır."
+
+ ❯ src/features/catalog/CatalogWorkspace.age-restricted.test.tsx:71:81
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  10:32:28
+   Duration  2.09s (transform 222ms, setup 0ms, import 331ms, tests 368ms, environment 1.10s)
+

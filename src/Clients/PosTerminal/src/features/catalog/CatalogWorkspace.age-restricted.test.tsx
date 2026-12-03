@@ -54,4 +54,22 @@ describe("18 yaş sınırlı checkbox of the product form", () => {
 
     expect(onUpdateProduct).toHaveBeenCalledWith("product-1", expect.objectContaining({ isAgeRestricted: toggled }));
   });
+
+  it("describes the checkbox by its help text element", async () => {
+    await render(<CatalogWorkspace state="ready" data={data(false)} canManage onRefresh={vi.fn()} onUpdateProduct={vi.fn()} />);
+    await click(button(document.querySelector(".catalog-details")!, "Ürünü düzenle"));
+    const box = document.querySelector<HTMLInputElement>("#catalog-age-restricted")!;
+
+    expect(box.getAttribute("aria-describedby")).toBe("catalog-age-restricted-hint");
+    expect(document.getElementById("catalog-age-restricted-hint")).not.toBeNull();
+  });
+
+  it("states the kitchen ticket warning and the NFC waiter hold", async () => {
+    await render(<CatalogWorkspace state="ready" data={data(false)} canManage onRefresh={vi.fn()} onUpdateProduct={vi.fn()} />);
+    await click(button(document.querySelector(".catalog-details")!, "Ürünü düzenle"));
+
+    expect(document.getElementById("catalog-age-restricted-hint")?.textContent).toBe(
+      "Açıksa bu ürün mutfak biletinde ve mutfak yazıcısı çıktısında 18 yaş uyarısı alır. Bu ürünü içeren NFC siparişi otomatik kabul edilmez: sipariş garson onayını bekler; masa boşsa bu durumda rezerve olur.",
+    );
+  });
 });

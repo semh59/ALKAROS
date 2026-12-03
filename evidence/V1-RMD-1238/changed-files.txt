@@ -1,0 +1,3 @@
+evidence/V1-RMD-1238/
+src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.age-restricted.test.tsx
+src/Clients/PosTerminal/src/features/catalog/CatalogWorkspace.tsx

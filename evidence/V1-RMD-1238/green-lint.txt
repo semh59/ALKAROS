@@ -1,0 +1,4 @@
+
+> @alkaros/pos-terminal@1.0.0 lint
+> oxlint -c .oxlintrc.json --max-warnings=0 src
+

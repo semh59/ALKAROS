@@ -1,0 +1,48 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/catalog/CatalogWorkspace.age-restricted.test.tsx (5 tests | 2 failed) 254ms
+     × describes the checkbox by its help text element 31ms
+     × states the kitchen ticket warning and the NFC waiter hold 25ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/catalog/CatalogWorkspace.age-restricted.test.tsx > 18 yaş sınırlı checkbox of the product form > describes the checkbox by its help text element
+AssertionError: expected null to be 'catalog-age-restricted-hint' // Object.is equality
+
+- Expected:
+"catalog-age-restricted-hint"
+
++ Received:
+null
+
+ ❯ src/features/catalog/CatalogWorkspace.age-restricted.test.tsx:63:50
+     61|     const box = document.querySelector<HTMLInputElement>("#catalog-age…
+     62|
+     63|     expect(box.getAttribute("aria-describedby")).toBe("catalog-age-res…
+       |                                                  ^
+     64|     expect(document.getElementById("catalog-age-restricted-hint")).not…
+     65|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/features/catalog/CatalogWorkspace.age-restricted.test.tsx > 18 yaş sınırlı checkbox of the product form > states the kitchen ticket warning and the NFC waiter hold
+AssertionError: expected undefined to be 'Açıksa bu ürün mutfak biletinde ve mu…' // Object.is equality
+
+- Expected:
+"Açıksa bu ürün mutfak biletinde ve mutfak yazıcısı çıktısında 18 yaş uyarısı alır. Bu ürünü içeren NFC siparişi otomatik kabul edilmez: sipariş garson onayını bekler; masa boşsa bu durumda rezerve olur."
+
++ Received:
+undefined
+
+ ❯ src/features/catalog/CatalogWorkspace.age-restricted.test.tsx:71:81
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  10:31:39
+   Duration  2.10s (transform 339ms, setup 0ms, import 516ms, tests 254ms, environment 1.02s)
+
