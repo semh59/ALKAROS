@@ -1,7 +1,7 @@
 # V1-RMD-1241 - Fark raporu yüzde sütunu oran ölçeğinde gösterilir
 
 - Task ID: V1-RMD-1241
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
