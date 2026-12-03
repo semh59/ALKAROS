@@ -123,6 +123,75 @@ public sealed class PhysicalCountDatabaseTests : IClassFixture<PhysicalCountTest
         (await _movementRepo.GetByStockItemAsync(item.Id)).Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task AMovementBetweenReadingAndACountEqualToTheBalanceRollsTheCountBack()
+    {
+        var (loc, item) = await SeedItemAsync("Un");
+        await _balanceRepo.ApplyOnHandDeltaAsync(item.Id, loc.Id, 10m);
+
+        // Fires after the first read only: the zero-delta path re-reads the balance under the lock.
+        var raced = false;
+        var racing = RacingBalanceRepository.Create(_balanceRepo, () =>
+        {
+            if (raced) return Task.CompletedTask;
+            raced = true;
+            return _balanceRepo.ApplyOnHandDeltaAsync(item.Id, loc.Id, -3m);
+        });
+        var service = new PhysicalCountService(
+            new PostgresInventoryTransactionRunner(_db.DataSource), _itemRepo, _locationRepo, racing, _movementRepo, _countRepo);
+
+        var act = async () => await service.RecordPhysicalCountAsync(
+            new PhysicalCountRequest(item.Id, loc.Id, 10m, Guid.NewGuid(), null));
+
+        await act.Should().ThrowAsync<PhysicalCountBalanceGuardFailedException>();
+        (await _balanceRepo.GetByItemAndLocationAsync(item.Id, loc.Id))!.OnHandQuantity.Should().Be(7m);
+        (await _movementRepo.GetByStockItemAsync(item.Id)).Should().BeEmpty();
+        (await _countRepo.GetMostRecentBeforeAsync(item.Id, loc.Id, DateTimeOffset.UtcNow.AddMinutes(1))).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task AZeroCountWaitsForAnUncommittedMovementAndRollsBackWhenItCommits()
+    {
+        var (loc, item) = await SeedItemAsync("Pirinç");
+        await _balanceRepo.ApplyOnHandDeltaAsync(item.Id, loc.Id, 10m);
+
+        await using var holder = await _db.DataSource.OpenConnectionAsync();
+        await using var holderTransaction = await holder.BeginTransactionAsync();
+        await _balanceRepo.ApplyOnHandDeltaAsync(item.Id, loc.Id, -3m, holder, holderTransaction);
+
+        var count = _service.RecordPhysicalCountAsync(new PhysicalCountRequest(item.Id, loc.Id, 10m, Guid.NewGuid(), null));
+
+        // The count has read its balance and is queued on the advisory lock once the lock wait is visible in pg_locks.
+        for (var attempt = 0; ; attempt++)
+        {
+            await using var probe = _db.DataSource.CreateCommand(
+                "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted;");
+            if ((long)(await probe.ExecuteScalarAsync())! > 0) break;
+            if (attempt == 250) throw new TimeoutException("The physical count never waited on the stock row lock.");
+            await Task.Delay(20);
+        }
+
+        await holderTransaction.CommitAsync();
+
+        var act = async () => await count;
+        await act.Should().ThrowAsync<PhysicalCountBalanceGuardFailedException>();
+        (await _balanceRepo.GetByItemAndLocationAsync(item.Id, loc.Id))!.OnHandQuantity.Should().Be(7m);
+        (await _movementRepo.GetByStockItemAsync(item.Id)).Should().BeEmpty();
+        (await _countRepo.GetMostRecentBeforeAsync(item.Id, loc.Id, DateTimeOffset.UtcNow.AddMinutes(1))).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task AZeroCountOfAnItemWithoutABalanceRowCreatesNoBalanceRow()
+    {
+        var (loc, item) = await SeedItemAsync("Maya");
+
+        var result = await _service.RecordPhysicalCountAsync(
+            new PhysicalCountRequest(item.Id, loc.Id, 0m, Guid.NewGuid(), null));
+
+        result.Count.Delta.Should().Be(0m);
+        (await _balanceRepo.GetByItemAndLocationAsync(item.Id, loc.Id)).Should().BeNull();
+    }
+
     public class RacingBalanceRepository : System.Reflection.DispatchProxy
     {
         private IStockBalanceRepository _inner = null!;

@@ -1,0 +1,7 @@
+M2 mutation: equality verification removed
+build_exit=0
+test_exit=1
+  Başarısız ALKAROS.Inventory.PhysicalCounts.Tests.PhysicalCountDatabaseTests.AMovementBetweenReadingAndACountEqualToTheBalanceRollsTheCountBack [101 ms]
+  Başarısız ALKAROS.Inventory.PhysicalCounts.Tests.PhysicalCountDatabaseTests.AMovementBetweenReadingAndApplyingRollsTheCountBack [27 ms]
+Başarısız! - Başarısız:     2, Başarılı:    10, Atlanan:     0, Toplam:    12, Süre: 773 ms - ALKAROS.Inventory.PhysicalCounts.Tests.dll (net8.0)
+M2 restored: cmp identical

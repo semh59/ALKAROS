@@ -1,0 +1,149 @@
+diff --git a/src/Modules/Inventory/PhysicalCounts/PhysicalCountService.cs b/src/Modules/Inventory/PhysicalCounts/PhysicalCountService.cs
+index 576d0ab5d..ea0fd09f3 100644
+--- a/src/Modules/Inventory/PhysicalCounts/PhysicalCountService.cs
++++ b/src/Modules/Inventory/PhysicalCounts/PhysicalCountService.cs
+@@ -71,45 +71,48 @@ public sealed class PhysicalCountService : IPhysicalCountService
+ 
+         var newOnHand = await _transactionRunner.RunAsync(async (connection, transaction) =>
+         {
+-            var onHandAfter = currentOnHand;
+             Guid? resultingMovementId = null;
++            decimal onHandAfter;
+ 
+-            if (delta != 0m)
++            if (delta == 0m)
++            {
++                // Nothing to write, so take the row lock and compare the committed balance instead: a movement that
++                // landed after the first read is caught here, and no zero balance row is created.
++                await _balanceRepo.AcquireOnHandLockAsync(item.Id, location.Id, connection, transaction, ct);
++                onHandAfter = (await _balanceRepo.GetByItemAndLocationAsync(item.Id, location.Id, ct))?.OnHandQuantity ?? 0m;
++            }
++            else
+             {
+-                var direction = delta > 0m ? MovementDirection.In : MovementDirection.Out;
+-                var quantity = Math.Abs(delta);
+-
+                 var movement = StockMovement.Create(
+                     stockItemId: item.Id,
+                     stockLocationId: location.Id,
+                     movementType: StockMovementType.Adjustment,
+-                    quantity: quantity,
++                    quantity: Math.Abs(delta),
+                     unitCode: item.TrackingUnitCode,
+                     sourceType: StockMovementSourceType.InventoryAudit,
+-                    direction: direction,
++                    direction: delta > 0m ? MovementDirection.In : MovementDirection.Out,
+                     reason: $"Physical count: {request.CountedQuantity} {item.TrackingUnitCode} counted (was {currentOnHand}).",
+                     createdBy: request.CountedByUserId);
+                 await _movementRepo.AppendAsync(movement, connection, transaction, ct);
++                resultingMovementId = movement.Id;
+ 
+-                var signedDelta = direction == MovementDirection.In ? quantity : -quantity;
+                 var applied = await _balanceRepo.TryApplyGuardedOnHandDeltaAsync(
+-                    item.Id, location.Id, signedDelta, connection, transaction, ct);
++                    item.Id, location.Id, delta, connection, transaction, ct);
+                 if (applied is null)
+                 {
+                     throw new PhysicalCountBalanceGuardFailedException(
+                         $"Applying physical count for stock item '{item.Name}' would have driven on-hand negative under a concurrent write.");
+                 }
+ 
+-                if (applied.OnHandQuantity != request.CountedQuantity)
+-                {
+-                    throw new PhysicalCountBalanceGuardFailedException(
+-                        $"Another movement changed stock item '{item.Name}' while it was being counted; count again.");
+-                }
+-
+-                resultingMovementId = movement.Id;
+                 onHandAfter = applied.OnHandQuantity;
+             }
+ 
++            if (onHandAfter != request.CountedQuantity)
++            {
++                throw new PhysicalCountBalanceGuardFailedException(
++                    $"Another movement changed stock item '{item.Name}' while it was being counted; count again.");
++            }
++
+             recordedCount = new StockPhysicalCount(
+                 id: countId,
+                 stockItemId: item.Id,
+diff --git a/tests/Modules/Inventory/PhysicalCounts/PhysicalCountDatabaseTests.cs b/tests/Modules/Inventory/PhysicalCounts/PhysicalCountDatabaseTests.cs
+index 52fc89f62..7fde3a507 100644
+--- a/tests/Modules/Inventory/PhysicalCounts/PhysicalCountDatabaseTests.cs
++++ b/tests/Modules/Inventory/PhysicalCounts/PhysicalCountDatabaseTests.cs
+@@ -123,6 +123,75 @@ public sealed class PhysicalCountDatabaseTests : IClassFixture<PhysicalCountTest
+         (await _movementRepo.GetByStockItemAsync(item.Id)).Should().BeEmpty();
+     }
+ 
++    [Fact]
++    public async Task AMovementBetweenReadingAndACountEqualToTheBalanceRollsTheCountBack()
++    {
++        var (loc, item) = await SeedItemAsync("Un");
++        await _balanceRepo.ApplyOnHandDeltaAsync(item.Id, loc.Id, 10m);
++
++        // Fires after the first read only: the zero-delta path re-reads the balance under the lock.
++        var raced = false;
++        var racing = RacingBalanceRepository.Create(_balanceRepo, () =>
++        {
++            if (raced) return Task.CompletedTask;
++            raced = true;
++            return _balanceRepo.ApplyOnHandDeltaAsync(item.Id, loc.Id, -3m);
++        });
++        var service = new PhysicalCountService(
++            new PostgresInventoryTransactionRunner(_db.DataSource), _itemRepo, _locationRepo, racing, _movementRepo, _countRepo);
++
++        var act = async () => await service.RecordPhysicalCountAsync(
++            new PhysicalCountRequest(item.Id, loc.Id, 10m, Guid.NewGuid(), null));
++
++        await act.Should().ThrowAsync<PhysicalCountBalanceGuardFailedException>();
++        (await _balanceRepo.GetByItemAndLocationAsync(item.Id, loc.Id))!.OnHandQuantity.Should().Be(7m);
++        (await _movementRepo.GetByStockItemAsync(item.Id)).Should().BeEmpty();
++        (await _countRepo.GetMostRecentBeforeAsync(item.Id, loc.Id, DateTimeOffset.UtcNow.AddMinutes(1))).Should().BeNull();
++    }
++
++    [Fact]
++    public async Task AZeroCountWaitsForAnUncommittedMovementAndRollsBackWhenItCommits()
++    {
++        var (loc, item) = await SeedItemAsync("Pirinç");
++        await _balanceRepo.ApplyOnHandDeltaAsync(item.Id, loc.Id, 10m);
++
++        await using var holder = await _db.DataSource.OpenConnectionAsync();
++        await using var holderTransaction = await holder.BeginTransactionAsync();
++        await _balanceRepo.ApplyOnHandDeltaAsync(item.Id, loc.Id, -3m, holder, holderTransaction);
++
++        var count = _service.RecordPhysicalCountAsync(new PhysicalCountRequest(item.Id, loc.Id, 10m, Guid.NewGuid(), null));
++
++        // The count has read its balance and is queued on the advisory lock once the lock wait is visible in pg_locks.
++        for (var attempt = 0; ; attempt++)
++        {
++            await using var probe = _db.DataSource.CreateCommand(
++                "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted;");
++            if ((long)(await probe.ExecuteScalarAsync())! > 0) break;
++            if (attempt == 250) throw new TimeoutException("The physical count never waited on the stock row lock.");
++            await Task.Delay(20);
++        }
++
++        await holderTransaction.CommitAsync();
++
++        var act = async () => await count;
++        await act.Should().ThrowAsync<PhysicalCountBalanceGuardFailedException>();
++        (await _balanceRepo.GetByItemAndLocationAsync(item.Id, loc.Id))!.OnHandQuantity.Should().Be(7m);
++        (await _movementRepo.GetByStockItemAsync(item.Id)).Should().BeEmpty();
++        (await _countRepo.GetMostRecentBeforeAsync(item.Id, loc.Id, DateTimeOffset.UtcNow.AddMinutes(1))).Should().BeNull();
++    }
++
++    [Fact]
++    public async Task AZeroCountOfAnItemWithoutABalanceRowCreatesNoBalanceRow()
++    {
++        var (loc, item) = await SeedItemAsync("Maya");
++
++        var result = await _service.RecordPhysicalCountAsync(
++            new PhysicalCountRequest(item.Id, loc.Id, 0m, Guid.NewGuid(), null));
++
++        result.Count.Delta.Should().Be(0m);
++        (await _balanceRepo.GetByItemAndLocationAsync(item.Id, loc.Id)).Should().BeNull();
++    }
++
+     public class RacingBalanceRepository : System.Reflection.DispatchProxy
+     {
+         private IStockBalanceRepository _inner = null!;

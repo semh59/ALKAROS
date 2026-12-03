@@ -1,0 +1,6 @@
+M1 mutation: verification only when delta != 0 (pre-fix behaviour)
+build_exit=0
+test_exit=1
+  Başarısız ALKAROS.Inventory.PhysicalCounts.Tests.PhysicalCountDatabaseTests.AMovementBetweenReadingAndACountEqualToTheBalanceRollsTheCountBack [96 ms]
+Başarısız! - Başarısız:     1, Başarılı:    11, Atlanan:     0, Toplam:    12, Süre: 686 ms - ALKAROS.Inventory.PhysicalCounts.Tests.dll (net8.0)
+M1 restored: cmp identical

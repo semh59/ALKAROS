@@ -1,0 +1,14 @@
+D:\PROJECT\ALKAROS\tests\Modules\Inventory\PhysicalCounts\bin\Debug\net8.0\ALKAROS.Inventory.PhysicalCounts.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:08.45]     ALKAROS.Inventory.PhysicalCounts.Tests.PhysicalCountDatabaseTests.AZeroCountWaitsForAnUncommittedMovementAndRollsBackWhenItCommits [FAIL]
+  Başarısız ALKAROS.Inventory.PhysicalCounts.Tests.PhysicalCountDatabaseTests.AZeroCountWaitsForAnUncommittedMovementAndRollsBackWhenItCommits [7 s]
+  Hata İletisi:
+   System.TimeoutException : The physical count never waited on the stock row lock.
+  Yığın İzleme:
+     at ALKAROS.Inventory.PhysicalCounts.Tests.PhysicalCountDatabaseTests.AZeroCountWaitsForAnUncommittedMovementAndRollsBackWhenItCommits() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\PhysicalCounts\PhysicalCountDatabaseTests.cs:line 170
+   at ALKAROS.Inventory.PhysicalCounts.Tests.PhysicalCountDatabaseTests.AZeroCountWaitsForAnUncommittedMovementAndRollsBackWhenItCommits() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\PhysicalCounts\PhysicalCountDatabaseTests.cs:line 171
+   at ALKAROS.Inventory.PhysicalCounts.Tests.PhysicalCountDatabaseTests.AZeroCountWaitsForAnUncommittedMovementAndRollsBackWhenItCommits() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\PhysicalCounts\PhysicalCountDatabaseTests.cs:line 180
+   at ALKAROS.Inventory.PhysicalCounts.Tests.PhysicalCountDatabaseTests.AZeroCountWaitsForAnUncommittedMovementAndRollsBackWhenItCommits() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\PhysicalCounts\PhysicalCountDatabaseTests.cs:line 180
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:    13, Atlanan:     0, Toplam:    14, Süre: 8 s - ALKAROS.Inventory.PhysicalCounts.Tests.dll (net8.0)

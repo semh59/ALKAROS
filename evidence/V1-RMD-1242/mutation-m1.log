@@ -1,0 +1,6 @@
+M1 mutation: zero-delta comparison disabled (pre-review behaviour for the zero path)
+build_exit=0
+test_exit=1
+  Başarısız ALKAROS.Inventory.PhysicalCounts.Tests.PhysicalCountDatabaseTests.AMovementBetweenReadingAndACountEqualToTheBalanceRollsTheCountBack [101 ms]
+Başarısız! - Başarısız:     1, Başarılı:    12, Atlanan:     0, Toplam:    13, Süre: 693 ms - ALKAROS.Inventory.PhysicalCounts.Tests.dll (net8.0)
+M1 restored: cmp identical

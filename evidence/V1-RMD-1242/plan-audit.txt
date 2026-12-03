@@ -1,0 +1,7 @@
+Markdown files: 1905
+Task files: 1882
+Registered gates: 18
+Registered EXT sources: 23
+Dependency edges: 3012
+Validation errors: 0
+Validation warnings: 0
