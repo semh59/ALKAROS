@@ -1,7 +1,7 @@
 # V1-RMD-1253 - Birim dönüşüm kuralı olmayan reçete malzemesi kayıtta engellenir (V1-RMD-1251 yerine)
 
 - Task ID: V1-RMD-1253
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
@@ -163,6 +163,15 @@ bu göreve dahil değildir. Kapsam dışı dosya gerekirse yürütme durur ve ye
 - V1-RMD-319
 - V1-RMD-660
 - V1-RMD-431
+
+## Blocker
+
+- Kapsam kararı gerekli (plan metni uygulamayla uyuşmuyor; PO/CTO kararı olmadan Done olamaz):
+  1. Eksik stok kalemi kopyalamada: uygulama, yeni taslağın eksik kalemli satırı taşımasına izin veriyor (etkinleştirme ve kilit reddeder, satır taslakta silinir). Plan ise kopyalamada reddi istiyor. Karar: kopya kabul mü, ret mi?
+  2. `UnknownUnitException` için 400 "Birim tanınmıyor" eşlemesi ve testi bu görevin planlanan yazılabilir içeriğinde yok (önceden 500 dönüyordu). Karar: kabul ve plan güncellemesi mi?
+  3. Plan B7 yeniden deneme 201 bekliyor; malzeme ekleme ucu 200 döner. Plan düzeltilecek.
+- Bu görev ancak üç karar verildikten sonra (plan commit'iyle) yeniden InProgress yapılır ve devam eder.
+- Kanıt ve uygulama `git stash` (V1-RMD-1253 backend, UI and evidence) içinde. İki tur QA incelemesi: birinci tur DB FAIL / backend PASS, ikinci tur DB PASS / backend FAIL (yalnız kapsam bulgusu).
 
 ## Acceptance evidence
 
