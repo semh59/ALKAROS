@@ -1,8 +1,8 @@
 # V1-RMD-1234 - Ürünün "18 yaş sınırlı" bayrağının katalog yönetiminden yazılabilmesi
 
 - Task ID: V1-RMD-1234
-- Status: Planned
-- Assignee: Unassigned
+- Status: Blocked
+- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
 
@@ -54,6 +54,11 @@ F0027 doğrulandı: `catalog.products.is_age_restricted` kolonu (migration 084, 
 ## Dependencies
 
 - None
+
+## Blocker
+
+- Owned surface eksik (baseline öncesi doğrulandı): 216 (`allows_half_portion`) okuyup 084 (`is_age_restricted`) yüklemeyen 8 test csproj ve 4 elle migration listeleyen `.cs` dosyası; ürün listesi SELECT yolu; `Product.With*` yöntemlerinde bayrak aktarımı; `CatalogProduct` tipini kullanan iki istemci test fixture'ı. Bu eksiklikler committed görev gövdesine eklenemez.
+- Yerine `V1-RMD-1237` (tam yüzey) açıldı; bu görev yürütülmez. Açılma koşulu: ancak yüzeyi tamamlanmış yeni bir plan ile yeniden planlanırsa çalıştırılır; 1237 kapandığında bu görev kapatılır.
 
 ## Acceptance evidence
 
