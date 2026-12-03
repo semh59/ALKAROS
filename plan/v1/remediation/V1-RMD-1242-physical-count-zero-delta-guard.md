@@ -1,7 +1,7 @@
 # V1-RMD-1242 - Fiziksel sayım: fark 0 iken eşzamanlı hareket sessiz kalıyor
 
 - Task ID: V1-RMD-1242
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
