@@ -1,7 +1,7 @@
 # V1-RMD-1244 - Fark raporunda teorik tüketim iki lokasyonda çift sayılıyor
 
 - Task ID: V1-RMD-1244
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
@@ -55,6 +55,21 @@ Public imza değişmez; bu tüketiciler yalnız koşulur. Migration, csproj, loc
 
 - V1-RMD-420
 - V1-RMD-1239
+
+## Blocker
+
+- Kırmızı test (`evidence/V1-RMD-1244/red.log`) ve düzeltme (`evidence/V1-RMD-1244/proposed-fix.patch`) hazır. Düzeltme
+  sonrası iki mevcut test kırılıyor (`ActualVsTheoreticalReportComputesVarianceForAFullyCoveredItem`,
+  `ActualVsTheoreticalReportDoesNotCountAVoidedItemWhoseStockWasGivenBack`); bu testlerin kalemleri `default_location_id`
+  taşımıyor. `stock_items.default_location_id` NULL olabilir (domain `Guid?`, `ON DELETE SET NULL`) ve reçete malzemesinin
+  teorik kaydı bu kontrol olmadan yazılır. Yani düzeltme, NULL lokasyonlu kalemin teorik tüketimini raporda sessizce düşürür.
+- Ürün kararı gerekir: NULL varsayılan lokasyonlu teorik tüketim için (A) raporda hiç yer almaz, gerçek tüketim açıklanamayan
+  fark olur; (B) eski davranış, sayıldığı her lokasyona yazılır (çift sayım yalnız bu durumda kalır); (C) tek sayılan
+  lokasyona yazılır, birden çok sayım varsa dışlanır.
+- Seçilen kural iki mevcut testin kurulumunu değiştirmeyi gerektirebilir; bu dosyanın sınırlı eki yalnız yeni test
+  metotlarına izin verir. Bu yüzden görev ancak Semih kuralı seçtikten sonra yeni planla açılır; karar gelene kadar kod yazılmaz.
+- Host `ALKAROS.Host.Experience.InventoryReporting.Tests` düzeltmeyle 10/10 geçiyor (`evidence/V1-RMD-1244/host-reporting-with-fix.log`).
+- Açılış sayım kuralı (`counted_at <= @from`) değişmedi; V1-RMD-1239 ile doğrulanmış ve bu incelemede de doğru bulundu.
 
 ## Acceptance evidence
 
