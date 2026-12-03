@@ -1,7 +1,7 @@
 # V1-RMD-1232 - Masa QR token'ı rotate veya revoke edildiğinde o masanın müşteri oturumlarının kapanması
 
 - Task ID: V1-RMD-1232
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
@@ -47,6 +47,13 @@ Yönetici bir masanın QR token'ını rotate veya revoke ettiğinde, o masadan a
 ## Dependencies
 
 - None
+
+## Blocker
+
+- Düzeltme ve testler yeşil (CustomerSession 31/31, TokenLifecycle 25/25, Host QrOrdering 35/35, RelaySettings 19/19, ModuleBoundaries 31/31); M1 ve M2 kırmızı ve geri alındı.
+- Kapanışı engelleyen: `tests/Modules/QrOrdering/RelaySecurity/RelayRequestValidatorTests.cs:109` gerçek PostgreSQL'de `RevokeAsync` çağırıyor; `ALKAROS.QrOrdering.RelaySecurity.Tests.csproj` 085 migration'ını yüklemediği için `ARevokedTokenIsRejectedWithTheTokenServicesOwnReason` testi `42P01` ile düşüyor (`evidence/V1-RMD-1232/run-relaysecurity.txt`).
+- Gerekli kapsam genişletmesi: RelaySecurity test csproj'una 085 `None Include` satırı ve bu csproj'un Owned surface'e girmesi. Aktif görevin surface'i büyüyemediği için bu ayrı bir plan commit'i ile yazılmalıdır; görev ancak bu plan değişikliği doğrulandığında yeniden InProgress yapılabilir.
+- Kayıtlı düzeltme: `evidence/V1-RMD-1232/repository-fix-blocked.patch`, test kopyası `evidence/V1-RMD-1232/TableTokenSessionRevocationTests.cs.txt`. Çalışma ağacı görev başlangıcı durumuna geri alındı.
 
 ## Acceptance evidence
 
