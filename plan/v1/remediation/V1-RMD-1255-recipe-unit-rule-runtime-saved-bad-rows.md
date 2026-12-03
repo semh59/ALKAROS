@@ -138,7 +138,10 @@ bu göreve dahil değildir. Kapsam dışı dosya gerekirse yürütme durur ve ye
 - Karar gerekli (davranış değişikliği): `ACountDimensionCrossUnitIngredientConvertsThroughTheSharedUnitConverterWithNoCustomDbRow`
   testi `adet` ile `piece` arasında kural olmadan 1:1 dönüşüm bekliyordu. 1253 kararı (eşanlamlı birimler otomatik
   eşdeğer değildir) gereği bu test artık kural ister; uygulamada test kural olmadan reddi, kural varken dönüşümü ayrı ayrı doğrular.
-- Bu görev ancak yukarıdaki kapsam kararı verildikten sonra (plan commit'iyle) yeniden InProgress yapılır ve devam eder.
+- Karar verildi (CTO, 2026-12-03): `Exceptions.cs` yüzey olarak onaylandı; `adet` ve `piece` eşanlamlıdır. Kapsam
+  V1-RMD-1256 ile değiştirildi. Bu görev kapatılmaz ve yeniden InProgress yapılmaz; kod ve kırmızı kanıt
+  `git stash` ("V1-RMD-1255 backend, tests and red evidence (blocked: Exceptions.cs surface gap)") içinde kalır ve
+  V1-RMD-1256 tarafından kullanılır. Bu görev ancak V1-RMD-1256 `Done` olduğunda kapanır.
   Kod ve kırmızı kanıt `git stash` ("V1-RMD-1255 backend, tests and red evidence (blocked: Exceptions.cs surface gap)") içinde.
 
 ## Acceptance evidence
