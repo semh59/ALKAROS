@@ -145,6 +145,9 @@ yürütme durur ve yeni plan commit'i açılır.
 
 ## Blocker
 
+- Yerine geçildi (CTO onayı 2026-12-04): kod, kanıt ve Owned surface V1-RMD-1258 altında devam eder (RecipeLifecycleService.cs
+  kapsama alındı; round-2 bulguları R1-R3 1258'de, R4 residual). Bu görev kapanmaz; kanıt `evidence/V1-RMD-1256/` olarak kalır.
+
 - Kapsam boşluğu (2 tur incelemede bulundu): `src/Modules/Recipes/Versioning/RecipeLifecycleService.cs` `HasConversionRule`
   kayıtlı birim kurallarını ham kodla karşılaştırır; eşanlamlı kod (örn. `piece` için `adet` kuralı) kayıt anında reddedilir,
   çalışma zamanında kabul edilir. Düzeltme bu dosyayı ve `recipe.unit_conversions` kopyalarının tekilliğini gerektirir;

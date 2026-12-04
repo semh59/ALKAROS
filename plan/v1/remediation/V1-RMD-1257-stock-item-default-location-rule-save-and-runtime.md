@@ -1,7 +1,7 @@
 # V1-RMD-1257 - Ürün yalnız varsayılan lokasyonu olan stok kalemine bağlanır; eksik kayıtlar satışı durdurmaz
 
 - Task ID: V1-RMD-1257
-- Status: Planned
+- Status: Blocked
 - Assignee: Unassigned
 - Work type: implementation
 - Surface state: Existing
@@ -151,6 +151,11 @@ ve yeni plan commit'i açılır.
 - V1-RMD-1246
 - V1-RMD-1250
 - V1-RMD-431
+
+## Blocker
+
+- Yerine geçildi (CTO kararı 2026-12-04): modifier stok eşlemeleri kayıt kuralına girdi (gövde değişti) ve bağımlılık V1-RMD-1256
+  yerine V1-RMD-1258 oldu. Uygulama V1-RMD-1259 altında yapılır; bu görev kapanmaz ve yürütülmez. Bu görev ancak V1-RMD-1259 `Done` olduğunda kapanır.
 
 ## Acceptance evidence
 
