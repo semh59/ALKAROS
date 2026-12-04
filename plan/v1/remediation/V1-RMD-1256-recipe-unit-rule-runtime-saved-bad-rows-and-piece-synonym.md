@@ -1,7 +1,7 @@
 # V1-RMD-1256 - Kayıtlı kötü reçete satırları çalışma zamanında sessizce dönüştürülmez; adet ve piece eşanlamlıdır (V1-RMD-1255 yerine)
 
 - Task ID: V1-RMD-1256
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
@@ -142,6 +142,14 @@ yürütme durur ve yeni plan commit'i açılır.
 - V1-RMD-1254
 - V1-RMD-319
 - V1-RMD-660
+
+## Blocker
+
+- Kapsam boşluğu (2 tur incelemede bulundu): `src/Modules/Recipes/Versioning/RecipeLifecycleService.cs` `HasConversionRule`
+  kayıtlı birim kurallarını ham kodla karşılaştırır; eşanlamlı kod (örn. `piece` için `adet` kuralı) kayıt anında reddedilir,
+  çalışma zamanında kabul edilir. Düzeltme bu dosyayı ve `recipe.unit_conversions` kopyalarının tekilliğini gerektirir;
+  bu görevin Owned surface'i dışında. Bu görev ancak kapsam kararı plan commit'iyle verildikten sonra `Done` olabilir.
+  Çalışma ağacı `git stash` ("V1-RMD-1256 backend, tests and evidence (blocked: RecipeLifecycleService surface gap ...)") içinde.
 
 ## Acceptance evidence
 
