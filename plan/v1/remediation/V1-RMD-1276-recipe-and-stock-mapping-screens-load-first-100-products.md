@@ -1,7 +1,7 @@
 # V1-RMD-1276 - Reçete ve stok eşleme ekranları yalnız ilk 100 ürünü yükler (yalnız plan)
 
 - Task ID: V1-RMD-1276
-- Status: Planned
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: remediation
 - Surface state: Planned
@@ -36,6 +36,17 @@ sonraki ürünler seçilemez ve eşlenemez. Bu görev yalnız planlanır; kod ve
 ## Dependencies
 
 - None
+
+## Blocker
+
+- Dondurulmuş yüzey (`Owned surface`) yalnız bu plan dosyası ve `evidence/V1-RMD-1276/**` içerir; düzeltme için gereken
+  istemci dosyaları (`features/management/http.ts`, `features/management-recipes/api.ts`,
+  `features/management-stock/stockApi.ts`, `features/management-menus-recipe-cost/api.ts` ve testleri) bu yüzeyde yoktur.
+  Başlangıç commit'inde yüzey genişletilemez.
+- Tam yüzeyli yerine geçen görev: V1-RMD-1277 (aynı plan commit'inde Planned olarak açıldı). Bu görev, 1276'nın kapsamını
+  tamamen kapsar; 1276 ancak V1-RMD-1277 Done olduğunda kapanmış sayılır ve ayrı bir açılış yapılmaz.
+- Ek bulgu: `features/management-menus-recipe-cost/api.ts:51` aynı `/catalog/products?limit=100` hatasını taşır; V1-RMD-1277
+  kapsamına alındı.
 
 ## Acceptance evidence
 
