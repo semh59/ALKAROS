@@ -1,0 +1,4 @@
+Modules composed: 254 service(s) registered.
+Migration composition validated: 236 position(s), 472 script(s).
+  [237] rolled back (database/migrations\V1\V1-RMD-1268\237-daily-menu-counter-sales.down.sql)
+exit: 0

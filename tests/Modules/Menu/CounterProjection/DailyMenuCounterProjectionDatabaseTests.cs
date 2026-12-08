@@ -66,6 +66,9 @@ public sealed class CounterProjectionTestDb : PgTestDatabase
         var sql073 = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "073-daily-menu-counter-applied-events.up.sql"));
         await RunAsync(DataSource, sql073);
 
+        var sql237 = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "237-daily-menu-counter-sales.up.sql"));
+        await RunAsync(DataSource, sql237);
+
         // 11. What the reservation arbiter, its cancellation and the outbox need
         foreach (var file in new[]
                  {
@@ -103,6 +106,9 @@ public sealed class CounterProjectionTestDb : PgTestDatabase
     {
         var upSql = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "073-daily-menu-counter-applied-events.up.sql"));
         await RunAsync(DataSource, upSql);
+        // The check constraint that accepts Returned and Wasted comes from 210, so the recreated table needs it too.
+        var sql210 = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "210-daily-menu-counter-adjustments.up.sql"));
+        await RunAsync(DataSource, sql210);
     }
 }
 
@@ -458,5 +464,105 @@ public sealed class DailyMenuCounterProjectionDatabaseTests : IClassFixture<Coun
         var clearedDrift = await _projector.DetectDriftAsync(menuId);
         clearedDrift.HasDrift.Should().BeFalse();
         clearedDrift.Drifts.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task CounterSaleOfAnUnlocatedLineIsConsumedAndSurvivesRebuild()
+    {
+        var (menuId, itemId, _, _, _) = await SeedDailyMenuItemAsync();
+        await RunInTransactionAsync((conn, tx) =>
+            PostgresDailyMenuCounterSales.RecordSaleAsync(
+                new DailyMenuCounterSale(Guid.NewGuid(), itemId, 2m, DateTimeOffset.UtcNow), conn, tx));
+
+        await _projector.RebuildDailyMenuCountersAsync(menuId);
+
+        var counters = await _projector.GetCountersAsync(itemId);
+        counters!.ConsumedPortions.Should().Be(2m);
+        (await _projector.DetectDriftAsync(menuId)).HasDrift.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task RedeliveredCounterSaleIsCountedOnce()
+    {
+        var (menuId, itemId, _, _, _) = await SeedDailyMenuItemAsync();
+        var orderItemId = Guid.NewGuid();
+        var sale = new DailyMenuCounterSale(orderItemId, itemId, 2m, DateTimeOffset.UtcNow);
+        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.RecordSaleAsync(sale, conn, tx));
+        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.RecordSaleAsync(sale, conn, tx));
+
+        await _projector.RebuildDailyMenuCountersAsync(menuId);
+
+        (await _projector.GetCountersAsync(itemId))!.ConsumedPortions.Should().Be(2m);
+    }
+
+    [Fact]
+    public async Task VoidedCounterSaleGivesItsPortionsBackAndSurvivesRebuild()
+    {
+        var (menuId, itemId, _, _, _) = await SeedDailyMenuItemAsync();
+        var orderItemId = Guid.NewGuid();
+        await RunInTransactionAsync((conn, tx) =>
+            PostgresDailyMenuCounterSales.RecordSaleAsync(
+                new DailyMenuCounterSale(orderItemId, itemId, 3m, DateTimeOffset.UtcNow), conn, tx));
+        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.ReturnAsync(orderItemId, conn, tx));
+        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.ReturnAsync(orderItemId, conn, tx));
+
+        await _projector.RebuildDailyMenuCountersAsync(menuId);
+
+        var counters = await _projector.GetCountersAsync(itemId);
+        counters!.ConsumedPortions.Should().Be(0m);
+        counters.WastePortions.Should().Be(0m);
+        (await _projector.DetectDriftAsync(menuId)).HasDrift.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task WastedCounterSaleIsCountedAsWasteAndSurvivesRebuild()
+    {
+        var (menuId, itemId, _, _, _) = await SeedDailyMenuItemAsync();
+        var orderItemId = Guid.NewGuid();
+        await RunInTransactionAsync((conn, tx) =>
+            PostgresDailyMenuCounterSales.RecordSaleAsync(
+                new DailyMenuCounterSale(orderItemId, itemId, 3m, DateTimeOffset.UtcNow), conn, tx));
+        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.WasteRemainingAsync(orderItemId, conn, tx));
+
+        await _projector.RebuildDailyMenuCountersAsync(menuId);
+
+        var counters = await _projector.GetCountersAsync(itemId);
+        counters!.ConsumedPortions.Should().Be(0m);
+        counters.WastePortions.Should().Be(3m);
+        (await _projector.DetectDriftAsync(menuId)).HasDrift.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task VoidedCounterSaleLowersConsumedThroughTheCounterEvents()
+    {
+        var (_, itemId, _, _, _) = await SeedDailyMenuItemAsync();
+        var orderItemId = Guid.NewGuid();
+        var consumer = new DailyMenuCounterEventConsumer(_projector);
+        var sold = await RunOutboxAsync((conn, tx) =>
+            PostgresDailyMenuCounterSales.RecordSaleAsync(new DailyMenuCounterSale(orderItemId, itemId, 2m, DateTimeOffset.UtcNow), conn, tx));
+        await consumer.HandleAsync(sold!.EventType, sold.Payload, CancellationToken.None);
+        (await _projector.GetCountersAsync(itemId))!.ConsumedPortions.Should().Be(2m);
+        var returned = await RunOutboxAsync((conn, tx) => PostgresDailyMenuCounterSales.ReturnAsync(orderItemId, conn, tx));
+        await consumer.HandleAsync(returned!.EventType, returned.Payload, CancellationToken.None);
+
+        (await _projector.GetCountersAsync(itemId))!.ConsumedPortions.Should().Be(0m);
+    }
+
+    private async Task<DailyMenuCounterOutboxEvent?> RunOutboxAsync(
+        Func<NpgsqlConnection, NpgsqlTransaction, Task<DailyMenuCounterOutboxEvent?>> action)
+    {
+        await using var conn = await _db.DataSource.OpenConnectionAsync();
+        await using var tx = await conn.BeginTransactionAsync();
+        var outbox = await action(conn, tx);
+        await tx.CommitAsync();
+        return outbox;
+    }
+
+    private async Task RunInTransactionAsync(Func<NpgsqlConnection, NpgsqlTransaction, Task> action)
+    {
+        await using var conn = await _db.DataSource.OpenConnectionAsync();
+        await using var tx = await conn.BeginTransactionAsync();
+        await action(conn, tx);
+        await tx.CommitAsync();
     }
 }

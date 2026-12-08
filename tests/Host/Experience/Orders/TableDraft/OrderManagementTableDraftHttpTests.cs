@@ -1408,6 +1408,97 @@ public sealed class OrderManagementTableDraftHttpTests : IAsyncLifetime
         Assert.Equal(1, await _database.ConsumptionMovementCountAsync(itemId));
     }
 
+    [Fact]
+    public async Task SubmittingAWaiterOrderForAProductWithoutAStockLocationCountsItsPortionsOnce()
+    {
+        var terminalId = Guid.NewGuid();
+        var cookie = await _database.SeedCashierSessionAsync(terminalId);
+        var tableId = await _database.SeedTableAsync();
+        var product = await _database.SeedProductAsync("Adana", 520m);
+        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
+        await SetDefaultLocationAsync(stockItemId, null);
+        var menuItemId = await _database.SeedPublishedDailyMenuItemAsync(product);
+        await using var app = await StartAsync();
+        using var client = CreateClient(app);
+
+        var draft = await CreateDraftAsync(client, terminalId, cookie, tableId, product, quantity: 2);
+        using var submitResponse = await client.SendAsync(JsonRequest(
+            SubmitPath(terminalId, draft.OrderId), cookie,
+            new SubmitTableOrderRequest(draft.OrderId, draft.RowVersion, Guid.NewGuid().ToString())));
+
+        Assert.Equal(HttpStatusCode.OK, submitResponse.StatusCode);
+        var counters = await _database.DeliverDailyMenuEventsAsync(menuItemId);
+        Assert.Equal(2m, counters.ConsumedPortions);
+        Assert.Equal(0m, counters.ReservedPortions);
+        Assert.Equal(5m, await _database.OnHandQuantityAsync(stockItemId));
+    }
+
+    [Fact]
+    public async Task ALocatedLineIsCountedOnceAndWritesNoCounterSale()
+    {
+        var terminalId = Guid.NewGuid();
+        var cookie = await _database.SeedCashierSessionAsync(terminalId);
+        var tableId = await _database.SeedTableAsync();
+        var product = await _database.SeedProductAsync("Adana", 520m);
+        await _database.SeedStockForProductAsync(product, 5m);
+        var menuItemId = await _database.SeedPublishedDailyMenuItemAsync(product);
+        await using var app = await StartAsync();
+        using var client = CreateClient(app);
+
+        var draft = await CreateDraftAsync(client, terminalId, cookie, tableId, product, quantity: 2);
+        using var submitResponse = await client.SendAsync(JsonRequest(
+            SubmitPath(terminalId, draft.OrderId), cookie,
+            new SubmitTableOrderRequest(draft.OrderId, draft.RowVersion, Guid.NewGuid().ToString())));
+
+        Assert.Equal(HttpStatusCode.OK, submitResponse.StatusCode);
+        Assert.Equal(2m, (await _database.DeliverDailyMenuEventsAsync(menuItemId)).ConsumedPortions);
+        await using var countCommand = _database.DataSource.CreateCommand(
+            "SELECT COUNT(*) FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = @item");
+        countCommand.Parameters.AddWithValue("item", menuItemId);
+        Assert.Equal(0L, await countCommand.ExecuteScalarAsync());
+    }
+
+    [Fact]
+    public async Task AnUnlocatedLineVoidedAfterTheKitchenStartedIsCountedAsWaste()
+    {
+        var product = await _database.SeedProductAsync("Adana", 520m);
+        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
+        await SetDefaultLocationAsync(stockItemId, null);
+        var menuItemId = await _database.SeedPublishedDailyMenuItemAsync(product);
+        var orderId = Guid.NewGuid();
+        var item = new OrderItem(
+            Guid.NewGuid(), orderId, product, "Adana", 2m, 520m, 10m,
+            status: OrderItemState.Active, kitchenState: KitchenState.Preparing);
+        var order = new Order(orderId, OrderSource.Waiter, "T-794", [item], servingUserId: Guid.NewGuid());
+        await using var app = await StartAsync();
+        await ConsumeAsync(app, order);
+
+        await VoidAsync(app, item);
+
+        var counters = await _database.DeliverDailyMenuEventsAsync(menuItemId);
+        Assert.Equal(0m, counters.ConsumedPortions);
+        Assert.Equal(2m, counters.WastePortions);
+    }
+
+    [Fact]
+    public async Task VoidingAnUnlocatedLineGivesItsCountedPortionsBack()
+    {
+        var product = await _database.SeedProductAsync("Adana", 520m);
+        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
+        await SetDefaultLocationAsync(stockItemId, null);
+        var menuItemId = await _database.SeedPublishedDailyMenuItemAsync(product);
+        var orderId = Guid.NewGuid();
+        var item = new OrderItem(Guid.NewGuid(), orderId, product, "Adana", 2m, 520m, 10m, status: OrderItemState.Active);
+        var order = new Order(orderId, OrderSource.Waiter, "T-793", [item], servingUserId: Guid.NewGuid());
+        await using var app = await StartAsync();
+        await ConsumeAsync(app, order);
+        Assert.Equal(2m, (await _database.DeliverDailyMenuEventsAsync(menuItemId)).ConsumedPortions);
+
+        await VoidAsync(app, item);
+
+        Assert.Equal(0m, (await _database.DeliverDailyMenuEventsAsync(menuItemId)).ConsumedPortions);
+    }
+
     private async Task ConsumeAsync(WebApplication app, Order order)
     {
         await using var connection = await _database.DataSource.OpenConnectionAsync();

@@ -77,6 +77,23 @@ public sealed class MenuInventoryReportingTestDb : PgTestDatabase
         // 13. Theoretical consumption records (V11-RCP-004)
         var sql116 = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "116-theoretical-consumption-records.up.sql"));
         await RunAsync(DataSource, sql116);
+
+        // 14. Daily menu counter sales of lines without a stock location (the report sums them too)
+        var sql237 = await File.ReadAllTextAsync(FindRepositoryFile(Path.Combine("database", "migrations", "V1", "V1-RMD-1268", "237-daily-menu-counter-sales.up.sql")));
+        await RunAsync(DataSource, sql237);
+    }
+
+    // The menu counter sales migration is not copied into this project's fixtures, so it is read from the repository tree.
+    private static string FindRepositoryFile(string relativePath)
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            var candidate = Path.Combine(dir.FullName, relativePath);
+            if (File.Exists(candidate))
+                return candidate;
+        }
+
+        throw new FileNotFoundException($"Repository file '{relativePath}' not found above '{AppContext.BaseDirectory}'.");
     }
 }
 
@@ -177,6 +194,32 @@ public sealed class MenuInventoryReportingDatabaseTests : IClassFixture<MenuInve
 
         report.TotalPreparedPortions.Should().BeGreaterOrEqualTo(20.000m);
         report.TotalConsumedPortions.Should().BeGreaterOrEqualTo(10.000m);
+    }
+
+    [Fact]
+    public async Task CounterSalesOfUnlocatedLinesAreCountedInTheAuthoritativeTotals()
+    {
+        var (_, itemId, _, _, _) = await SeedDataAsync();
+        await using (var conn = await _db.DataSource.OpenConnectionAsync())
+        {
+            await using var cmd = new NpgsqlCommand(
+                """
+                INSERT INTO menu.daily_menu_counter_sales (order_item_id, daily_menu_item_id, portion_count, returned_portions, wasted_portions, occurred_at)
+                VALUES (@order, @item, 4, 1, 1, now());
+                UPDATE menu.daily_menu_items SET consumed_portions = 2, waste_portions = 1 WHERE daily_menu_item_id = @item;
+                """,
+                conn);
+            cmd.Parameters.AddWithValue("order", Guid.NewGuid());
+            cmd.Parameters.AddWithValue("item", itemId);
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        var report = await _service.GetPortionConsumptionReportAsync(new PortionConsumptionReportQuery());
+
+        var item = report.Items.Should().ContainSingle(i => i.DailyMenuItemId == itemId).Subject;
+        item.ConsumedPortions.Should().Be(2.000m);
+        item.WastePortions.Should().Be(1.000m);
+        item.IsReconciled.Should().BeTrue("the counter sale's consumed and waste shares are part of the authoritative side");
     }
 
     [Fact]

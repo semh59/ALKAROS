@@ -526,12 +526,19 @@ public sealed class PostgresDailyMenuCounterProjector : IDailyMenuCounterProject
                 // Authoritative reservations by status:
                 // Look up reservations where metadata->>'daily_menu_item_id' matches this item
                 const string rsvSql = """
-                    SELECT status,
-                           COALESCE(SUM((metadata->>'portion_count')::numeric), 0),
-                           COALESCE(SUM(COALESCE((metadata->>'portions_returned')::numeric, 0)), 0),
-                           COALESCE(SUM(COALESCE((metadata->>'portions_wasted')::numeric, 0)), 0)
-                    FROM inventory.portion_reservations
-                    WHERE metadata->>'daily_menu_item_id' = $1
+                    SELECT status, SUM(qty), SUM(returned), SUM(wasted)
+                    FROM (
+                        SELECT status,
+                               (metadata->>'portion_count')::numeric AS qty,
+                               COALESCE((metadata->>'portions_returned')::numeric, 0) AS returned,
+                               COALESCE((metadata->>'portions_wasted')::numeric, 0) AS wasted
+                        FROM inventory.portion_reservations
+                        WHERE metadata->>'daily_menu_item_id' = $1
+                        UNION ALL
+                        SELECT 'Consumed', portion_count, returned_portions, wasted_portions
+                        FROM menu.daily_menu_counter_sales
+                        WHERE daily_menu_item_id = $2
+                    ) sales
                     GROUP BY status;
                     """;
 
@@ -542,6 +549,7 @@ public sealed class PostgresDailyMenuCounterProjector : IDailyMenuCounterProject
                 await using (var rCmd = new NpgsqlCommand(rsvSql, conn, tx))
                 {
                     rCmd.Parameters.AddWithValue(itemId.ToString());
+                    rCmd.Parameters.AddWithValue(itemId);
                     await using var rReader = await rCmd.ExecuteReaderAsync(ct);
                     while (await rReader.ReadAsync(ct))
                     {
@@ -612,6 +620,40 @@ public sealed class PostgresDailyMenuCounterProjector : IDailyMenuCounterProject
                     adjustCmd.Parameters.AddWithValue(itemId);
                     adjustCmd.Parameters.AddWithValue(itemId.ToString());
                     await adjustCmd.ExecuteNonQueryAsync(ct);
+                }
+
+                // Counter sales of lines without a stock location get the same applied-event records as reservations.
+                foreach (var saleEventsSql in new[]
+                         {
+                             """
+                             INSERT INTO menu.daily_menu_counter_applied_events (id, daily_menu_item_id, event_type, source_event_id, terminal_status, quantity, applied_at)
+                             SELECT gen_random_uuid(), $1, 'Reserved', order_item_id, NULL, portion_count, occurred_at
+                             FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = $1
+                             ON CONFLICT (daily_menu_item_id, event_type, source_event_id) DO NOTHING;
+                             """,
+                             """
+                             INSERT INTO menu.daily_menu_counter_applied_events (id, daily_menu_item_id, event_type, source_event_id, terminal_status, quantity, applied_at)
+                             SELECT gen_random_uuid(), $1, 'Terminal', order_item_id, 'Consumed', portion_count, occurred_at
+                             FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = $1
+                             ON CONFLICT (daily_menu_item_id, event_type, source_event_id) DO NOTHING;
+                             """,
+                             """
+                             INSERT INTO menu.daily_menu_counter_applied_events (id, daily_menu_item_id, event_type, source_event_id, terminal_status, quantity, applied_at)
+                             SELECT gen_random_uuid(), $1, 'Returned', order_item_id, NULL, returned_portions, occurred_at
+                             FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = $1 AND returned_portions > 0
+                             ON CONFLICT (daily_menu_item_id, event_type, source_event_id) DO NOTHING;
+                             """,
+                             """
+                             INSERT INTO menu.daily_menu_counter_applied_events (id, daily_menu_item_id, event_type, source_event_id, terminal_status, quantity, applied_at)
+                             SELECT gen_random_uuid(), $1, 'Wasted', order_item_id, NULL, wasted_portions, occurred_at
+                             FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = $1 AND wasted_portions > 0
+                             ON CONFLICT (daily_menu_item_id, event_type, source_event_id) DO NOTHING;
+                             """
+                         })
+                {
+                    await using var saleEventsCmd = new NpgsqlCommand(saleEventsSql, conn, tx);
+                    saleEventsCmd.Parameters.AddWithValue(itemId);
+                    await saleEventsCmd.ExecuteNonQueryAsync(ct);
                 }
 
                 var authAvailable = Math.Max(0m, authPrepared - authReserved - authConsumed - authWaste);
@@ -687,21 +729,33 @@ public sealed class PostgresDailyMenuCounterProjector : IDailyMenuCounterProject
                 GROUP BY (metadata->>'daily_menu_item_id')::uuid
             ) auth_rsv ON auth_rsv.item_id = dmi.daily_menu_item_id
             LEFT JOIN (
-                SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
-                       SUM((metadata->>'portion_count')::numeric
+                SELECT item_id, SUM(qty) AS qty
+                FROM (
+                    SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
+                           (metadata->>'portion_count')::numeric
                            - COALESCE((metadata->>'portions_returned')::numeric, 0)
-                           - COALESCE((metadata->>'portions_wasted')::numeric, 0)) AS qty
-                FROM inventory.portion_reservations
-                WHERE status = 'Consumed' AND metadata->>'daily_menu_item_id' IS NOT NULL
-                GROUP BY (metadata->>'daily_menu_item_id')::uuid
+                           - COALESCE((metadata->>'portions_wasted')::numeric, 0) AS qty
+                    FROM inventory.portion_reservations
+                    WHERE status = 'Consumed' AND metadata->>'daily_menu_item_id' IS NOT NULL
+                    UNION ALL
+                    SELECT daily_menu_item_id, portion_count - returned_portions - wasted_portions
+                    FROM menu.daily_menu_counter_sales
+                ) cons
+                GROUP BY item_id
             ) auth_cons ON auth_cons.item_id = dmi.daily_menu_item_id
             LEFT JOIN (
-                SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
-                       SUM(CASE WHEN status = 'Waste' THEN (metadata->>'portion_count')::numeric
-                                ELSE COALESCE((metadata->>'portions_wasted')::numeric, 0) END) AS qty
-                FROM inventory.portion_reservations
-                WHERE status IN ('Waste', 'Consumed') AND metadata->>'daily_menu_item_id' IS NOT NULL
-                GROUP BY (metadata->>'daily_menu_item_id')::uuid
+                SELECT item_id, SUM(qty) AS qty
+                FROM (
+                    SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
+                           CASE WHEN status = 'Waste' THEN (metadata->>'portion_count')::numeric
+                                ELSE COALESCE((metadata->>'portions_wasted')::numeric, 0) END AS qty
+                    FROM inventory.portion_reservations
+                    WHERE status IN ('Waste', 'Consumed') AND metadata->>'daily_menu_item_id' IS NOT NULL
+                    UNION ALL
+                    SELECT daily_menu_item_id, wasted_portions
+                    FROM menu.daily_menu_counter_sales
+                ) waste
+                GROUP BY item_id
             ) auth_waste ON auth_waste.item_id = dmi.daily_menu_item_id
             WHERE dmi.daily_menu_id = $1;
             """;

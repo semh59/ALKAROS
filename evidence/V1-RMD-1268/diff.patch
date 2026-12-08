@@ -1,0 +1,1685 @@
+diff --git a/database/MigrationComposition/order.json b/database/MigrationComposition/order.json
+index a5ebdd89c..9fdbe74d4 100644
+--- a/database/MigrationComposition/order.json
++++ b/database/MigrationComposition/order.json
+@@ -9,7 +9,7 @@
+   },
+   "phaseBRange": {
+     "min": "031",
+-    "max": "236"
++    "max": "237"
+   },
+   "migrations": [
+     {
+@@ -2026,6 +2026,14 @@
+         "print_jobs"
+       ],
+       "deferredConstraints": []
++    },
++    {
++      "id": "237",
++      "phase": "B",
++      "tables": [
++        "daily_menu_counter_sales"
++      ],
++      "deferredConstraints": []
+     }
+   ]
+ }
+diff --git a/docs/data/migration-dependency-graph.md b/docs/data/migration-dependency-graph.md
+index 89cf9d501..4fea4ea75 100644
+--- a/docs/data/migration-dependency-graph.md
++++ b/docs/data/migration-dependency-graph.md
+@@ -23,7 +23,7 @@
+ > **Güncel durum (tarihsel not):** Aşağıdaki Phase A listesi ve pozisyon numaraları bu kayıtlı kararın o günkü
+ > hâlidir. Uygulanan sıra `database/MigrationComposition/order.json` dosyasındadır: 004 pozisyonu kullanılmaz
+ > (001-003 sonrası 005 `users`, 006 katalog tabloları, 008 `roles` ve `permissions` gelir) ve Phase B 031 ile
+-> `MigrationManifest.PhaseBMax` arasındadır (şu an 219). Numara için her zaman `order.json` esastır.
++> `MigrationManifest.PhaseBMax` arasındadır (şu an 237). Numara için her zaman `order.json` esastır.
+ >
+ > **Güncel durum (tablo adları):** Bu belgede geçen `refund_ledger_entries` uygulamada `payments.payment_reversals`
+ > tablosudur (migration 182); `payment_providers` ve `meal_card_settlements` tabloları oluşturulmadı;
+diff --git a/src/Host/Composition/Migrations/MigrationManifest.cs b/src/Host/Composition/Migrations/MigrationManifest.cs
+index a2f7b1123..3883e1620 100644
+--- a/src/Host/Composition/Migrations/MigrationManifest.cs
++++ b/src/Host/Composition/Migrations/MigrationManifest.cs
+@@ -5,7 +5,7 @@ namespace ALKAROS.Host.Composition.Migrations;
+ /// <summary>
+ /// One position of the verified global migration order. Positions are
+ /// zero-padded three-digit ids inside the phase ranges defined by
+-/// the migration order plan (phase A: 001-030, phase B: 031 up to PhaseBMax below, currently 236). Phase B
++/// the migration order plan (phase A: 001-030, phase B: 031 up to PhaseBMax below, currently 237). Phase B
+ /// 031-056 is V1; 057-073 is V1.1 (renumbered from 054-070 to resolve the
+ /// collision between the two versions' independently-numbered migrations —
+ /// docs/audit/INDEPENDENT_DEEP_AUDIT_2026-09-06.md). This comment drifted out
+@@ -37,7 +37,7 @@ public sealed class MigrationManifest
+     public const string PhaseAMin = "001";
+     public const string PhaseAMax = "030";
+     public const string PhaseBMin = "031";
+-    public const string PhaseBMax = "236";
++    public const string PhaseBMax = "237";
+ 
+     private MigrationManifest(IReadOnlyList<MigrationManifestEntry> migrations)
+     {
+diff --git a/src/Host/Experience/Orders/OrderItemVoidEffects.cs b/src/Host/Experience/Orders/OrderItemVoidEffects.cs
+index 6b4a75030..c3031680e 100644
+--- a/src/Host/Experience/Orders/OrderItemVoidEffects.cs
++++ b/src/Host/Experience/Orders/OrderItemVoidEffects.cs
+@@ -4,6 +4,8 @@ using ALKAROS.Inventory.MovementLedger;
+ using ALKAROS.Inventory.MovementReversal;
+ using ALKAROS.Inventory.StockMaster;
+ using ALKAROS.Kitchen.TicketLifecycle;
++using ALKAROS.Menu.CounterProjection;
++using ALKAROS.Messaging;
+ using ALKAROS.Orders.OrderAggregate;
+ using Npgsql;
+ 
+@@ -20,6 +22,21 @@ public sealed class OrderItemVoidEffects(
+     IReservationAwareConsumptionGuard portions,
+     IKitchenTicketRepository tickets)
+ {
++
++    private static async Task EnqueueCounterEventAsync(
++        DailyMenuCounterOutboxEvent? counterEvent,
++        NpgsqlConnection connection,
++        NpgsqlTransaction transaction,
++        CancellationToken cancellationToken)
++    {
++        if (counterEvent is not null)
++            await OutboxStore.EnqueueAsync(
++                new OutboxEnvelope(counterEvent.EventType, "daily_menu_counter_sale", counterEvent.AggregateId, counterEvent.Payload),
++                connection,
++                transaction,
++                cancellationToken).ConfigureAwait(false);
++    }
++
+     /// <param name="item">The line as it was before it was cancelled.</param>
+     /// <param name="stockReason">Why the consumption movements are reversed.</param>
+     /// <param name="ticketReason">Why the kitchen ticket line is cancelled.</param>
+@@ -42,6 +59,12 @@ public sealed class OrderItemVoidEffects(
+         else if (kitchenStarted)
+             await portions.WastePortionsAsync(item.Id, connection, transaction, cancellationToken).ConfigureAwait(false);
+ 
++        // A line sold without a stock location has no reservation, and no stock comes back for it, so its counter sale is settled here.
++        var counterEvent = kitchenStarted
++            ? await PostgresDailyMenuCounterSales.WasteRemainingAsync(item.Id, connection, transaction, cancellationToken).ConfigureAwait(false)
++            : await PostgresDailyMenuCounterSales.ReturnAsync(item.Id, connection, transaction, cancellationToken).ConfigureAwait(false);
++        await EnqueueCounterEventAsync(counterEvent, connection, transaction, cancellationToken).ConfigureAwait(false);
++
+         var kitchenCancelled = await CancelKitchenTicketItemAsync(
+             item.OrderId, item.Id, ticketReason, now, connection, transaction, cancellationToken).ConfigureAwait(false);
+         return new ItemVoidEffectResult(stockRestored, kitchenCancelled);
+diff --git a/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs b/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
+index 304d73559..5e8cd2066 100644
+--- a/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
++++ b/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
+@@ -4,6 +4,8 @@ using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.MovementLedger;
+ using ALKAROS.Inventory.StockMaster;
+ using ALKAROS.Measurements;
++using ALKAROS.Messaging;
++using ALKAROS.Menu.CounterProjection;
+ using ALKAROS.Menu.DailyMenuLifecycle;
+ using ALKAROS.Orders.OrderAggregate;
+ using ALKAROS.Recipes.CatalogMapping;
+@@ -94,8 +96,7 @@ public sealed class OrderStockConsumptionService
+         _recipeVersions = recipeVersions ?? throw new ArgumentNullException(nameof(recipeVersions));
+         _theoreticalConsumption = theoreticalConsumption ?? throw new ArgumentNullException(nameof(theoreticalConsumption));
+         _unitConverter = unitConverter ?? throw new ArgumentNullException(nameof(unitConverter));
+-        _reservationGuard = reservationGuard ?? throw new ArgumentNullException(nameof(reservationGuard));
+-    }
++        _reservationGuard = reservationGuard ?? throw new ArgumentNullException(nameof(reservationGuard));    }
+ 
+     /// <summary>
+     /// Consumes stock for every item on <paramref name="order"/>, on the
+@@ -183,6 +184,7 @@ public sealed class OrderStockConsumptionService
+             if (productMappings.Count == 0 && !untracked.Contains(item.ProductId))
+                 throw new ProductStockNotConfiguredException(item.ProductId, item.ProductNameSnapshot);
+ 
++            var locatedMapping = false;
+             foreach (var mapping in productMappings)
+             {
+                 var stockItem = await _stockItems.GetByIdAsync(mapping.StockItemId, cancellationToken)
+@@ -193,6 +195,7 @@ public sealed class OrderStockConsumptionService
+                     continue;
+                 }
+ 
++                locatedMapping = true;
+                 var consumeQuantity = item.Quantity * mapping.QuantityMultiplier;
+                 // V12-STK-001: this line's own hold (if a channel reserved it) becomes the
+                 // consumption; every other order's hold still counts against it.
+@@ -244,6 +247,22 @@ public sealed class OrderStockConsumptionService
+                 }
+             }
+ 
++            // A line whose stock items all lack a default location has no reservation, so the menu counter counts it here.
++            if (!locatedMapping && productMappings.Count > 0 && menuItems.TryGetValue(item.ProductId, out var counterItemId))
++            {
++                var counterEvent = await PostgresDailyMenuCounterSales.RecordSaleAsync(
++                    new DailyMenuCounterSale(item.Id, counterItemId, item.Quantity, DateTimeOffset.UtcNow),
++                    connection,
++                    transaction,
++                    cancellationToken).ConfigureAwait(false);
++                if (counterEvent is not null)
++                    await OutboxStore.EnqueueAsync(
++                        new OutboxEnvelope(counterEvent.EventType, "daily_menu_counter_sale", counterEvent.AggregateId, counterEvent.Payload),
++                        connection,
++                        transaction,
++                        cancellationToken).ConfigureAwait(false);
++            }
++
+             await ConsumeModifiersAsync(order, item, trigger, actorId, connection, transaction, cancellationToken);
+             await RecordTheoreticalConsumptionAsync(item, connection, transaction, cancellationToken);
+             await RecordModifierTheoreticalConsumptionAsync(item, connection, transaction, cancellationToken);
+diff --git a/src/Modules/Menu/CounterProjection/PostgresDailyMenuCounterProjector.cs b/src/Modules/Menu/CounterProjection/PostgresDailyMenuCounterProjector.cs
+index 86e64cfa0..51b35da93 100644
+--- a/src/Modules/Menu/CounterProjection/PostgresDailyMenuCounterProjector.cs
++++ b/src/Modules/Menu/CounterProjection/PostgresDailyMenuCounterProjector.cs
+@@ -526,12 +526,19 @@ public sealed class PostgresDailyMenuCounterProjector : IDailyMenuCounterProject
+                 // Authoritative reservations by status:
+                 // Look up reservations where metadata->>'daily_menu_item_id' matches this item
+                 const string rsvSql = """
+-                    SELECT status,
+-                           COALESCE(SUM((metadata->>'portion_count')::numeric), 0),
+-                           COALESCE(SUM(COALESCE((metadata->>'portions_returned')::numeric, 0)), 0),
+-                           COALESCE(SUM(COALESCE((metadata->>'portions_wasted')::numeric, 0)), 0)
+-                    FROM inventory.portion_reservations
+-                    WHERE metadata->>'daily_menu_item_id' = $1
++                    SELECT status, SUM(qty), SUM(returned), SUM(wasted)
++                    FROM (
++                        SELECT status,
++                               (metadata->>'portion_count')::numeric AS qty,
++                               COALESCE((metadata->>'portions_returned')::numeric, 0) AS returned,
++                               COALESCE((metadata->>'portions_wasted')::numeric, 0) AS wasted
++                        FROM inventory.portion_reservations
++                        WHERE metadata->>'daily_menu_item_id' = $1
++                        UNION ALL
++                        SELECT 'Consumed', portion_count, returned_portions, wasted_portions
++                        FROM menu.daily_menu_counter_sales
++                        WHERE daily_menu_item_id = $2
++                    ) sales
+                     GROUP BY status;
+                     """;
+ 
+@@ -542,6 +549,7 @@ public sealed class PostgresDailyMenuCounterProjector : IDailyMenuCounterProject
+                 await using (var rCmd = new NpgsqlCommand(rsvSql, conn, tx))
+                 {
+                     rCmd.Parameters.AddWithValue(itemId.ToString());
++                    rCmd.Parameters.AddWithValue(itemId);
+                     await using var rReader = await rCmd.ExecuteReaderAsync(ct);
+                     while (await rReader.ReadAsync(ct))
+                     {
+@@ -614,6 +622,40 @@ public sealed class PostgresDailyMenuCounterProjector : IDailyMenuCounterProject
+                     await adjustCmd.ExecuteNonQueryAsync(ct);
+                 }
+ 
++                // Counter sales of lines without a stock location get the same applied-event records as reservations.
++                foreach (var saleEventsSql in new[]
++                         {
++                             """
++                             INSERT INTO menu.daily_menu_counter_applied_events (id, daily_menu_item_id, event_type, source_event_id, terminal_status, quantity, applied_at)
++                             SELECT gen_random_uuid(), $1, 'Reserved', order_item_id, NULL, portion_count, occurred_at
++                             FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = $1
++                             ON CONFLICT (daily_menu_item_id, event_type, source_event_id) DO NOTHING;
++                             """,
++                             """
++                             INSERT INTO menu.daily_menu_counter_applied_events (id, daily_menu_item_id, event_type, source_event_id, terminal_status, quantity, applied_at)
++                             SELECT gen_random_uuid(), $1, 'Terminal', order_item_id, 'Consumed', portion_count, occurred_at
++                             FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = $1
++                             ON CONFLICT (daily_menu_item_id, event_type, source_event_id) DO NOTHING;
++                             """,
++                             """
++                             INSERT INTO menu.daily_menu_counter_applied_events (id, daily_menu_item_id, event_type, source_event_id, terminal_status, quantity, applied_at)
++                             SELECT gen_random_uuid(), $1, 'Returned', order_item_id, NULL, returned_portions, occurred_at
++                             FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = $1 AND returned_portions > 0
++                             ON CONFLICT (daily_menu_item_id, event_type, source_event_id) DO NOTHING;
++                             """,
++                             """
++                             INSERT INTO menu.daily_menu_counter_applied_events (id, daily_menu_item_id, event_type, source_event_id, terminal_status, quantity, applied_at)
++                             SELECT gen_random_uuid(), $1, 'Wasted', order_item_id, NULL, wasted_portions, occurred_at
++                             FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = $1 AND wasted_portions > 0
++                             ON CONFLICT (daily_menu_item_id, event_type, source_event_id) DO NOTHING;
++                             """
++                         })
++                {
++                    await using var saleEventsCmd = new NpgsqlCommand(saleEventsSql, conn, tx);
++                    saleEventsCmd.Parameters.AddWithValue(itemId);
++                    await saleEventsCmd.ExecuteNonQueryAsync(ct);
++                }
++
+                 var authAvailable = Math.Max(0m, authPrepared - authReserved - authConsumed - authWaste);
+                 var isOutOfStock = authAvailable <= 0m;
+ 
+@@ -687,21 +729,33 @@ public sealed class PostgresDailyMenuCounterProjector : IDailyMenuCounterProject
+                 GROUP BY (metadata->>'daily_menu_item_id')::uuid
+             ) auth_rsv ON auth_rsv.item_id = dmi.daily_menu_item_id
+             LEFT JOIN (
+-                SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
+-                       SUM((metadata->>'portion_count')::numeric
++                SELECT item_id, SUM(qty) AS qty
++                FROM (
++                    SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
++                           (metadata->>'portion_count')::numeric
+                            - COALESCE((metadata->>'portions_returned')::numeric, 0)
+-                           - COALESCE((metadata->>'portions_wasted')::numeric, 0)) AS qty
+-                FROM inventory.portion_reservations
+-                WHERE status = 'Consumed' AND metadata->>'daily_menu_item_id' IS NOT NULL
+-                GROUP BY (metadata->>'daily_menu_item_id')::uuid
++                           - COALESCE((metadata->>'portions_wasted')::numeric, 0) AS qty
++                    FROM inventory.portion_reservations
++                    WHERE status = 'Consumed' AND metadata->>'daily_menu_item_id' IS NOT NULL
++                    UNION ALL
++                    SELECT daily_menu_item_id, portion_count - returned_portions - wasted_portions
++                    FROM menu.daily_menu_counter_sales
++                ) cons
++                GROUP BY item_id
+             ) auth_cons ON auth_cons.item_id = dmi.daily_menu_item_id
+             LEFT JOIN (
+-                SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
+-                       SUM(CASE WHEN status = 'Waste' THEN (metadata->>'portion_count')::numeric
+-                                ELSE COALESCE((metadata->>'portions_wasted')::numeric, 0) END) AS qty
+-                FROM inventory.portion_reservations
+-                WHERE status IN ('Waste', 'Consumed') AND metadata->>'daily_menu_item_id' IS NOT NULL
+-                GROUP BY (metadata->>'daily_menu_item_id')::uuid
++                SELECT item_id, SUM(qty) AS qty
++                FROM (
++                    SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
++                           CASE WHEN status = 'Waste' THEN (metadata->>'portion_count')::numeric
++                                ELSE COALESCE((metadata->>'portions_wasted')::numeric, 0) END AS qty
++                    FROM inventory.portion_reservations
++                    WHERE status IN ('Waste', 'Consumed') AND metadata->>'daily_menu_item_id' IS NOT NULL
++                    UNION ALL
++                    SELECT daily_menu_item_id, wasted_portions
++                    FROM menu.daily_menu_counter_sales
++                ) waste
++                GROUP BY item_id
+             ) auth_waste ON auth_waste.item_id = dmi.daily_menu_item_id
+             WHERE dmi.daily_menu_id = $1;
+             """;
+diff --git a/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs b/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
+index 3c77ac316..2416558f4 100644
+--- a/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
++++ b/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
+@@ -52,21 +52,33 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
+                 GROUP BY (metadata->>'daily_menu_item_id')::uuid
+             ) auth_rsv ON auth_rsv.item_id = dmi.daily_menu_item_id
+             LEFT JOIN (
+-                SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
+-                       SUM((metadata->>'portion_count')::numeric
++                SELECT item_id, SUM(qty) AS qty
++                FROM (
++                    SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
++                           (metadata->>'portion_count')::numeric
+                            - COALESCE((metadata->>'portions_returned')::numeric, 0)
+-                           - COALESCE((metadata->>'portions_wasted')::numeric, 0)) AS qty
+-                FROM inventory.portion_reservations
+-                WHERE status = 'Consumed' AND metadata->>'daily_menu_item_id' IS NOT NULL
+-                GROUP BY (metadata->>'daily_menu_item_id')::uuid
++                           - COALESCE((metadata->>'portions_wasted')::numeric, 0) AS qty
++                    FROM inventory.portion_reservations
++                    WHERE status = 'Consumed' AND metadata->>'daily_menu_item_id' IS NOT NULL
++                    UNION ALL
++                    SELECT daily_menu_item_id, portion_count - returned_portions - wasted_portions
++                    FROM menu.daily_menu_counter_sales
++                ) cons
++                GROUP BY item_id
+             ) auth_cons ON auth_cons.item_id = dmi.daily_menu_item_id
+             LEFT JOIN (
+-                SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
+-                       SUM(CASE WHEN status = 'Waste' THEN (metadata->>'portion_count')::numeric
+-                                ELSE COALESCE((metadata->>'portions_wasted')::numeric, 0) END) AS qty
+-                FROM inventory.portion_reservations
+-                WHERE status IN ('Waste', 'Consumed') AND metadata->>'daily_menu_item_id' IS NOT NULL
+-                GROUP BY (metadata->>'daily_menu_item_id')::uuid
++                SELECT item_id, SUM(qty) AS qty
++                FROM (
++                    SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
++                           CASE WHEN status = 'Waste' THEN (metadata->>'portion_count')::numeric
++                                ELSE COALESCE((metadata->>'portions_wasted')::numeric, 0) END AS qty
++                    FROM inventory.portion_reservations
++                    WHERE status IN ('Waste', 'Consumed') AND metadata->>'daily_menu_item_id' IS NOT NULL
++                    UNION ALL
++                    SELECT daily_menu_item_id, wasted_portions
++                    FROM menu.daily_menu_counter_sales
++                ) waste
++                GROUP BY item_id
+             ) auth_waste ON auth_waste.item_id = dmi.daily_menu_item_id
+             WHERE (@fromDate::date IS NULL OR dm.business_date >= @fromDate::date)
+               AND (@toDate::date IS NULL OR dm.business_date <= @toDate::date)
+diff --git a/tests/Host/Experience/NfcOrdering/ALKAROS.Host.Experience.NfcOrdering.Tests.csproj b/tests/Host/Experience/NfcOrdering/ALKAROS.Host.Experience.NfcOrdering.Tests.csproj
+index 8c7ee8f23..35db120de 100644
+--- a/tests/Host/Experience/NfcOrdering/ALKAROS.Host.Experience.NfcOrdering.Tests.csproj
++++ b/tests/Host/Experience/NfcOrdering/ALKAROS.Host.Experience.NfcOrdering.Tests.csproj
+@@ -46,6 +46,8 @@
+     <None Include="../../../../database/migrations/V1/V1-FND-019/033-message-lease-generation.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-MNU-001/067-daily-menus.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-MNU-002/073-daily-menu-counter-applied-events.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../database/migrations/V1/V1-RMD-783/210-daily-menu-counter-adjustments.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-INV-009/118-stock-items-reorder-point.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-INV-001/060-stock-movements.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-INV-002/061-stock-balances.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+diff --git a/tests/Host/Experience/OnlineOrdering/ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj b/tests/Host/Experience/OnlineOrdering/ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj
+index 3d556c5d8..89fc8dfbd 100644
+--- a/tests/Host/Experience/OnlineOrdering/ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj
++++ b/tests/Host/Experience/OnlineOrdering/ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj
+@@ -79,6 +79,8 @@
+     <None Include="../../../../database/migrations/V11/V11-RCP-001/058-recipe-versions.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-MNU-001/067-daily-menus.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-MNU-002/073-daily-menu-counter-applied-events.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../database/migrations/V1/V1-RMD-783/210-daily-menu-counter-adjustments.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-RCP-003/115-product-recipe-mappings.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-RCP-004/116-theoretical-consumption-records.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V1/V1-SET-001/026-typed-settings.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+diff --git a/tests/Host/Experience/Orders/Confirmation/ALKAROS.Host.Experience.Orders.Confirmation.Tests.csproj b/tests/Host/Experience/Orders/Confirmation/ALKAROS.Host.Experience.Orders.Confirmation.Tests.csproj
+index 902ca7281..a72b29a35 100644
+--- a/tests/Host/Experience/Orders/Confirmation/ALKAROS.Host.Experience.Orders.Confirmation.Tests.csproj
++++ b/tests/Host/Experience/Orders/Confirmation/ALKAROS.Host.Experience.Orders.Confirmation.Tests.csproj
+@@ -65,6 +65,8 @@
+     <None Include="../../../../../database/migrations/V11/V11-RCP-001/058-recipe-versions.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V11/V11-MNU-001/067-daily-menus.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V11/V11-MNU-002/073-daily-menu-counter-applied-events.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../../database/migrations/V1/V1-RMD-783/210-daily-menu-counter-adjustments.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../../database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-FND-002/002-inbox-messages.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-FND-002/003-outbox-messages.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-FND-019/033-message-lease-generation.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+diff --git a/tests/Host/Experience/Orders/TableDraft/ALKAROS.Host.Experience.Orders.TableDraft.Tests.csproj b/tests/Host/Experience/Orders/TableDraft/ALKAROS.Host.Experience.Orders.TableDraft.Tests.csproj
+index dc469fa5f..64a878c10 100644
+--- a/tests/Host/Experience/Orders/TableDraft/ALKAROS.Host.Experience.Orders.TableDraft.Tests.csproj
++++ b/tests/Host/Experience/Orders/TableDraft/ALKAROS.Host.Experience.Orders.TableDraft.Tests.csproj
+@@ -56,6 +56,8 @@
+     <None Include="../../../../../database/migrations/V1/V1-FND-019/033-message-lease-generation.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V11/V11-MNU-001/067-daily-menus.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V11/V11-MNU-002/073-daily-menu-counter-applied-events.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../../database/migrations/V1/V1-RMD-783/210-daily-menu-counter-adjustments.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../../database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V11/V11-INV-009/118-stock-items-reorder-point.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-BIL-001/019-billing.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V1/V1-RMD-506/180-bill-cancellation.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+diff --git a/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs b/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
+index 5ede4de24..5a3c77f8e 100644
+--- a/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
++++ b/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
+@@ -1408,6 +1408,97 @@ public sealed class OrderManagementTableDraftHttpTests : IAsyncLifetime
+         Assert.Equal(1, await _database.ConsumptionMovementCountAsync(itemId));
+     }
+ 
++    [Fact]
++    public async Task SubmittingAWaiterOrderForAProductWithoutAStockLocationCountsItsPortionsOnce()
++    {
++        var terminalId = Guid.NewGuid();
++        var cookie = await _database.SeedCashierSessionAsync(terminalId);
++        var tableId = await _database.SeedTableAsync();
++        var product = await _database.SeedProductAsync("Adana", 520m);
++        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
++        await SetDefaultLocationAsync(stockItemId, null);
++        var menuItemId = await _database.SeedPublishedDailyMenuItemAsync(product);
++        await using var app = await StartAsync();
++        using var client = CreateClient(app);
++
++        var draft = await CreateDraftAsync(client, terminalId, cookie, tableId, product, quantity: 2);
++        using var submitResponse = await client.SendAsync(JsonRequest(
++            SubmitPath(terminalId, draft.OrderId), cookie,
++            new SubmitTableOrderRequest(draft.OrderId, draft.RowVersion, Guid.NewGuid().ToString())));
++
++        Assert.Equal(HttpStatusCode.OK, submitResponse.StatusCode);
++        var counters = await _database.DeliverDailyMenuEventsAsync(menuItemId);
++        Assert.Equal(2m, counters.ConsumedPortions);
++        Assert.Equal(0m, counters.ReservedPortions);
++        Assert.Equal(5m, await _database.OnHandQuantityAsync(stockItemId));
++    }
++
++    [Fact]
++    public async Task ALocatedLineIsCountedOnceAndWritesNoCounterSale()
++    {
++        var terminalId = Guid.NewGuid();
++        var cookie = await _database.SeedCashierSessionAsync(terminalId);
++        var tableId = await _database.SeedTableAsync();
++        var product = await _database.SeedProductAsync("Adana", 520m);
++        await _database.SeedStockForProductAsync(product, 5m);
++        var menuItemId = await _database.SeedPublishedDailyMenuItemAsync(product);
++        await using var app = await StartAsync();
++        using var client = CreateClient(app);
++
++        var draft = await CreateDraftAsync(client, terminalId, cookie, tableId, product, quantity: 2);
++        using var submitResponse = await client.SendAsync(JsonRequest(
++            SubmitPath(terminalId, draft.OrderId), cookie,
++            new SubmitTableOrderRequest(draft.OrderId, draft.RowVersion, Guid.NewGuid().ToString())));
++
++        Assert.Equal(HttpStatusCode.OK, submitResponse.StatusCode);
++        Assert.Equal(2m, (await _database.DeliverDailyMenuEventsAsync(menuItemId)).ConsumedPortions);
++        await using var countCommand = _database.DataSource.CreateCommand(
++            "SELECT COUNT(*) FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = @item");
++        countCommand.Parameters.AddWithValue("item", menuItemId);
++        Assert.Equal(0L, await countCommand.ExecuteScalarAsync());
++    }
++
++    [Fact]
++    public async Task AnUnlocatedLineVoidedAfterTheKitchenStartedIsCountedAsWaste()
++    {
++        var product = await _database.SeedProductAsync("Adana", 520m);
++        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
++        await SetDefaultLocationAsync(stockItemId, null);
++        var menuItemId = await _database.SeedPublishedDailyMenuItemAsync(product);
++        var orderId = Guid.NewGuid();
++        var item = new OrderItem(
++            Guid.NewGuid(), orderId, product, "Adana", 2m, 520m, 10m,
++            status: OrderItemState.Active, kitchenState: KitchenState.Preparing);
++        var order = new Order(orderId, OrderSource.Waiter, "T-794", [item], servingUserId: Guid.NewGuid());
++        await using var app = await StartAsync();
++        await ConsumeAsync(app, order);
++
++        await VoidAsync(app, item);
++
++        var counters = await _database.DeliverDailyMenuEventsAsync(menuItemId);
++        Assert.Equal(0m, counters.ConsumedPortions);
++        Assert.Equal(2m, counters.WastePortions);
++    }
++
++    [Fact]
++    public async Task VoidingAnUnlocatedLineGivesItsCountedPortionsBack()
++    {
++        var product = await _database.SeedProductAsync("Adana", 520m);
++        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
++        await SetDefaultLocationAsync(stockItemId, null);
++        var menuItemId = await _database.SeedPublishedDailyMenuItemAsync(product);
++        var orderId = Guid.NewGuid();
++        var item = new OrderItem(Guid.NewGuid(), orderId, product, "Adana", 2m, 520m, 10m, status: OrderItemState.Active);
++        var order = new Order(orderId, OrderSource.Waiter, "T-793", [item], servingUserId: Guid.NewGuid());
++        await using var app = await StartAsync();
++        await ConsumeAsync(app, order);
++        Assert.Equal(2m, (await _database.DeliverDailyMenuEventsAsync(menuItemId)).ConsumedPortions);
++
++        await VoidAsync(app, item);
++
++        Assert.Equal(0m, (await _database.DeliverDailyMenuEventsAsync(menuItemId)).ConsumedPortions);
++    }
++
+     private async Task ConsumeAsync(WebApplication app, Order order)
+     {
+         await using var connection = await _database.DataSource.OpenConnectionAsync();
+diff --git a/tests/Host/Experience/Orders/VoidSent/ALKAROS.Host.Experience.Orders.VoidSent.Tests.csproj b/tests/Host/Experience/Orders/VoidSent/ALKAROS.Host.Experience.Orders.VoidSent.Tests.csproj
+index 53229b076..efbbe66fc 100644
+--- a/tests/Host/Experience/Orders/VoidSent/ALKAROS.Host.Experience.Orders.VoidSent.Tests.csproj
++++ b/tests/Host/Experience/Orders/VoidSent/ALKAROS.Host.Experience.Orders.VoidSent.Tests.csproj
+@@ -58,6 +58,8 @@
+     <None Include="../../../../../database/migrations/V1/V1-FND-019/033-message-lease-generation.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V11/V11-MNU-001/067-daily-menus.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V11/V11-MNU-002/073-daily-menu-counter-applied-events.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../../database/migrations/V1/V1-RMD-783/210-daily-menu-counter-adjustments.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../../database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V11/V11-INV-001/060-stock-movements.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V11/V11-INV-002/061-stock-balances.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../../database/migrations/V11/V11-RSV-001/064-portion-reservations.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+diff --git a/tests/Host/MigrationComposition/Manifest/ManifestTests.cs b/tests/Host/MigrationComposition/Manifest/ManifestTests.cs
+index 661c3f799..71d143373 100644
+--- a/tests/Host/MigrationComposition/Manifest/ManifestTests.cs
++++ b/tests/Host/MigrationComposition/Manifest/ManifestTests.cs
+@@ -9,7 +9,7 @@ public sealed class ManifestTests : IDisposable
+     private static readonly string[] FirstEntryTables = ["idempotency_keys"];
+     private static readonly string[] RuntimeManifestIds =
+     [
+-        "001", "002", "003", "005", "006", "007", "008", "009", "010", "011", "012", "013", "014", "015", "016", "017", "018", "019", "020", "021", "022", "023", "024", "025", "026", "027", "028", "029", "030", "031", "032", "033", "034", "035", "036", "037", "038", "039", "040", "041", "042", "043", "044", "045", "046", "047", "048", "049", "050", "051", "052", "053", "054", "055", "056", "057", "058", "059", "060", "061", "062", "063", "064", "065", "066", "067", "068", "069", "070", "071", "072", "073", "074", "075", "076", "077", "078", "079", "080", "081", "082", "083", "084", "085", "086", "087", "088", "089", "090", "091", "092", "093", "094", "095", "096", "097", "098", "099", "100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116", "117", "118", "119", "120", "121", "122", "123", "124", "125", "126", "127", "128", "129", "130", "131", "132", "133", "134", "135", "136", "137", "138", "139", "140", "141", "142", "143", "144", "145", "146", "147", "148", "149", "150", "151", "152", "153", "154", "155", "156", "157", "158", "159", "160", "161", "162", "163", "164", "165", "166", "167", "168", "169", "170", "171", "172", "173", "174", "175", "176", "177", "178", "179", "180", "181", "182", "183", "184", "185", "186", "187", "188", "189", "190", "191", "192", "193", "194", "195", "196", "197", "198", "199", "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231", "232", "233", "234", "235", "236"
++        "001", "002", "003", "005", "006", "007", "008", "009", "010", "011", "012", "013", "014", "015", "016", "017", "018", "019", "020", "021", "022", "023", "024", "025", "026", "027", "028", "029", "030", "031", "032", "033", "034", "035", "036", "037", "038", "039", "040", "041", "042", "043", "044", "045", "046", "047", "048", "049", "050", "051", "052", "053", "054", "055", "056", "057", "058", "059", "060", "061", "062", "063", "064", "065", "066", "067", "068", "069", "070", "071", "072", "073", "074", "075", "076", "077", "078", "079", "080", "081", "082", "083", "084", "085", "086", "087", "088", "089", "090", "091", "092", "093", "094", "095", "096", "097", "098", "099", "100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116", "117", "118", "119", "120", "121", "122", "123", "124", "125", "126", "127", "128", "129", "130", "131", "132", "133", "134", "135", "136", "137", "138", "139", "140", "141", "142", "143", "144", "145", "146", "147", "148", "149", "150", "151", "152", "153", "154", "155", "156", "157", "158", "159", "160", "161", "162", "163", "164", "165", "166", "167", "168", "169", "170", "171", "172", "173", "174", "175", "176", "177", "178", "179", "180", "181", "182", "183", "184", "185", "186", "187", "188", "189", "190", "191", "192", "193", "194", "195", "196", "197", "198", "199", "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231", "232", "233", "234", "235", "236", "237"
+     ];
+     // V1-RMD-244: this literal (and RuntimeManifestIds/the count below) has
+     // now gone stale THREE times (098 in V1-RMD-157, 099 in V1-WTR-012, and
+@@ -52,7 +52,7 @@ public sealed class ManifestTests : IDisposable
+     // And for migration 186 (items and quantities a refund request pays back).
+     // And for migration 187 (error events, their occurrences and the monitoring counters).
+     // And for migration 191 (raw UI interaction log) and 192 (trace id column on it); 193 adds the printer profile column; 194 adds the table-wide clear guard on audit.audit_events; 195 adds the grant and delegation guards; 197 makes setting history immutable and bounds the logo table; 198 adds the acknowledgement columns on help requests; 199 keeps the push signing key as an envelope; 200 makes the pending hand-off note unique per waiter; 201 bounds the screensaver and display expiry rows and indexes two lookups; 202 adds the terminal key hash; 203 keeps every order and bill a merged table brought; 204 moves a table's status timestamp whenever its status changes; 196 seeds the waiter discount policy; 223 adds the receipt first-print columns to bills; 224 adds the date index on the daily balance records; 225 adds the invoiced customer retention class; 226 adds the terminal display name; 227 adds the Transfer stock movement type; 228 refuses nil table pointers; 229 marks lines added without a kitchen ticket; 230 seeds the permission to add them; 231 seeds the permission to open the drawer without a sale; 232 adds the bill free-text retention class; 233 lets the retention job replace a payment reversal reason; 234 adds the cash and table-movement retention classes and lets the job replace a cash ledger note; 235 records a card payment taken on a bank POS that is not connected, with its slip number (the last entry).
+-    private static readonly string[] LastEntryTables = ["print_jobs"];
++    private static readonly string[] LastEntryTables = ["daily_menu_counter_sales"];
+     private readonly string _directory = Path.Combine(
+         Path.GetTempPath(), "alkaros-fnd004-" + Guid.NewGuid().ToString("N")[..8]);
+ 
+@@ -80,7 +80,7 @@ public sealed class ManifestTests : IDisposable
+     {
+         var manifest = MigrationManifest.Load(Path.Combine("Fixtures", "order.json"));
+ 
+-        Assert.Equal(235, manifest.Migrations.Count);
++        Assert.Equal(236, manifest.Migrations.Count);
+         Assert.Equal(RuntimeManifestIds, manifest.Migrations.Select(entry => entry.Id));
+         Assert.Equal(
+             FirstEntryTables,
+diff --git a/tests/Modules/Menu/CounterProjection/ALKAROS.Menu.CounterProjection.Tests.csproj b/tests/Modules/Menu/CounterProjection/ALKAROS.Menu.CounterProjection.Tests.csproj
+index 89225786b..f774f9164 100644
+--- a/tests/Modules/Menu/CounterProjection/ALKAROS.Menu.CounterProjection.Tests.csproj
++++ b/tests/Modules/Menu/CounterProjection/ALKAROS.Menu.CounterProjection.Tests.csproj
+@@ -31,6 +31,7 @@
+     <None Include="../../../../database/migrations/V11/V11-PRD-001/*.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-PRD-002/*.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-MNU-002/*.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../../../../database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-MNU-002/*.down.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-INV-006/*.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="../../../../database/migrations/V11/V11-INV-007/*.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+diff --git a/tests/Modules/Menu/CounterProjection/DailyMenuCounterProjectionDatabaseTests.cs b/tests/Modules/Menu/CounterProjection/DailyMenuCounterProjectionDatabaseTests.cs
+index 0f06d0798..fb67e6cca 100644
+--- a/tests/Modules/Menu/CounterProjection/DailyMenuCounterProjectionDatabaseTests.cs
++++ b/tests/Modules/Menu/CounterProjection/DailyMenuCounterProjectionDatabaseTests.cs
+@@ -66,6 +66,9 @@ public sealed class CounterProjectionTestDb : PgTestDatabase
+         var sql073 = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "073-daily-menu-counter-applied-events.up.sql"));
+         await RunAsync(DataSource, sql073);
+ 
++        var sql237 = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "237-daily-menu-counter-sales.up.sql"));
++        await RunAsync(DataSource, sql237);
++
+         // 11. What the reservation arbiter, its cancellation and the outbox need
+         foreach (var file in new[]
+                  {
+@@ -103,6 +106,9 @@ public sealed class CounterProjectionTestDb : PgTestDatabase
+     {
+         var upSql = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "073-daily-menu-counter-applied-events.up.sql"));
+         await RunAsync(DataSource, upSql);
++        // The check constraint that accepts Returned and Wasted comes from 210, so the recreated table needs it too.
++        var sql210 = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "210-daily-menu-counter-adjustments.up.sql"));
++        await RunAsync(DataSource, sql210);
+     }
+ }
+ 
+@@ -459,4 +465,104 @@ public sealed class DailyMenuCounterProjectionDatabaseTests : IClassFixture<Coun
+         clearedDrift.HasDrift.Should().BeFalse();
+         clearedDrift.Drifts.Should().BeEmpty();
+     }
++
++    [Fact]
++    public async Task CounterSaleOfAnUnlocatedLineIsConsumedAndSurvivesRebuild()
++    {
++        var (menuId, itemId, _, _, _) = await SeedDailyMenuItemAsync();
++        await RunInTransactionAsync((conn, tx) =>
++            PostgresDailyMenuCounterSales.RecordSaleAsync(
++                new DailyMenuCounterSale(Guid.NewGuid(), itemId, 2m, DateTimeOffset.UtcNow), conn, tx));
++
++        await _projector.RebuildDailyMenuCountersAsync(menuId);
++
++        var counters = await _projector.GetCountersAsync(itemId);
++        counters!.ConsumedPortions.Should().Be(2m);
++        (await _projector.DetectDriftAsync(menuId)).HasDrift.Should().BeFalse();
++    }
++
++    [Fact]
++    public async Task RedeliveredCounterSaleIsCountedOnce()
++    {
++        var (menuId, itemId, _, _, _) = await SeedDailyMenuItemAsync();
++        var orderItemId = Guid.NewGuid();
++        var sale = new DailyMenuCounterSale(orderItemId, itemId, 2m, DateTimeOffset.UtcNow);
++        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.RecordSaleAsync(sale, conn, tx));
++        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.RecordSaleAsync(sale, conn, tx));
++
++        await _projector.RebuildDailyMenuCountersAsync(menuId);
++
++        (await _projector.GetCountersAsync(itemId))!.ConsumedPortions.Should().Be(2m);
++    }
++
++    [Fact]
++    public async Task VoidedCounterSaleGivesItsPortionsBackAndSurvivesRebuild()
++    {
++        var (menuId, itemId, _, _, _) = await SeedDailyMenuItemAsync();
++        var orderItemId = Guid.NewGuid();
++        await RunInTransactionAsync((conn, tx) =>
++            PostgresDailyMenuCounterSales.RecordSaleAsync(
++                new DailyMenuCounterSale(orderItemId, itemId, 3m, DateTimeOffset.UtcNow), conn, tx));
++        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.ReturnAsync(orderItemId, conn, tx));
++        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.ReturnAsync(orderItemId, conn, tx));
++
++        await _projector.RebuildDailyMenuCountersAsync(menuId);
++
++        var counters = await _projector.GetCountersAsync(itemId);
++        counters!.ConsumedPortions.Should().Be(0m);
++        counters.WastePortions.Should().Be(0m);
++        (await _projector.DetectDriftAsync(menuId)).HasDrift.Should().BeFalse();
++    }
++
++    [Fact]
++    public async Task WastedCounterSaleIsCountedAsWasteAndSurvivesRebuild()
++    {
++        var (menuId, itemId, _, _, _) = await SeedDailyMenuItemAsync();
++        var orderItemId = Guid.NewGuid();
++        await RunInTransactionAsync((conn, tx) =>
++            PostgresDailyMenuCounterSales.RecordSaleAsync(
++                new DailyMenuCounterSale(orderItemId, itemId, 3m, DateTimeOffset.UtcNow), conn, tx));
++        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.WasteRemainingAsync(orderItemId, conn, tx));
++
++        await _projector.RebuildDailyMenuCountersAsync(menuId);
++
++        var counters = await _projector.GetCountersAsync(itemId);
++        counters!.ConsumedPortions.Should().Be(0m);
++        counters.WastePortions.Should().Be(3m);
++        (await _projector.DetectDriftAsync(menuId)).HasDrift.Should().BeFalse();
++    }
++
++    [Fact]
++    public async Task VoidedCounterSaleLowersConsumedThroughTheCounterEvents()
++    {
++        var (_, itemId, _, _, _) = await SeedDailyMenuItemAsync();
++        var orderItemId = Guid.NewGuid();
++        var consumer = new DailyMenuCounterEventConsumer(_projector);
++        var sold = await RunOutboxAsync((conn, tx) =>
++            PostgresDailyMenuCounterSales.RecordSaleAsync(new DailyMenuCounterSale(orderItemId, itemId, 2m, DateTimeOffset.UtcNow), conn, tx));
++        await consumer.HandleAsync(sold!.EventType, sold.Payload, CancellationToken.None);
++        (await _projector.GetCountersAsync(itemId))!.ConsumedPortions.Should().Be(2m);
++        var returned = await RunOutboxAsync((conn, tx) => PostgresDailyMenuCounterSales.ReturnAsync(orderItemId, conn, tx));
++        await consumer.HandleAsync(returned!.EventType, returned.Payload, CancellationToken.None);
++
++        (await _projector.GetCountersAsync(itemId))!.ConsumedPortions.Should().Be(0m);
++    }
++
++    private async Task<DailyMenuCounterOutboxEvent?> RunOutboxAsync(
++        Func<NpgsqlConnection, NpgsqlTransaction, Task<DailyMenuCounterOutboxEvent?>> action)
++    {
++        await using var conn = await _db.DataSource.OpenConnectionAsync();
++        await using var tx = await conn.BeginTransactionAsync();
++        var outbox = await action(conn, tx);
++        await tx.CommitAsync();
++        return outbox;
++    }
++
++    private async Task RunInTransactionAsync(Func<NpgsqlConnection, NpgsqlTransaction, Task> action)
++    {
++        await using var conn = await _db.DataSource.OpenConnectionAsync();
++        await using var tx = await conn.BeginTransactionAsync();
++        await action(conn, tx);
++        await tx.CommitAsync();
++    }
+ }
+diff --git a/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs b/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
+index e47ecc357..f244d1d69 100644
+--- a/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
++++ b/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
+@@ -77,6 +77,23 @@ public sealed class MenuInventoryReportingTestDb : PgTestDatabase
+         // 13. Theoretical consumption records (V11-RCP-004)
+         var sql116 = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "116-theoretical-consumption-records.up.sql"));
+         await RunAsync(DataSource, sql116);
++
++        // 14. Daily menu counter sales of lines without a stock location (the report sums them too)
++        var sql237 = await File.ReadAllTextAsync(FindRepositoryFile(Path.Combine("database", "migrations", "V1", "V1-RMD-1268", "237-daily-menu-counter-sales.up.sql")));
++        await RunAsync(DataSource, sql237);
++    }
++
++    // The menu counter sales migration is not copied into this project's fixtures, so it is read from the repository tree.
++    private static string FindRepositoryFile(string relativePath)
++    {
++        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
++        {
++            var candidate = Path.Combine(dir.FullName, relativePath);
++            if (File.Exists(candidate))
++                return candidate;
++        }
++
++        throw new FileNotFoundException($"Repository file '{relativePath}' not found above '{AppContext.BaseDirectory}'.");
+     }
+ }
+ 
+@@ -179,6 +196,32 @@ public sealed class MenuInventoryReportingDatabaseTests : IClassFixture<MenuInve
+         report.TotalConsumedPortions.Should().BeGreaterOrEqualTo(10.000m);
+     }
+ 
++    [Fact]
++    public async Task CounterSalesOfUnlocatedLinesAreCountedInTheAuthoritativeTotals()
++    {
++        var (_, itemId, _, _, _) = await SeedDataAsync();
++        await using (var conn = await _db.DataSource.OpenConnectionAsync())
++        {
++            await using var cmd = new NpgsqlCommand(
++                """
++                INSERT INTO menu.daily_menu_counter_sales (order_item_id, daily_menu_item_id, portion_count, returned_portions, wasted_portions, occurred_at)
++                VALUES (@order, @item, 4, 1, 1, now());
++                UPDATE menu.daily_menu_items SET consumed_portions = 2, waste_portions = 1 WHERE daily_menu_item_id = @item;
++                """,
++                conn);
++            cmd.Parameters.AddWithValue("order", Guid.NewGuid());
++            cmd.Parameters.AddWithValue("item", itemId);
++            await cmd.ExecuteNonQueryAsync();
++        }
++
++        var report = await _service.GetPortionConsumptionReportAsync(new PortionConsumptionReportQuery());
++
++        var item = report.Items.Should().ContainSingle(i => i.DailyMenuItemId == itemId).Subject;
++        item.ConsumedPortions.Should().Be(2.000m);
++        item.WastePortions.Should().Be(1.000m);
++        item.IsReconciled.Should().BeTrue("the counter sale's consumed and waste shares are part of the authoritative side");
++    }
++
+     [Fact]
+     public async Task ReturnedAndWastedPortionsOfAConsumedReservationReconcileWithTheCounters()
+     {
+diff --git a/database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.down.sql b/database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.down.sql
+new file mode 100644
+index 000000000..f41035120
+--- /dev/null
++++ b/database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.down.sql
+@@ -0,0 +1,2 @@
++-- Migration 237 down: drop the menu counter sales of order lines without a default location.
++DROP TABLE IF EXISTS menu.daily_menu_counter_sales;
+diff --git a/database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql b/database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql
+new file mode 100644
+index 000000000..d9fc0847c
+--- /dev/null
++++ b/database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql
+@@ -0,0 +1,14 @@
++-- Migration 237: daily menu counter sales of order lines whose stock item has no default location.
++-- Such a line has no portion reservation, so the counter records it here instead.
++CREATE TABLE IF NOT EXISTS menu.daily_menu_counter_sales (
++    order_item_id UUID PRIMARY KEY,
++    daily_menu_item_id UUID NOT NULL REFERENCES menu.daily_menu_items(daily_menu_item_id) ON DELETE CASCADE,
++    portion_count NUMERIC(14, 4) NOT NULL CHECK (portion_count > 0),
++    returned_portions NUMERIC(14, 4) NOT NULL DEFAULT 0 CHECK (returned_portions >= 0),
++    wasted_portions NUMERIC(14, 4) NOT NULL DEFAULT 0 CHECK (wasted_portions >= 0),
++    occurred_at TIMESTAMPTZ NOT NULL,
++    CONSTRAINT ck_daily_menu_counter_sales_split CHECK (returned_portions + wasted_portions <= portion_count)
++);
++
++CREATE INDEX IF NOT EXISTS idx_daily_menu_counter_sales_item
++    ON menu.daily_menu_counter_sales (daily_menu_item_id);
+diff --git a/evidence/V1-RMD-1268/diff.patch b/evidence/V1-RMD-1268/diff.patch
+new file mode 100644
+index 000000000..0b0263b53
+--- /dev/null
++++ b/evidence/V1-RMD-1268/diff.patch
+@@ -0,0 +1,776 @@
++diff --git a/database/MigrationComposition/order.json b/database/MigrationComposition/order.json
++index a5ebdd89c..9fdbe74d4 100644
++--- a/database/MigrationComposition/order.json
+++++ b/database/MigrationComposition/order.json
++@@ -9,7 +9,7 @@
++   },
++   "phaseBRange": {
++     "min": "031",
++-    "max": "236"
+++    "max": "237"
++   },
++   "migrations": [
++     {
++@@ -2026,6 +2026,14 @@
++         "print_jobs"
++       ],
++       "deferredConstraints": []
+++    },
+++    {
+++      "id": "237",
+++      "phase": "B",
+++      "tables": [
+++        "daily_menu_counter_sales"
+++      ],
+++      "deferredConstraints": []
++     }
++   ]
++ }
++diff --git a/docs/data/migration-dependency-graph.md b/docs/data/migration-dependency-graph.md
++index 89cf9d501..4fea4ea75 100644
++--- a/docs/data/migration-dependency-graph.md
+++++ b/docs/data/migration-dependency-graph.md
++@@ -23,7 +23,7 @@
++ > **Güncel durum (tarihsel not):** Aşağıdaki Phase A listesi ve pozisyon numaraları bu kayıtlı kararın o günkü
++ > hâlidir. Uygulanan sıra `database/MigrationComposition/order.json` dosyasındadır: 004 pozisyonu kullanılmaz
++ > (001-003 sonrası 005 `users`, 006 katalog tabloları, 008 `roles` ve `permissions` gelir) ve Phase B 031 ile
++-> `MigrationManifest.PhaseBMax` arasındadır (şu an 219). Numara için her zaman `order.json` esastır.
+++> `MigrationManifest.PhaseBMax` arasındadır (şu an 237). Numara için her zaman `order.json` esastır.
++ >
++ > **Güncel durum (tablo adları):** Bu belgede geçen `refund_ledger_entries` uygulamada `payments.payment_reversals`
++ > tablosudur (migration 182); `payment_providers` ve `meal_card_settlements` tabloları oluşturulmadı;
++diff --git a/src/Host/Composition/Migrations/MigrationManifest.cs b/src/Host/Composition/Migrations/MigrationManifest.cs
++index a2f7b1123..3883e1620 100644
++--- a/src/Host/Composition/Migrations/MigrationManifest.cs
+++++ b/src/Host/Composition/Migrations/MigrationManifest.cs
++@@ -5,7 +5,7 @@ namespace ALKAROS.Host.Composition.Migrations;
++ /// <summary>
++ /// One position of the verified global migration order. Positions are
++ /// zero-padded three-digit ids inside the phase ranges defined by
++-/// the migration order plan (phase A: 001-030, phase B: 031 up to PhaseBMax below, currently 236). Phase B
+++/// the migration order plan (phase A: 001-030, phase B: 031 up to PhaseBMax below, currently 237). Phase B
++ /// 031-056 is V1; 057-073 is V1.1 (renumbered from 054-070 to resolve the
++ /// collision between the two versions' independently-numbered migrations —
++ /// docs/audit/INDEPENDENT_DEEP_AUDIT_2026-09-06.md). This comment drifted out
++@@ -37,7 +37,7 @@ public sealed class MigrationManifest
++     public const string PhaseAMin = "001";
++     public const string PhaseAMax = "030";
++     public const string PhaseBMin = "031";
++-    public const string PhaseBMax = "236";
+++    public const string PhaseBMax = "237";
++ 
++     private MigrationManifest(IReadOnlyList<MigrationManifestEntry> migrations)
++     {
++diff --git a/src/Host/Experience/Orders/OrderItemVoidEffects.cs b/src/Host/Experience/Orders/OrderItemVoidEffects.cs
++index 6b4a75030..c3031680e 100644
++--- a/src/Host/Experience/Orders/OrderItemVoidEffects.cs
+++++ b/src/Host/Experience/Orders/OrderItemVoidEffects.cs
++@@ -4,6 +4,8 @@ using ALKAROS.Inventory.MovementLedger;
++ using ALKAROS.Inventory.MovementReversal;
++ using ALKAROS.Inventory.StockMaster;
++ using ALKAROS.Kitchen.TicketLifecycle;
+++using ALKAROS.Menu.CounterProjection;
+++using ALKAROS.Messaging;
++ using ALKAROS.Orders.OrderAggregate;
++ using Npgsql;
++ 
++@@ -20,6 +22,21 @@ public sealed class OrderItemVoidEffects(
++     IReservationAwareConsumptionGuard portions,
++     IKitchenTicketRepository tickets)
++ {
+++
+++    private static async Task EnqueueCounterEventAsync(
+++        DailyMenuCounterOutboxEvent? counterEvent,
+++        NpgsqlConnection connection,
+++        NpgsqlTransaction transaction,
+++        CancellationToken cancellationToken)
+++    {
+++        if (counterEvent is not null)
+++            await OutboxStore.EnqueueAsync(
+++                new OutboxEnvelope(counterEvent.EventType, "daily_menu_counter_sale", counterEvent.AggregateId, counterEvent.Payload),
+++                connection,
+++                transaction,
+++                cancellationToken).ConfigureAwait(false);
+++    }
+++
++     /// <param name="item">The line as it was before it was cancelled.</param>
++     /// <param name="stockReason">Why the consumption movements are reversed.</param>
++     /// <param name="ticketReason">Why the kitchen ticket line is cancelled.</param>
++@@ -42,6 +59,12 @@ public sealed class OrderItemVoidEffects(
++         else if (kitchenStarted)
++             await portions.WastePortionsAsync(item.Id, connection, transaction, cancellationToken).ConfigureAwait(false);
++ 
+++        // A line sold without a stock location has no reservation, and no stock comes back for it, so its counter sale is settled here.
+++        var counterEvent = kitchenStarted
+++            ? await PostgresDailyMenuCounterSales.WasteRemainingAsync(item.Id, connection, transaction, cancellationToken).ConfigureAwait(false)
+++            : await PostgresDailyMenuCounterSales.ReturnAsync(item.Id, connection, transaction, cancellationToken).ConfigureAwait(false);
+++        await EnqueueCounterEventAsync(counterEvent, connection, transaction, cancellationToken).ConfigureAwait(false);
+++
++         var kitchenCancelled = await CancelKitchenTicketItemAsync(
++             item.OrderId, item.Id, ticketReason, now, connection, transaction, cancellationToken).ConfigureAwait(false);
++         return new ItemVoidEffectResult(stockRestored, kitchenCancelled);
++diff --git a/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs b/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
++index 304d73559..5e8cd2066 100644
++--- a/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
+++++ b/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
++@@ -4,6 +4,8 @@ using ALKAROS.Inventory.ModifierStock;
++ using ALKAROS.Inventory.MovementLedger;
++ using ALKAROS.Inventory.StockMaster;
++ using ALKAROS.Measurements;
+++using ALKAROS.Messaging;
+++using ALKAROS.Menu.CounterProjection;
++ using ALKAROS.Menu.DailyMenuLifecycle;
++ using ALKAROS.Orders.OrderAggregate;
++ using ALKAROS.Recipes.CatalogMapping;
++@@ -94,8 +96,7 @@ public sealed class OrderStockConsumptionService
++         _recipeVersions = recipeVersions ?? throw new ArgumentNullException(nameof(recipeVersions));
++         _theoreticalConsumption = theoreticalConsumption ?? throw new ArgumentNullException(nameof(theoreticalConsumption));
++         _unitConverter = unitConverter ?? throw new ArgumentNullException(nameof(unitConverter));
++-        _reservationGuard = reservationGuard ?? throw new ArgumentNullException(nameof(reservationGuard));
++-    }
+++        _reservationGuard = reservationGuard ?? throw new ArgumentNullException(nameof(reservationGuard));    }
++ 
++     /// <summary>
++     /// Consumes stock for every item on <paramref name="order"/>, on the
++@@ -183,6 +184,7 @@ public sealed class OrderStockConsumptionService
++             if (productMappings.Count == 0 && !untracked.Contains(item.ProductId))
++                 throw new ProductStockNotConfiguredException(item.ProductId, item.ProductNameSnapshot);
++ 
+++            var locatedMapping = false;
++             foreach (var mapping in productMappings)
++             {
++                 var stockItem = await _stockItems.GetByIdAsync(mapping.StockItemId, cancellationToken)
++@@ -193,6 +195,7 @@ public sealed class OrderStockConsumptionService
++                     continue;
++                 }
++ 
+++                locatedMapping = true;
++                 var consumeQuantity = item.Quantity * mapping.QuantityMultiplier;
++                 // V12-STK-001: this line's own hold (if a channel reserved it) becomes the
++                 // consumption; every other order's hold still counts against it.
++@@ -244,6 +247,22 @@ public sealed class OrderStockConsumptionService
++                 }
++             }
++ 
+++            // A line whose stock items all lack a default location has no reservation, so the menu counter counts it here.
+++            if (!locatedMapping && productMappings.Count > 0 && menuItems.TryGetValue(item.ProductId, out var counterItemId))
+++            {
+++                var counterEvent = await PostgresDailyMenuCounterSales.RecordSaleAsync(
+++                    new DailyMenuCounterSale(item.Id, counterItemId, item.Quantity, DateTimeOffset.UtcNow),
+++                    connection,
+++                    transaction,
+++                    cancellationToken).ConfigureAwait(false);
+++                if (counterEvent is not null)
+++                    await OutboxStore.EnqueueAsync(
+++                        new OutboxEnvelope(counterEvent.EventType, "daily_menu_counter_sale", counterEvent.AggregateId, counterEvent.Payload),
+++                        connection,
+++                        transaction,
+++                        cancellationToken).ConfigureAwait(false);
+++            }
+++
++             await ConsumeModifiersAsync(order, item, trigger, actorId, connection, transaction, cancellationToken);
++             await RecordTheoreticalConsumptionAsync(item, connection, transaction, cancellationToken);
++             await RecordModifierTheoreticalConsumptionAsync(item, connection, transaction, cancellationToken);
++diff --git a/src/Modules/Menu/CounterProjection/PostgresDailyMenuCounterProjector.cs b/src/Modules/Menu/CounterProjection/PostgresDailyMenuCounterProjector.cs
++index 86e64cfa0..51b35da93 100644
++--- a/src/Modules/Menu/CounterProjection/PostgresDailyMenuCounterProjector.cs
+++++ b/src/Modules/Menu/CounterProjection/PostgresDailyMenuCounterProjector.cs
++@@ -526,12 +526,19 @@ public sealed class PostgresDailyMenuCounterProjector : IDailyMenuCounterProject
++                 // Authoritative reservations by status:
++                 // Look up reservations where metadata->>'daily_menu_item_id' matches this item
++                 const string rsvSql = """
++-                    SELECT status,
++-                           COALESCE(SUM((metadata->>'portion_count')::numeric), 0),
++-                           COALESCE(SUM(COALESCE((metadata->>'portions_returned')::numeric, 0)), 0),
++-                           COALESCE(SUM(COALESCE((metadata->>'portions_wasted')::numeric, 0)), 0)
++-                    FROM inventory.portion_reservations
++-                    WHERE metadata->>'daily_menu_item_id' = $1
+++                    SELECT status, SUM(qty), SUM(returned), SUM(wasted)
+++                    FROM (
+++                        SELECT status,
+++                               (metadata->>'portion_count')::numeric AS qty,
+++                               COALESCE((metadata->>'portions_returned')::numeric, 0) AS returned,
+++                               COALESCE((metadata->>'portions_wasted')::numeric, 0) AS wasted
+++                        FROM inventory.portion_reservations
+++                        WHERE metadata->>'daily_menu_item_id' = $1
+++                        UNION ALL
+++                        SELECT 'Consumed', portion_count, returned_portions, wasted_portions
+++                        FROM menu.daily_menu_counter_sales
+++                        WHERE daily_menu_item_id = $2
+++                    ) sales
++                     GROUP BY status;
++                     """;
++ 
++@@ -542,6 +549,7 @@ public sealed class PostgresDailyMenuCounterProjector : IDailyMenuCounterProject
++                 await using (var rCmd = new NpgsqlCommand(rsvSql, conn, tx))
++                 {
++                     rCmd.Parameters.AddWithValue(itemId.ToString());
+++                    rCmd.Parameters.AddWithValue(itemId);
++                     await using var rReader = await rCmd.ExecuteReaderAsync(ct);
++                     while (await rReader.ReadAsync(ct))
++                     {
++@@ -614,6 +622,40 @@ public sealed class PostgresDailyMenuCounterProjector : IDailyMenuCounterProject
++                     await adjustCmd.ExecuteNonQueryAsync(ct);
++                 }
++ 
+++                // Counter sales of lines without a stock location get the same applied-event records as reservations.
+++                foreach (var saleEventsSql in new[]
+++                         {
+++                             """
+++                             INSERT INTO menu.daily_menu_counter_applied_events (id, daily_menu_item_id, event_type, source_event_id, terminal_status, quantity, applied_at)
+++                             SELECT gen_random_uuid(), $1, 'Reserved', order_item_id, NULL, portion_count, occurred_at
+++                             FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = $1
+++                             ON CONFLICT (daily_menu_item_id, event_type, source_event_id) DO NOTHING;
+++                             """,
+++                             """
+++                             INSERT INTO menu.daily_menu_counter_applied_events (id, daily_menu_item_id, event_type, source_event_id, terminal_status, quantity, applied_at)
+++                             SELECT gen_random_uuid(), $1, 'Terminal', order_item_id, 'Consumed', portion_count, occurred_at
+++                             FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = $1
+++                             ON CONFLICT (daily_menu_item_id, event_type, source_event_id) DO NOTHING;
+++                             """,
+++                             """
+++                             INSERT INTO menu.daily_menu_counter_applied_events (id, daily_menu_item_id, event_type, source_event_id, terminal_status, quantity, applied_at)
+++                             SELECT gen_random_uuid(), $1, 'Returned', order_item_id, NULL, returned_portions, occurred_at
+++                             FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = $1 AND returned_portions > 0
+++                             ON CONFLICT (daily_menu_item_id, event_type, source_event_id) DO NOTHING;
+++                             """,
+++                             """
+++                             INSERT INTO menu.daily_menu_counter_applied_events (id, daily_menu_item_id, event_type, source_event_id, terminal_status, quantity, applied_at)
+++                             SELECT gen_random_uuid(), $1, 'Wasted', order_item_id, NULL, wasted_portions, occurred_at
+++                             FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = $1 AND wasted_portions > 0
+++                             ON CONFLICT (daily_menu_item_id, event_type, source_event_id) DO NOTHING;
+++                             """
+++                         })
+++                {
+++                    await using var saleEventsCmd = new NpgsqlCommand(saleEventsSql, conn, tx);
+++                    saleEventsCmd.Parameters.AddWithValue(itemId);
+++                    await saleEventsCmd.ExecuteNonQueryAsync(ct);
+++                }
+++
++                 var authAvailable = Math.Max(0m, authPrepared - authReserved - authConsumed - authWaste);
++                 var isOutOfStock = authAvailable <= 0m;
++ 
++@@ -687,21 +729,33 @@ public sealed class PostgresDailyMenuCounterProjector : IDailyMenuCounterProject
++                 GROUP BY (metadata->>'daily_menu_item_id')::uuid
++             ) auth_rsv ON auth_rsv.item_id = dmi.daily_menu_item_id
++             LEFT JOIN (
++-                SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
++-                       SUM((metadata->>'portion_count')::numeric
+++                SELECT item_id, SUM(qty) AS qty
+++                FROM (
+++                    SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
+++                           (metadata->>'portion_count')::numeric
++                            - COALESCE((metadata->>'portions_returned')::numeric, 0)
++-                           - COALESCE((metadata->>'portions_wasted')::numeric, 0)) AS qty
++-                FROM inventory.portion_reservations
++-                WHERE status = 'Consumed' AND metadata->>'daily_menu_item_id' IS NOT NULL
++-                GROUP BY (metadata->>'daily_menu_item_id')::uuid
+++                           - COALESCE((metadata->>'portions_wasted')::numeric, 0) AS qty
+++                    FROM inventory.portion_reservations
+++                    WHERE status = 'Consumed' AND metadata->>'daily_menu_item_id' IS NOT NULL
+++                    UNION ALL
+++                    SELECT daily_menu_item_id, portion_count - returned_portions - wasted_portions
+++                    FROM menu.daily_menu_counter_sales
+++                ) cons
+++                GROUP BY item_id
++             ) auth_cons ON auth_cons.item_id = dmi.daily_menu_item_id
++             LEFT JOIN (
++-                SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
++-                       SUM(CASE WHEN status = 'Waste' THEN (metadata->>'portion_count')::numeric
++-                                ELSE COALESCE((metadata->>'portions_wasted')::numeric, 0) END) AS qty
++-                FROM inventory.portion_reservations
++-                WHERE status IN ('Waste', 'Consumed') AND metadata->>'daily_menu_item_id' IS NOT NULL
++-                GROUP BY (metadata->>'daily_menu_item_id')::uuid
+++                SELECT item_id, SUM(qty) AS qty
+++                FROM (
+++                    SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
+++                           CASE WHEN status = 'Waste' THEN (metadata->>'portion_count')::numeric
+++                                ELSE COALESCE((metadata->>'portions_wasted')::numeric, 0) END AS qty
+++                    FROM inventory.portion_reservations
+++                    WHERE status IN ('Waste', 'Consumed') AND metadata->>'daily_menu_item_id' IS NOT NULL
+++                    UNION ALL
+++                    SELECT daily_menu_item_id, wasted_portions
+++                    FROM menu.daily_menu_counter_sales
+++                ) waste
+++                GROUP BY item_id
++             ) auth_waste ON auth_waste.item_id = dmi.daily_menu_item_id
++             WHERE dmi.daily_menu_id = $1;
++             """;
++diff --git a/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs b/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
++index 3c77ac316..2416558f4 100644
++--- a/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
+++++ b/src/Modules/Reporting/MenuInventory/PostgresMenuInventoryReportingService.cs
++@@ -52,21 +52,33 @@ public sealed class PostgresMenuInventoryReportingService : IMenuInventoryReport
++                 GROUP BY (metadata->>'daily_menu_item_id')::uuid
++             ) auth_rsv ON auth_rsv.item_id = dmi.daily_menu_item_id
++             LEFT JOIN (
++-                SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
++-                       SUM((metadata->>'portion_count')::numeric
+++                SELECT item_id, SUM(qty) AS qty
+++                FROM (
+++                    SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
+++                           (metadata->>'portion_count')::numeric
++                            - COALESCE((metadata->>'portions_returned')::numeric, 0)
++-                           - COALESCE((metadata->>'portions_wasted')::numeric, 0)) AS qty
++-                FROM inventory.portion_reservations
++-                WHERE status = 'Consumed' AND metadata->>'daily_menu_item_id' IS NOT NULL
++-                GROUP BY (metadata->>'daily_menu_item_id')::uuid
+++                           - COALESCE((metadata->>'portions_wasted')::numeric, 0) AS qty
+++                    FROM inventory.portion_reservations
+++                    WHERE status = 'Consumed' AND metadata->>'daily_menu_item_id' IS NOT NULL
+++                    UNION ALL
+++                    SELECT daily_menu_item_id, portion_count - returned_portions - wasted_portions
+++                    FROM menu.daily_menu_counter_sales
+++                ) cons
+++                GROUP BY item_id
++             ) auth_cons ON auth_cons.item_id = dmi.daily_menu_item_id
++             LEFT JOIN (
++-                SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
++-                       SUM(CASE WHEN status = 'Waste' THEN (metadata->>'portion_count')::numeric
++-                                ELSE COALESCE((metadata->>'portions_wasted')::numeric, 0) END) AS qty
++-                FROM inventory.portion_reservations
++-                WHERE status IN ('Waste', 'Consumed') AND metadata->>'daily_menu_item_id' IS NOT NULL
++-                GROUP BY (metadata->>'daily_menu_item_id')::uuid
+++                SELECT item_id, SUM(qty) AS qty
+++                FROM (
+++                    SELECT (metadata->>'daily_menu_item_id')::uuid AS item_id,
+++                           CASE WHEN status = 'Waste' THEN (metadata->>'portion_count')::numeric
+++                                ELSE COALESCE((metadata->>'portions_wasted')::numeric, 0) END AS qty
+++                    FROM inventory.portion_reservations
+++                    WHERE status IN ('Waste', 'Consumed') AND metadata->>'daily_menu_item_id' IS NOT NULL
+++                    UNION ALL
+++                    SELECT daily_menu_item_id, wasted_portions
+++                    FROM menu.daily_menu_counter_sales
+++                ) waste
+++                GROUP BY item_id
++             ) auth_waste ON auth_waste.item_id = dmi.daily_menu_item_id
++             WHERE (@fromDate::date IS NULL OR dm.business_date >= @fromDate::date)
++               AND (@toDate::date IS NULL OR dm.business_date <= @toDate::date)
++diff --git a/tests/Host/Experience/NfcOrdering/ALKAROS.Host.Experience.NfcOrdering.Tests.csproj b/tests/Host/Experience/NfcOrdering/ALKAROS.Host.Experience.NfcOrdering.Tests.csproj
++index 8c7ee8f23..35db120de 100644
++--- a/tests/Host/Experience/NfcOrdering/ALKAROS.Host.Experience.NfcOrdering.Tests.csproj
+++++ b/tests/Host/Experience/NfcOrdering/ALKAROS.Host.Experience.NfcOrdering.Tests.csproj
++@@ -46,6 +46,8 @@
++     <None Include="../../../../database/migrations/V1/V1-FND-019/033-message-lease-generation.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-MNU-001/067-daily-menus.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-MNU-002/073-daily-menu-counter-applied-events.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+++    <None Include="../../../../database/migrations/V1/V1-RMD-783/210-daily-menu-counter-adjustments.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+++    <None Include="../../../../database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-INV-009/118-stock-items-reorder-point.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-INV-001/060-stock-movements.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-INV-002/061-stock-balances.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++diff --git a/tests/Host/Experience/OnlineOrdering/ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj b/tests/Host/Experience/OnlineOrdering/ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj
++index 3d556c5d8..89fc8dfbd 100644
++--- a/tests/Host/Experience/OnlineOrdering/ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj
+++++ b/tests/Host/Experience/OnlineOrdering/ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj
++@@ -79,6 +79,8 @@
++     <None Include="../../../../database/migrations/V11/V11-RCP-001/058-recipe-versions.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-MNU-001/067-daily-menus.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-MNU-002/073-daily-menu-counter-applied-events.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+++    <None Include="../../../../database/migrations/V1/V1-RMD-783/210-daily-menu-counter-adjustments.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+++    <None Include="../../../../database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-RCP-003/115-product-recipe-mappings.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-RCP-004/116-theoretical-consumption-records.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V1/V1-SET-001/026-typed-settings.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++diff --git a/tests/Host/Experience/Orders/Confirmation/ALKAROS.Host.Experience.Orders.Confirmation.Tests.csproj b/tests/Host/Experience/Orders/Confirmation/ALKAROS.Host.Experience.Orders.Confirmation.Tests.csproj
++index 902ca7281..a72b29a35 100644
++--- a/tests/Host/Experience/Orders/Confirmation/ALKAROS.Host.Experience.Orders.Confirmation.Tests.csproj
+++++ b/tests/Host/Experience/Orders/Confirmation/ALKAROS.Host.Experience.Orders.Confirmation.Tests.csproj
++@@ -65,6 +65,8 @@
++     <None Include="../../../../../database/migrations/V11/V11-RCP-001/058-recipe-versions.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V11/V11-MNU-001/067-daily-menus.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V11/V11-MNU-002/073-daily-menu-counter-applied-events.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+++    <None Include="../../../../../database/migrations/V1/V1-RMD-783/210-daily-menu-counter-adjustments.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+++    <None Include="../../../../../database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V1/V1-FND-002/002-inbox-messages.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V1/V1-FND-002/003-outbox-messages.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V1/V1-FND-019/033-message-lease-generation.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++diff --git a/tests/Host/Experience/Orders/TableDraft/ALKAROS.Host.Experience.Orders.TableDraft.Tests.csproj b/tests/Host/Experience/Orders/TableDraft/ALKAROS.Host.Experience.Orders.TableDraft.Tests.csproj
++index dc469fa5f..64a878c10 100644
++--- a/tests/Host/Experience/Orders/TableDraft/ALKAROS.Host.Experience.Orders.TableDraft.Tests.csproj
+++++ b/tests/Host/Experience/Orders/TableDraft/ALKAROS.Host.Experience.Orders.TableDraft.Tests.csproj
++@@ -56,6 +56,8 @@
++     <None Include="../../../../../database/migrations/V1/V1-FND-019/033-message-lease-generation.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V11/V11-MNU-001/067-daily-menus.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V11/V11-MNU-002/073-daily-menu-counter-applied-events.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+++    <None Include="../../../../../database/migrations/V1/V1-RMD-783/210-daily-menu-counter-adjustments.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+++    <None Include="../../../../../database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V11/V11-INV-009/118-stock-items-reorder-point.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V1/V1-BIL-001/019-billing.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V1/V1-RMD-506/180-bill-cancellation.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++diff --git a/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs b/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
++index 5ede4de24..5a3c77f8e 100644
++--- a/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
+++++ b/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
++@@ -1408,6 +1408,97 @@ public sealed class OrderManagementTableDraftHttpTests : IAsyncLifetime
++         Assert.Equal(1, await _database.ConsumptionMovementCountAsync(itemId));
++     }
++ 
+++    [Fact]
+++    public async Task SubmittingAWaiterOrderForAProductWithoutAStockLocationCountsItsPortionsOnce()
+++    {
+++        var terminalId = Guid.NewGuid();
+++        var cookie = await _database.SeedCashierSessionAsync(terminalId);
+++        var tableId = await _database.SeedTableAsync();
+++        var product = await _database.SeedProductAsync("Adana", 520m);
+++        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
+++        await SetDefaultLocationAsync(stockItemId, null);
+++        var menuItemId = await _database.SeedPublishedDailyMenuItemAsync(product);
+++        await using var app = await StartAsync();
+++        using var client = CreateClient(app);
+++
+++        var draft = await CreateDraftAsync(client, terminalId, cookie, tableId, product, quantity: 2);
+++        using var submitResponse = await client.SendAsync(JsonRequest(
+++            SubmitPath(terminalId, draft.OrderId), cookie,
+++            new SubmitTableOrderRequest(draft.OrderId, draft.RowVersion, Guid.NewGuid().ToString())));
+++
+++        Assert.Equal(HttpStatusCode.OK, submitResponse.StatusCode);
+++        var counters = await _database.DeliverDailyMenuEventsAsync(menuItemId);
+++        Assert.Equal(2m, counters.ConsumedPortions);
+++        Assert.Equal(0m, counters.ReservedPortions);
+++        Assert.Equal(5m, await _database.OnHandQuantityAsync(stockItemId));
+++    }
+++
+++    [Fact]
+++    public async Task ALocatedLineIsCountedOnceAndWritesNoCounterSale()
+++    {
+++        var terminalId = Guid.NewGuid();
+++        var cookie = await _database.SeedCashierSessionAsync(terminalId);
+++        var tableId = await _database.SeedTableAsync();
+++        var product = await _database.SeedProductAsync("Adana", 520m);
+++        await _database.SeedStockForProductAsync(product, 5m);
+++        var menuItemId = await _database.SeedPublishedDailyMenuItemAsync(product);
+++        await using var app = await StartAsync();
+++        using var client = CreateClient(app);
+++
+++        var draft = await CreateDraftAsync(client, terminalId, cookie, tableId, product, quantity: 2);
+++        using var submitResponse = await client.SendAsync(JsonRequest(
+++            SubmitPath(terminalId, draft.OrderId), cookie,
+++            new SubmitTableOrderRequest(draft.OrderId, draft.RowVersion, Guid.NewGuid().ToString())));
+++
+++        Assert.Equal(HttpStatusCode.OK, submitResponse.StatusCode);
+++        Assert.Equal(2m, (await _database.DeliverDailyMenuEventsAsync(menuItemId)).ConsumedPortions);
+++        await using var countCommand = _database.DataSource.CreateCommand(
+++            "SELECT COUNT(*) FROM menu.daily_menu_counter_sales WHERE daily_menu_item_id = @item");
+++        countCommand.Parameters.AddWithValue("item", menuItemId);
+++        Assert.Equal(0L, await countCommand.ExecuteScalarAsync());
+++    }
+++
+++    [Fact]
+++    public async Task AnUnlocatedLineVoidedAfterTheKitchenStartedIsCountedAsWaste()
+++    {
+++        var product = await _database.SeedProductAsync("Adana", 520m);
+++        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
+++        await SetDefaultLocationAsync(stockItemId, null);
+++        var menuItemId = await _database.SeedPublishedDailyMenuItemAsync(product);
+++        var orderId = Guid.NewGuid();
+++        var item = new OrderItem(
+++            Guid.NewGuid(), orderId, product, "Adana", 2m, 520m, 10m,
+++            status: OrderItemState.Active, kitchenState: KitchenState.Preparing);
+++        var order = new Order(orderId, OrderSource.Waiter, "T-794", [item], servingUserId: Guid.NewGuid());
+++        await using var app = await StartAsync();
+++        await ConsumeAsync(app, order);
+++
+++        await VoidAsync(app, item);
+++
+++        var counters = await _database.DeliverDailyMenuEventsAsync(menuItemId);
+++        Assert.Equal(0m, counters.ConsumedPortions);
+++        Assert.Equal(2m, counters.WastePortions);
+++    }
+++
+++    [Fact]
+++    public async Task VoidingAnUnlocatedLineGivesItsCountedPortionsBack()
+++    {
+++        var product = await _database.SeedProductAsync("Adana", 520m);
+++        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
+++        await SetDefaultLocationAsync(stockItemId, null);
+++        var menuItemId = await _database.SeedPublishedDailyMenuItemAsync(product);
+++        var orderId = Guid.NewGuid();
+++        var item = new OrderItem(Guid.NewGuid(), orderId, product, "Adana", 2m, 520m, 10m, status: OrderItemState.Active);
+++        var order = new Order(orderId, OrderSource.Waiter, "T-793", [item], servingUserId: Guid.NewGuid());
+++        await using var app = await StartAsync();
+++        await ConsumeAsync(app, order);
+++        Assert.Equal(2m, (await _database.DeliverDailyMenuEventsAsync(menuItemId)).ConsumedPortions);
+++
+++        await VoidAsync(app, item);
+++
+++        Assert.Equal(0m, (await _database.DeliverDailyMenuEventsAsync(menuItemId)).ConsumedPortions);
+++    }
+++
++     private async Task ConsumeAsync(WebApplication app, Order order)
++     {
++         await using var connection = await _database.DataSource.OpenConnectionAsync();
++diff --git a/tests/Host/Experience/Orders/VoidSent/ALKAROS.Host.Experience.Orders.VoidSent.Tests.csproj b/tests/Host/Experience/Orders/VoidSent/ALKAROS.Host.Experience.Orders.VoidSent.Tests.csproj
++index 53229b076..efbbe66fc 100644
++--- a/tests/Host/Experience/Orders/VoidSent/ALKAROS.Host.Experience.Orders.VoidSent.Tests.csproj
+++++ b/tests/Host/Experience/Orders/VoidSent/ALKAROS.Host.Experience.Orders.VoidSent.Tests.csproj
++@@ -58,6 +58,8 @@
++     <None Include="../../../../../database/migrations/V1/V1-FND-019/033-message-lease-generation.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V11/V11-MNU-001/067-daily-menus.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V11/V11-MNU-002/073-daily-menu-counter-applied-events.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+++    <None Include="../../../../../database/migrations/V1/V1-RMD-783/210-daily-menu-counter-adjustments.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+++    <None Include="../../../../../database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V11/V11-INV-001/060-stock-movements.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V11/V11-INV-002/061-stock-balances.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../../database/migrations/V11/V11-RSV-001/064-portion-reservations.up.sql" Link="Fixtures\sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++diff --git a/tests/Host/MigrationComposition/Manifest/ManifestTests.cs b/tests/Host/MigrationComposition/Manifest/ManifestTests.cs
++index 661c3f799..71d143373 100644
++--- a/tests/Host/MigrationComposition/Manifest/ManifestTests.cs
+++++ b/tests/Host/MigrationComposition/Manifest/ManifestTests.cs
++@@ -9,7 +9,7 @@ public sealed class ManifestTests : IDisposable
++     private static readonly string[] FirstEntryTables = ["idempotency_keys"];
++     private static readonly string[] RuntimeManifestIds =
++     [
++-        "001", "002", "003", "005", "006", "007", "008", "009", "010", "011", "012", "013", "014", "015", "016", "017", "018", "019", "020", "021", "022", "023", "024", "025", "026", "027", "028", "029", "030", "031", "032", "033", "034", "035", "036", "037", "038", "039", "040", "041", "042", "043", "044", "045", "046", "047", "048", "049", "050", "051", "052", "053", "054", "055", "056", "057", "058", "059", "060", "061", "062", "063", "064", "065", "066", "067", "068", "069", "070", "071", "072", "073", "074", "075", "076", "077", "078", "079", "080", "081", "082", "083", "084", "085", "086", "087", "088", "089", "090", "091", "092", "093", "094", "095", "096", "097", "098", "099", "100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116", "117", "118", "119", "120", "121", "122", "123", "124", "125", "126", "127", "128", "129", "130", "131", "132", "133", "134", "135", "136", "137", "138", "139", "140", "141", "142", "143", "144", "145", "146", "147", "148", "149", "150", "151", "152", "153", "154", "155", "156", "157", "158", "159", "160", "161", "162", "163", "164", "165", "166", "167", "168", "169", "170", "171", "172", "173", "174", "175", "176", "177", "178", "179", "180", "181", "182", "183", "184", "185", "186", "187", "188", "189", "190", "191", "192", "193", "194", "195", "196", "197", "198", "199", "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231", "232", "233", "234", "235", "236"
+++        "001", "002", "003", "005", "006", "007", "008", "009", "010", "011", "012", "013", "014", "015", "016", "017", "018", "019", "020", "021", "022", "023", "024", "025", "026", "027", "028", "029", "030", "031", "032", "033", "034", "035", "036", "037", "038", "039", "040", "041", "042", "043", "044", "045", "046", "047", "048", "049", "050", "051", "052", "053", "054", "055", "056", "057", "058", "059", "060", "061", "062", "063", "064", "065", "066", "067", "068", "069", "070", "071", "072", "073", "074", "075", "076", "077", "078", "079", "080", "081", "082", "083", "084", "085", "086", "087", "088", "089", "090", "091", "092", "093", "094", "095", "096", "097", "098", "099", "100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116", "117", "118", "119", "120", "121", "122", "123", "124", "125", "126", "127", "128", "129", "130", "131", "132", "133", "134", "135", "136", "137", "138", "139", "140", "141", "142", "143", "144", "145", "146", "147", "148", "149", "150", "151", "152", "153", "154", "155", "156", "157", "158", "159", "160", "161", "162", "163", "164", "165", "166", "167", "168", "169", "170", "171", "172", "173", "174", "175", "176", "177", "178", "179", "180", "181", "182", "183", "184", "185", "186", "187", "188", "189", "190", "191", "192", "193", "194", "195", "196", "197", "198", "199", "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231", "232", "233", "234", "235", "236", "237"
++     ];
++     // V1-RMD-244: this literal (and RuntimeManifestIds/the count below) has
++     // now gone stale THREE times (098 in V1-RMD-157, 099 in V1-WTR-012, and
++@@ -52,7 +52,7 @@ public sealed class ManifestTests : IDisposable
++     // And for migration 186 (items and quantities a refund request pays back).
++     // And for migration 187 (error events, their occurrences and the monitoring counters).
++     // And for migration 191 (raw UI interaction log) and 192 (trace id column on it); 193 adds the printer profile column; 194 adds the table-wide clear guard on audit.audit_events; 195 adds the grant and delegation guards; 197 makes setting history immutable and bounds the logo table; 198 adds the acknowledgement columns on help requests; 199 keeps the push signing key as an envelope; 200 makes the pending hand-off note unique per waiter; 201 bounds the screensaver and display expiry rows and indexes two lookups; 202 adds the terminal key hash; 203 keeps every order and bill a merged table brought; 204 moves a table's status timestamp whenever its status changes; 196 seeds the waiter discount policy; 223 adds the receipt first-print columns to bills; 224 adds the date index on the daily balance records; 225 adds the invoiced customer retention class; 226 adds the terminal display name; 227 adds the Transfer stock movement type; 228 refuses nil table pointers; 229 marks lines added without a kitchen ticket; 230 seeds the permission to add them; 231 seeds the permission to open the drawer without a sale; 232 adds the bill free-text retention class; 233 lets the retention job replace a payment reversal reason; 234 adds the cash and table-movement retention classes and lets the job replace a cash ledger note; 235 records a card payment taken on a bank POS that is not connected, with its slip number (the last entry).
++-    private static readonly string[] LastEntryTables = ["print_jobs"];
+++    private static readonly string[] LastEntryTables = ["daily_menu_counter_sales"];
++     private readonly string _directory = Path.Combine(
++         Path.GetTempPath(), "alkaros-fnd004-" + Guid.NewGuid().ToString("N")[..8]);
++ 
++@@ -80,7 +80,7 @@ public sealed class ManifestTests : IDisposable
++     {
++         var manifest = MigrationManifest.Load(Path.Combine("Fixtures", "order.json"));
++ 
++-        Assert.Equal(235, manifest.Migrations.Count);
+++        Assert.Equal(236, manifest.Migrations.Count);
++         Assert.Equal(RuntimeManifestIds, manifest.Migrations.Select(entry => entry.Id));
++         Assert.Equal(
++             FirstEntryTables,
++diff --git a/tests/Modules/Menu/CounterProjection/ALKAROS.Menu.CounterProjection.Tests.csproj b/tests/Modules/Menu/CounterProjection/ALKAROS.Menu.CounterProjection.Tests.csproj
++index 89225786b..f774f9164 100644
++--- a/tests/Modules/Menu/CounterProjection/ALKAROS.Menu.CounterProjection.Tests.csproj
+++++ b/tests/Modules/Menu/CounterProjection/ALKAROS.Menu.CounterProjection.Tests.csproj
++@@ -31,6 +31,7 @@
++     <None Include="../../../../database/migrations/V11/V11-PRD-001/*.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-PRD-002/*.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-MNU-002/*.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+++    <None Include="../../../../database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-MNU-002/*.down.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-INV-006/*.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++     <None Include="../../../../database/migrations/V11/V11-INV-007/*.up.sql" Link="Fixtures/sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
++diff --git a/tests/Modules/Menu/CounterProjection/DailyMenuCounterProjectionDatabaseTests.cs b/tests/Modules/Menu/CounterProjection/DailyMenuCounterProjectionDatabaseTests.cs
++index 0f06d0798..fb67e6cca 100644
++--- a/tests/Modules/Menu/CounterProjection/DailyMenuCounterProjectionDatabaseTests.cs
+++++ b/tests/Modules/Menu/CounterProjection/DailyMenuCounterProjectionDatabaseTests.cs
++@@ -66,6 +66,9 @@ public sealed class CounterProjectionTestDb : PgTestDatabase
++         var sql073 = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "073-daily-menu-counter-applied-events.up.sql"));
++         await RunAsync(DataSource, sql073);
++ 
+++        var sql237 = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "237-daily-menu-counter-sales.up.sql"));
+++        await RunAsync(DataSource, sql237);
+++
++         // 11. What the reservation arbiter, its cancellation and the outbox need
++         foreach (var file in new[]
++                  {
++@@ -103,6 +106,9 @@ public sealed class CounterProjectionTestDb : PgTestDatabase
++     {
++         var upSql = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "073-daily-menu-counter-applied-events.up.sql"));
++         await RunAsync(DataSource, upSql);
+++        // The check constraint that accepts Returned and Wasted comes from 210, so the recreated table needs it too.
+++        var sql210 = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "210-daily-menu-counter-adjustments.up.sql"));
+++        await RunAsync(DataSource, sql210);
++     }
++ }
++ 
++@@ -459,4 +465,104 @@ public sealed class DailyMenuCounterProjectionDatabaseTests : IClassFixture<Coun
++         clearedDrift.HasDrift.Should().BeFalse();
++         clearedDrift.Drifts.Should().BeEmpty();
++     }
+++
+++    [Fact]
+++    public async Task CounterSaleOfAnUnlocatedLineIsConsumedAndSurvivesRebuild()
+++    {
+++        var (menuId, itemId, _, _, _) = await SeedDailyMenuItemAsync();
+++        await RunInTransactionAsync((conn, tx) =>
+++            PostgresDailyMenuCounterSales.RecordSaleAsync(
+++                new DailyMenuCounterSale(Guid.NewGuid(), itemId, 2m, DateTimeOffset.UtcNow), conn, tx));
+++
+++        await _projector.RebuildDailyMenuCountersAsync(menuId);
+++
+++        var counters = await _projector.GetCountersAsync(itemId);
+++        counters!.ConsumedPortions.Should().Be(2m);
+++        (await _projector.DetectDriftAsync(menuId)).HasDrift.Should().BeFalse();
+++    }
+++
+++    [Fact]
+++    public async Task RedeliveredCounterSaleIsCountedOnce()
+++    {
+++        var (menuId, itemId, _, _, _) = await SeedDailyMenuItemAsync();
+++        var orderItemId = Guid.NewGuid();
+++        var sale = new DailyMenuCounterSale(orderItemId, itemId, 2m, DateTimeOffset.UtcNow);
+++        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.RecordSaleAsync(sale, conn, tx));
+++        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.RecordSaleAsync(sale, conn, tx));
+++
+++        await _projector.RebuildDailyMenuCountersAsync(menuId);
+++
+++        (await _projector.GetCountersAsync(itemId))!.ConsumedPortions.Should().Be(2m);
+++    }
+++
+++    [Fact]
+++    public async Task VoidedCounterSaleGivesItsPortionsBackAndSurvivesRebuild()
+++    {
+++        var (menuId, itemId, _, _, _) = await SeedDailyMenuItemAsync();
+++        var orderItemId = Guid.NewGuid();
+++        await RunInTransactionAsync((conn, tx) =>
+++            PostgresDailyMenuCounterSales.RecordSaleAsync(
+++                new DailyMenuCounterSale(orderItemId, itemId, 3m, DateTimeOffset.UtcNow), conn, tx));
+++        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.ReturnAsync(orderItemId, conn, tx));
+++        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.ReturnAsync(orderItemId, conn, tx));
+++
+++        await _projector.RebuildDailyMenuCountersAsync(menuId);
+++
+++        var counters = await _projector.GetCountersAsync(itemId);
+++        counters!.ConsumedPortions.Should().Be(0m);
+++        counters.WastePortions.Should().Be(0m);
+++        (await _projector.DetectDriftAsync(menuId)).HasDrift.Should().BeFalse();
+++    }
+++
+++    [Fact]
+++    public async Task WastedCounterSaleIsCountedAsWasteAndSurvivesRebuild()
+++    {
+++        var (menuId, itemId, _, _, _) = await SeedDailyMenuItemAsync();
+++        var orderItemId = Guid.NewGuid();
+++        await RunInTransactionAsync((conn, tx) =>
+++            PostgresDailyMenuCounterSales.RecordSaleAsync(
+++                new DailyMenuCounterSale(orderItemId, itemId, 3m, DateTimeOffset.UtcNow), conn, tx));
+++        await RunInTransactionAsync((conn, tx) => PostgresDailyMenuCounterSales.WasteRemainingAsync(orderItemId, conn, tx));
+++
+++        await _projector.RebuildDailyMenuCountersAsync(menuId);
+++
+++        var counters = await _projector.GetCountersAsync(itemId);
+++        counters!.ConsumedPortions.Should().Be(0m);
+++        counters.WastePortions.Should().Be(3m);
+++        (await _projector.DetectDriftAsync(menuId)).HasDrift.Should().BeFalse();
+++    }
+++
+++    [Fact]
+++    public async Task VoidedCounterSaleLowersConsumedThroughTheCounterEvents()
+++    {
+++        var (_, itemId, _, _, _) = await SeedDailyMenuItemAsync();
+++        var orderItemId = Guid.NewGuid();
+++        var consumer = new DailyMenuCounterEventConsumer(_projector);
+++        var sold = await RunOutboxAsync((conn, tx) =>
+++            PostgresDailyMenuCounterSales.RecordSaleAsync(new DailyMenuCounterSale(orderItemId, itemId, 2m, DateTimeOffset.UtcNow), conn, tx));
+++        await consumer.HandleAsync(sold!.EventType, sold.Payload, CancellationToken.None);
+++        (await _projector.GetCountersAsync(itemId))!.ConsumedPortions.Should().Be(2m);
+++        var returned = await RunOutboxAsync((conn, tx) => PostgresDailyMenuCounterSales.ReturnAsync(orderItemId, conn, tx));
+++        await consumer.HandleAsync(returned!.EventType, returned.Payload, CancellationToken.None);
+++
+++        (await _projector.GetCountersAsync(itemId))!.ConsumedPortions.Should().Be(0m);
+++    }
+++
+++    private async Task<DailyMenuCounterOutboxEvent?> RunOutboxAsync(
+++        Func<NpgsqlConnection, NpgsqlTransaction, Task<DailyMenuCounterOutboxEvent?>> action)
+++    {
+++        await using var conn = await _db.DataSource.OpenConnectionAsync();
+++        await using var tx = await conn.BeginTransactionAsync();
+++        var outbox = await action(conn, tx);
+++        await tx.CommitAsync();
+++        return outbox;
+++    }
+++
+++    private async Task RunInTransactionAsync(Func<NpgsqlConnection, NpgsqlTransaction, Task> action)
+++    {
+++        await using var conn = await _db.DataSource.OpenConnectionAsync();
+++        await using var tx = await conn.BeginTransactionAsync();
+++        await action(conn, tx);
+++        await tx.CommitAsync();
+++    }
++ }
++diff --git a/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs b/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
++index e47ecc357..f244d1d69 100644
++--- a/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
+++++ b/tests/Modules/Reporting/MenuInventory/MenuInventoryReportingDatabaseTests.cs
++@@ -77,6 +77,23 @@ public sealed class MenuInventoryReportingTestDb : PgTestDatabase
++         // 13. Theoretical consumption records (V11-RCP-004)
++         var sql116 = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "116-theoretical-consumption-records.up.sql"));
++         await RunAsync(DataSource, sql116);
+++
+++        // 14. Daily menu counter sales of lines without a stock location (the report sums them too)
+++        var sql237 = await File.ReadAllTextAsync(FindRepositoryFile(Path.Combine("database", "migrations", "V1", "V1-RMD-1268", "237-daily-menu-counter-sales.up.sql")));
+++        await RunAsync(DataSource, sql237);
+++    }
+++
+++    // The menu counter sales migration is not copied into this project's fixtures, so it is read from the repository tree.
+++    private static string FindRepositoryFile(string relativePath)
+++    {
+++        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+++        {
+++            var candidate = Path.Combine(dir.FullName, relativePath);
+++            if (File.Exists(candidate))
+++                return candidate;
+++        }
+++
+++        throw new FileNotFoundException($"Repository file '{relativePath}' not found above '{AppContext.BaseDirectory}'.");
++     }
++ }
++ 
++@@ -179,6 +196,32 @@ public sealed class MenuInventoryReportingDatabaseTests : IClassFixture<MenuInve
++         report.TotalConsumedPortions.Should().BeGreaterOrEqualTo(10.000m);
++     }
++ 
+++    [Fact]
+++    public async Task CounterSalesOfUnlocatedLinesAreCountedInTheAuthoritativeTotals()
+++    {
+++        var (_, itemId, _, _, _) = await SeedDataAsync();
+++        await using (var conn = await _db.DataSource.OpenConnectionAsync())
+++        {
+++            await using var cmd = new NpgsqlCommand(
+++                """
+++                INSERT INTO menu.daily_menu_counter_sales (order_item_id, daily_menu_item_id, portion_count, returned_portions, wasted_portions, occurred_at)
+++                VALUES (@order, @item, 4, 1, 1, now());
+++                UPDATE menu.daily_menu_items SET consumed_portions = 2, waste_portions = 1 WHERE daily_menu_item_id = @item;
+++                """,
+++                conn);
+++            cmd.Parameters.AddWithValue("order", Guid.NewGuid());
+++            cmd.Parameters.AddWithValue("item", itemId);
+++            await cmd.ExecuteNonQueryAsync();
+++        }
+++
+++        var report = await _service.GetPortionConsumptionReportAsync(new PortionConsumptionReportQuery());
+++
+++        var item = report.Items.Should().ContainSingle(i => i.DailyMenuItemId == itemId).Subject;
+++        item.ConsumedPortions.Should().Be(2.000m);
+++        item.WastePortions.Should().Be(1.000m);
+++        item.IsReconciled.Should().BeTrue("the counter sale's consumed and waste shares are part of the authoritative side");
+++    }
+++
++     [Fact]
++     public async Task ReturnedAndWastedPortionsOfAConsumedReservationReconcileWithTheCounters()
++     {
++diff --git a/database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.down.sql b/database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.down.sql
++new file mode 100644
++index 000000000..f41035120
++--- /dev/null
+++++ b/database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.down.sql
++@@ -0,0 +1,2 @@
+++-- Migration 237 down: drop the menu counter sales of order lines without a default location.
+++DROP TABLE IF EXISTS menu.daily_menu_counter_sales;
++diff --git a/database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql b/database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql
++new file mode 100644
++index 000000000..d9fc0847c
++--- /dev/null
+++++ b/database/migrations/V1/V1-RMD-1268/237-daily-menu-counter-sales.up.sql
++@@ -0,0 +1,14 @@
+++-- Migration 237: daily menu counter sales of order lines whose stock item has no default location.
+++-- Such a line has no portion reservation, so the counter records it here instead.
+++CREATE TABLE IF NOT EXISTS menu.daily_menu_counter_sales (
+++    order_item_id UUID PRIMARY KEY,
+++    daily_menu_item_id UUID NOT NULL REFERENCES menu.daily_menu_items(daily_menu_item_id) ON DELETE CASCADE,
+++    portion_count NUMERIC(14, 4) NOT NULL CHECK (portion_count > 0),
+++    returned_portions NUMERIC(14, 4) NOT NULL DEFAULT 0 CHECK (returned_portions >= 0),
+++    wasted_portions NUMERIC(14, 4) NOT NULL DEFAULT 0 CHECK (wasted_portions >= 0),
+++    occurred_at TIMESTAMPTZ NOT NULL,
+++    CONSTRAINT ck_daily_menu_counter_sales_split CHECK (returned_portions + wasted_portions <= portion_count)
+++);
+++
+++CREATE INDEX IF NOT EXISTS idx_daily_menu_counter_sales_item
+++    ON menu.daily_menu_counter_sales (daily_menu_item_id);
+diff --git a/src/Modules/Menu/CounterProjection/DailyMenuCounterSales.cs b/src/Modules/Menu/CounterProjection/DailyMenuCounterSales.cs
+new file mode 100644
+index 000000000..a13c89fe4
+--- /dev/null
++++ b/src/Modules/Menu/CounterProjection/DailyMenuCounterSales.cs
+@@ -0,0 +1,121 @@
++using ALKAROS.IntegrationContracts;
++using Npgsql;
++
++namespace ALKAROS.Menu.CounterProjection;
++
++public sealed record DailyMenuCounterSale(Guid OrderItemId, Guid DailyMenuItemId, decimal PortionCount, DateTimeOffset OccurredAt);
++
++public sealed record DailyMenuCounterOutboxEvent(string EventType, Guid AggregateId, byte[] Payload);
++
++/// <summary>
++/// Records the daily menu counter sales of order lines whose stock item has no default location. Such a line
++/// has no portion reservation, so this table is the only record of its count. The counter events use the order
++/// item id as their source id, so delivery, return and rebuild follow the reservation rules.
++/// Each method returns the event the caller must enqueue in the same transaction, or null when nothing changed.
++/// </summary>
++public sealed class PostgresDailyMenuCounterSales
++{
++    /// <summary>Records a sale once; a redelivered sale returns null and changes nothing.</summary>
++    public static async Task<DailyMenuCounterOutboxEvent?> RecordSaleAsync(
++        DailyMenuCounterSale sale,
++        NpgsqlConnection connection,
++        NpgsqlTransaction transaction,
++        CancellationToken cancellationToken = default)
++    {
++        ArgumentNullException.ThrowIfNull(sale);
++        ArgumentNullException.ThrowIfNull(connection);
++        ArgumentNullException.ThrowIfNull(transaction);
++        if (sale.OrderItemId == Guid.Empty || sale.DailyMenuItemId == Guid.Empty)
++            throw new ArgumentException("A counter sale needs its order item and daily menu item.", nameof(sale));
++        if (sale.PortionCount <= 0m)
++            throw new ArgumentException($"A counter sale needs a portion count above zero, got {sale.PortionCount}.", nameof(sale));
++
++        const string insertSql = """
++            INSERT INTO menu.daily_menu_counter_sales (order_item_id, daily_menu_item_id, portion_count, occurred_at)
++            VALUES ($1, $2, $3, $4)
++            ON CONFLICT (order_item_id) DO NOTHING
++            RETURNING order_item_id;
++            """;
++
++        await using (var insert = new NpgsqlCommand(insertSql, connection, transaction))
++        {
++            insert.Parameters.AddWithValue(sale.OrderItemId);
++            insert.Parameters.AddWithValue(sale.DailyMenuItemId);
++            insert.Parameters.AddWithValue(sale.PortionCount);
++            insert.Parameters.AddWithValue(sale.OccurredAt);
++            if (await insert.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is null)
++                return null;
++        }
++
++        return new DailyMenuCounterOutboxEvent(
++            DailyMenuCounterIntegrationEventTypes.PortionStatusChanged,
++            sale.OrderItemId,
++            IntegrationEventSerializer.Serialize(new DailyMenuPortionStatusChanged(
++                sale.OrderItemId, sale.DailyMenuItemId, sale.PortionCount, "Consumed", sale.OccurredAt)));
++    }
++
++    public static Task<DailyMenuCounterOutboxEvent?> ReturnAsync(
++        Guid orderItemId,
++        NpgsqlConnection connection,
++        NpgsqlTransaction transaction,
++        CancellationToken cancellationToken = default) =>
++        AdjustAsync(
++            orderItemId,
++            "returned_portions = portion_count - wasted_portions",
++            connection,
++            transaction,
++            cancellationToken);
++
++    public static Task<DailyMenuCounterOutboxEvent?> WasteRemainingAsync(
++        Guid orderItemId,
++        NpgsqlConnection connection,
++        NpgsqlTransaction transaction,
++        CancellationToken cancellationToken = default) =>
++        AdjustAsync(
++            orderItemId,
++            "wasted_portions = portion_count - returned_portions",
++            connection,
++            transaction,
++            cancellationToken);
++
++    private static async Task<DailyMenuCounterOutboxEvent?> AdjustAsync(
++        Guid orderItemId,
++        string assignment,
++        NpgsqlConnection connection,
++        NpgsqlTransaction transaction,
++        CancellationToken cancellationToken)
++    {
++        ArgumentNullException.ThrowIfNull(connection);
++        ArgumentNullException.ThrowIfNull(transaction);
++
++        // Repeating the call finds nothing left to give back or waste, so it changes nothing and sends no event.
++        var updateSql = $"""
++            UPDATE menu.daily_menu_counter_sales
++            SET {assignment}
++            WHERE order_item_id = $1 AND returned_portions + wasted_portions < portion_count
++            RETURNING daily_menu_item_id, portion_count, returned_portions, wasted_portions;
++            """;
++
++        Guid dailyMenuItemId;
++        decimal portionCount;
++        decimal returned;
++        decimal wasted;
++        await using (var update = new NpgsqlCommand(updateSql, connection, transaction))
++        {
++            update.Parameters.AddWithValue(orderItemId);
++            await using var reader = await update.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
++            if (!await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
++                return null;
++            dailyMenuItemId = reader.GetGuid(0);
++            portionCount = reader.GetDecimal(1);
++            returned = reader.GetDecimal(2);
++            wasted = reader.GetDecimal(3);
++        }
++
++        return new DailyMenuCounterOutboxEvent(
++            DailyMenuCounterIntegrationEventTypes.PortionAdjusted,
++            orderItemId,
++            IntegrationEventSerializer.Serialize(new DailyMenuPortionAdjusted(
++                orderItemId, dailyMenuItemId, portionCount, returned, wasted, DateTimeOffset.UtcNow)));
++    }
++}

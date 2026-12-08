@@ -4,6 +4,8 @@ using ALKAROS.Inventory.ModifierStock;
 using ALKAROS.Inventory.MovementLedger;
 using ALKAROS.Inventory.StockMaster;
 using ALKAROS.Measurements;
+using ALKAROS.Messaging;
+using ALKAROS.Menu.CounterProjection;
 using ALKAROS.Menu.DailyMenuLifecycle;
 using ALKAROS.Orders.OrderAggregate;
 using ALKAROS.Recipes.CatalogMapping;
@@ -94,8 +96,7 @@ public sealed class OrderStockConsumptionService
         _recipeVersions = recipeVersions ?? throw new ArgumentNullException(nameof(recipeVersions));
         _theoreticalConsumption = theoreticalConsumption ?? throw new ArgumentNullException(nameof(theoreticalConsumption));
         _unitConverter = unitConverter ?? throw new ArgumentNullException(nameof(unitConverter));
-        _reservationGuard = reservationGuard ?? throw new ArgumentNullException(nameof(reservationGuard));
-    }
+        _reservationGuard = reservationGuard ?? throw new ArgumentNullException(nameof(reservationGuard));    }
 
     /// <summary>
     /// Consumes stock for every item on <paramref name="order"/>, on the
@@ -183,6 +184,7 @@ public sealed class OrderStockConsumptionService
             if (productMappings.Count == 0 && !untracked.Contains(item.ProductId))
                 throw new ProductStockNotConfiguredException(item.ProductId, item.ProductNameSnapshot);
 
+            var locatedMapping = false;
             foreach (var mapping in productMappings)
             {
                 var stockItem = await _stockItems.GetByIdAsync(mapping.StockItemId, cancellationToken)
@@ -193,6 +195,7 @@ public sealed class OrderStockConsumptionService
                     continue;
                 }
 
+                locatedMapping = true;
                 var consumeQuantity = item.Quantity * mapping.QuantityMultiplier;
                 // V12-STK-001: this line's own hold (if a channel reserved it) becomes the
                 // consumption; every other order's hold still counts against it.
@@ -242,6 +245,22 @@ public sealed class OrderStockConsumptionService
                         transaction,
                         cancellationToken).ConfigureAwait(false);
                 }
+            }
+
+            // A line whose stock items all lack a default location has no reservation, so the menu counter counts it here.
+            if (!locatedMapping && productMappings.Count > 0 && menuItems.TryGetValue(item.ProductId, out var counterItemId))
+            {
+                var counterEvent = await PostgresDailyMenuCounterSales.RecordSaleAsync(
+                    new DailyMenuCounterSale(item.Id, counterItemId, item.Quantity, DateTimeOffset.UtcNow),
+                    connection,
+                    transaction,
+                    cancellationToken).ConfigureAwait(false);
+                if (counterEvent is not null)
+                    await OutboxStore.EnqueueAsync(
+                        new OutboxEnvelope(counterEvent.EventType, "daily_menu_counter_sale", counterEvent.AggregateId, counterEvent.Payload),
+                        connection,
+                        transaction,
+                        cancellationToken).ConfigureAwait(false);
             }
 
             await ConsumeModifiersAsync(order, item, trigger, actorId, connection, transaction, cancellationToken);

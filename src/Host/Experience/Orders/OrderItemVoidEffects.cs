@@ -4,6 +4,8 @@ using ALKAROS.Inventory.MovementLedger;
 using ALKAROS.Inventory.MovementReversal;
 using ALKAROS.Inventory.StockMaster;
 using ALKAROS.Kitchen.TicketLifecycle;
+using ALKAROS.Menu.CounterProjection;
+using ALKAROS.Messaging;
 using ALKAROS.Orders.OrderAggregate;
 using Npgsql;
 
@@ -20,6 +22,21 @@ public sealed class OrderItemVoidEffects(
     IReservationAwareConsumptionGuard portions,
     IKitchenTicketRepository tickets)
 {
+
+    private static async Task EnqueueCounterEventAsync(
+        DailyMenuCounterOutboxEvent? counterEvent,
+        NpgsqlConnection connection,
+        NpgsqlTransaction transaction,
+        CancellationToken cancellationToken)
+    {
+        if (counterEvent is not null)
+            await OutboxStore.EnqueueAsync(
+                new OutboxEnvelope(counterEvent.EventType, "daily_menu_counter_sale", counterEvent.AggregateId, counterEvent.Payload),
+                connection,
+                transaction,
+                cancellationToken).ConfigureAwait(false);
+    }
+
     /// <param name="item">The line as it was before it was cancelled.</param>
     /// <param name="stockReason">Why the consumption movements are reversed.</param>
     /// <param name="ticketReason">Why the kitchen ticket line is cancelled.</param>
@@ -41,6 +58,12 @@ public sealed class OrderItemVoidEffects(
                 .ConfigureAwait(false);
         else if (kitchenStarted)
             await portions.WastePortionsAsync(item.Id, connection, transaction, cancellationToken).ConfigureAwait(false);
+
+        // A line sold without a stock location has no reservation, and no stock comes back for it, so its counter sale is settled here.
+        var counterEvent = kitchenStarted
+            ? await PostgresDailyMenuCounterSales.WasteRemainingAsync(item.Id, connection, transaction, cancellationToken).ConfigureAwait(false)
+            : await PostgresDailyMenuCounterSales.ReturnAsync(item.Id, connection, transaction, cancellationToken).ConfigureAwait(false);
+        await EnqueueCounterEventAsync(counterEvent, connection, transaction, cancellationToken).ConfigureAwait(false);
 
         var kitchenCancelled = await CancelKitchenTicketItemAsync(
             item.OrderId, item.Id, ticketReason, now, connection, transaction, cancellationToken).ConfigureAwait(false);

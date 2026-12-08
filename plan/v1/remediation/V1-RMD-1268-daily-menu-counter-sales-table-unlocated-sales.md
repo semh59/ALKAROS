@@ -1,7 +1,7 @@
 # V1-RMD-1268 - Lokasyonsuz stok kalemli satış menu.daily_menu_counter_sales tablosuyla sayaca girer; iptal geri alır, yeniden teslim bir kez sayar, yeniden inşa ve raporlar bu satışları korur (V1-RMD-1266 yerine, CTO onaylı)
 
 - Task ID: V1-RMD-1268
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
