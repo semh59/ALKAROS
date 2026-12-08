@@ -1,0 +1,13 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\Purchasing\bin\Debug\net8.0\ALKAROS.Host.Experience.Purchasing.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:09.35]     ALKAROS.Host.Experience.Purchasing.Tests.PurchasingManagementHttpTests.ReceivingACountUnitWithoutAConversionRuleIsRefusedAndNothingMoves [FAIL]
+  Başarısız ALKAROS.Host.Experience.Purchasing.Tests.PurchasingManagementHttpTests.ReceivingACountUnitWithoutAConversionRuleIsRefusedAndNothingMoves [258 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: UnprocessableEntity
+Actual:   Created
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Purchasing.Tests.PurchasingManagementHttpTests.ReceivingACountUnitWithoutAConversionRuleIsRefusedAndNothingMoves() in D:\PROJECT\ALKAROS\tests\Host\Experience\Purchasing\PurchasingManagementHttpTests.cs:line 141
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     4, Atlanan:     0, Toplam:     5, Süre: 14 s - ALKAROS.Host.Experience.Purchasing.Tests.dll (net8.0)

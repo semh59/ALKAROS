@@ -1,0 +1,19 @@
+D:\PROJECT\ALKAROS\tests\Modules\Inventory\MovementLedger\bin\Debug\net8.0\ALKAROS.Inventory.MovementLedger.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:01.54]     ALKAROS.Inventory.MovementLedger.Tests.StockMovementDomainTests.StockMovementServiceRefusesACountUnitWithoutAConversionRule [FAIL]
+  Başarısız ALKAROS.Inventory.MovementLedger.Tests.StockMovementDomainTests.StockMovementServiceRefusesACountUnitWithoutAConversionRule [394 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Measurements.IncompatibleUnitDimensionException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Inventory.MovementLedger.Tests.StockMovementDomainTests.StockMovementServiceRefusesACountUnitWithoutAConversionRule() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\MovementLedger\StockMovementDomainTests.cs:line 220
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:    19, Atlanan:     0, Toplam:    20, Süre: 723 ms - ALKAROS.Inventory.MovementLedger.Tests.dll (net8.0)

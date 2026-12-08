@@ -106,7 +106,12 @@ public sealed class WasteRecordingService : IWasteRecordingService
 
         if (!string.Equals(requestedUnit, item.TrackingUnitCode, StringComparison.OrdinalIgnoreCase))
         {
-            if (!_unitConverter.CanConvert(requestedUnit, item.TrackingUnitCode))
+            // The portion-cancellation caller runs inside its own transaction and must never start failing on a
+            // unit without a rule, so it keeps the previous check; every other waste is refused without a rule.
+            var convertible = inCallerTransaction
+                ? _unitConverter.CanConvert(requestedUnit, item.TrackingUnitCode)
+                : _unitConverter.HasDefinedConversion(requestedUnit, item.TrackingUnitCode);
+            if (!convertible)
             {
                 throw new IncompatibleWasteUnitException(
                     $"Unit '{requestedUnit}' cannot be converted to tracking unit '{item.TrackingUnitCode}'.");

@@ -12,6 +12,52 @@ namespace ALKAROS.Inventory.ManualAdjustments.Tests;
 public sealed class ManualAdjustmentDomainTests
 {
     [Fact]
+    public async Task AdjustmentRefusesACountUnitWithoutAConversionRule()
+    {
+        var (service, _, itemRepo, locRepo, _, _) = CreateTestHarness();
+
+        var item = StockItem.Create("SKU-ADJ-PC", "Plate", StockItemType.Packaging, "adet");
+        await itemRepo.AddAsync(item);
+        var loc = StockLocation.Create("LOC-ADJ-PC", "Main Bar", StockLocationType.Bar);
+        await locRepo.AddAsync(loc);
+
+        var act = () => service.AdjustInventoryAsync(new InventoryAdjustmentRequest(
+            StockItemId: item.Id,
+            StockLocationId: loc.Id,
+            Direction: AdjustmentDirection.Increase,
+            Quantity: 1m,
+            UnitCode: "koli",
+            Reason: "Stock count surplus after audit",
+            AuthorizedBy: Guid.NewGuid()));
+
+        await act.Should().ThrowAsync<IncompatibleUnitDimensionException>();
+    }
+
+    [Fact]
+    public async Task AdjustmentConvertsACountUnitWithARegisteredRule()
+    {
+        var converter = new UnitConverter();
+        converter.RegisterConversion("koli", "adet", 12m);
+        var (service, _, itemRepo, locRepo, _, _) = CreateTestHarness(converter);
+
+        var item = StockItem.Create("SKU-ADJ-PC2", "Plate", StockItemType.Packaging, "adet");
+        await itemRepo.AddAsync(item);
+        var loc = StockLocation.Create("LOC-ADJ-PC2", "Main Bar", StockLocationType.Bar);
+        await locRepo.AddAsync(loc);
+
+        var result = await service.AdjustInventoryAsync(new InventoryAdjustmentRequest(
+            StockItemId: item.Id,
+            StockLocationId: loc.Id,
+            Direction: AdjustmentDirection.Increase,
+            Quantity: 2m,
+            UnitCode: "koli",
+            Reason: "Stock count surplus after audit",
+            AuthorizedBy: Guid.NewGuid()));
+
+        result.Movement.Quantity.Should().Be(24m);
+    }
+
+    [Fact]
     public async Task IncreaseAdjustmentCreatesInMovementAndUpdatesBalance()
     {
         var (service, movementRepo, itemRepo, locRepo, balanceRepo, _) = CreateTestHarness();
@@ -220,14 +266,14 @@ public sealed class ManualAdjustmentDomainTests
         FakeStockItemRepository itemRepo,
         FakeStockLocationRepository locRepo,
         FakeStockBalanceRepository balanceRepo,
-        StockBalanceProjector projector) CreateTestHarness()
+        StockBalanceProjector projector) CreateTestHarness(UnitConverter? unitConverter = null)
     {
         var movementRepo = new FakeStockMovementRepository();
         var itemRepo = new FakeStockItemRepository();
         var locRepo = new FakeStockLocationRepository();
         var balanceRepo = new FakeStockBalanceRepository();
         var projector = new StockBalanceProjector(balanceRepo, movementRepo, locRepo);
-        var unitConverter = new UnitConverter();
+        unitConverter ??= new UnitConverter();
         var transactionRunner = new FakeInventoryTransactionRunner();
 
         var service = new InventoryAdjustmentService(

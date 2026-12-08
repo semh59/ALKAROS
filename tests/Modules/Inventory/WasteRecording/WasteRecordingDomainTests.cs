@@ -17,7 +17,7 @@ public sealed class WasteRecordingDomainTests
         FakeStockMovementRepository movementRepo,
         FakeStockItemRepository itemRepo,
         FakeStockLocationRepository locRepo,
-        FakeStockBalanceRepository balanceRepo) CreateTestHarness()
+        FakeStockBalanceRepository balanceRepo) CreateTestHarness(UnitConverter? unitConverter = null)
     {
         var wasteRepo = new FakeWasteRecordRepository();
         var movementRepo = new FakeStockMovementRepository();
@@ -25,13 +25,62 @@ public sealed class WasteRecordingDomainTests
         var locRepo = new FakeStockLocationRepository();
         var balanceRepo = new FakeStockBalanceRepository();
         var projector = new StockBalanceProjector(balanceRepo, movementRepo, locRepo);
-        var unitConverter = new UnitConverter();
+        unitConverter ??= new UnitConverter();
         var transactionRunner = new FakeInventoryTransactionRunner();
 
         var service = new WasteRecordingService(
             transactionRunner, wasteRepo, movementRepo, itemRepo, locRepo, balanceRepo, unitConverter);
 
         return (service, wasteRepo, movementRepo, itemRepo, locRepo, balanceRepo);
+    }
+
+    [Fact]
+    public async Task RecordWasteRefusesACountUnitWithoutAConversionRule()
+    {
+        var (service, _, _, itemRepo, locRepo, balanceRepo) = CreateTestHarness();
+
+        var item = StockItem.Create("SKU-WST-PC", "Plate", StockItemType.Packaging, "adet");
+        await itemRepo.AddAsync(item);
+        var loc = StockLocation.Create("LOC-WST-PC", "Kitchen", StockLocationType.Kitchen);
+        await locRepo.AddAsync(loc);
+        await balanceRepo.SetExactBalanceAsync(item.Id, loc.Id, 24m);
+
+        var act = () => service.RecordWasteAsync(new RecordWasteRequest(
+            StockItemId: item.Id,
+            StockLocationId: loc.Id,
+            WasteSource: WasteSources.Manual,
+            Quantity: 1m,
+            UnitCode: "koli",
+            Reason: "Broken",
+            RecordedBy: Guid.NewGuid()));
+
+        await act.Should().ThrowAsync<IncompatibleWasteUnitException>();
+        (await balanceRepo.GetByItemAndLocationAsync(item.Id, loc.Id))!.OnHandQuantity.Should().Be(24m);
+    }
+
+    [Fact]
+    public async Task RecordWasteConvertsACountUnitWithARegisteredRule()
+    {
+        var converter = new UnitConverter();
+        converter.RegisterConversion("koli", "adet", 12m);
+        var (service, _, _, itemRepo, locRepo, balanceRepo) = CreateTestHarness(converter);
+
+        var item = StockItem.Create("SKU-WST-PC2", "Plate", StockItemType.Packaging, "adet");
+        await itemRepo.AddAsync(item);
+        var loc = StockLocation.Create("LOC-WST-PC2", "Kitchen", StockLocationType.Kitchen);
+        await locRepo.AddAsync(loc);
+        await balanceRepo.SetExactBalanceAsync(item.Id, loc.Id, 24m);
+
+        await service.RecordWasteAsync(new RecordWasteRequest(
+            StockItemId: item.Id,
+            StockLocationId: loc.Id,
+            WasteSource: WasteSources.Manual,
+            Quantity: 1m,
+            UnitCode: "koli",
+            Reason: "Broken",
+            RecordedBy: Guid.NewGuid()));
+
+        (await balanceRepo.GetByItemAndLocationAsync(item.Id, loc.Id))!.OnHandQuantity.Should().Be(12m);
     }
 
     [Fact]

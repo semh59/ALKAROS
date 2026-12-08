@@ -202,6 +202,46 @@ public sealed class StockMovementDomainTests
     }
 
     [Fact]
+    public async Task StockMovementServiceRefusesACountUnitWithoutAConversionRule()
+    {
+        var itemRepo = new FakeStockItemRepository();
+        var locRepo = new FakeStockLocationRepository();
+        var movementRepo = new FakeStockMovementRepository();
+        var service = new StockMovementService(movementRepo, itemRepo, locRepo, new UnitConverter());
+
+        var loc = StockLocation.Create("LOC-1", "Warehouse", StockLocationType.Warehouse);
+        await locRepo.AddAsync(loc);
+        var item = StockItem.Create("SKU-PIECE", "Plate", StockItemType.Packaging, "adet");
+        await itemRepo.AddAsync(item);
+
+        var act = () => service.RecordMovementAsync(
+            item.Id, loc.Id, StockMovementType.PurchaseReceipt, 1m, "koli", StockMovementSourceType.PurchaseOrder);
+
+        await act.Should().ThrowAsync<IncompatibleUnitDimensionException>();
+    }
+
+    [Fact]
+    public async Task StockMovementServiceAcceptsACountUnitWithARegisteredRule()
+    {
+        var itemRepo = new FakeStockItemRepository();
+        var locRepo = new FakeStockLocationRepository();
+        var movementRepo = new FakeStockMovementRepository();
+        var converter = new UnitConverter();
+        converter.RegisterConversion("koli", "adet", 12m);
+        var service = new StockMovementService(movementRepo, itemRepo, locRepo, converter);
+
+        var loc = StockLocation.Create("LOC-1", "Warehouse", StockLocationType.Warehouse);
+        await locRepo.AddAsync(loc);
+        var item = StockItem.Create("SKU-PIECE", "Plate", StockItemType.Packaging, "adet");
+        await itemRepo.AddAsync(item);
+
+        var movement = await service.RecordMovementAsync(
+            item.Id, loc.Id, StockMovementType.PurchaseReceipt, 1m, "koli", StockMovementSourceType.PurchaseOrder);
+
+        movement.UnitCode.Should().Be("koli");
+    }
+
+    [Fact]
     public async Task StockMovementServiceReversalChecksDuplicateReversal()
     {
         var itemRepo = new FakeStockItemRepository();

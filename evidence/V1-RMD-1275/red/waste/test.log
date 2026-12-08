@@ -1,0 +1,19 @@
+D:\PROJECT\ALKAROS\tests\Modules\Inventory\WasteRecording\bin\Debug\net8.0\ALKAROS.Inventory.WasteRecording.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:01.42]     ALKAROS.Inventory.WasteRecording.Tests.WasteRecordingDomainTests.RecordWasteRefusesACountUnitWithoutAConversionRule [FAIL]
+  Başarısız ALKAROS.Inventory.WasteRecording.Tests.WasteRecordingDomainTests.RecordWasteRefusesACountUnitWithoutAConversionRule [293 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Inventory.WasteRecording.IncompatibleWasteUnitException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Inventory.WasteRecording.Tests.WasteRecordingDomainTests.RecordWasteRefusesACountUnitWithoutAConversionRule() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\WasteRecording\WasteRecordingDomainTests.cs:line 57
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:    12, Atlanan:     0, Toplam:    13, Süre: 545 ms - ALKAROS.Inventory.WasteRecording.Tests.dll (net8.0)

@@ -74,7 +74,7 @@ public sealed class InventoryAdjustmentService : IInventoryAdjustmentService
 
         if (!string.Equals(requestedUnit, item.TrackingUnitCode, StringComparison.OrdinalIgnoreCase))
         {
-            if (!_unitConverter.CanConvert(requestedUnit, item.TrackingUnitCode))
+            if (!_unitConverter.HasDefinedConversion(requestedUnit, item.TrackingUnitCode))
             {
                 var fromDim = _unitConverter.GetDimension(requestedUnit);
                 var toDim = _unitConverter.GetDimension(item.TrackingUnitCode);

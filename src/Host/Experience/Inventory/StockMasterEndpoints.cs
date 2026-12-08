@@ -1,3 +1,4 @@
+using ALKAROS.Host.Composition.Errors;
 using ALKAROS.Identity.Authorization;
 using ALKAROS.Identity.DeviceSessions;
 using ALKAROS.Inventory.BalanceProjection;
@@ -470,8 +471,10 @@ public sealed class StockMasterEndpointFilter : IEndpointFilter
         InvalidStockTransferException => (400, "VALIDATION_FAILED", "İstek doğrulanamadı: iki farklı konum, pozitif miktar, gerekçe ve istek anahtarı gerekir."),
         WasteItemNotFoundException or WasteLocationNotFoundException => (404, "NOT_FOUND", "İstenen stok kalemi ya da konumu bulunamadı."),
         UnauthorizedWasteRecorderException => (403, "FORBIDDEN", "Fire kaydı için yetkili bir kullanıcı gerekiyor."),
-        InvalidWasteQuantityException or InvalidWasteReasonException or IncompatibleWasteUnitException =>
+        InvalidWasteQuantityException or InvalidWasteReasonException =>
             (400, "VALIDATION_FAILED", "İstek doğrulanamadı: miktar, birim ve gerekçe geçerli olmalı."),
+        IncompatibleWasteUnitException =>
+            (422, "UNIT_RULE_MISSING", ApiErrorCatalog.UnitRuleMissingMessage),
         WasteRecordingException => (400, "VALIDATION_FAILED", "İstek doğrulanamadı: fire kaynağı geçerli değil."),
         PhysicalCountBalanceGuardFailedException => (409, "CONCURRENCY_CONFLICT", "Sayım uygulanırken bakiye başka bir işlemle çakıştı, tekrar deneyin."),
         PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } => (409, "DUPLICATE_RESOURCE", "Aynı kimlikte bir kayıt zaten var."),

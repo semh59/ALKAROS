@@ -243,7 +243,7 @@ public sealed class PurchasingService : IPurchasingService
                 var trackingQuantity = eval.AcceptedQuantity;
                 if (!string.Equals(line.UnitCode, stockItem.TrackingUnitCode, StringComparison.OrdinalIgnoreCase))
                 {
-                    if (!_unitConverter.CanConvert(line.UnitCode, stockItem.TrackingUnitCode))
+                    if (!_unitConverter.HasDefinedConversion(line.UnitCode, stockItem.TrackingUnitCode))
                     {
                         var fromDim = _unitConverter.GetDimension(line.UnitCode);
                         var toDim = _unitConverter.GetDimension(stockItem.TrackingUnitCode);

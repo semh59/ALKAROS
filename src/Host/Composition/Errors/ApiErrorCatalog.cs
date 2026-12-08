@@ -14,6 +14,7 @@ using ALKAROS.Host.Experience.Menu;
 using ALKAROS.Host.Experience.Orders.OrderStockConsumption;
 using ALKAROS.Host.Experience.Observability;
 using ALKAROS.Inventory.StockMaster;
+using ALKAROS.Measurements;
 using ALKAROS.Host.Experience.Production;
 using ALKAROS.Host.Experience.Purchasing;
 using ALKAROS.Host.Experience.Recipes;
@@ -703,10 +704,15 @@ public static class ApiErrorCatalog
     public const string OrderQuantityMessage =
         "Bu ürün için bu adet girilemez: tam adet girin. Yarım porsiyon yalnız ayarı açık ürünlerde, 0,5'in katı olarak girilebilir.";
 
+    /// <summary>The answer to a stock quantity whose unit has no conversion rule to the stock tracking unit.</summary>
+    public const string UnitRuleMissingMessage =
+        "Bu birim ile stok takip birimi arasında dönüşüm kuralı tanımlı değil. Reçeteler ekranındaki Birim dönüşümleri bölümünden kuralı tanımlayın.";
+
     /// <summary>The Host default for exceptions no area answers (formerly DualScreenApplication.WriteErrorAsync).</summary>
     public static (int Status, string Code, string Message) Default(Exception exception)
         => exception switch
         {
+            IncompatibleUnitDimensionException => (StatusCodes.Status422UnprocessableEntity, "UNIT_RULE_MISSING", UnitRuleMissingMessage),
             DualScreenUnauthorizedException => (401, "UNAUTHORIZED", "Oturum geçersiz veya süresi dolmuş."),
             DualScreenForbiddenException => (403, "FORBIDDEN", "Bu işlem için yetkiniz yok."),
             AuthorizationDeniedException => (403, "FORBIDDEN", "Bu işlem için yetkiniz yok."),

@@ -1,4 +1,5 @@
 using ALKAROS.Host.DualScreen;
+using ALKAROS.Measurements;
 using System.Net;
 using System.Net.Http.Json;
 using ALKAROS.Host.Experience.Purchasing;
@@ -127,6 +128,38 @@ public sealed class PurchasingManagementHttpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ReceivingACountUnitWithoutAConversionRuleIsRefusedAndNothingMoves()
+    {
+        using var client = CreateClient(PurchasingManagementTestDatabase.ManagerToken);
+        var locationId = await _database.SeedStockLocationAsync("LOC-" + Guid.NewGuid().ToString("N")[..8]);
+        var stockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8], "adet");
+        var (order, line) = await CreateSubmittedOrderAsync(client, stockItemId, locationId, "koli");
+
+        using var receive = await client.PostAsJsonAsync(
+            $"/api/v1/management/purchasing/purchase-orders/{order.Id:D}/receipts",
+            new ReceiveGoodsV1("GRN-" + Guid.NewGuid().ToString("N")[..8], [new ReceiveGoodsLineV1(line.Id, 1m, null)]));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, receive.StatusCode);
+        Assert.Equal("UNIT_RULE_MISSING", (await ReadErrorAsync(receive)).Error.Code);
+        Assert.Equal(0m, await _database.GetOnHandQuantityAsync(stockItemId, locationId));
+    }
+
+    [Fact]
+    public async Task ReceivingACountUnitWithARegisteredRuleConvertsIntoTheTrackingUnit()
+    {
+        _application!.Services.GetRequiredService<IUnitConverter>().RegisterConversion("koli", "adet", 12m);
+        using var client = CreateClient(PurchasingManagementTestDatabase.ManagerToken);
+        var locationId = await _database.SeedStockLocationAsync("LOC-" + Guid.NewGuid().ToString("N")[..8]);
+        var stockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8], "adet");
+        var (order, line) = await CreateSubmittedOrderAsync(client, stockItemId, locationId, "koli");
+
+        using var receive = await client.PostAsJsonAsync(
+            $"/api/v1/management/purchasing/purchase-orders/{order.Id:D}/receipts",
+            new ReceiveGoodsV1("GRN-" + Guid.NewGuid().ToString("N")[..8], [new ReceiveGoodsLineV1(line.Id, 1m, null)]));
+        Assert.Equal(HttpStatusCode.Created, receive.StatusCode);
+        Assert.Equal(12m, await _database.GetOnHandQuantityAsync(stockItemId, locationId));
+    }
+
+    [Fact]
     public async Task DeactivatingASupplierBlocksNewPurchaseOrders()
     {
         using var client = CreateClient(PurchasingManagementTestDatabase.ManagerToken);
@@ -148,6 +181,26 @@ public sealed class PurchasingManagementHttpTests : IAsyncLifetime
                 [new CreatePurchaseOrderLineV1(stockItemId, 1m, "kg", 1m)], null));
         Assert.Equal(HttpStatusCode.Conflict, createOrder.StatusCode);
         Assert.Equal("SUPPLIER_INACTIVE", (await ReadErrorAsync(createOrder)).Error.Code);
+    }
+
+    private static async Task<(PurchaseOrderV1 Order, PurchaseOrderLineV1 Line)> CreateSubmittedOrderAsync(
+        HttpClient client, Guid stockItemId, Guid locationId, string unitCode)
+    {
+        using var createSupplier = await client.PostAsJsonAsync(
+            "/api/v1/management/purchasing/suppliers",
+            new CreateSupplierV1("SUP-" + Guid.NewGuid().ToString("N")[..8], "Acme Foods", "1234567890", null, null, "acme@example.com"));
+        var supplier = await createSupplier.Content.ReadFromJsonAsync<SupplierViewV1>();
+
+        using var createOrder = await client.PostAsJsonAsync(
+            "/api/v1/management/purchasing/purchase-orders",
+            new CreatePurchaseOrderV1(
+                "PO-" + Guid.NewGuid().ToString("N")[..8], supplier!.Id, locationId,
+                [new CreatePurchaseOrderLineV1(stockItemId, 1m, unitCode, 25m)], null));
+        var order = await createOrder.Content.ReadFromJsonAsync<PurchaseOrderV1>();
+
+        using var submit = await client.PostAsync($"/api/v1/management/purchasing/purchase-orders/{order!.Id:D}/submit", null);
+        Assert.Equal(HttpStatusCode.OK, submit.StatusCode);
+        return (order, Assert.Single(order.Lines));
     }
 
     private HttpClient CreateClient(string? token)

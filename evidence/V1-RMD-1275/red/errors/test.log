@@ -1,0 +1,14 @@
+D:\PROJECT\ALKAROS\tests\Host\Errors\bin\Debug\net8.0\ALKAROS.Host.Errors.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:03.52]     ALKAROS.Host.Errors.Tests.ApiErrorCatalogTests.AUnitWithoutAConversionRuleIsAUnitRuleMissingRefusal [FAIL]
+  Başarısız ALKAROS.Host.Errors.Tests.ApiErrorCatalogTests.AUnitWithoutAConversionRuleIsAUnitRuleMissingRefusal [83 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (422, "UNIT_RULE_MISSING", "Bu birim ile stok takip birimi arasında dönüşüm ku"···)
+Actual:   Tuple (500, "INTERNAL_ERROR", "İşlem tamamlanamadı.")
+  Yığın İzleme:
+     at ALKAROS.Host.Errors.Tests.ApiErrorCatalogTests.AUnitWithoutAConversionRuleIsAUnitRuleMissingRefusal() in D:\PROJECT\ALKAROS\tests\Host\Errors\ApiErrorCatalogTests.cs:line 282
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Başarısız! - Başarısız:     1, Başarılı:   237, Atlanan:     0, Toplam:   238, Süre: 849 ms - ALKAROS.Host.Errors.Tests.dll (net8.0)

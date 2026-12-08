@@ -18,6 +18,7 @@ using ALKAROS.Host.Experience.Recipes;
 using ALKAROS.Host.Experience.Reconciliation;
 using ALKAROS.Host.Experience.Reporting;
 using ALKAROS.Host.Experience.Roles;
+using ALKAROS.Measurements;
 using ALKAROS.Host.Experience.SecurityAdministration;
 using ALKAROS.Host.Experience.Settings;
 using ALKAROS.Identity.Authorization.Behavioural;
@@ -272,6 +273,17 @@ public sealed class ApiErrorCatalogTests
         { "CatalogManagement", new NpgsqlException("sample"), 503, "DATABASE_UNAVAILABLE", "Veritabanı işlemi tamamlanamadı." },
         { null, new TimeoutException("sample"), 500, "INTERNAL_ERROR", "İşlem tamamlanamadı." },
     };
+
+    [Fact]
+    public void AUnitWithoutAConversionRuleIsAUnitRuleMissingRefusal()
+    {
+        var answer = ApiErrorCatalog.Default(new IncompatibleUnitDimensionException("koli", UnitDimension.Count, "adet", UnitDimension.Count));
+
+        Assert.Equal(
+            (422, "UNIT_RULE_MISSING",
+             "Bu birim ile stok takip birimi arasında dönüşüm kuralı tanımlı değil. Reçeteler ekranındaki Birim dönüşümleri bölümünden kuralı tanımlayın."),
+            answer);
+    }
 
     [Theory]
     [MemberData(nameof(FormerMappings))]

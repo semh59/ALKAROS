@@ -61,7 +61,7 @@ public sealed class StockMovementService : IStockMovementService
         var normalizedUnit = unitCode.Trim().ToLowerInvariant();
         if (!string.Equals(normalizedUnit, item.TrackingUnitCode, StringComparison.OrdinalIgnoreCase))
         {
-            if (!_unitConverter.CanConvert(normalizedUnit, item.TrackingUnitCode))
+            if (!_unitConverter.HasDefinedConversion(normalizedUnit, item.TrackingUnitCode))
             {
                 var fromDim = _unitConverter.GetDimension(normalizedUnit);
                 var toDim = _unitConverter.GetDimension(item.TrackingUnitCode);
