@@ -44,6 +44,7 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
     private readonly PostgresRecipeVersionRepository _versionRepo;
     private readonly PostgresUnitConversionRepository _unitConversions;
     private readonly InMemoryStockTrackingUnitReader _stockUnits = new();
+    private readonly UnitConverter _converter = new();
     private readonly RecipeLifecycleService _lifecycleService;
 
     public RecipeVersionDatabaseTests(RecipeVersioningTestDb db)
@@ -52,7 +53,7 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
         _recipeRepo = new PostgresRecipeRepository(db.DataSource);
         _versionRepo = new PostgresRecipeVersionRepository(db.DataSource);
         _unitConversions = new PostgresUnitConversionRepository(db.DataSource);
-        _lifecycleService = new RecipeLifecycleService(_recipeRepo, _versionRepo, new UnitConverter(), _stockUnits, _unitConversions);
+        _lifecycleService = new RecipeLifecycleService(_recipeRepo, _versionRepo, _converter, _stockUnits, _unitConversions);
     }
 
     /// <summary>Test double for the stock item lookup: this test database applies only the recipe migrations.</summary>
@@ -338,6 +339,34 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
         await koliOnBox.Should().NotThrowAsync("koli and box are one unit");
         await porsiyonOnPortion.Should().NotThrowAsync("porsiyon and portion are one unit");
         await koliOnPiece.Should().ThrowAsync<IngredientUnitRuleMissingException>("koli and piece still need a rule");
+    }
+
+    [Fact]
+    public async Task AddIngredientRejectsAStoredRuleWhoseUnitPairIsRefusedAtRuntime()
+    {
+        await _unitConversions.AddConversionAsync(new UnitConversion(Guid.NewGuid(), "paket", "koli", 6m));
+        _converter.RefuseStoredConversion("paket", "koli");
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Paketli koli");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+
+        var act = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Koli çorba", "koli"), 1m, "paket");
+
+        await act.Should().ThrowAsync<IngredientUnitRuleMissingException>();
+    }
+
+    [Fact]
+    public async Task AStoredRuleRefusedAfterTheIngredientWasSavedAppearsInTheGapList()
+    {
+        await _unitConversions.AddConversionAsync(new UnitConversion(Guid.NewGuid(), "paket", "koli", 6m));
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Koli gap");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+        var stockItemId = _stockUnits.Add("Koli gap çorba", "koli");
+        await _lifecycleService.AddIngredientToDraftAsync(draft.Id, stockItemId, 1m, "paket");
+
+        _converter.RefuseStoredConversion("paket", "koli");
+        var gaps = await _lifecycleService.FindIngredientUnitGapsAsync();
+
+        gaps.Should().Contain(gap => gap.RecipeVersionId == draft.Id && gap.StockItemId == stockItemId);
     }
 
     [Fact]

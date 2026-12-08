@@ -1,0 +1,48 @@
+D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\bin\Debug\net8.0\ALKAROS.Recipes.Versioning.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:01.16]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AStoredRuleRefusedAfterTheIngredientWasSavedAppearsInTheGapList [FAIL]
+[xUnit.net 00:00:01.18]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientRejectsAStoredRuleWhoseUnitPairIsRefusedAtRuntime [FAIL]
+[xUnit.net 00:00:01.35]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.SaveTimeAndRuntimeAgreeOnEveryUnitPairIncludingAliasRulesFromTheDatabase [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AStoredRuleRefusedAfterTheIngredientWasSavedAppearsInTheGapList [349 ms]
+  Hata İletisi:
+   Expected gaps {empty} to have an item matching ((gap.RecipeVersionId == value(ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests+<>c__DisplayClass23_0).draft.Id) AndAlso (gap.StockItemId == value(ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests+<>c__DisplayClass23_0).stockItemId)).
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.Contain(Expression`1 predicate, String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AStoredRuleRefusedAfterTheIngredientWasSavedAppearsInTheGapList() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 369
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientRejectsAStoredRuleWhoseUnitPairIsRefusedAtRuntime [24 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientRejectsAStoredRuleWhoseUnitPairIsRefusedAtRuntime() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 354
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.SaveTimeAndRuntimeAgreeOnEveryUnitPairIncludingAliasRulesFromTheDatabase [45 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException> to be thrown because porsiyon -> pack has no rule, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.SaveTimeAndRuntimeAgreeOnEveryUnitPairIncludingAliasRulesFromTheDatabase() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 323
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     3, Başarılı:    41, Atlanan:     0, Toplam:    44, Süre: 1 s - ALKAROS.Recipes.Versioning.Tests.dll (net8.0)

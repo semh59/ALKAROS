@@ -42,4 +42,7 @@ public interface IUnitConverter
     /// <see cref="HasDefinedConversion"/>, so no quantity is converted through them.
     /// </summary>
     void RefuseStoredConversion(string fromUnitCode, string toUnitCode);
+
+    /// <summary>True when the spelled pair or its canonical pair was refused by <see cref="RefuseStoredConversion"/> and not corrected since.</summary>
+    bool IsRefusedConversion(string fromUnitCode, string toUnitCode);
 }

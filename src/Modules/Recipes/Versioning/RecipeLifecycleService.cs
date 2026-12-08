@@ -55,10 +55,12 @@ public sealed class RecipeLifecycleService : IRecipeLifecycleService
     {
         var unit = StandardUnits.Canonical(unitCode);
         var tracking = StandardUnits.Canonical(trackingUnitCode);
+        // A stored rule the converter refused (conflicting with another stored rule) is no rule at all.
         return _unitConverter.HasStandardConversion(unit, tracking)
             || rules.Any(rule =>
-                (StandardUnits.Canonical(rule.FromUnitCode) == unit && StandardUnits.Canonical(rule.ToUnitCode) == tracking)
-                || (StandardUnits.Canonical(rule.FromUnitCode) == tracking && StandardUnits.Canonical(rule.ToUnitCode) == unit));
+                ((StandardUnits.Canonical(rule.FromUnitCode) == unit && StandardUnits.Canonical(rule.ToUnitCode) == tracking)
+                    || (StandardUnits.Canonical(rule.FromUnitCode) == tracking && StandardUnits.Canonical(rule.ToUnitCode) == unit))
+                && !_unitConverter.IsRefusedConversion(rule.FromUnitCode, rule.ToUnitCode));
     }
 
     public async Task<IReadOnlyList<IngredientUnitGap>> FindIngredientUnitGapsAsync(CancellationToken ct = default)

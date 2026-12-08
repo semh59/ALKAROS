@@ -370,6 +370,57 @@ public sealed class DimensionSafeUnitTests
     }
 
     [Fact]
+    public void ACorrectionInTheReverseSpellingFreesTheRefusedSpelling()
+    {
+        _converter.RefuseStoredConversion("koli", "piece");
+
+        _converter.RegisterConversion("piece", "koli", 0.5m);
+
+        _converter.HasDefinedConversion("koli", "piece").Should().BeTrue();
+    }
+
+    [Fact]
+    public void ACorrectionInTheReverseCanonicalDirectionFreesTheRefusedPair()
+    {
+        _converter.RefuseStoredConversion("koli", "piece");
+
+        _converter.RegisterConversion("piece", "box", 0.5m);
+
+        _converter.HasDefinedConversion("koli", "piece").Should().BeTrue();
+    }
+
+    [Fact]
+    public void AnUnrelatedRefusalSurvivesACorrection()
+    {
+        _converter.RefuseStoredConversion("koli", "piece");
+        _converter.RefuseStoredConversion("paket", "adet");
+
+        _converter.RegisterConversion("box", "piece", 24m);
+
+        _converter.IsRefusedConversion("paket", "adet").Should().BeTrue();
+        _converter.HasDefinedConversion("paket", "adet").Should().BeFalse();
+    }
+
+    [Fact]
+    public void AnUnrelatedCorrectionKeepsARefusedSameUnitSpelling()
+    {
+        _converter.RefuseStoredConversion("koli", "box");
+
+        _converter.RegisterConversion("box", "piece", 24m);
+
+        _converter.IsRefusedConversion("koli", "box").Should().BeTrue();
+    }
+
+    [Fact]
+    public void ARefusedCanonicalPairIsRefusedInBothDirections()
+    {
+        _converter.RefuseStoredConversion("koli", "piece");
+
+        _converter.IsRefusedConversion("piece", "box").Should().BeTrue();
+        _converter.IsRefusedConversion("piece", "koli").Should().BeTrue();
+    }
+
+    [Fact]
     public void ARefusedSpellingIsDefinedAgainOnceTheManagerRegistersACorrection()
     {
         _converter.RefuseStoredConversion("koli", "box");

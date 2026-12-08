@@ -205,6 +205,8 @@ public sealed class UnitConverter : IUnitConverter
     // Every operation keys on the canonical code, so an operator rule for one alias applies to its synonym too.
     private static string Normalize(string code) => StandardUnits.Canonical(code);
 
+    public bool IsRefusedConversion(string fromUnitCode, string toUnitCode) => IsRefused(fromUnitCode, toUnitCode);
+
     private static (string From, string To) Spelled(string fromUnitCode, string toUnitCode) =>
         (fromUnitCode.Trim().ToLowerInvariant(), toUnitCode.Trim().ToLowerInvariant());
 

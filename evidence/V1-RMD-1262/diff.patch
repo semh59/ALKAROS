@@ -1,0 +1,162 @@
+diff --git a/src/BuildingBlocks/Measurements/IUnitConverter.cs b/src/BuildingBlocks/Measurements/IUnitConverter.cs
+index d5bafc671..91d290244 100644
+--- a/src/BuildingBlocks/Measurements/IUnitConverter.cs
++++ b/src/BuildingBlocks/Measurements/IUnitConverter.cs
+@@ -42,4 +42,7 @@ public interface IUnitConverter
+     /// <see cref="HasDefinedConversion"/>, so no quantity is converted through them.
+     /// </summary>
+     void RefuseStoredConversion(string fromUnitCode, string toUnitCode);
++
++    /// <summary>True when the spelled pair or its canonical pair was refused by <see cref="RefuseStoredConversion"/> and not corrected since.</summary>
++    bool IsRefusedConversion(string fromUnitCode, string toUnitCode);
+ }
+diff --git a/src/BuildingBlocks/Measurements/UnitConverter.cs b/src/BuildingBlocks/Measurements/UnitConverter.cs
+index 7c2bc8f92..2e038da8a 100644
+--- a/src/BuildingBlocks/Measurements/UnitConverter.cs
++++ b/src/BuildingBlocks/Measurements/UnitConverter.cs
+@@ -205,6 +205,8 @@ public sealed class UnitConverter : IUnitConverter
+     // Every operation keys on the canonical code, so an operator rule for one alias applies to its synonym too.
+     private static string Normalize(string code) => StandardUnits.Canonical(code);
+ 
++    public bool IsRefusedConversion(string fromUnitCode, string toUnitCode) => IsRefused(fromUnitCode, toUnitCode);
++
+     private static (string From, string To) Spelled(string fromUnitCode, string toUnitCode) =>
+         (fromUnitCode.Trim().ToLowerInvariant(), toUnitCode.Trim().ToLowerInvariant());
+ 
+diff --git a/src/Modules/Recipes/Versioning/RecipeLifecycleService.cs b/src/Modules/Recipes/Versioning/RecipeLifecycleService.cs
+index 59225c875..00a6097a1 100644
+--- a/src/Modules/Recipes/Versioning/RecipeLifecycleService.cs
++++ b/src/Modules/Recipes/Versioning/RecipeLifecycleService.cs
+@@ -55,10 +55,12 @@ public sealed class RecipeLifecycleService : IRecipeLifecycleService
+     {
+         var unit = StandardUnits.Canonical(unitCode);
+         var tracking = StandardUnits.Canonical(trackingUnitCode);
++        // A stored rule the converter refused (conflicting with another stored rule) is no rule at all.
+         return _unitConverter.HasStandardConversion(unit, tracking)
+             || rules.Any(rule =>
+-                (StandardUnits.Canonical(rule.FromUnitCode) == unit && StandardUnits.Canonical(rule.ToUnitCode) == tracking)
+-                || (StandardUnits.Canonical(rule.FromUnitCode) == tracking && StandardUnits.Canonical(rule.ToUnitCode) == unit));
++                ((StandardUnits.Canonical(rule.FromUnitCode) == unit && StandardUnits.Canonical(rule.ToUnitCode) == tracking)
++                    || (StandardUnits.Canonical(rule.FromUnitCode) == tracking && StandardUnits.Canonical(rule.ToUnitCode) == unit))
++                && !_unitConverter.IsRefusedConversion(rule.FromUnitCode, rule.ToUnitCode));
+     }
+ 
+     public async Task<IReadOnlyList<IngredientUnitGap>> FindIngredientUnitGapsAsync(CancellationToken ct = default)
+diff --git a/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs b/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
+index 593c67be0..d3a2476b6 100644
+--- a/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
++++ b/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
+@@ -369,6 +369,57 @@ public sealed class DimensionSafeUnitTests
+         _converter.Convert(1m, "koli", "piece").Should().Be(12m);
+     }
+ 
++    [Fact]
++    public void ACorrectionInTheReverseSpellingFreesTheRefusedSpelling()
++    {
++        _converter.RefuseStoredConversion("koli", "piece");
++
++        _converter.RegisterConversion("piece", "koli", 0.5m);
++
++        _converter.HasDefinedConversion("koli", "piece").Should().BeTrue();
++    }
++
++    [Fact]
++    public void ACorrectionInTheReverseCanonicalDirectionFreesTheRefusedPair()
++    {
++        _converter.RefuseStoredConversion("koli", "piece");
++
++        _converter.RegisterConversion("piece", "box", 0.5m);
++
++        _converter.HasDefinedConversion("koli", "piece").Should().BeTrue();
++    }
++
++    [Fact]
++    public void AnUnrelatedRefusalSurvivesACorrection()
++    {
++        _converter.RefuseStoredConversion("koli", "piece");
++        _converter.RefuseStoredConversion("paket", "adet");
++
++        _converter.RegisterConversion("box", "piece", 24m);
++
++        _converter.IsRefusedConversion("paket", "adet").Should().BeTrue();
++        _converter.HasDefinedConversion("paket", "adet").Should().BeFalse();
++    }
++
++    [Fact]
++    public void AnUnrelatedCorrectionKeepsARefusedSameUnitSpelling()
++    {
++        _converter.RefuseStoredConversion("koli", "box");
++
++        _converter.RegisterConversion("box", "piece", 24m);
++
++        _converter.IsRefusedConversion("koli", "box").Should().BeTrue();
++    }
++
++    [Fact]
++    public void ARefusedCanonicalPairIsRefusedInBothDirections()
++    {
++        _converter.RefuseStoredConversion("koli", "piece");
++
++        _converter.IsRefusedConversion("piece", "box").Should().BeTrue();
++        _converter.IsRefusedConversion("piece", "koli").Should().BeTrue();
++    }
++
+     [Fact]
+     public void ARefusedSpellingIsDefinedAgainOnceTheManagerRegistersACorrection()
+     {
+diff --git a/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs b/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
+index 515fe430f..90b69dfaa 100644
+--- a/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
++++ b/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
+@@ -44,6 +44,7 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
+     private readonly PostgresRecipeVersionRepository _versionRepo;
+     private readonly PostgresUnitConversionRepository _unitConversions;
+     private readonly InMemoryStockTrackingUnitReader _stockUnits = new();
++    private readonly UnitConverter _converter = new();
+     private readonly RecipeLifecycleService _lifecycleService;
+ 
+     public RecipeVersionDatabaseTests(RecipeVersioningTestDb db)
+@@ -52,7 +53,7 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
+         _recipeRepo = new PostgresRecipeRepository(db.DataSource);
+         _versionRepo = new PostgresRecipeVersionRepository(db.DataSource);
+         _unitConversions = new PostgresUnitConversionRepository(db.DataSource);
+-        _lifecycleService = new RecipeLifecycleService(_recipeRepo, _versionRepo, new UnitConverter(), _stockUnits, _unitConversions);
++        _lifecycleService = new RecipeLifecycleService(_recipeRepo, _versionRepo, _converter, _stockUnits, _unitConversions);
+     }
+ 
+     /// <summary>Test double for the stock item lookup: this test database applies only the recipe migrations.</summary>
+@@ -340,6 +341,34 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
+         await koliOnPiece.Should().ThrowAsync<IngredientUnitRuleMissingException>("koli and piece still need a rule");
+     }
+ 
++    [Fact]
++    public async Task AddIngredientRejectsAStoredRuleWhoseUnitPairIsRefusedAtRuntime()
++    {
++        await _unitConversions.AddConversionAsync(new UnitConversion(Guid.NewGuid(), "paket", "koli", 6m));
++        _converter.RefuseStoredConversion("paket", "koli");
++        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Paketli koli");
++        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
++
++        var act = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Koli çorba", "koli"), 1m, "paket");
++
++        await act.Should().ThrowAsync<IngredientUnitRuleMissingException>();
++    }
++
++    [Fact]
++    public async Task AStoredRuleRefusedAfterTheIngredientWasSavedAppearsInTheGapList()
++    {
++        await _unitConversions.AddConversionAsync(new UnitConversion(Guid.NewGuid(), "paket", "koli", 6m));
++        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Koli gap");
++        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
++        var stockItemId = _stockUnits.Add("Koli gap çorba", "koli");
++        await _lifecycleService.AddIngredientToDraftAsync(draft.Id, stockItemId, 1m, "paket");
++
++        _converter.RefuseStoredConversion("paket", "koli");
++        var gaps = await _lifecycleService.FindIngredientUnitGapsAsync();
++
++        gaps.Should().Contain(gap => gap.RecipeVersionId == draft.Id && gap.StockItemId == stockItemId);
++    }
++
+     [Fact]
+     public async Task AddIngredientRejectsAdetForAPorsiyonStockItemWithoutAConversionRule()
+     {
