@@ -1,7 +1,7 @@
 # V1-RMD-1277 - Reçete, stok eşleme ve menü maliyet ekranları ürün/modifier listesinin yalnız ilk sayfasını alır
 
 - Task ID: V1-RMD-1277
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: remediation
 - Surface state: Existing
@@ -61,6 +61,14 @@ alanları `items` ve `nextCursor`. Aynı sözleşmeyi `features/catalog/catalogA
 - V1-RMD-448
 - V1-RMD-459
 - V1-RMD-500
+
+## Blocker
+
+- Kod `3a18e17c1` commit'inde uygulandı ve yeşil; kanıt `evidence/V1-RMD-1277/`. Ancak `features/management/http.ts`
+  içindeki `Array.isArray` dalı yalnız `features/management-stock/StockSection.test.tsx` düz dizi sahte yanıtı yüzünden
+  duruyor; bu dosya bu görevin yüzeyinde değil. Dal kaldırılmadan görev `Done` olamaz.
+- Kapanış yolu: V1-RMD-1278 (aynı plan commit'inde Planned) dalı kaldırır, test fixture'ını gerçek sayfa biçimine çevirir
+  ve tam yüzeyi kapsar. 1277 ancak 1278 Done olduğunda kapanmış sayılır; ayrı bir açılış yapılmaz.
 
 ## Acceptance evidence
 
