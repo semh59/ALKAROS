@@ -1,7 +1,7 @@
 # V1-RMD-1271 - Tarayıcı kilit işareti geri gelir; sunucu kilidi alınamazsa yenilemede kilit kalır
 
 - Task ID: V1-RMD-1271
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: remediation
 - Surface state: Planned
