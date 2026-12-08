@@ -1,0 +1,81 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/tests/Clients/StaticApps
+
+ ❯ kiosk-lock-server.test.js (7 tests | 4 failed) 44ms
+     × keeps the screen locked after a reload when the server could not take the lock 10ms
+     × opens the screen after a reload when the mark was cleared by a PIN unlock 3ms
+     × stays unlocked on a plain reload when no lock was ever shown 5ms
+     × locks on a reload when the server reports the session locked, with no mark 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  kiosk-lock-server.test.js > browser lock mark survives a reload > keeps the screen locked after a reload when the server could not take the lock
+AssertionError: expected null to be '1' // Object.is equality
+
+- Expected:
+"1"
+
++ Received:
+null
+
+ ❯ kiosk-lock-server.test.js:103:43
+    101|
+    102|     expect(overlay().hidden).toBe(false);
+    103|     expect(localStorage.getItem(lockKey)).toBe("1");
+       |                                           ^
+    104|     expect(await reload("offline")).toBe(true);
+    105|     expect(overlay().hidden).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  kiosk-lock-server.test.js > browser lock mark survives a reload > opens the screen after a reload when the mark was cleared by a PIN unlock
+AssertionError: expected null to be '1' // Object.is equality
+
+- Expected:
+"1"
+
++ Received:
+null
+
+ ❯ kiosk-lock-server.test.js:113:43
+    111|     const kiosk = await import(resolve(wwwroot, "js/kiosk-lock.js"));
+    112|     kiosk.presentLock(null);
+    113|     expect(localStorage.getItem(lockKey)).toBe("1");
+       |                                           ^
+    114|     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(answer(200, { o…
+    115|     state.pinBuffer = "1234";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  kiosk-lock-server.test.js > browser lock mark survives a reload > stays unlocked on a plain reload when no lock was ever shown
+TypeError: kiosk.resumeLock is not a function
+ ❯ reload kiosk-lock-server.test.js:85:18
+     83|     overlay().hidden = true;
+     84|     const kiosk = await import(resolve(wwwroot, "js/kiosk-lock.js"));
+     85|     return kiosk.resumeLock(sessionState, null);
+       |                  ^
+     86|   }
+     87|
+ ❯ kiosk-lock-server.test.js:126:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  kiosk-lock-server.test.js > browser lock mark survives a reload > locks on a reload when the server reports the session locked, with no mark
+TypeError: kiosk.resumeLock is not a function
+ ❯ reload kiosk-lock-server.test.js:85:18
+     83|     overlay().hidden = true;
+     84|     const kiosk = await import(resolve(wwwroot, "js/kiosk-lock.js"));
+     85|     return kiosk.resumeLock(sessionState, null);
+       |                  ^
+     86|   }
+     87|
+ ❯ kiosk-lock-server.test.js:130:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 passed (7)
+   Start at  19:39:34
+   Duration  1.13s (transform 105ms, setup 41ms, import 158ms, tests 44ms, environment 634ms)
+

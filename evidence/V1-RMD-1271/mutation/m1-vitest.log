@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/tests/Clients/StaticApps
+
+ ❯ kiosk-lock-server.test.js (7 tests | 2 failed) 69ms
+     × keeps the screen locked after a reload when the server could not take the lock 24ms
+     × opens the screen after a reload when the mark was cleared by a PIN unlock 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  kiosk-lock-server.test.js > browser lock mark survives a reload > keeps the screen locked after a reload when the server could not take the lock
+AssertionError: expected null to be '1' // Object.is equality
+
+- Expected:
+"1"
+
++ Received:
+null
+
+ ❯ kiosk-lock-server.test.js:107:43
+    105|
+    106|     expect(overlay().hidden).toBe(false);
+    107|     expect(localStorage.getItem(lockKey)).toBe("1");
+       |                                           ^
+    108|     expect(await reload("offline")).toBe(true);
+    109|     expect(overlay().hidden).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  kiosk-lock-server.test.js > browser lock mark survives a reload > opens the screen after a reload when the mark was cleared by a PIN unlock
+AssertionError: expected null to be '1' // Object.is equality
+
+- Expected:
+"1"
+
++ Received:
+null
+
+ ❯ kiosk-lock-server.test.js:116:43
+    114|     const kiosk = await import(resolve(wwwroot, "js/kiosk-lock.js"));
+    115|     kiosk.presentLock(null);
+    116|     expect(localStorage.getItem(lockKey)).toBe("1");
+       |                                           ^
+    117|     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(answer(200, { o…
+    118|     const { state: live } = await import(resolve(wwwroot, "js/state.js…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  19:40:26
+   Duration  1.10s (transform 100ms, setup 37ms, import 142ms, tests 69ms, environment 594ms)
+

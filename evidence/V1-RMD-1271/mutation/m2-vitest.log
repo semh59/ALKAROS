@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/tests/Clients/StaticApps
+
+ ❯ kiosk-lock-server.test.js (7 tests | 1 failed) 54ms
+     × opens the screen after a reload when the mark was cleared by a PIN unlock 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  kiosk-lock-server.test.js > browser lock mark survives a reload > opens the screen after a reload when the mark was cleared by a PIN unlock
+AssertionError: expected '1' to be null
+
+- Expected:
+null
+
++ Received:
+"1"
+
+ ❯ kiosk-lock-server.test.js:123:43
+    121|     await kiosk.submitPin();
+    122|
+    123|     expect(localStorage.getItem(lockKey)).toBeNull();
+       |                                           ^
+    124|     expect(await reload("yes")).toBe(false);
+    125|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  19:40:33
+   Duration  1.06s (transform 95ms, setup 35ms, import 138ms, tests 54ms, environment 590ms)
+

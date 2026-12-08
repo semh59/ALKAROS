@@ -1,0 +1,73 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/tests/Clients/StaticApps
+
+ ❯ kiosk-lock-server.test.js (9 tests | 3 failed) 64ms
+     × keeps the screen locked after a reload when the server could not take the lock 13ms
+     × opens the screen after a reload when the mark was cleared by a PIN unlock 7ms
+     × keeps the mark when the sign-out itself fails, so a reload stays locked 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  kiosk-lock-server.test.js > browser lock mark survives a reload > keeps the screen locked after a reload when the server could not take the lock
+AssertionError: expected null to be '1' // Object.is equality
+
+- Expected:
+"1"
+
++ Received:
+null
+
+ ❯ kiosk-lock-server.test.js:108:43
+    106|
+    107|     expect(overlay().hidden).toBe(false);
+    108|     expect(localStorage.getItem(lockKey)).toBe("1");
+       |                                           ^
+    109|     expect(await reload("offline")).toBe(true);
+    110|     expect(overlay().hidden).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  kiosk-lock-server.test.js > browser lock mark survives a reload > opens the screen after a reload when the mark was cleared by a PIN unlock
+AssertionError: expected null to be '1' // Object.is equality
+
+- Expected:
+"1"
+
++ Received:
+null
+
+ ❯ kiosk-lock-server.test.js:117:43
+    115|     const kiosk = await import(resolve(wwwroot, "js/kiosk-lock.js"));
+    116|     kiosk.presentLock(null);
+    117|     expect(localStorage.getItem(lockKey)).toBe("1");
+       |                                           ^
+    118|     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(answer(200, { o…
+    119|     const { state: live } = await import(resolve(wwwroot, "js/state.js…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  kiosk-lock-server.test.js > browser lock mark survives a reload > keeps the mark when the sign-out itself fails, so a reload stays locked
+AssertionError: expected null to be '1' // Object.is equality
+
+- Expected:
+"1"
+
++ Received:
+null
+
+ ❯ kiosk-lock-server.test.js:144:43
+    142|     await kiosk.signInWithPassword();
+    143|
+    144|     expect(localStorage.getItem(lockKey)).toBe("1");
+       |                                           ^
+    145|   });
+    146|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 6 passed (9)
+   Start at  19:44:52
+   Duration  1.23s (transform 126ms, setup 47ms, import 186ms, tests 64ms, environment 695ms)
+

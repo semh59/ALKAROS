@@ -27,7 +27,7 @@ import { toast } from './js/toast.js';
 import { closeOptions } from './js/options-sheet.js';
 import {
   requestWakeLock, toggleFullscreen, onFullscreenChange,
-  openPinSheet, confirmPin, resetIdleTimer, lockScreen, presentLock, signInWithPassword, renderPinDots, renderPinPad, submitPin,
+  openPinSheet, confirmPin, resetIdleTimer, lockScreen, presentLock, resumeLock, clearLockMark, signInWithPassword, renderPinDots, renderPinPad, submitPin,
 } from './js/kiosk-lock.js';
 import {
   loadZones, loadTables, renderZones, renderTables, showScreen, openTable,
@@ -135,6 +135,7 @@ import { openProfileSheet, openShiftSummarySheet } from './js/sheets/profile.js'
       el.loginPassword.value = '';
       el.loginOverlay.hidden = true;
       releaseTrap();
+      clearLockMark();
       await start();
     } finally {
       el.loginSubmit.disabled = false;
@@ -147,6 +148,7 @@ import { openProfileSheet, openShiftSummarySheet } from './js/sheets/profile.js'
     // them - the next waiter on this device subscribes as themselves.
     await unsubscribePush();
     const result = await api(`/api/v1/auth/logout?terminalId=${state.terminalId}`, { method: 'POST', body: {} });
+    if (result.ok) clearLockMark();
     // A failed logout leaves the server session open: stay signed in and say so instead of pretending to leave.
     if (!result.ok && result.status !== 401) {
       toast('Çıkış yapılamadı. Bağlantıyı kontrol edip tekrar deneyin.', { warning: true });
@@ -921,15 +923,11 @@ import { openProfileSheet, openShiftSummarySheet } from './js/sheets/profile.js'
       showLogin();
       return;
     }
-    // The server says the session is locked: no data loads until the PIN is entered, then the session is loaded
-    // the same way a fresh start loads it.
-    if (session === 'locked') {
-      presentLock(async () => {
-        await hasValidSession();
-        await start();
-      });
-      return;
-    }
+    // A locked session (server) or a lock mark left by a reload (browser) holds the screen: no data loads until the
+    // PIN is entered, then the session is loaded the same way a fresh start loads it.
+    if (resumeLock(session, async () => {
+      if ((await hasValidSession()) === 'yes') await start();
+    })) return;
     await start();
   }
 

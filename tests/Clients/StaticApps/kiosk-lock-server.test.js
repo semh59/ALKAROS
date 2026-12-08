@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -15,11 +15,12 @@ document.body.innerHTML = [
   '<div id="pinDots"></div>',
   '<div id="pinKeys"></div>',
   '<div id="loginOverlay" hidden></div>',
+  '<input id="loginUsername" />',
 ].join("");
 
 const { api } = await import(resolve(wwwroot, "js/api.js"));
 const { state } = await import(resolve(wwwroot, "js/state.js"));
-const { presentLock } = await import(resolve(wwwroot, "js/kiosk-lock.js"));
+const { presentLock, lockScreen, submitPin } = await import(resolve(wwwroot, "js/kiosk-lock.js"));
 
 const answer = (status, body) =>
   new Response(body === undefined ? null : JSON.stringify(body), {
@@ -70,5 +71,86 @@ describe("server-held kiosk lock on the client", () => {
     expect(document.getElementById("lockOverlay").hidden).toBe(false);
     expect(stopped).toHaveBeenCalledTimes(1);
     window.removeEventListener("alkaros:locked", stopped);
+  });
+});
+
+describe("browser lock mark survives a reload", () => {
+  const lockKey = "alkaros_waiter_locked";
+  const overlay = () => document.getElementById("lockOverlay");
+
+  // A reload is simulated by fresh module instances (state.js reads localStorage on load) and a hidden overlay.
+  async function reload(sessionState) {
+    vi.resetModules();
+    overlay().hidden = true;
+    const kiosk = await import(resolve(wwwroot, "js/kiosk-lock.js"));
+    return kiosk.resumeLock(sessionState, null);
+  }
+
+  beforeEach(() => {
+    vi.resetModules();
+    localStorage.removeItem(lockKey);
+    overlay().hidden = true;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.removeItem(lockKey);
+  });
+
+  it("keeps the screen locked after a reload when the server could not take the lock", async () => {
+    localStorage.setItem("alkaros_waiter_pin_armed", "1");
+    const kiosk = await import(resolve(wwwroot, "js/kiosk-lock.js"));
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))));
+
+    await kiosk.lockScreen();
+
+    expect(overlay().hidden).toBe(false);
+    expect(localStorage.getItem(lockKey)).toBe("1");
+    expect(await reload("offline")).toBe(true);
+    expect(overlay().hidden).toBe(false);
+  });
+
+  it("opens the screen after a reload when the mark was cleared by a PIN unlock", async () => {
+    localStorage.setItem("alkaros_waiter_pin_armed", "1");
+    const kiosk = await import(resolve(wwwroot, "js/kiosk-lock.js"));
+    kiosk.presentLock(null);
+    expect(localStorage.getItem(lockKey)).toBe("1");
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(answer(200, { ok: true }))));
+    const { state: live } = await import(resolve(wwwroot, "js/state.js"));
+    live.pinBuffer = "1234";
+
+    await kiosk.submitPin();
+
+    expect(localStorage.getItem(lockKey)).toBeNull();
+    expect(await reload("yes")).toBe(false);
+  });
+
+  it("stays unlocked on a plain reload when no lock was ever shown", async () => {
+    localStorage.setItem("alkaros_waiter_pin_armed", "1");
+    expect(await reload("yes")).toBe(false);
+  });
+
+  it("locks on a reload when the server reports the session locked, with no mark", async () => {
+    expect(await reload("locked")).toBe(true);
+  });
+
+  it("keeps the mark when the sign-out itself fails, so a reload stays locked", async () => {
+    const kiosk = await import(resolve(wwwroot, "js/kiosk-lock.js"));
+    kiosk.presentLock(null);
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(answer(500, { error: { code: "X", message: "x" } }))));
+
+    await kiosk.signInWithPassword();
+
+    expect(localStorage.getItem(lockKey)).toBe("1");
+  });
+
+  it("clears the mark once the sign-out succeeds", async () => {
+    const kiosk = await import(resolve(wwwroot, "js/kiosk-lock.js"));
+    kiosk.presentLock(null);
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(answer(204, undefined))));
+
+    await kiosk.signInWithPassword();
+
+    expect(localStorage.getItem(lockKey)).toBeNull();
   });
 });

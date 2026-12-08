@@ -131,9 +131,18 @@ export async function confirmPin() {
   toast(removing ? 'Ekran kilidi kaldırıldı.' : 'Ekran kilidi kuruldu.');
 }
 
-// V1-RMD-1269: the lock is held by the server. A reload finds out from /auth/session (423) and comes back here, so
-// nothing about the lock is kept in the browser. `afterUnlock` runs once after a correct PIN (boot resumes there).
+// `afterUnlock` runs once after a correct PIN (boot resumes there).
 let afterUnlock = null;
+
+// The browser mark is an extra source next to the server lock: set when the overlay shows, cleared only by a PIN
+// unlock or a password sign-in or sign-out. A reload then keeps the screen locked even if the server never took it.
+const LOCK_MARK_KEY = 'alkaros_waiter_locked';
+const LOCK_RETRY_MS = 15000;
+let lockRetryTimer = null;
+
+export function clearLockMark() {
+  localStorage.removeItem(LOCK_MARK_KEY);
+}
 
 let idleTimer = null;
 
@@ -143,24 +152,41 @@ export function resetIdleTimer() {
   idleTimer = window.setTimeout(lockScreen, IDLE_LOCK_MS);
 }
 
-// Asks the server to hold the lock, then shows the overlay. A 409 means the account has no PIN, so there is no lock.
+// Fail closed: the overlay opens first, then the server is asked to hold the lock. Unlocking still needs the server
+// to check the PIN, so a lock the server could not take yet cannot be walked around.
 export async function lockScreen() {
   if (!state.pinArmed || state.locked) return;
+  presentLock(null);
+  await takeServerLock();
+}
+
+// A 409 means the account has no PIN, so the lock can only end in a full sign-in. Any other failure keeps the local
+// lock and retries while the screen stays locked.
+async function takeServerLock() {
+  if (!state.locked) return;
   const result = await api(`/api/v1/auth/lock?terminalId=${state.terminalId}`, { method: 'POST', body: {} });
-  if (result.ok) {
-    presentLock(null);
-    return;
-  }
+  // 423: the server already holds the lock, which is what this request wants.
+  if (result.ok || result.status === 423) return;
   if (result.status === 409) {
-    // The server has no PIN for this account, so this device has no lock to offer.
     state.pinArmed = false;
     localStorage.setItem('alkaros_waiter_pin_armed', '0');
-    toast('Bu hesapta PIN tanımlı değil, ekran kilidi kapatıldı.', { warning: true });
+    toast('Bu hesapta PIN tanımlı değil. Şifrenizle giriş yapın.', { warning: true });
+    await signInWithPassword();
     return;
   }
-  // Fail closed: the screen locks here even when the server could not take the lock. Unlocking still needs the
-  // server to check the PIN, so an offline lock cannot be walked around.
-  presentLock(null);
+  window.clearTimeout(lockRetryTimer);
+  lockRetryTimer = window.setTimeout(() => void takeServerLock(), LOCK_RETRY_MS);
+}
+
+// Boot decision after a reload. The server lock is authoritative; the browser mark is an extra source that covers a
+// lock the server could not take before the reload, and a session check that could not reach the server. Returns
+// true when the lock screen is up.
+export function resumeLock(sessionState, onUnlock) {
+  const marked = localStorage.getItem(LOCK_MARK_KEY) === '1' && state.pinArmed;
+  if (sessionState !== 'locked' && !marked) return false;
+  presentLock(onUnlock);
+  if (sessionState !== 'locked') void takeServerLock();
+  return true;
 }
 
 // Shows the lock overlay for a session the server reports as locked (or has just locked).
@@ -170,6 +196,7 @@ export function presentLock(onUnlock) {
     return;
   }
   state.locked = true;
+  localStorage.setItem(LOCK_MARK_KEY, '1');
   afterUnlock = onUnlock;
   state.pinBuffer = '';
   el.lockSub.textContent = 'PIN kodunuzu girin';
@@ -186,7 +213,9 @@ export function presentLock(onUnlock) {
 
 // The lock screen's own way out: end the locked session, then the password sign-in.
 export async function signInWithPassword() {
-  await api(`/api/v1/auth/logout?terminalId=${state.terminalId}`, { method: 'POST', body: {} });
+  const result = await api(`/api/v1/auth/logout?terminalId=${state.terminalId}`, { method: 'POST', body: {} });
+  // The mark goes only once the server has ended the session; a failed sign-out keeps the device locked after a reload.
+  if (result.ok || result.status === 401) clearLockMark();
   showLogin();
 }
 
@@ -220,6 +249,8 @@ export async function submitPin() {
 
   if (result.ok) {
     state.locked = false;
+    clearLockMark();
+    window.clearTimeout(lockRetryTimer);
     state.pinBuffer = '';
     el.lockOverlay.hidden = true;
     releaseTrap();
