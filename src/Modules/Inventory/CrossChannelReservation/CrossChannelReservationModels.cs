@@ -98,8 +98,7 @@ public sealed record StockShortage(
 /// <summary>Why a line could not be resolved to stock.</summary>
 public enum StockConfigurationGap
 {
-    ProductHasNoStockMapping,
-    StockItemHasNoDefaultLocation
+    ProductHasNoStockMapping
 }
 
 public sealed record UnconfiguredLine(Guid OrderItemId, Guid ProductId, StockConfigurationGap Gap);

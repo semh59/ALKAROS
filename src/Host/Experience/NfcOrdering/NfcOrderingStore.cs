@@ -381,7 +381,6 @@ public sealed class NfcOrderingStore
         }
         catch (Exception exception) when (exception is ProductStockNotConfiguredException
             or InsufficientOrderStockException
-            or StockItemHasNoDefaultLocationException
             or StockItemNotFoundException)
         {
             // Stays at PendingConfirmation; a waiter resolves it later. The order is already committed and on the

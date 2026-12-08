@@ -207,7 +207,7 @@ public sealed class NfcOrderingHttpTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AStockItemWithoutADefaultLocationLeavesThePlacedOrderForTheWaiterInsteadOfFailingTheGuest()
+    public async Task AStockItemWithoutADefaultLocationIsSkippedAndTheOrderIsStillAccepted()
     {
         var tableId = await _database.SeedTableAsync();
         var product = await _database.SeedProductAsync("Köfte", 280m);
@@ -219,7 +219,7 @@ public sealed class NfcOrderingHttpTests : IAsyncLifetime
             OrdersPath(tableId), new NfcOrderRequest([new NfcOrderItemRequestDto(Guid.NewGuid(), product, 1)], Guid.NewGuid()));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("PendingConfirmation", (await response.Content.ReadFromJsonAsync<OrderDto>())!.Status);
+        Assert.Equal("Accepted", (await response.Content.ReadFromJsonAsync<OrderDto>())!.Status);
     }
 
     [Fact]

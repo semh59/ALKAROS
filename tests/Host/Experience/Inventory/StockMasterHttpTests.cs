@@ -281,6 +281,74 @@ public sealed class StockMasterHttpTests : IAsyncLifetime
         Assert.Equal(0, await _database.CountProductStockMappingsAsync(productId));
     }
 
+    [Fact]
+    public async Task MappingAnItemWithoutDefaultLocationIsRefusedWithATurkishMessage()
+    {
+        using var client = CreateClient(StockMasterTestDatabase.ManagerToken);
+        var stockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8]);
+        var productId = await _database.SeedProductAsync("SKU-" + Guid.NewGuid().ToString("N")[..8]);
+
+        using var response = await client.PostAsJsonAsync(
+            $"/api/v1/management/inventory/products/{productId:D}/stock-mappings",
+            new AssignProductStockMappingV1(stockItemId));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var error = await response.Content.ReadFromJsonAsync<StockMasterApiErrorEnvelopeV1>();
+        Assert.Equal("STOCK_ITEM_MISCONFIGURED", error!.Error.Code);
+        Assert.Equal("Bu stok kalemi için varsayılan konum tanımlı değil; ürün bağlamadan önce konum seçin.", error.Error.Message);
+        Assert.Equal(0, await _database.CountProductStockMappingsAsync(productId));
+    }
+
+    [Fact]
+    public async Task ModifierMappingIsRefusedForAnItemWithoutADefaultLocation()
+    {
+        using var client = CreateClient(StockMasterTestDatabase.ManagerToken);
+        var stockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8]);
+        var modifierId = await _database.SeedModifierAsync("MOD-" + Guid.NewGuid().ToString("N")[..8]);
+
+        using var response = await client.PostAsJsonAsync(
+            $"/api/v1/management/inventory/modifiers/{modifierId:D}/stock-mappings",
+            new AssignModifierStockMappingV1(stockItemId));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var error = await response.Content.ReadFromJsonAsync<StockMasterApiErrorEnvelopeV1>();
+        Assert.Equal("STOCK_ITEM_MISCONFIGURED", error!.Error.Code);
+    }
+
+    [Fact]
+    public async Task ClearingTheDefaultLocationOfAMappedItemIsRefused()
+    {
+        using var client = CreateClient(StockMasterTestDatabase.ManagerToken);
+        var locationId = await _database.SeedStockLocationAsync("LOC-" + Guid.NewGuid().ToString("N")[..8]);
+        var stockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8], locationId, "adet");
+        var productId = await _database.SeedProductAsync("SKU-" + Guid.NewGuid().ToString("N")[..8]);
+        using (var mapped = await client.PostAsJsonAsync(
+            $"/api/v1/management/inventory/products/{productId:D}/stock-mappings",
+            new AssignProductStockMappingV1(stockItemId)))
+        {
+            Assert.Equal(HttpStatusCode.OK, mapped.StatusCode);
+        }
+
+        using var response = await client.PutAsJsonAsync(
+            $"/api/v1/management/inventory/stock-items/{stockItemId:D}/default-location",
+            new SetDefaultLocationV1(null));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var error = await response.Content.ReadFromJsonAsync<StockMasterApiErrorEnvelopeV1>();
+        Assert.Equal("STOCK_ITEM_MISCONFIGURED", error!.Error.Code);
+    }
+
+    [Fact]
+    public async Task ConfigurationGapsRouteAnswersWithTheManagersList()
+    {
+        using var client = CreateClient(StockMasterTestDatabase.ManagerToken);
+
+        using var response = await client.GetAsync("/api/v1/management/inventory/stock-configuration-gaps");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(await response.Content.ReadFromJsonAsync<List<UnlocatedStockMappingV1>>());
+    }
+
     /// <summary>
     /// V1-RMD-143 follow-up (2026-09-09 deep review): a manager mapping a
     /// product to the wrong stock item had no way to undo it —
@@ -291,8 +359,9 @@ public sealed class StockMasterHttpTests : IAsyncLifetime
     public async Task RemovingAProductStockMappingDeletesItAndOnlyIt()
     {
         using var client = CreateClient(StockMasterTestDatabase.ManagerToken);
-        var stockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8]);
-        var otherStockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8]);
+        var locationId = await _database.SeedStockLocationAsync("LOC-" + Guid.NewGuid().ToString("N")[..8]);
+        var stockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8], locationId, "adet");
+        var otherStockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8], locationId, "adet");
         // V1-RMD-156: needs a real product now — see the note on
         // AssigningAndListingAProductStockMappingComputesAvailableQuantity.
         var productId = await _database.SeedProductAsync("SKU-" + Guid.NewGuid().ToString("N")[..8]);

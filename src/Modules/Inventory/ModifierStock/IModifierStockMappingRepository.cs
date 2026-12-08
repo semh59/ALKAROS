@@ -1,3 +1,5 @@
+using ALKAROS.Inventory.StockMaster;
+
 namespace ALKAROS.Inventory.ModifierStock;
 
 /// <summary>
@@ -22,4 +24,9 @@ public interface IModifierStockMappingRepository
         CancellationToken ct = default);
 
     Task<bool> RemoveAsync(Guid modifierId, Guid stockItemId, CancellationToken ct = default);
+
+    Task<IReadOnlyList<ModifierStockMapping>> GetByStockItemIdAsync(Guid stockItemId, CancellationToken ct = default);
+
+    /// <summary>Modifier mappings whose stock item has no default location.</summary>
+    Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default);
 }

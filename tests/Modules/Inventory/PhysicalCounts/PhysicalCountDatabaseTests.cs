@@ -66,7 +66,7 @@ public sealed class PhysicalCountDatabaseTests : IClassFixture<PhysicalCountTest
 
         var unitConverter = new UnitConverter();
         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
+        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
         var transactionRunner = new PostgresInventoryTransactionRunner(db.DataSource);
         _service = new PhysicalCountService(transactionRunner, _itemRepo, _locationRepo, _balanceRepo, _movementRepo, _countRepo);
     }

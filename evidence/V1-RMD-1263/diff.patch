@@ -1,0 +1,1707 @@
+diff --git a/src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx b/src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx
+index aaf516f4e..de9cf842e 100644
+--- a/src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx
++++ b/src/Clients/PosTerminal/src/features/management-stock/StockSection.test.tsx
+@@ -38,6 +38,7 @@ function fakeClient(overrides: Partial<StockClient> = {}): StockClient {
+     listWaste: vi.fn().mockResolvedValue([
+       { id: "w1", stockItemId: "i1", wasteSource: "Production", quantity: 2, unitCode: "kg", reason: "Yandı", recordedAt: "2026-09-30T10:00:00Z" },
+     ]),
++    listConfigurationGaps: vi.fn().mockResolvedValue([]),
+     ...overrides,
+   };
+ }
+@@ -94,6 +95,16 @@ describe("stock section", () => {
+     expect(document.body.textContent).toContain("Açılış veya kapanış sayımı eksik olduğu için dışarıda kalan kalem sayısı: 4");
+   });
+ 
++  it("a manager sees the mappings whose stock item has no default location", async () => {
++    const client = fakeClient({
++      listConfigurationGaps: vi.fn().mockResolvedValue([{ kind: "product", mappedId: "p1", stockItemId: "i1", stockItemName: "Burger Ekmeği" }]),
++    });
++    await render(<StockSection client={client} capabilities={manager} />);
++    expect(document.body.textContent).toContain("Varsayılan lokasyonu eksik stok kalemleri");
++    expect(document.body.textContent).toContain("Burger Ekmeği");
++    expect(document.body.textContent).toContain("Ürün eşlemesi");
++  });
++
+   it("tells the manager how many items were left out because their usage has no single location", async () => {
+     const client = fakeClient({
+       getVariance: vi.fn().mockResolvedValue({ items: [], excludedForMissingCountsCount: 0, excludedForAmbiguousLocationCount: 2 }),
+diff --git a/src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx b/src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx
+index ce06b7312..d0aff3255 100644
+--- a/src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx
++++ b/src/Clients/PosTerminal/src/features/management-stock/StockSection.tsx
+@@ -1,8 +1,8 @@
+-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
++import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+ import { Button, SelectField, StateMessage, TextField } from "../../design-system";
+ import { formatQuantity, formatDateTime, businessDate } from "../../format";
+ import { commonActions, managementText } from "../../strings";
+-import { createStockClient, type StockClient } from "./stockApi";
++import { createStockClient, type StockClient, type UnlocatedStockMapping } from "./stockApi";
+ import {
+   guidPattern, itemTypeLabel, itemTypes, locationTypeLabel, locationTypes, parseQuantity, wasteHistorySources, wasteSourceLabel, wasteSources,
+   type CriticalStockReport, type MappingTarget, type StockItem, type StockLocation, type StockMapping, type TargetOption, type VarianceReport, type WasteRecord,
+@@ -52,6 +52,7 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
+   const [variance, reloadVariance] = usePanel<VarianceReport>(useCallback(() => api.getVariance(range.from, range.to), [api, range]));
+   const [items, reloadItems] = usePanel<readonly StockItem[]>(useCallback(() => canManage ? api.listItems() : Promise.resolve([]), [api, canManage]));
+   const [locations, reloadLocations] = usePanel<readonly StockLocation[]>(useCallback(() => canManage ? api.listLocations() : Promise.resolve([]), [api, canManage]));
++  const [gaps, reloadGaps] = usePanel<readonly UnlocatedStockMapping[]>(useCallback(() => canManage ? api.listConfigurationGaps() : Promise.resolve([]), [api, canManage]));
+ 
+   const [mapKind, setMapKind] = useState<MappingTarget>("product");
+   const [mapTarget, setMapTarget] = useState("");
+@@ -79,8 +80,11 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
+       setBusy(false);
+     }
+   }
+-  const refreshStock = () => { reloadItems(); reloadCritical(); };
++  const refreshStock = () => { reloadItems(); reloadCritical(); reloadGaps(); };
++  const refreshMappings = () => { reloadMappings(); reloadGaps(); };
+   const invalid = () => setNotice({ tone: "error", text: t.invalidNumber });
++  const actionForm = useRef<HTMLFormElement>(null);
++  useEffect(() => { actionForm.current?.scrollIntoView?.({ block: "nearest" }); }, [action]);
+   const openAction = (next: RowAction) => {
+     setNotice(undefined);
+     setFields(next.kind === "reorder" ? { reorder: next.item.reorderPoint === null ? "" : String(next.item.reorderPoint) } : { location: next.item.defaultLocationId ?? "", source: "Manual" });
+@@ -158,7 +162,7 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
+             </td></tr>)}</tbody>
+         </table>}
+ 
+-        {action && <form className="stock__form" aria-label={`${action.item.name}`} onSubmit={submitAction}>
++        {action && <form ref={actionForm} className="stock__form" aria-label={`${action.item.name}`} onSubmit={submitAction}>
+           <h4>{action.item.name} · {action.kind === "count" ? t.count : action.kind === "waste" ? t.waste : action.kind === "location" ? t.setLocation : t.setReorder}</h4>
+           {action.kind === "reorder"
+             ? <TextField id="stock-reorder" label={t.reorderPoint} hint={t.reorderHint} inputMode="decimal" value={field("reorder")} onChange={set("reorder")} />
+@@ -228,7 +232,7 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
+           <tbody>{mappings.data.map((mapping) => <tr key={mapping.stockItemId}>
+             <td>{mapping.stockItemName ?? itemName(mapping.stockItemId)}</td><td>{stat(mapping.quantityMultiplier)}</td>
+             <td>{mapping.availableQuantity === null ? t.none : stat(mapping.availableQuantity)}</td>
+-            <td><Button data-telemetry-id="b.management-stock.stocksection.9" variant="quiet" disabled={busy} onClick={() => void act(() => api.removeMapping(mapKind, mapTarget, mapping.stockItemId), t.mappingRemoved, reloadMappings)}>{t.removeMapping}</Button></td>
++            <td><Button data-telemetry-id="b.management-stock.stocksection.9" variant="quiet" disabled={busy} onClick={() => void act(() => api.removeMapping(mapKind, mapTarget, mapping.stockItemId), t.mappingRemoved, refreshMappings)}>{t.removeMapping}</Button></td>
+           </tr>)}</tbody>
+         </table>)}
+         {mapTarget && <form className="stock__form" aria-label={t.addMapping} onSubmit={(event) => {
+@@ -236,7 +240,7 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
+           const multiplier = field("map-multiplier").trim() === "" ? 1 : parseQuantity(field("map-multiplier"));
+           if (multiplier === null || multiplier <= 0) return invalid();
+           void act(() => api.assignMapping(mapKind, mapTarget, { stockItemId: field("map-item"), quantityMultiplier: multiplier, notes: field("map-notes").trim() || null }),
+-            t.mappingSaved, reloadMappings);
++            t.mappingSaved, refreshMappings);
+         }}>
+           <SelectField id="map-item" label={t.stockItem} value={field("map-item")} onChange={set("map-item")}>
+             <option value="">{t.pick}</option>
+@@ -275,6 +279,23 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
+       </div>}
+     </PanelView>}
+ 
++    {canManage && <PanelView title={t.gapsHeading} panel={gaps} onRetry={reloadGaps}>
++      {(list) => list.length === 0 ? <Empty /> : <div>
++        <p className="stock__hint">{t.gapHint}</p>
++        <table>
++          <thead><tr><th>{t.name}</th><th>{t.type}</th><th>{t.gapAction}</th></tr></thead>
++          <tbody>{list.map((gap) => {
++            const stockItem = items.state === "ready" ? items.data.find((item) => item.id === gap.stockItemId) : undefined;
++            return <tr key={`${gap.kind}-${gap.mappedId}-${gap.stockItemId}`}>
++              <td>{gap.stockItemName}</td>
++              <td>{gap.kind === "product" ? t.gapProduct : t.gapModifier}</td>
++              <td>{stockItem && <Button data-telemetry-id="b.management-stock.stocksection.14" variant="secondary" disabled={busy} onClick={() => openAction({ kind: "location", item: stockItem })}>{t.gapAssign}</Button>}</td>
++            </tr>;
++          })}</tbody>
++        </table>
++      </div>}
++    </PanelView>}
++
+     {canManage && <PanelView title={t.locationsHeading} panel={locations} onRetry={reloadLocations}>
+       {(list) => <div>
+         {list.length === 0 ? <><Empty /><p className="stock__hint">{t.noLocations}</p></> : <table>
+diff --git a/src/Clients/PosTerminal/src/features/management-stock/stockApi.ts b/src/Clients/PosTerminal/src/features/management-stock/stockApi.ts
+index 0a535ca23..aa5a8a064 100644
+--- a/src/Clients/PosTerminal/src/features/management-stock/stockApi.ts
++++ b/src/Clients/PosTerminal/src/features/management-stock/stockApi.ts
+@@ -1,6 +1,9 @@
+ import type { CriticalStockReport, MappingTarget, StockItem, StockLocation, StockMapping, TargetOption, VarianceReport, WasteRecord } from "./models";
++
+ import { createRequester } from "../management/http";
+ 
++export interface UnlocatedStockMapping { kind: "product" | "modifier"; mappedId: string; stockItemId: string; stockItemName: string }
++
+ export interface NewStockItem { code: string; name: string; itemType: string; trackingUnitCode: string; defaultLocationId: string | null; reorderPoint: number | null }
+ export interface NewStockLocation { code: string; name: string; locationType: string }
+ export interface WasteInput { stockLocationId: string; wasteSource: string; quantity: number; unitCode: string; reason: string }
+@@ -23,6 +26,7 @@ export interface StockClient {
+   assignMapping: (kind: MappingTarget, targetId: string, input: MappingInput) => Promise<void>;
+   removeMapping: (kind: MappingTarget, targetId: string, stockItemId: string) => Promise<void>;
+   listWaste: (wasteSource: string, sourceReferenceId: string) => Promise<readonly WasteRecord[]>;
++  listConfigurationGaps: () => Promise<readonly UnlocatedStockMapping[]>;
+ }
+ 
+ // The business day starts at 06:00 Europe/Istanbul (fixed +03:00, no DST); `days` shifts to a later business day's start.
+@@ -49,6 +53,7 @@ export function createStockClient(fetcher: typeof fetch = fetch): StockClient {
+       send("POST", `/stock-items/${itemId}/physical-counts`, { stockLocationId, countedQuantity, notes: notes.trim() || null }),
+     recordWaste: (itemId, input) => send("POST", `/stock-items/${itemId}/waste`, { ...input, idempotencyKey: crypto.randomUUID() }),
+     getCriticalStock: () => json("/reports/critical-stock"),
++    listConfigurationGaps: () => json("/stock-configuration-gaps"),
+     async listTargets(kind) {
+       const response = await catalog(`/catalog/${kind === "product" ? "products" : "modifiers"}?limit=100`);
+       const result = await response.json() as { items: TargetOption[] } | TargetOption[];
+diff --git a/src/Clients/PosTerminal/src/strings.ts b/src/Clients/PosTerminal/src/strings.ts
+index f9390b15a..8b51c5b8e 100644
+--- a/src/Clients/PosTerminal/src/strings.ts
++++ b/src/Clients/PosTerminal/src/strings.ts
+@@ -1018,6 +1018,12 @@ export const managementText = {
+     varianceHeading: "Gerçek ve teorik kullanım farkı",
+     itemsHeading: "Stok kalemleri",
+     locationsHeading: "Stok konumları",
++    gapsHeading: "Varsayılan lokasyonu eksik stok kalemleri",
++    gapAssign: "Lokasyon ata",
++    gapAction: "İşlem",
++    gapHint: "Bu eşlemeler, bağlı stok kalemine varsayılan konum atanana kadar stok düşmez.",
++    gapProduct: "Ürün eşlemesi",
++    gapModifier: "Seçenek eşlemesi",
+     from: "Başlangıç",
+     to: "Bitiş",
+     run: "Raporu getir",
+diff --git a/src/Host/Composition/Errors/ApiErrorCatalog.cs b/src/Host/Composition/Errors/ApiErrorCatalog.cs
+index 613f98d48..67ac859fd 100644
+--- a/src/Host/Composition/Errors/ApiErrorCatalog.cs
++++ b/src/Host/Composition/Errors/ApiErrorCatalog.cs
+@@ -13,6 +13,7 @@ using ALKAROS.Host.Experience.CustomerCredit;
+ using ALKAROS.Host.Experience.Menu;
+ using ALKAROS.Host.Experience.Orders.OrderStockConsumption;
+ using ALKAROS.Host.Experience.Observability;
++using ALKAROS.Inventory.StockMaster;
+ using ALKAROS.Host.Experience.Production;
+ using ALKAROS.Host.Experience.Purchasing;
+ using ALKAROS.Host.Experience.Recipes;
+@@ -718,7 +719,8 @@ public static class ApiErrorCatalog
+             OrderQuantityNotAllowedException => (400, "ORDER_QUANTITY_NOT_ALLOWED", OrderQuantityMessage),
+             ProductStockNotConfiguredException stockNotConfigured => (409, "PRODUCT_STOCK_NOT_CONFIGURED", stockNotConfigured.UserMessage),
+             InsufficientOrderStockException insufficientStock => (409, "INSUFFICIENT_STOCK", insufficientStock.UserMessage),
+-            StockItemHasNoDefaultLocationException => (409, "STOCK_ITEM_MISCONFIGURED", StockItemHasNoDefaultLocationException.UserMessage),
++            StockItemHasNoDefaultLocationException misconfigured => (409, "STOCK_ITEM_MISCONFIGURED", misconfigured.UserMessage),
++            StockItemDefaultLocationRequiredException required => (409, "STOCK_ITEM_MISCONFIGURED", required.UserMessage),
+             // V13-CSH-004: Cash/CashTender domain exceptions, most specific
+             // first (CashVarianceThresholdExceededException/
+             // ActiveCashSessionExistsException/InvalidCashSessionStateException
+diff --git a/src/Host/Experience/Inventory/StockMasterContracts.cs b/src/Host/Experience/Inventory/StockMasterContracts.cs
+index fd9964408..cf6327f9a 100644
+--- a/src/Host/Experience/Inventory/StockMasterContracts.cs
++++ b/src/Host/Experience/Inventory/StockMasterContracts.cs
+@@ -43,6 +43,9 @@ public sealed record ProductStockMappingV1(
+ /// <summary>V1-RMD-152: assigning a stock item to a modifier.</summary>
+ public sealed record AssignModifierStockMappingV1(Guid StockItemId, decimal QuantityMultiplier = 1.0m, string? Notes = null);
+ 
++/// <summary>A product or modifier mapping whose stock item has no default location.</summary>
++public sealed record UnlocatedStockMappingV1(string Kind, Guid MappedId, Guid StockItemId, string StockItemName);
++
+ /// <summary>
+ /// V1-RMD-152: a modifier's own bill of materials.
+ /// <paramref name="AvailableQuantity"/> is how many of this modifier the
+diff --git a/src/Host/Experience/Inventory/StockMasterEndpoints.cs b/src/Host/Experience/Inventory/StockMasterEndpoints.cs
+index 791e09ee0..13fddf51a 100644
+--- a/src/Host/Experience/Inventory/StockMasterEndpoints.cs
++++ b/src/Host/Experience/Inventory/StockMasterEndpoints.cs
+@@ -146,16 +146,15 @@ public static class StockMasterEndpoints
+         group.MapPost("/modifiers/{modifierId:guid}/stock-mappings", async (
+             Guid modifierId,
+             AssignModifierStockMappingV1 request,
+-            IModifierStockMappingRepository mappings,
++            IStockMasterService service,
+             IStockItemRepository items,
+             CancellationToken cancellationToken) =>
+         {
+             if (await items.GetByIdAsync(request.StockItemId, cancellationToken) is null)
+                 return Results.NotFound(new { error = new { code = "NOT_FOUND", message = "Stok kalemi bulunamadı." } });
+ 
+-            var mapping = new ModifierStockMapping(
+-                modifierId, request.StockItemId, request.QuantityMultiplier, request.Notes);
+-            await mappings.AddOrUpdateAsync(mapping, cancellationToken);
++            var mapping = await service.AssignModifierToStockItemAsync(
++                modifierId, request.StockItemId, request.QuantityMultiplier, request.Notes, cancellationToken);
+             return Results.Ok(new ModifierStockMappingV1(
+                 mapping.ModifierId, mapping.StockItemId, mapping.QuantityMultiplier, mapping.Notes, null));
+         });
+@@ -199,6 +198,15 @@ public static class StockMasterEndpoints
+                 : Results.NotFound(new { error = new { code = "NOT_FOUND", message = "Eşleme bulunamadı." } });
+         });
+ 
++        // Manager's to-do list: product and modifier mappings whose stock item has no default location.
++        group.MapGet("/stock-configuration-gaps", async (
++            IStockMasterService service,
++            CancellationToken cancellationToken) =>
++        {
++            var gaps = await service.GetUnlocatedStockMappingsAsync(cancellationToken);
++            return Results.Ok(gaps.Select(gap => new UnlocatedStockMappingV1(gap.Kind, gap.MappedId, gap.StockItemId, gap.StockItemName)));
++        });
++
+         // Semih's own "kalan stok bilgisi ver garsona" (2026-09-09): the
+         // per-item AvailableStockQuantity a staff member sees on a pending
+         // order (OrderManagementContracts.OrderItemDto) is this exact same
+@@ -449,6 +457,8 @@ public sealed class StockMasterEndpointFilter : IEndpointFilter
+         DuplicateStockItemException => (409, "DUPLICATE_RESOURCE", "Bu kodla bir stok kalemi zaten var."),
+         DuplicateStockLocationException => (409, "DUPLICATE_RESOURCE", "Bu kodla bir stok konumu zaten var."),
+         StockItemLocationLockedException => (409, "STOCK_LOCATION_LOCKED", "Bu kalemin stoku var; varsayılan konumu değiştirilemez."),
++        StockItemHasNoDefaultLocationException misconfigured => (409, "STOCK_ITEM_MISCONFIGURED", misconfigured.UserMessage),
++        StockItemDefaultLocationRequiredException required => (409, "STOCK_ITEM_MISCONFIGURED", required.UserMessage),
+         InactiveStockItemException or InactiveStockLocationException => (409, "INACTIVE_RESOURCE", "Bu kayıt pasif durumda."),
+         InvalidStockItemException or InvalidStockLocationException or InvalidProductStockMappingException =>
+             (400, "VALIDATION_FAILED", "İstek doğrulanamadı."),
+diff --git a/src/Host/Experience/NfcOrdering/NfcOrderingStore.cs b/src/Host/Experience/NfcOrdering/NfcOrderingStore.cs
+index 90b5f9bf6..22b892d78 100644
+--- a/src/Host/Experience/NfcOrdering/NfcOrderingStore.cs
++++ b/src/Host/Experience/NfcOrdering/NfcOrderingStore.cs
+@@ -381,7 +381,6 @@ public sealed class NfcOrderingStore
+         }
+         catch (Exception exception) when (exception is ProductStockNotConfiguredException
+             or InsufficientOrderStockException
+-            or StockItemHasNoDefaultLocationException
+             or StockItemNotFoundException)
+         {
+             // Stays at PendingConfirmation; a waiter resolves it later. The order is already committed and on the
+diff --git a/src/Host/Experience/OnlineOrdering/OnlineOperationsEndpoints.cs b/src/Host/Experience/OnlineOrdering/OnlineOperationsEndpoints.cs
+index 75780f363..6ce16bb76 100644
+--- a/src/Host/Experience/OnlineOrdering/OnlineOperationsEndpoints.cs
++++ b/src/Host/Experience/OnlineOrdering/OnlineOperationsEndpoints.cs
+@@ -381,7 +381,7 @@ public sealed class OnlineOperationsExceptionFilter : IEndpointFilter
+         // V12-RMD-008: each refusal says what actually happened.
+         OnlineOrderHandoverNotSupportedException => (409, "HANDOVER_NOT_SUPPORTED",
+             "Bu siparişin teslimat türü tanınmadığı için teslim bildirilemez. Mutabakat ekranından inceleyin."),
+-        InsufficientOrderStockException or ProductStockNotConfiguredException or StockItemHasNoDefaultLocationException
++        InsufficientOrderStockException or ProductStockNotConfiguredException
+             or StockItemNotFoundException => (409, "STOCK_NOT_AVAILABLE",
+                 "Siparişin stoğu düşülemedi (stok yetersiz ya da ürünün stok eşlemesi eksik). Stok ayarlarını kontrol edin."),
+         InvalidOperationException => (409, "CONCURRENCY_CONFLICT", "Sipariş başka bir işlem tarafından değiştirildi."),
+diff --git a/src/Host/Experience/Orders/OrderManagementEndpoints.cs b/src/Host/Experience/Orders/OrderManagementEndpoints.cs
+index 209dba589..e3fdd916f 100644
+--- a/src/Host/Experience/Orders/OrderManagementEndpoints.cs
++++ b/src/Host/Experience/Orders/OrderManagementEndpoints.cs
+@@ -1439,8 +1439,6 @@ public sealed class OrderManagementExceptionFilter : IEndpointFilter
+             (409, "PRODUCT_STOCK_NOT_CONFIGURED", stockNotConfigured.UserMessage),
+         InsufficientOrderStockException insufficientStock =>
+             (409, "INSUFFICIENT_STOCK", insufficientStock.UserMessage),
+-        StockItemHasNoDefaultLocationException =>
+-            (409, "STOCK_ITEM_MISCONFIGURED", StockItemHasNoDefaultLocationException.UserMessage),
+         // V12-QRO-003: the order already holds stock for different lines (a concurrent change
+         // between two accept attempts) — a refresh, not a stock shortage.
+         CrossChannelReservationConflictException => (409, "CONCURRENCY_CONFLICT", "Sipariş başka bir işlem tarafından değiştirildi."),
+diff --git a/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs b/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
+index 0dc4904bd..304d73559 100644
+--- a/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
++++ b/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
+@@ -63,6 +63,12 @@ public sealed class OrderStockConsumptionService
+             new EventId(5912, nameof(LogTheoreticalConsumptionSkipped)),
+             "Theoretical consumption skipped for product {ProductId}: ingredient {IngredientItemId} from unit '{UnitCode}' has no conversion rule to tracking unit '{TrackingUnitCode}' or the stock item is missing.");
+ 
++    private static readonly Action<ILogger, string, Guid, Guid, Exception?> LogUnlocatedStockSkipped =
++        LoggerMessage.Define<string, Guid, Guid>(
++            LogLevel.Warning,
++            new EventId(5913, nameof(LogUnlocatedStockSkipped)),
++            "Stock consumption skipped for {OwnerKind} {OwnerId}: stock item {StockItemId} has no default location.");
++
+     public OrderStockConsumptionService(
+         IProductStockMappingRepository mappings,
+         IStockItemRepository stockItems,
+@@ -181,8 +187,11 @@ public sealed class OrderStockConsumptionService
+             {
+                 var stockItem = await _stockItems.GetByIdAsync(mapping.StockItemId, cancellationToken)
+                     ?? throw new StockItemNotFoundException(mapping.StockItemId);
+-                var locationId = stockItem.DefaultLocationId
+-                    ?? throw new StockItemHasNoDefaultLocationException(stockItem.Id, stockItem.Name);
++                if (stockItem.DefaultLocationId is not { } locationId)
++                {
++                    LogUnlocatedStockSkipped(_logger, "product", item.ProductId, stockItem.Id, null);
++                    continue;
++                }
+ 
+                 var consumeQuantity = item.Quantity * mapping.QuantityMultiplier;
+                 // V12-STK-001: this line's own hold (if a channel reserved it) becomes the
+@@ -262,7 +271,7 @@ public sealed class OrderStockConsumptionService
+             foreach (var mapping in mappings.Where(m => m.ModifierId == modifier.ModifierId))
+             {
+                 var stockItem = await _stockItems.GetByIdAsync(mapping.StockItemId, cancellationToken).ConfigureAwait(false);
+-                if (stockItem is null)
++                if (stockItem?.DefaultLocationId is null)
+                     continue;
+ 
+                 var record = TheoreticalConsumptionRecord.ForModifier(
+@@ -362,12 +371,10 @@ public sealed class OrderStockConsumptionService
+     /// Resolves every (stock item, location) pair <see cref="ConsumeItemsAsync"/>
+     /// is about to write to — products and modifiers alike — purely so the
+     /// caller can lock them all up front in a fixed order. Deliberately
+-    /// permissive about the same failures the main loop already turns into
+-    /// a proper domain exception (no mapping, no stock item, no default
+-    /// location): this pass just skips what it cannot resolve and leaves
+-    /// raising the correctly-typed exception to the real consumption loop
+-    /// below, so the two passes can never disagree about what "invalid"
+-    /// means.
++    /// permissive about the failures the main loops turn into a domain
++    /// exception (no mapping, no stock item). A stock item without a default
++    /// location gets no lock here, because the consumption loops write no
++    /// balance row for it and skip it with a warning.
+     /// </summary>
+     private async Task<HashSet<(Guid StockItemId, Guid StockLocationId)>> CollectRequiredLocksAsync(
+         IReadOnlyCollection<OrderItem> items,
+@@ -446,8 +453,11 @@ public sealed class OrderStockConsumptionService
+ 
+                 var stockItem = await _stockItems.GetByIdAsync(mapping.StockItemId, cancellationToken)
+                     ?? throw new StockItemNotFoundException(mapping.StockItemId);
+-                var locationId = stockItem.DefaultLocationId
+-                    ?? throw new StockItemHasNoDefaultLocationException(stockItem.Id, stockItem.Name);
++                if (stockItem.DefaultLocationId is not { } locationId)
++                {
++                    LogUnlocatedStockSkipped(_logger, "modifier", modifier.ModifierId, stockItem.Id, null);
++                    continue;
++                }
+ 
+                 var consumeQuantity = modifier.Quantity * mapping.QuantityMultiplier;
+                 var coveredByAvailable = await _reservationGuard.ConvertOwnHoldsAndCheckAvailableAsync(
+@@ -514,22 +524,6 @@ public sealed class InsufficientOrderStockException : Exception
+     public string UserMessage => $"'{ProductName}' için yeterli stok yok.";
+ }
+ 
+-/// <summary>A stock item mapped from a product has no `default_location_id` — there is nowhere to actually apply the consumption delta.</summary>
+-public sealed class StockItemHasNoDefaultLocationException : Exception
+-{
+-    public Guid StockItemId { get; }
+-    public string StockItemName { get; }
+-
+-    public StockItemHasNoDefaultLocationException(Guid stockItemId, string stockItemName)
+-        : base($"Stock item '{stockItemName}' ({stockItemId}) has no default location configured.")
+-    {
+-        StockItemId = stockItemId;
+-        StockItemName = stockItemName;
+-    }
+-
+-    public const string UserMessage = "Bu ürünün stok kalemi için bir konum tanımlanmamış, lütfen yöneticiye bildirin.";
+-}
+-
+ /// <summary>Products the manager declared as not stock-tracked (stock mode 1); one without any stock mapping sells with no stock effect.</summary>
+ internal static class UntrackedProducts
+ {
+diff --git a/src/Host/Experience/Orders/PendingOrderConfirmation/PendingOrderConfirmationStore.cs b/src/Host/Experience/Orders/PendingOrderConfirmation/PendingOrderConfirmationStore.cs
+index 098cef636..d35be5ba3 100644
+--- a/src/Host/Experience/Orders/PendingOrderConfirmation/PendingOrderConfirmationStore.cs
++++ b/src/Host/Experience/Orders/PendingOrderConfirmation/PendingOrderConfirmationStore.cs
+@@ -42,7 +42,6 @@ public sealed class PendingOrderConfirmationStore
+     private readonly NpgsqlDataSource _dataSource;
+     private readonly OrderStockConsumptionService _stockConsumption;
+     private readonly ICrossChannelPortionArbiter _portionArbiter;
+-    private readonly IProductStockMappingRepository _stockMappings;
+     private readonly IStockItemRepository _stockItems;
+     private readonly IDailyMenuItemLocator _dailyMenuItems;
+ 
+@@ -53,7 +52,6 @@ public sealed class PendingOrderConfirmationStore
+         NpgsqlDataSource dataSource,
+         OrderStockConsumptionService stockConsumption,
+         ICrossChannelPortionArbiter portionArbiter,
+-        IProductStockMappingRepository stockMappings,
+         IStockItemRepository stockItems,
+         IDailyMenuItemLocator dailyMenuItems)
+     {
+@@ -63,7 +61,6 @@ public sealed class PendingOrderConfirmationStore
+         _dataSource = dataSource ?? throw new ArgumentNullException(nameof(dataSource));
+         _stockConsumption = stockConsumption ?? throw new ArgumentNullException(nameof(stockConsumption));
+         _portionArbiter = portionArbiter ?? throw new ArgumentNullException(nameof(portionArbiter));
+-        _stockMappings = stockMappings ?? throw new ArgumentNullException(nameof(stockMappings));
+         _stockItems = stockItems ?? throw new ArgumentNullException(nameof(stockItems));
+         _dailyMenuItems = dailyMenuItems ?? throw new ArgumentNullException(nameof(dailyMenuItems));
+     }
+@@ -324,27 +321,15 @@ public sealed class PendingOrderConfirmationStore
+                 throw new InsufficientOrderStockException(item.ProductId, item.ProductNameSnapshot, stockItem.Name);
+             }
+             case CrossChannelReservationOutcome.NotConfigured:
+-                throw await UnconfiguredStockExceptionAsync(order, result.UnconfiguredLines[0], cancellationToken)
+-                    .ConfigureAwait(false);
++                throw UnconfiguredStockException(order, result.UnconfiguredLines[0]);
+             default:
+                 throw new InvalidOperationException($"Unhandled reservation outcome '{result.Outcome}'.");
+         }
+     }
+ 
+-    private async Task<Exception> UnconfiguredStockExceptionAsync(
+-        Order order, UnconfiguredLine line, CancellationToken cancellationToken)
++    private static ProductStockNotConfiguredException UnconfiguredStockException(Order order, UnconfiguredLine line)
+     {
+         var item = order.Items.First(i => i.Id == line.OrderItemId);
+-        if (line.Gap == StockConfigurationGap.StockItemHasNoDefaultLocation)
+-        {
+-            foreach (var mapping in await _stockMappings.GetByProductIdAsync(item.ProductId, cancellationToken).ConfigureAwait(false))
+-            {
+-                var stockItem = await _stockItems.GetByIdAsync(mapping.StockItemId, cancellationToken).ConfigureAwait(false);
+-                if (stockItem is { DefaultLocationId: null })
+-                    return new StockItemHasNoDefaultLocationException(stockItem.Id, stockItem.Name);
+-            }
+-        }
+-
+         return new ProductStockNotConfiguredException(item.ProductId, item.ProductNameSnapshot);
+     }
+ 
+diff --git a/src/Modules/Inventory/CrossChannelReservation/CrossChannelReservationModels.cs b/src/Modules/Inventory/CrossChannelReservation/CrossChannelReservationModels.cs
+index ac638eff0..67b8afa89 100644
+--- a/src/Modules/Inventory/CrossChannelReservation/CrossChannelReservationModels.cs
++++ b/src/Modules/Inventory/CrossChannelReservation/CrossChannelReservationModels.cs
+@@ -98,8 +98,7 @@ public sealed record StockShortage(
+ /// <summary>Why a line could not be resolved to stock.</summary>
+ public enum StockConfigurationGap
+ {
+-    ProductHasNoStockMapping,
+-    StockItemHasNoDefaultLocation
++    ProductHasNoStockMapping
+ }
+ 
+ public sealed record UnconfiguredLine(Guid OrderItemId, Guid ProductId, StockConfigurationGap Gap);
+diff --git a/src/Modules/Inventory/CrossChannelReservation/PostgresCrossChannelPortionArbiter.cs b/src/Modules/Inventory/CrossChannelReservation/PostgresCrossChannelPortionArbiter.cs
+index c56455d1d..6bd7892ee 100644
+--- a/src/Modules/Inventory/CrossChannelReservation/PostgresCrossChannelPortionArbiter.cs
++++ b/src/Modules/Inventory/CrossChannelReservation/PostgresCrossChannelPortionArbiter.cs
+@@ -64,11 +64,9 @@ public sealed class PostgresCrossChannelPortionArbiter : ICrossChannelPortionArb
+             var counted = line.DailyMenuItemId is not null;
+             foreach (var mapping in lineMappings)
+             {
++                // A stock item without a default location holds nothing; the line is served without a reservation.
+                 if (mapping.DefaultLocationId is not { } locationId)
+-                {
+-                    unconfigured.Add(new UnconfiguredLine(line.OrderItemId, line.ProductId, StockConfigurationGap.StockItemHasNoDefaultLocation));
+                     continue;
+-                }
+ 
+                 planned.Add(new PlannedHold(
+                     line.OrderItemId,
+diff --git a/src/Modules/Inventory/ModifierStock/IModifierStockMappingRepository.cs b/src/Modules/Inventory/ModifierStock/IModifierStockMappingRepository.cs
+index 52f3d7083..c0559dc2e 100644
+--- a/src/Modules/Inventory/ModifierStock/IModifierStockMappingRepository.cs
++++ b/src/Modules/Inventory/ModifierStock/IModifierStockMappingRepository.cs
+@@ -1,3 +1,5 @@
++using ALKAROS.Inventory.StockMaster;
++
+ namespace ALKAROS.Inventory.ModifierStock;
+ 
+ /// <summary>
+@@ -22,4 +24,9 @@ public interface IModifierStockMappingRepository
+         CancellationToken ct = default);
+ 
+     Task<bool> RemoveAsync(Guid modifierId, Guid stockItemId, CancellationToken ct = default);
++
++    Task<IReadOnlyList<ModifierStockMapping>> GetByStockItemIdAsync(Guid stockItemId, CancellationToken ct = default);
++
++    /// <summary>Modifier mappings whose stock item has no default location.</summary>
++    Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default);
+ }
+diff --git a/src/Modules/Inventory/ModifierStock/PostgresModifierStockMappingRepository.cs b/src/Modules/Inventory/ModifierStock/PostgresModifierStockMappingRepository.cs
+index 71000cf89..da535c152 100644
+--- a/src/Modules/Inventory/ModifierStock/PostgresModifierStockMappingRepository.cs
++++ b/src/Modules/Inventory/ModifierStock/PostgresModifierStockMappingRepository.cs
+@@ -1,3 +1,4 @@
++using ALKAROS.Inventory.StockMaster;
+ using Npgsql;
+ 
+ namespace ALKAROS.Inventory.ModifierStock;
+@@ -80,6 +81,58 @@ public sealed class PostgresModifierStockMappingRepository : IModifierStockMappi
+         return list;
+     }
+ 
++    public async Task<IReadOnlyList<ModifierStockMapping>> GetByStockItemIdAsync(Guid stockItemId, CancellationToken ct = default)
++    {
++        string sql = $@"
++            SELECT modifier_id, stock_item_id, quantity_multiplier, notes, created_at
++            FROM inventory.modifier_stock_mappings
++            WHERE stock_item_id = $1
++            ORDER BY modifier_id
++            LIMIT {MaxUnpagedRows + 1};";
++
++        await using var cmd = _dataSource.CreateCommand(sql);
++        cmd.Parameters.AddWithValue(stockItemId);
++
++        var list = new List<ModifierStockMapping>();
++        await using var reader = await cmd.ExecuteReaderAsync(ct);
++        while (await reader.ReadAsync(ct))
++        {
++            list.Add(new ModifierStockMapping(
++                reader.GetGuid(0),
++                reader.GetGuid(1),
++                reader.GetDecimal(2),
++                reader.IsDBNull(3) ? null : reader.GetString(3),
++                reader.GetFieldValue<DateTimeOffset>(4)));
++        }
++
++        if (list.Count > MaxUnpagedRows)
++            throw new InvalidOperationException(
++                $"GetByStockItemIdAsync returned more than {MaxUnpagedRows} rows; narrow the filter or paginate.");
++        return list;
++    }
++
++    public async Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default)
++    {
++        string sql = $@"
++            SELECT m.modifier_id, m.stock_item_id, s.name
++            FROM inventory.modifier_stock_mappings m
++            JOIN inventory.stock_items s ON s.id = m.stock_item_id
++            WHERE s.default_location_id IS NULL
++            ORDER BY s.name, m.modifier_id
++            LIMIT {MaxUnpagedRows + 1};";
++
++        await using var cmd = _dataSource.CreateCommand(sql);
++        await using var reader = await cmd.ExecuteReaderAsync(ct);
++        var list = new List<UnlocatedStockMapping>();
++        while (await reader.ReadAsync(ct))
++            list.Add(new UnlocatedStockMapping("modifier", reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2)));
++        if (list.Count > MaxUnpagedRows)
++            throw new InvalidOperationException(
++                $"GetUnlocatedStockMappingsAsync returned more than {MaxUnpagedRows} rows; narrow the list or paginate.");
++
++        return list;
++    }
++
+     public async Task<bool> RemoveAsync(Guid modifierId, Guid stockItemId, CancellationToken ct = default)
+     {
+         const string sql = @"
+diff --git a/src/Modules/Inventory/StockMaster/Exceptions.cs b/src/Modules/Inventory/StockMaster/Exceptions.cs
+index dea36c64b..f6cccbd40 100644
+--- a/src/Modules/Inventory/StockMaster/Exceptions.cs
++++ b/src/Modules/Inventory/StockMaster/Exceptions.cs
+@@ -45,6 +45,32 @@ public sealed class StockLocationNotFoundException : Exception
+     public StockLocationNotFoundException(Guid id) : base($"Stock location {id} was not found.") { }
+ }
+ 
++/// <summary>A product or modifier cannot be mapped to a stock item that has no default location.</summary>
++public sealed class StockItemHasNoDefaultLocationException : InvalidOperationException
++{
++    public StockItemHasNoDefaultLocationException(Guid stockItemId)
++        : base($"Stock item {stockItemId} has no default location.")
++    {
++        UserMessage = "Bu stok kalemi için varsayılan konum tanımlı değil; ürün bağlamadan önce konum seçin.";
++    }
++
++    /// <summary>Turkish text shown to the manager.</summary>
++    public string UserMessage { get; }
++}
++
++/// <summary>A stock item that still has product or modifier mappings cannot lose its default location.</summary>
++public sealed class StockItemDefaultLocationRequiredException : InvalidOperationException
++{
++    public StockItemDefaultLocationRequiredException(Guid stockItemId)
++        : base($"Stock item {stockItemId} is mapped and needs a default location.")
++    {
++        UserMessage = "Bu stok kalemi bir ürüne bağlı; varsayılan konum boş bırakılamaz.";
++    }
++
++    /// <summary>Turkish text shown to the manager.</summary>
++    public string UserMessage { get; }
++}
++
+ public sealed class StockMasterConcurrencyException : Exception
+ {
+     public StockMasterConcurrencyException(string message) : base(message) { }
+diff --git a/src/Modules/Inventory/StockMaster/IProductStockMappingRepository.cs b/src/Modules/Inventory/StockMaster/IProductStockMappingRepository.cs
+index 506ad8853..7d267b8a3 100644
+--- a/src/Modules/Inventory/StockMaster/IProductStockMappingRepository.cs
++++ b/src/Modules/Inventory/StockMaster/IProductStockMappingRepository.cs
+@@ -15,5 +15,8 @@ public interface IProductStockMappingRepository
+     Task<IReadOnlyList<ProductStockMapping>> GetByProductIdsAsync(IReadOnlyCollection<Guid> productIds, CancellationToken ct = default);
+ 
+     Task<IReadOnlyList<ProductStockMapping>> GetByStockItemIdAsync(Guid stockItemId, CancellationToken ct = default);
++
++    /// <summary>Product mappings whose stock item has no default location.</summary>
++    Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default);
+     Task RemoveAsync(Guid productId, Guid stockItemId, CancellationToken ct = default);
+ }
+diff --git a/src/Modules/Inventory/StockMaster/IStockMasterService.cs b/src/Modules/Inventory/StockMaster/IStockMasterService.cs
+index 308aa233d..a34714f6f 100644
+--- a/src/Modules/Inventory/StockMaster/IStockMasterService.cs
++++ b/src/Modules/Inventory/StockMaster/IStockMasterService.cs
+@@ -1,5 +1,11 @@
++using ALKAROS.Inventory.ModifierStock;
++
+ namespace ALKAROS.Inventory.StockMaster;
+ 
++/// <summary>A product or modifier mapping whose stock item has no default location (the manager's to-do list).</summary>
++/// <param name="Kind">"product" or "modifier".</param>
++public sealed record UnlocatedStockMapping(string Kind, Guid MappedId, Guid StockItemId, string StockItemName);
++
+ public interface IStockMasterService
+ {
+     Task<StockLocation> CreateLocationAsync(
+@@ -43,6 +49,16 @@ public interface IStockMasterService
+         string? notes = null,
+         CancellationToken ct = default);
+ 
++    Task<ModifierStockMapping> AssignModifierToStockItemAsync(
++        Guid modifierId,
++        Guid stockItemId,
++        decimal quantityMultiplier = 1.0m,
++        string? notes = null,
++        CancellationToken ct = default);
++
++    /// <summary>Product and modifier mappings whose stock item has no default location.</summary>
++    Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default);
++
+     Task<(StockItem Item, StockLocation Location)> ValidateMovementTargetAsync(
+         Guid stockItemId,
+         Guid stockLocationId,
+diff --git a/src/Modules/Inventory/StockMaster/PostgresProductStockMappingRepository.cs b/src/Modules/Inventory/StockMaster/PostgresProductStockMappingRepository.cs
+index 8b263c2bc..4c61e48df 100644
+--- a/src/Modules/Inventory/StockMaster/PostgresProductStockMappingRepository.cs
++++ b/src/Modules/Inventory/StockMaster/PostgresProductStockMappingRepository.cs
+@@ -137,6 +137,28 @@ public sealed class PostgresProductStockMappingRepository : IProductStockMapping
+         return list;
+     }
+ 
++    public async Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default)
++    {
++        string sql = $@"
++            SELECT m.product_id, m.stock_item_id, s.name
++            FROM inventory.product_stock_mappings m
++            JOIN inventory.stock_items s ON s.id = m.stock_item_id
++            WHERE s.default_location_id IS NULL
++            ORDER BY s.name, m.product_id
++            LIMIT {MaxUnpagedRows + 1};";
++
++        await using var cmd = _dataSource.CreateCommand(sql);
++        await using var reader = await cmd.ExecuteReaderAsync(ct);
++        var list = new List<UnlocatedStockMapping>();
++        while (await reader.ReadAsync(ct))
++            list.Add(new UnlocatedStockMapping("product", reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2)));
++
++        if (list.Count > MaxUnpagedRows)
++            throw new InvalidOperationException($"Unlocated product mapping read exceeded {MaxUnpagedRows} rows.");
++
++        return list;
++    }
++
+     public async Task RemoveAsync(Guid productId, Guid stockItemId, CancellationToken ct = default)
+     {
+         const string sql = "DELETE FROM inventory.product_stock_mappings WHERE product_id = $1 AND stock_item_id = $2;";
+diff --git a/src/Modules/Inventory/StockMaster/StockMasterService.cs b/src/Modules/Inventory/StockMaster/StockMasterService.cs
+index 1c2865a12..aa0c8063c 100644
+--- a/src/Modules/Inventory/StockMaster/StockMasterService.cs
++++ b/src/Modules/Inventory/StockMaster/StockMasterService.cs
+@@ -1,3 +1,4 @@
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Measurements;
+ 
+ namespace ALKAROS.Inventory.StockMaster;
+@@ -8,17 +9,20 @@ public sealed class StockMasterService : IStockMasterService
+     private readonly IStockItemRepository _itemRepo;
+     private readonly IProductStockMappingRepository _mappingRepo;
+     private readonly IUnitConverter _unitConverter;
++    private readonly IModifierStockMappingRepository _modifierMappingRepo;
+ 
+     public StockMasterService(
+         IStockLocationRepository locationRepo,
+         IStockItemRepository itemRepo,
+         IProductStockMappingRepository mappingRepo,
+-        IUnitConverter unitConverter)
++        IUnitConverter unitConverter,
++        IModifierStockMappingRepository modifierMappingRepo)
+     {
+         _locationRepo = locationRepo ?? throw new ArgumentNullException(nameof(locationRepo));
+         _itemRepo = itemRepo ?? throw new ArgumentNullException(nameof(itemRepo));
+         _mappingRepo = mappingRepo ?? throw new ArgumentNullException(nameof(mappingRepo));
+         _unitConverter = unitConverter ?? throw new ArgumentNullException(nameof(unitConverter));
++        _modifierMappingRepo = modifierMappingRepo ?? throw new ArgumentNullException(nameof(modifierMappingRepo));
+     }
+ 
+     public async Task<StockLocation> CreateLocationAsync(
+@@ -128,6 +132,9 @@ public sealed class StockMasterService : IStockMasterService
+             }
+         }
+ 
++        if (defaultLocationId is null && await IsMappedAsync(stockItemId, ct))
++            throw new StockItemDefaultLocationRequiredException(stockItemId);
++
+         item.Update(item.Name, item.ItemType, item.TrackingUnitCode, defaultLocationId, item.IsActive, item.ReorderPoint);
+         await _itemRepo.UpdateAsync(item, ct);
+         return item;
+@@ -143,11 +150,42 @@ public sealed class StockMasterService : IStockMasterService
+         var item = await _itemRepo.GetByIdAsync(stockItemId, ct)
+             ?? throw new StockItemNotFoundException(stockItemId);
+ 
++        if (item.DefaultLocationId is null)
++            throw new StockItemHasNoDefaultLocationException(item.Id);
++
+         var mapping = new ProductStockMapping(productId, item.Id, quantityMultiplier, notes);
+         await _mappingRepo.AddOrUpdateAsync(mapping, ct);
+         return mapping;
+     }
+ 
++    public async Task<ModifierStockMapping> AssignModifierToStockItemAsync(
++        Guid modifierId,
++        Guid stockItemId,
++        decimal quantityMultiplier = 1.0m,
++        string? notes = null,
++        CancellationToken ct = default)
++    {
++        var item = await _itemRepo.GetByIdAsync(stockItemId, ct)
++            ?? throw new StockItemNotFoundException(stockItemId);
++        if (item.DefaultLocationId is null)
++            throw new StockItemHasNoDefaultLocationException(item.Id);
++
++        var mapping = new ModifierStockMapping(modifierId, stockItemId, quantityMultiplier, notes);
++        await _modifierMappingRepo.AddOrUpdateAsync(mapping, ct);
++        return mapping;
++    }
++
++    private async Task<bool> IsMappedAsync(Guid stockItemId, CancellationToken ct) =>
++        (await _mappingRepo.GetByStockItemIdAsync(stockItemId, ct)).Count > 0
++        || (await _modifierMappingRepo.GetByStockItemIdAsync(stockItemId, ct)).Count > 0;
++
++    public async Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default)
++    {
++        var products = await _mappingRepo.GetUnlocatedStockMappingsAsync(ct);
++        var modifiers = await _modifierMappingRepo.GetUnlocatedStockMappingsAsync(ct);
++        return [.. products, .. modifiers];
++    }
++
+     public async Task<(StockItem Item, StockLocation Location)> ValidateMovementTargetAsync(
+         Guid stockItemId,
+         Guid stockLocationId,
+diff --git a/tests/Host/Errors/ApiErrorCatalogTests.cs b/tests/Host/Errors/ApiErrorCatalogTests.cs
+index 79aa3e5c4..e67688449 100644
+--- a/tests/Host/Errors/ApiErrorCatalogTests.cs
++++ b/tests/Host/Errors/ApiErrorCatalogTests.cs
+@@ -23,6 +23,7 @@ using ALKAROS.Host.Experience.Settings;
+ using ALKAROS.Identity.Authorization.Behavioural;
+ using ALKAROS.Identity.Authorization.Grants;
+ using ALKAROS.Identity.Authorization;
++using ALKAROS.Inventory.StockMaster;
+ using ALKAROS.Menu.CounterProjection;
+ using ALKAROS.Menu.DailyMenuLifecycle;
+ using ALKAROS.Menu.StaticMenu;
+@@ -414,8 +415,11 @@ public sealed class ApiErrorCatalogTests
+             (409, "INSUFFICIENT_STOCK", "'Çay' için yeterli stok yok."),
+             ApiExceptionHandler.Resolve([], new InsufficientOrderStockException(Guid.NewGuid(), "Çay", "Çay yaprağı")));
+         Assert.Equal(
+-            (409, "STOCK_ITEM_MISCONFIGURED", "Bu ürünün stok kalemi için bir konum tanımlanmamış, lütfen yöneticiye bildirin."),
+-            ApiExceptionHandler.Resolve([], new StockItemHasNoDefaultLocationException(Guid.NewGuid(), "Çay yaprağı")));
++            (409, "STOCK_ITEM_MISCONFIGURED", "Bu stok kalemi için varsayılan konum tanımlı değil; ürün bağlamadan önce konum seçin."),
++            ApiExceptionHandler.Resolve([], new StockItemHasNoDefaultLocationException(Guid.NewGuid())));
++        Assert.Equal(
++            (409, "STOCK_ITEM_MISCONFIGURED", "Bu stok kalemi bir ürüne bağlı; varsayılan konum boş bırakılamaz."),
++            ApiExceptionHandler.Resolve([], new StockItemDefaultLocationRequiredException(Guid.NewGuid())));
+     }
+ 
+     [Fact]
+diff --git a/tests/Host/Experience/Billing/PaymentRefundHttpTests.cs b/tests/Host/Experience/Billing/PaymentRefundHttpTests.cs
+index d060393c5..ac14a4b99 100644
+--- a/tests/Host/Experience/Billing/PaymentRefundHttpTests.cs
++++ b/tests/Host/Experience/Billing/PaymentRefundHttpTests.cs
+@@ -1167,7 +1167,8 @@ public sealed partial class PaymentRefundHttpTests : IAsyncLifetime
+         var balances = new ALKAROS.Inventory.BalanceProjection.PostgresStockBalanceRepository(_source);
+         var projector = new ALKAROS.Inventory.BalanceProjection.StockBalanceProjector(balances, movements, locations);
+         var master = new ALKAROS.Inventory.StockMaster.StockMasterService(
+-            locations, items, new ALKAROS.Inventory.StockMaster.PostgresProductStockMappingRepository(_source), converter);
++            locations, items, new ALKAROS.Inventory.StockMaster.PostgresProductStockMappingRepository(_source), converter,
++            new ALKAROS.Inventory.ModifierStock.PostgresModifierStockMappingRepository(_source));
+         var recorder = new ALKAROS.Inventory.MovementLedger.StockMovementService(movements, items, locations, converter);
+         var location = await master.CreateLocationAsync(
+             "LOC-" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(), "Kitchen",
+diff --git a/tests/Host/Experience/Inventory/StockMasterHttpTests.cs b/tests/Host/Experience/Inventory/StockMasterHttpTests.cs
+index dbecd183e..82a01737d 100644
+--- a/tests/Host/Experience/Inventory/StockMasterHttpTests.cs
++++ b/tests/Host/Experience/Inventory/StockMasterHttpTests.cs
+@@ -281,6 +281,74 @@ public sealed class StockMasterHttpTests : IAsyncLifetime
+         Assert.Equal(0, await _database.CountProductStockMappingsAsync(productId));
+     }
+ 
++    [Fact]
++    public async Task MappingAnItemWithoutDefaultLocationIsRefusedWithATurkishMessage()
++    {
++        using var client = CreateClient(StockMasterTestDatabase.ManagerToken);
++        var stockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8]);
++        var productId = await _database.SeedProductAsync("SKU-" + Guid.NewGuid().ToString("N")[..8]);
++
++        using var response = await client.PostAsJsonAsync(
++            $"/api/v1/management/inventory/products/{productId:D}/stock-mappings",
++            new AssignProductStockMappingV1(stockItemId));
++
++        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
++        var error = await response.Content.ReadFromJsonAsync<StockMasterApiErrorEnvelopeV1>();
++        Assert.Equal("STOCK_ITEM_MISCONFIGURED", error!.Error.Code);
++        Assert.Equal("Bu stok kalemi için varsayılan konum tanımlı değil; ürün bağlamadan önce konum seçin.", error.Error.Message);
++        Assert.Equal(0, await _database.CountProductStockMappingsAsync(productId));
++    }
++
++    [Fact]
++    public async Task ModifierMappingIsRefusedForAnItemWithoutADefaultLocation()
++    {
++        using var client = CreateClient(StockMasterTestDatabase.ManagerToken);
++        var stockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8]);
++        var modifierId = await _database.SeedModifierAsync("MOD-" + Guid.NewGuid().ToString("N")[..8]);
++
++        using var response = await client.PostAsJsonAsync(
++            $"/api/v1/management/inventory/modifiers/{modifierId:D}/stock-mappings",
++            new AssignModifierStockMappingV1(stockItemId));
++
++        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
++        var error = await response.Content.ReadFromJsonAsync<StockMasterApiErrorEnvelopeV1>();
++        Assert.Equal("STOCK_ITEM_MISCONFIGURED", error!.Error.Code);
++    }
++
++    [Fact]
++    public async Task ClearingTheDefaultLocationOfAMappedItemIsRefused()
++    {
++        using var client = CreateClient(StockMasterTestDatabase.ManagerToken);
++        var locationId = await _database.SeedStockLocationAsync("LOC-" + Guid.NewGuid().ToString("N")[..8]);
++        var stockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8], locationId, "adet");
++        var productId = await _database.SeedProductAsync("SKU-" + Guid.NewGuid().ToString("N")[..8]);
++        using (var mapped = await client.PostAsJsonAsync(
++            $"/api/v1/management/inventory/products/{productId:D}/stock-mappings",
++            new AssignProductStockMappingV1(stockItemId)))
++        {
++            Assert.Equal(HttpStatusCode.OK, mapped.StatusCode);
++        }
++
++        using var response = await client.PutAsJsonAsync(
++            $"/api/v1/management/inventory/stock-items/{stockItemId:D}/default-location",
++            new SetDefaultLocationV1(null));
++
++        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
++        var error = await response.Content.ReadFromJsonAsync<StockMasterApiErrorEnvelopeV1>();
++        Assert.Equal("STOCK_ITEM_MISCONFIGURED", error!.Error.Code);
++    }
++
++    [Fact]
++    public async Task ConfigurationGapsRouteAnswersWithTheManagersList()
++    {
++        using var client = CreateClient(StockMasterTestDatabase.ManagerToken);
++
++        using var response = await client.GetAsync("/api/v1/management/inventory/stock-configuration-gaps");
++
++        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
++        Assert.NotNull(await response.Content.ReadFromJsonAsync<List<UnlocatedStockMappingV1>>());
++    }
++
+     /// <summary>
+     /// V1-RMD-143 follow-up (2026-09-09 deep review): a manager mapping a
+     /// product to the wrong stock item had no way to undo it —
+@@ -291,8 +359,9 @@ public sealed class StockMasterHttpTests : IAsyncLifetime
+     public async Task RemovingAProductStockMappingDeletesItAndOnlyIt()
+     {
+         using var client = CreateClient(StockMasterTestDatabase.ManagerToken);
+-        var stockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8]);
+-        var otherStockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8]);
++        var locationId = await _database.SeedStockLocationAsync("LOC-" + Guid.NewGuid().ToString("N")[..8]);
++        var stockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8], locationId, "adet");
++        var otherStockItemId = await _database.SeedStockItemAsync("ITEM-" + Guid.NewGuid().ToString("N")[..8], locationId, "adet");
+         // V1-RMD-156: needs a real product now — see the note on
+         // AssigningAndListingAProductStockMappingComputesAvailableQuantity.
+         var productId = await _database.SeedProductAsync("SKU-" + Guid.NewGuid().ToString("N")[..8]);
+diff --git a/tests/Host/Experience/NfcOrdering/NfcOrderingHttpTests.cs b/tests/Host/Experience/NfcOrdering/NfcOrderingHttpTests.cs
+index f77b241e6..3abb0db56 100644
+--- a/tests/Host/Experience/NfcOrdering/NfcOrderingHttpTests.cs
++++ b/tests/Host/Experience/NfcOrdering/NfcOrderingHttpTests.cs
+@@ -207,7 +207,7 @@ public sealed class NfcOrderingHttpTests : IAsyncLifetime
+     }
+ 
+     [Fact]
+-    public async Task AStockItemWithoutADefaultLocationLeavesThePlacedOrderForTheWaiterInsteadOfFailingTheGuest()
++    public async Task AStockItemWithoutADefaultLocationIsSkippedAndTheOrderIsStillAccepted()
+     {
+         var tableId = await _database.SeedTableAsync();
+         var product = await _database.SeedProductAsync("Köfte", 280m);
+@@ -219,7 +219,7 @@ public sealed class NfcOrderingHttpTests : IAsyncLifetime
+             OrdersPath(tableId), new NfcOrderRequest([new NfcOrderItemRequestDto(Guid.NewGuid(), product, 1)], Guid.NewGuid()));
+ 
+         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+-        Assert.Equal("PendingConfirmation", (await response.Content.ReadFromJsonAsync<OrderDto>())!.Status);
++        Assert.Equal("Accepted", (await response.Content.ReadFromJsonAsync<OrderDto>())!.Status);
+     }
+ 
+     [Fact]
+diff --git a/tests/Host/Experience/Orders/Confirmation/QrOrderExpiryHostedServiceTests.cs b/tests/Host/Experience/Orders/Confirmation/QrOrderExpiryHostedServiceTests.cs
+index 0751fcfed..e5cdd957f 100644
+--- a/tests/Host/Experience/Orders/Confirmation/QrOrderExpiryHostedServiceTests.cs
++++ b/tests/Host/Experience/Orders/Confirmation/QrOrderExpiryHostedServiceTests.cs
+@@ -178,7 +178,6 @@ public sealed class QrOrderExpiryHostedServiceTests : IAsyncLifetime
+             new PostgresDailyMenuItemLocator(_database.DataSource, new BusinessDateProvider()),
+             NullLogger<OrderStockConsumptionService>.Instance),
+         _database.CreateArbiter(),
+-        new PostgresProductStockMappingRepository(_database.DataSource),
+         new PostgresStockItemRepository(_database.DataSource),
+         new PostgresDailyMenuItemLocator(_database.DataSource, new BusinessDateProvider()));
+ }
+diff --git a/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs b/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
+index 07105f2d3..5ede4de24 100644
+--- a/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
++++ b/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
+@@ -1338,6 +1338,109 @@ public sealed class OrderManagementTableDraftHttpTests : IAsyncLifetime
+         Assert.Equal(2m, (await _database.DeliverDailyMenuEventsAsync(menuItemId)).ConsumedPortions);
+     }
+ 
++    [Fact]
++    public async Task ALineSoldWithoutAStockLocationIsVoidedWithoutAnyStockMovement()
++    {
++        var product = await _database.SeedProductAsync("Adana", 520m);
++        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
++        await SetDefaultLocationAsync(stockItemId, null);
++        var orderId = Guid.NewGuid();
++        var item = new OrderItem(Guid.NewGuid(), orderId, product, "Adana", 2m, 520m, 10m, status: OrderItemState.Active);
++        var order = new Order(orderId, OrderSource.Waiter, "T-790", [item], servingUserId: Guid.NewGuid());
++        await using var app = await StartAsync();
++
++        await ConsumeAsync(app, order);
++        await VoidAsync(app, item);
++
++        Assert.Equal(0, await _database.ConsumptionMovementCountAsync(item.Id));
++        Assert.Equal(5m, await _database.OnHandQuantityAsync(stockItemId));
++    }
++
++    [Fact]
++    public async Task ALineSoldWithoutALocationIsNotRestoredWhenALocationIsAssignedLater()
++    {
++        var product = await _database.SeedProductAsync("Adana", 520m);
++        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
++        var locationId = await GetDefaultLocationAsync(stockItemId);
++        await SetDefaultLocationAsync(stockItemId, null);
++        var orderId = Guid.NewGuid();
++        var item = new OrderItem(Guid.NewGuid(), orderId, product, "Adana", 2m, 520m, 10m, status: OrderItemState.Active);
++        var order = new Order(orderId, OrderSource.Waiter, "T-791", [item], servingUserId: Guid.NewGuid());
++        await using var app = await StartAsync();
++        await ConsumeAsync(app, order);
++
++        await SetDefaultLocationAsync(stockItemId, locationId);
++        await VoidAsync(app, item);
++
++        Assert.Equal(0, await _database.ConsumptionMovementCountAsync(item.Id));
++        Assert.Equal(5m, await _database.OnHandQuantityAsync(stockItemId));
++    }
++
++    [Fact]
++    public async Task AModifierWhoseStockHasNoLocationIsSkippedWhileTheProductIsConsumed()
++    {
++        var product = await _database.SeedProductAsync("Köfte", 280m);
++        var productStockItemId = await _database.SeedStockForProductAsync(product, 10m);
++        var otherProduct = await _database.SeedProductAsync("Acı sos", 0m);
++        var modifierStockItemId = await _database.SeedStockForProductAsync(otherProduct, 5m);
++        await SetDefaultLocationAsync(modifierStockItemId, null);
++        var modifierId = Guid.NewGuid();
++        await using (var mapping = _database.DataSource.CreateCommand(
++            "INSERT INTO inventory.modifier_stock_mappings (modifier_id, stock_item_id, quantity_multiplier) VALUES (@modifier, @item, 1);"))
++        {
++            mapping.Parameters.AddWithValue("modifier", modifierId);
++            mapping.Parameters.AddWithValue("item", modifierStockItemId);
++            await mapping.ExecuteNonQueryAsync();
++        }
++        var orderId = Guid.NewGuid();
++        var itemId = Guid.NewGuid();
++        var item = new OrderItem(
++            itemId, orderId, product, "Köfte", 1m, 280m, 10m,
++            modifiers: [new OrderItemModifier(Guid.NewGuid(), itemId, modifierId, "Acılı", 0m, 1m)],
++            status: OrderItemState.Active);
++        var order = new Order(orderId, OrderSource.Waiter, "T-792", [item], servingUserId: Guid.NewGuid());
++        await using var app = await StartAsync();
++
++        await ConsumeAsync(app, order);
++
++        Assert.Equal(5m, await _database.OnHandQuantityAsync(modifierStockItemId));
++        Assert.Equal(9m, await _database.OnHandQuantityAsync(productStockItemId));
++        Assert.Equal(1, await _database.ConsumptionMovementCountAsync(itemId));
++    }
++
++    private async Task ConsumeAsync(WebApplication app, Order order)
++    {
++        await using var connection = await _database.DataSource.OpenConnectionAsync();
++        await using var transaction = await connection.BeginTransactionAsync();
++        await app.Services.GetRequiredService<OrderStockConsumptionService>()
++            .ConsumeItemsAsync(order, order.Items, "submitted", Guid.NewGuid(), connection, transaction);
++        await transaction.CommitAsync();
++    }
++
++    private async Task VoidAsync(WebApplication app, OrderItem item)
++    {
++        await using var connection = await _database.DataSource.OpenConnectionAsync();
++        await using var transaction = await connection.BeginTransactionAsync();
++        await app.Services.GetRequiredService<OrderItemVoidEffects>().ApplyAsync(
++            item, Guid.NewGuid(), "Müşteri vazgeçti", "Müşteri vazgeçti", DateTimeOffset.UtcNow, connection, transaction, CancellationToken.None);
++        await transaction.CommitAsync();
++    }
++
++    private async Task<Guid?> GetDefaultLocationAsync(Guid stockItemId)
++    {
++        await using var command = _database.DataSource.CreateCommand("SELECT default_location_id FROM inventory.stock_items WHERE id = @id;");
++        command.Parameters.AddWithValue("id", stockItemId);
++        return (Guid?)await command.ExecuteScalarAsync();
++    }
++
++    private async Task SetDefaultLocationAsync(Guid stockItemId, Guid? locationId)
++    {
++        await using var command = _database.DataSource.CreateCommand("UPDATE inventory.stock_items SET default_location_id = @location WHERE id = @id;");
++        command.Parameters.AddWithValue("id", stockItemId);
++        command.Parameters.AddWithValue("location", (object?)locationId ?? DBNull.Value);
++        await command.ExecuteNonQueryAsync();
++    }
++
+     private static async Task<OrderDto> CreateDraftAsync(
+         HttpClient client, Guid terminalId, string cookie, Guid tableId, Guid productId, int quantity)
+     {
+diff --git a/tests/Modules/Inventory/BalanceProjection/StockBalanceDatabaseTests.cs b/tests/Modules/Inventory/BalanceProjection/StockBalanceDatabaseTests.cs
+index e0202927c..59beb42d2 100644
+--- a/tests/Modules/Inventory/BalanceProjection/StockBalanceDatabaseTests.cs
++++ b/tests/Modules/Inventory/BalanceProjection/StockBalanceDatabaseTests.cs
+@@ -1,3 +1,4 @@
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.MovementLedger;
+ using ALKAROS.Inventory.StockMaster;
+ using ALKAROS.Measurements;
+@@ -67,7 +68,7 @@ public sealed class StockBalanceDatabaseTests : IClassFixture<StockBalanceTestDb
+ 
+         var unitConverter = new UnitConverter();
+         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
+-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
++        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
+         _movementService = new StockMovementService(_movementRepo, _itemRepo, _locationRepo, unitConverter);
+     }
+ 
+diff --git a/tests/Modules/Inventory/CrossChannelReservation/CrossChannelPortionArbiterTests.cs b/tests/Modules/Inventory/CrossChannelReservation/CrossChannelPortionArbiterTests.cs
+index 75bd88290..ace0353d8 100644
+--- a/tests/Modules/Inventory/CrossChannelReservation/CrossChannelPortionArbiterTests.cs
++++ b/tests/Modules/Inventory/CrossChannelReservation/CrossChannelPortionArbiterTests.cs
+@@ -131,23 +131,44 @@ public sealed class CrossChannelPortionArbiterTests : IClassFixture<CrossChannel
+     }
+ 
+     [Fact]
+-    public async Task AnUnmappedProductOrAStockItemWithoutLocationIsATypedRefusal()
++    public async Task AnUnmappedProductIsATypedRefusal()
+     {
+-        var unlocated = await _db.SeedStockAsync(onHand: 0m, withDefaultLocation: false);
+         var unmappedProduct = Guid.NewGuid();
+ 
+-        var result = await ReserveCommittedAsync(Request(
+-            ReservationChannel.Cashier, Line(unmappedProduct), Line(unlocated.ProductId)));
++        var result = await ReserveCommittedAsync(Request(ReservationChannel.Cashier, Line(unmappedProduct)));
+ 
+         result.Outcome.Should().Be(CrossChannelReservationOutcome.NotConfigured);
+         result.UnconfiguredLines.Select(l => (l.ProductId, l.Gap)).Should().BeEquivalentTo(new[]
+         {
+-            (unmappedProduct, StockConfigurationGap.ProductHasNoStockMapping),
+-            (unlocated.ProductId, StockConfigurationGap.StockItemHasNoDefaultLocation)
++            (unmappedProduct, StockConfigurationGap.ProductHasNoStockMapping)
+         });
+         result.Holds.Should().BeEmpty();
+     }
+ 
++    [Fact]
++    public async Task AStockItemWithoutLocationHoldsNothingAndDoesNotRefuseTheOrder()
++    {
++        var unlocated = await _db.SeedStockAsync(onHand: 0m, withDefaultLocation: false);
++
++        var result = await ReserveCommittedAsync(Request(ReservationChannel.Cashier, Line(unlocated.ProductId)));
++
++        result.Outcome.Should().Be(CrossChannelReservationOutcome.Reserved);
++        result.Holds.Should().BeEmpty();
++    }
++
++    [Fact]
++    public async Task AnUnlocatedLineIsSkippedWhileTheLocatedLineOfTheSameOrderIsStillHeld()
++    {
++        var located = await _db.SeedStockAsync(onHand: 2m);
++        var unlocated = await _db.SeedStockAsync(onHand: 0m, withDefaultLocation: false);
++
++        var result = await ReserveCommittedAsync(Request(
++            ReservationChannel.Cashier, Line(located.ProductId), Line(unlocated.ProductId)));
++
++        result.Outcome.Should().Be(CrossChannelReservationOutcome.Reserved);
++        result.Holds.Select(h => h.StockItemId).Should().BeEquivalentTo(new[] { located.StockItemId });
++    }
++
+     [Fact]
+     public async Task ReplayingTheSameRequestHoldsOnlyOnce()
+     {
+diff --git a/tests/Modules/Inventory/CrossChannelReservation/CrossChannelReservationTestDatabase.cs b/tests/Modules/Inventory/CrossChannelReservation/CrossChannelReservationTestDatabase.cs
+index 468226d7a..d83b832dc 100644
+--- a/tests/Modules/Inventory/CrossChannelReservation/CrossChannelReservationTestDatabase.cs
++++ b/tests/Modules/Inventory/CrossChannelReservation/CrossChannelReservationTestDatabase.cs
+@@ -1,4 +1,5 @@
+ using ALKAROS.Inventory.BalanceProjection;
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.MovementLedger;
+ using ALKAROS.Inventory.PortionReservations.CancellationEffects;
+ using ALKAROS.Inventory.PortionReservations.Lifecycle;
+@@ -83,14 +84,21 @@ public sealed class CrossChannelReservationTestDatabase : PgTestDatabase
+             new PostgresStockLocationRepository(DataSource),
+             new PostgresStockItemRepository(DataSource),
+             new PostgresProductStockMappingRepository(DataSource),
+-            new UnitConverter());
++            new UnitConverter(),
++            new PostgresModifierStockMappingRepository(DataSource));
+         var suffix = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+         var location = await master.CreateLocationAsync("LOC-" + suffix, "Pass", StockLocationType.Kitchen);
+         var item = await master.CreateStockItemAsync(
+-            "SKU-" + suffix, "Son Porsiyon Levrek", StockItemType.RawMaterial, "portion",
+-            defaultLocationId: withDefaultLocation ? location.Id : null);
++            "SKU-" + suffix, "Son Porsiyon Levrek", StockItemType.RawMaterial, "portion", location.Id);
+         var productId = Guid.NewGuid();
+         await master.AssignProductToStockItemAsync(productId, item.Id, multiplier);
++        if (!withDefaultLocation)
++        {
++            // The service refuses to map an unlocated item, so the location is cleared the way older rows lost it.
++            await using var clear = DataSource.CreateCommand("UPDATE inventory.stock_items SET default_location_id = NULL WHERE id = $1;");
++            clear.Parameters.AddWithValue(item.Id);
++            await clear.ExecuteNonQueryAsync();
++        }
+         if (onHand > 0m)
+             await Balances.ApplyOnHandDeltaAsync(item.Id, location.Id, onHand);
+         return new StockFixture(productId, item.Id, location.Id);
+diff --git a/tests/Modules/Inventory/ManualAdjustments/ManualAdjustmentDatabaseTests.cs b/tests/Modules/Inventory/ManualAdjustments/ManualAdjustmentDatabaseTests.cs
+index a76d03e3f..29004fd78 100644
+--- a/tests/Modules/Inventory/ManualAdjustments/ManualAdjustmentDatabaseTests.cs
++++ b/tests/Modules/Inventory/ManualAdjustments/ManualAdjustmentDatabaseTests.cs
+@@ -1,4 +1,5 @@
+ using ALKAROS.Inventory.BalanceProjection;
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.MovementLedger;
+ using ALKAROS.Inventory.StockMaster;
+ using ALKAROS.Inventory.Transactions;
+@@ -63,7 +64,7 @@ public sealed class ManualAdjustmentDatabaseTests : IClassFixture<ManualAdjustme
+ 
+         var unitConverter = new UnitConverter();
+         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
+-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
++        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
+         var transactionRunner = new PostgresInventoryTransactionRunner(db.DataSource);
+         _adjustmentService = new InventoryAdjustmentService(
+             transactionRunner, _movementRepo, _itemRepo, _locationRepo, _balanceRepo, unitConverter);
+diff --git a/tests/Modules/Inventory/MovementLedger/StockMovementDatabaseTests.cs b/tests/Modules/Inventory/MovementLedger/StockMovementDatabaseTests.cs
+index 30c9d716d..d7e2a92c8 100644
+--- a/tests/Modules/Inventory/MovementLedger/StockMovementDatabaseTests.cs
++++ b/tests/Modules/Inventory/MovementLedger/StockMovementDatabaseTests.cs
+@@ -1,3 +1,4 @@
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.StockMaster;
+ using ALKAROS.Measurements;
+ using ALKAROS.TestHelpers;
+@@ -58,7 +59,7 @@ public sealed class StockMovementDatabaseTests : IClassFixture<StockMovementTest
+         _mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
+         _movementRepo = new PostgresStockMovementRepository(db.DataSource);
+         var unitConverter = new UnitConverter();
+-        _masterService = new StockMasterService(_locationRepo, _itemRepo, _mappingRepo, unitConverter);
++        _masterService = new StockMasterService(_locationRepo, _itemRepo, _mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
+         _movementService = new StockMovementService(_movementRepo, _itemRepo, _locationRepo, unitConverter);
+     }
+ 
+diff --git a/tests/Modules/Inventory/MovementReversal/PartialStockReturnTests.cs b/tests/Modules/Inventory/MovementReversal/PartialStockReturnTests.cs
+index afb0fb36c..7a1cda615 100644
+--- a/tests/Modules/Inventory/MovementReversal/PartialStockReturnTests.cs
++++ b/tests/Modules/Inventory/MovementReversal/PartialStockReturnTests.cs
+@@ -1,4 +1,5 @@
+ using ALKAROS.Inventory.BalanceProjection;
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.MovementLedger;
+ using ALKAROS.Inventory.StockMaster;
+ using ALKAROS.Measurements;
+@@ -27,7 +28,7 @@ public sealed class PartialStockReturnTests : IClassFixture<MovementReversalTest
+         _projector = new StockBalanceProjector(_balances, _movements, locations);
+         _service = new StockMovementReversalService(_movements, items, locations, _projector, _balances);
+         var converter = new UnitConverter();
+-        _master = new StockMasterService(locations, items, new PostgresProductStockMappingRepository(db.DataSource), converter);
++        _master = new StockMasterService(locations, items, new PostgresProductStockMappingRepository(db.DataSource), converter, new PostgresModifierStockMappingRepository(db.DataSource));
+         _recorder = new StockMovementService(_movements, items, locations, converter);
+     }
+ 
+diff --git a/tests/Modules/Inventory/MovementReversal/StockMovementReversalDatabaseTests.cs b/tests/Modules/Inventory/MovementReversal/StockMovementReversalDatabaseTests.cs
+index 421e17277..605f08151 100644
+--- a/tests/Modules/Inventory/MovementReversal/StockMovementReversalDatabaseTests.cs
++++ b/tests/Modules/Inventory/MovementReversal/StockMovementReversalDatabaseTests.cs
+@@ -1,4 +1,5 @@
+ using ALKAROS.Inventory.BalanceProjection;
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.MovementLedger;
+ using ALKAROS.Inventory.StockMaster;
+ using ALKAROS.Measurements;
+@@ -77,7 +78,7 @@ public sealed class StockMovementReversalDatabaseTests : IClassFixture<MovementR
+ 
+         var unitConverter = new UnitConverter();
+         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
+-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
++        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
+         _movementService = new StockMovementService(_movementRepo, _itemRepo, _locationRepo, unitConverter);
+     }
+ 
+diff --git a/tests/Modules/Inventory/PhysicalCounts/PhysicalCountDatabaseTests.cs b/tests/Modules/Inventory/PhysicalCounts/PhysicalCountDatabaseTests.cs
+index 7fde3a507..f947b5a64 100644
+--- a/tests/Modules/Inventory/PhysicalCounts/PhysicalCountDatabaseTests.cs
++++ b/tests/Modules/Inventory/PhysicalCounts/PhysicalCountDatabaseTests.cs
+@@ -66,7 +66,7 @@ public sealed class PhysicalCountDatabaseTests : IClassFixture<PhysicalCountTest
+ 
+         var unitConverter = new UnitConverter();
+         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
+-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
++        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
+         var transactionRunner = new PostgresInventoryTransactionRunner(db.DataSource);
+         _service = new PhysicalCountService(transactionRunner, _itemRepo, _locationRepo, _balanceRepo, _movementRepo, _countRepo);
+     }
+diff --git a/tests/Modules/Inventory/PortionReservations/CancellationEffects/PortionReservationCancellationEffectsDatabaseTests.cs b/tests/Modules/Inventory/PortionReservations/CancellationEffects/PortionReservationCancellationEffectsDatabaseTests.cs
+index 47e129e73..1ac21e230 100644
+--- a/tests/Modules/Inventory/PortionReservations/CancellationEffects/PortionReservationCancellationEffectsDatabaseTests.cs
++++ b/tests/Modules/Inventory/PortionReservations/CancellationEffects/PortionReservationCancellationEffectsDatabaseTests.cs
+@@ -1,4 +1,5 @@
+ using ALKAROS.Inventory.BalanceProjection;
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.MovementLedger;
+ using ALKAROS.Inventory.PortionReservations.Lifecycle;
+ using ALKAROS.Inventory.ReservationBalanceProjection;
+@@ -97,7 +98,7 @@ public sealed class PortionReservationCancellationEffectsDatabaseTests : IClassF
+ 
+         var unitConverter = new UnitConverter();
+         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
+-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
++        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
+ 
+         _lifecycleService = new PortionReservationLifecycleService(_reservationRepo, _itemRepo, _locationRepo);
+         _balanceProjector = new ReservationBalanceProjector(_resBalanceRepo);
+diff --git a/tests/Modules/Inventory/PortionReservations/Concurrency/PortionReservationConcurrencyDatabaseTests.cs b/tests/Modules/Inventory/PortionReservations/Concurrency/PortionReservationConcurrencyDatabaseTests.cs
+index 126d192da..355b5d535 100644
+--- a/tests/Modules/Inventory/PortionReservations/Concurrency/PortionReservationConcurrencyDatabaseTests.cs
++++ b/tests/Modules/Inventory/PortionReservations/Concurrency/PortionReservationConcurrencyDatabaseTests.cs
+@@ -1,4 +1,5 @@
+ using ALKAROS.Inventory.BalanceProjection;
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.StockMaster;
+ using ALKAROS.Measurements;
+ using ALKAROS.TestHelpers;
+@@ -57,7 +58,7 @@ public sealed class PortionReservationConcurrencyDatabaseTests : IClassFixture<P
+ 
+         var unitConverter = new UnitConverter();
+         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
+-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
++        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
+ 
+         _arbitratorRepo = new PostgresPortionReservationArbitratorRepository(db.DataSource);
+         _arbitrator = new PortionReservationArbitrator(_arbitratorRepo);
+diff --git a/tests/Modules/Inventory/PortionReservations/Lifecycle/PortionReservationLifecycleDatabaseTests.cs b/tests/Modules/Inventory/PortionReservations/Lifecycle/PortionReservationLifecycleDatabaseTests.cs
+index 65885838f..4f154a4d0 100644
+--- a/tests/Modules/Inventory/PortionReservations/Lifecycle/PortionReservationLifecycleDatabaseTests.cs
++++ b/tests/Modules/Inventory/PortionReservations/Lifecycle/PortionReservationLifecycleDatabaseTests.cs
+@@ -1,3 +1,4 @@
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.StockMaster;
+ using ALKAROS.Measurements;
+ using ALKAROS.TestHelpers;
+@@ -43,7 +44,7 @@ public sealed class PortionReservationLifecycleDatabaseTests : IClassFixture<Por
+ 
+         var unitConverter = new UnitConverter();
+         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
+-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
++        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
+         _lifecycleService = new PortionReservationLifecycleService(_reservationRepo, _itemRepo, _locationRepo);
+     }
+ 
+diff --git a/tests/Modules/Inventory/ReservationBalanceProjection/ReservationBalanceProjectionDatabaseTests.cs b/tests/Modules/Inventory/ReservationBalanceProjection/ReservationBalanceProjectionDatabaseTests.cs
+index 23eb3d924..d3a743c06 100644
+--- a/tests/Modules/Inventory/ReservationBalanceProjection/ReservationBalanceProjectionDatabaseTests.cs
++++ b/tests/Modules/Inventory/ReservationBalanceProjection/ReservationBalanceProjectionDatabaseTests.cs
+@@ -1,4 +1,5 @@
+ using ALKAROS.Inventory.BalanceProjection;
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.MovementLedger;
+ using ALKAROS.Inventory.PortionReservations.Lifecycle;
+ using ALKAROS.Inventory.StockMaster;
+@@ -63,7 +64,7 @@ public sealed class ReservationBalanceProjectionDatabaseTests : IClassFixture<Re
+ 
+         var unitConverter = new UnitConverter();
+         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
+-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
++        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
+         _lifecycleService = new PortionReservationLifecycleService(_reservationRepo, _itemRepo, _locationRepo);
+         _projector = new ReservationBalanceProjector(_projBalanceRepo);
+     }
+diff --git a/tests/Modules/Inventory/StockMaster/StockMasterDatabaseTests.cs b/tests/Modules/Inventory/StockMaster/StockMasterDatabaseTests.cs
+index df3549bb6..4cb4106be 100644
+--- a/tests/Modules/Inventory/StockMaster/StockMasterDatabaseTests.cs
++++ b/tests/Modules/Inventory/StockMaster/StockMasterDatabaseTests.cs
+@@ -1,3 +1,4 @@
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Measurements;
+ using ALKAROS.TestHelpers;
+ using FluentAssertions;
+@@ -19,11 +20,34 @@ public sealed class StockMasterTestDb : PgTestDatabase
+         var migration118 = Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "118-stock-items-reorder-point.up.sql");
+         var sql118 = await File.ReadAllTextAsync(migration118);
+         await RunAsync(DataSource, sql118);
++
++        await ApplyModifierMappingsAsync();
++    }
++
++    /// <summary>The modifier rules read modifier_stock_mappings, whose foreign key blocks dropping stock_items.</summary>
++    private async Task ApplyModifierMappingsAsync()
++    {
++        var modifierMappings = Directory.GetFiles(
++            Path.Combine(FindRepositoryRoot(), "database", "migrations"), "095-modifier-stock-mappings.up.sql", SearchOption.AllDirectories);
++        await RunAsync(DataSource, await File.ReadAllTextAsync(modifierMappings.Single()));
++    }
++
++    private static string FindRepositoryRoot()
++    {
++        var directory = new DirectoryInfo(AppContext.BaseDirectory);
++        while (directory is not null)
++        {
++            if (File.Exists(Path.Combine(directory.FullName, "database", "MigrationComposition", "order.json")))
++                return directory.FullName;
++            directory = directory.Parent;
++        }
++        throw new DirectoryNotFoundException("Repository root was not found from the test output directory.");
+     }
+ 
+     public async Task RollbackMigration059Async()
+     {
+         var downSqlPath = Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "059-stock-master.down.sql");
++        await RunAsync(DataSource, "DROP TABLE IF EXISTS inventory.modifier_stock_mappings;");
+         var downSql = await File.ReadAllTextAsync(downSqlPath);
+         await RunAsync(DataSource, downSql);
+     }
+@@ -41,6 +65,7 @@ public sealed class StockMasterTestDb : PgTestDatabase
+         var migration118 = Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "118-stock-items-reorder-point.up.sql");
+         var sql118 = await File.ReadAllTextAsync(migration118);
+         await RunAsync(DataSource, sql118);
++        await ApplyModifierMappingsAsync();
+     }
+ }
+ 
+@@ -50,6 +75,7 @@ public sealed class StockMasterDatabaseTests : IClassFixture<StockMasterTestDb>
+     private readonly PostgresStockLocationRepository _locationRepo;
+     private readonly PostgresStockItemRepository _itemRepo;
+     private readonly PostgresProductStockMappingRepository _mappingRepo;
++    private readonly PostgresModifierStockMappingRepository _modifierRepo;
+     private readonly StockMasterService _service;
+ 
+     public StockMasterDatabaseTests(StockMasterTestDb db)
+@@ -58,7 +84,14 @@ public sealed class StockMasterDatabaseTests : IClassFixture<StockMasterTestDb>
+         _locationRepo = new PostgresStockLocationRepository(db.DataSource);
+         _itemRepo = new PostgresStockItemRepository(db.DataSource);
+         _mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
+-        _service = new StockMasterService(_locationRepo, _itemRepo, _mappingRepo, new UnitConverter());
++        _modifierRepo = new PostgresModifierStockMappingRepository(db.DataSource);
++        _service = new StockMasterService(_locationRepo, _itemRepo, _mappingRepo, new UnitConverter(), _modifierRepo);
++    }
++
++    private async Task<Guid> CreateLocationAsync()
++    {
++        var code = "LOC-" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
++        return (await _service.CreateLocationAsync(code, "Depo", StockLocationType.Warehouse)).Id;
+     }
+ 
+     [Fact]
+@@ -127,7 +160,7 @@ public sealed class StockMasterDatabaseTests : IClassFixture<StockMasterTestDb>
+     public async Task ProductStockMappingPersistsAndLoadsCorrectly()
+     {
+         var itemCode = "SKU-" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+-        var item = await _service.CreateStockItemAsync(itemCode, "Burger Bun", StockItemType.RawMaterial, "piece");
++        var item = await _service.CreateStockItemAsync(itemCode, "Burger Bun", StockItemType.RawMaterial, "piece", await CreateLocationAsync());
+ 
+         var productId = Guid.NewGuid();
+         var mapping = await _service.AssignProductToStockItemAsync(productId, item.Id, quantityMultiplier: 1.0m, notes: "Single bun");
+@@ -143,7 +176,7 @@ public sealed class StockMasterDatabaseTests : IClassFixture<StockMasterTestDb>
+     public async Task DeletingStockItemReferencedByProductMappingThrowsForeignKeyRestriction()
+     {
+         var itemCode = "SKU-" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+-        var item = await _service.CreateStockItemAsync(itemCode, "Patty", StockItemType.Portion, "portion");
++        var item = await _service.CreateStockItemAsync(itemCode, "Patty", StockItemType.Portion, "portion", await CreateLocationAsync());
+ 
+         var productId = Guid.NewGuid();
+         await _service.AssignProductToStockItemAsync(productId, item.Id, quantityMultiplier: 1.0m);
+@@ -153,6 +186,61 @@ public sealed class StockMasterDatabaseTests : IClassFixture<StockMasterTestDb>
+             .Where(e => e.SqlState == "23503" || e.SqlState == "23001");
+     }
+ 
++    [Fact]
++    public async Task AssignModifierRefusesAnItemWithoutADefaultLocationAndPersistsWhenItHasOne()
++    {
++        var withoutLocation = await _service.CreateStockItemAsync("SKU-" + Guid.NewGuid().ToString("N")[..8], "Peynir", StockItemType.RawMaterial, "kg");
++        var modifierId = Guid.NewGuid();
++
++        var act = () => _service.AssignModifierToStockItemAsync(modifierId, withoutLocation.Id);
++        await act.Should().ThrowAsync<StockItemHasNoDefaultLocationException>();
++
++        var withLocation = await _service.CreateStockItemAsync(
++            "SKU-" + Guid.NewGuid().ToString("N")[..8], "Peynir", StockItemType.RawMaterial, "kg", await CreateLocationAsync());
++        await _service.AssignModifierToStockItemAsync(modifierId, withLocation.Id, 2m);
++
++        var loaded = await _modifierRepo.GetByModifierIdAsync(modifierId);
++        loaded.Should().ContainSingle(m => m.StockItemId == withLocation.Id && m.QuantityMultiplier == 2m);
++    }
++
++    [Fact]
++    public async Task ClearingTheDefaultLocationIsRefusedWhileAModifierIsMapped()
++    {
++        var location = await CreateLocationAsync();
++        var item = await _service.CreateStockItemAsync(
++            "SKU-" + Guid.NewGuid().ToString("N")[..8], "Sos", StockItemType.RawMaterial, "kg", location);
++        await _service.AssignModifierToStockItemAsync(Guid.NewGuid(), item.Id);
++
++        var act = () => _service.SetDefaultLocationAsync(item.Id, null);
++
++        await act.Should().ThrowAsync<StockItemDefaultLocationRequiredException>();
++        (await _itemRepo.GetByIdAsync(item.Id))!.DefaultLocationId.Should().Be(location);
++    }
++
++    [Fact]
++    public async Task UnlocatedMappingsListProductAndModifierRowsOfItemsWithoutALocation()
++    {
++        var location = await CreateLocationAsync();
++        var item = await _service.CreateStockItemAsync(
++            "SKU-" + Guid.NewGuid().ToString("N")[..8], "Ekmek", StockItemType.RawMaterial, "kg", location);
++        var productId = Guid.NewGuid();
++        var modifierId = Guid.NewGuid();
++        await _service.AssignProductToStockItemAsync(productId, item.Id);
++        await _service.AssignModifierToStockItemAsync(modifierId, item.Id);
++
++        // Rows written before the rule existed: the location is cleared directly in the database.
++        await using (var command = _db.DataSource.CreateCommand("UPDATE inventory.stock_items SET default_location_id = NULL WHERE id = @id"))
++        {
++            command.Parameters.AddWithValue("id", item.Id);
++            await command.ExecuteNonQueryAsync();
++        }
++
++        var gaps = await _service.GetUnlocatedStockMappingsAsync();
++
++        gaps.Should().Contain(g => g.Kind == "product" && g.MappedId == productId && g.StockItemId == item.Id && g.StockItemName == "Ekmek");
++        gaps.Should().Contain(g => g.Kind == "modifier" && g.MappedId == modifierId && g.StockItemId == item.Id && g.StockItemName == "Ekmek");
++    }
++
+     [Fact]
+     public async Task ReorderPointPersistsAcrossCreateAndUpdate()
+     {
+diff --git a/tests/Modules/Inventory/StockMaster/StockMasterDomainTests.cs b/tests/Modules/Inventory/StockMaster/StockMasterDomainTests.cs
+index 7e455d462..9912db4b6 100644
+--- a/tests/Modules/Inventory/StockMaster/StockMasterDomainTests.cs
++++ b/tests/Modules/Inventory/StockMaster/StockMasterDomainTests.cs
+@@ -1,3 +1,4 @@
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Measurements;
+ using FluentAssertions;
+ using Xunit;
+@@ -90,7 +91,7 @@ public sealed class StockMasterDomainTests
+         var item = StockItem.Create("SKU-SVC", "Service Test", StockItemType.RawMaterial, "kg");
+         await itemRepo.AddAsync(item);
+ 
+-        var service = new StockMasterService(new FakeLocationRepository(), itemRepo, new FakeMappingRepository(), new UnitConverter());
++        var service = new StockMasterService(new FakeLocationRepository(), itemRepo, new FakeMappingRepository(), new UnitConverter(), new FakeModifierMappingRepository());
+         var updated = await service.SetReorderPointAsync(item.Id, 3.5m);
+ 
+         updated.ReorderPoint.Should().Be(3.5m);
+@@ -106,7 +107,7 @@ public sealed class StockMasterDomainTests
+         var itemRepo = new FakeItemRepository();
+         var item = StockItem.Create("SKU-LOC", "Location Test", StockItemType.RawMaterial, "kg", reorderPoint: 4m);
+         await itemRepo.AddAsync(item);
+-        var service = new StockMasterService(locationRepo, itemRepo, new FakeMappingRepository(), new UnitConverter());
++        var service = new StockMasterService(locationRepo, itemRepo, new FakeMappingRepository(), new UnitConverter(), new FakeModifierMappingRepository());
+ 
+         var set = await service.SetDefaultLocationAsync(item.Id, location.Id);
+         set.DefaultLocationId.Should().Be(location.Id);
+@@ -127,7 +128,7 @@ public sealed class StockMasterDomainTests
+         var itemRepo = new FakeItemRepository();
+         var item = StockItem.Create("SKU-REF", "Refuse Test", StockItemType.RawMaterial, "kg");
+         await itemRepo.AddAsync(item);
+-        var service = new StockMasterService(locationRepo, itemRepo, new FakeMappingRepository(), new UnitConverter());
++        var service = new StockMasterService(locationRepo, itemRepo, new FakeMappingRepository(), new UnitConverter(), new FakeModifierMappingRepository());
+ 
+         await service.Invoking(s => s.SetDefaultLocationAsync(Guid.NewGuid(), null)).Should().ThrowAsync<StockItemNotFoundException>();
+         await service.Invoking(s => s.SetDefaultLocationAsync(item.Id, Guid.NewGuid())).Should().ThrowAsync<StockLocationNotFoundException>();
+@@ -135,6 +136,90 @@ public sealed class StockMasterDomainTests
+         (await itemRepo.GetByIdAsync(item.Id))!.DefaultLocationId.Should().BeNull();
+     }
+ 
++    [Fact]
++    public async Task AssignProductRefusesAnItemWithoutADefaultLocation()
++    {
++        var itemRepo = new FakeItemRepository();
++        var item = StockItem.Create("SKU-NOLOC", "Lokasyonsuz", StockItemType.RawMaterial, "kg");
++        await itemRepo.AddAsync(item);
++        var service = new StockMasterService(new FakeLocationRepository(), itemRepo, new FakeMappingRepository(), new UnitConverter(), new FakeModifierMappingRepository());
++
++        var act = () => service.AssignProductToStockItemAsync(Guid.NewGuid(), item.Id);
++
++        await act.Should().ThrowAsync<StockItemHasNoDefaultLocationException>();
++    }
++
++    [Fact]
++    public async Task AssignModifierRefusesAnItemWithoutADefaultLocation()
++    {
++        var itemRepo = new FakeItemRepository();
++        var item = StockItem.Create("SKU-NOLOC-M", "Lokasyonsuz modifier", StockItemType.RawMaterial, "kg");
++        await itemRepo.AddAsync(item);
++        var modifiers = new FakeModifierMappingRepository();
++        var service = new StockMasterService(new FakeLocationRepository(), itemRepo, new FakeMappingRepository(), new UnitConverter(), modifiers);
++
++        var act = () => service.AssignModifierToStockItemAsync(Guid.NewGuid(), item.Id);
++
++        await act.Should().ThrowAsync<StockItemHasNoDefaultLocationException>();
++        modifiers.Mappings.Should().BeEmpty();
++    }
++
++    [Fact]
++    public async Task AssignModifierStoresTheMappingWhenTheItemHasADefaultLocation()
++    {
++        var locationRepo = new FakeLocationRepository();
++        var location = StockLocation.Create("LOC-M", "Depo M", StockLocationType.Warehouse);
++        await locationRepo.AddAsync(location);
++        var itemRepo = new FakeItemRepository();
++        var item = StockItem.Create("SKU-MOD", "Modifier", StockItemType.RawMaterial, "kg", defaultLocationId: location.Id);
++        await itemRepo.AddAsync(item);
++        var modifiers = new FakeModifierMappingRepository();
++        var service = new StockMasterService(locationRepo, itemRepo, new FakeMappingRepository(), new UnitConverter(), modifiers);
++        var modifierId = Guid.NewGuid();
++
++        await service.AssignModifierToStockItemAsync(modifierId, item.Id, 2m);
++
++        modifiers.Mappings.Should().ContainSingle(m => m.ModifierId == modifierId && m.StockItemId == item.Id && m.QuantityMultiplier == 2m);
++    }
++
++    [Fact]
++    public async Task ClearingTheDefaultLocationIsRefusedWhileAProductIsMapped()
++    {
++        var locationRepo = new FakeLocationRepository();
++        var location = StockLocation.Create("LOC-P", "Depo P", StockLocationType.Warehouse);
++        await locationRepo.AddAsync(location);
++        var itemRepo = new FakeItemRepository();
++        var item = StockItem.Create("SKU-PMAP", "Ürün eşleme", StockItemType.RawMaterial, "kg", defaultLocationId: location.Id);
++        await itemRepo.AddAsync(item);
++        var products = new FakeMappingRepository();
++        products.Mappings.Add(new ProductStockMapping(Guid.NewGuid(), item.Id, 1m, null));
++        var service = new StockMasterService(locationRepo, itemRepo, products, new UnitConverter(), new FakeModifierMappingRepository());
++
++        var act = () => service.SetDefaultLocationAsync(item.Id, null);
++
++        await act.Should().ThrowAsync<StockItemDefaultLocationRequiredException>();
++        (await itemRepo.GetByIdAsync(item.Id))!.DefaultLocationId.Should().Be(location.Id);
++    }
++
++    [Fact]
++    public async Task ClearingTheDefaultLocationIsRefusedWhileAModifierIsMapped()
++    {
++        var locationRepo = new FakeLocationRepository();
++        var location = StockLocation.Create("LOC-MM", "Depo MM", StockLocationType.Warehouse);
++        await locationRepo.AddAsync(location);
++        var itemRepo = new FakeItemRepository();
++        var item = StockItem.Create("SKU-MMAP", "Modifier eşleme", StockItemType.RawMaterial, "kg", defaultLocationId: location.Id);
++        await itemRepo.AddAsync(item);
++        var modifiers = new FakeModifierMappingRepository();
++        modifiers.Mappings.Add(new ModifierStockMapping(Guid.NewGuid(), item.Id));
++        var service = new StockMasterService(locationRepo, itemRepo, new FakeMappingRepository(), new UnitConverter(), modifiers);
++
++        var act = () => service.SetDefaultLocationAsync(item.Id, null);
++
++        await act.Should().ThrowAsync<StockItemDefaultLocationRequiredException>();
++        (await itemRepo.GetByIdAsync(item.Id))!.DefaultLocationId.Should().Be(location.Id);
++    }
++
+     [Fact]
+     public void ProductStockMappingRequiresPositiveMultiplier()
+     {
+@@ -155,7 +240,8 @@ public sealed class StockMasterDomainTests
+             new FakeLocationRepository(),
+             new FakeItemRepository(),
+             new FakeMappingRepository(),
+-            unitConverter);
++            unitConverter,
++            new FakeModifierMappingRepository());
+ 
+         var act = () => service.CreateStockItemAsync(
+             code: "SKU-TEST",
+@@ -178,7 +264,8 @@ public sealed class StockMasterDomainTests
+             locRepo,
+             new FakeItemRepository(),
+             new FakeMappingRepository(),
+-            new UnitConverter());
++            new UnitConverter(),
++            new FakeModifierMappingRepository());
+ 
+         var act = () => service.CreateStockItemAsync(
+             code: "SKU-DRY",
+@@ -294,5 +381,38 @@ public sealed class StockMasterDomainTests
+             Mappings.RemoveAll(m => m.ProductId == productId && m.StockItemId == stockItemId);
+             return Task.CompletedTask;
+         }
++
++        public Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default)
++            => Task.FromResult<IReadOnlyList<UnlocatedStockMapping>>([]);
++    }
++
++    private sealed class FakeModifierMappingRepository : IModifierStockMappingRepository
++    {
++        public List<ModifierStockMapping> Mappings { get; } = new();
++
++        public Task AddOrUpdateAsync(ModifierStockMapping mapping, CancellationToken ct = default)
++        {
++            Mappings.RemoveAll(m => m.ModifierId == mapping.ModifierId && m.StockItemId == mapping.StockItemId);
++            Mappings.Add(mapping);
++            return Task.CompletedTask;
++        }
++
++        public Task<IReadOnlyList<ModifierStockMapping>> GetByModifierIdAsync(Guid modifierId, CancellationToken ct = default)
++            => Task.FromResult<IReadOnlyList<ModifierStockMapping>>(Mappings.Where(m => m.ModifierId == modifierId).ToList());
++
++        public Task<IReadOnlyList<ModifierStockMapping>> GetByModifierIdsAsync(IReadOnlyCollection<Guid> modifierIds, CancellationToken ct = default)
++            => Task.FromResult<IReadOnlyList<ModifierStockMapping>>(Mappings.Where(m => modifierIds.Contains(m.ModifierId)).ToList());
++
++        public Task<IReadOnlyList<ModifierStockMapping>> GetByStockItemIdAsync(Guid stockItemId, CancellationToken ct = default)
++            => Task.FromResult<IReadOnlyList<ModifierStockMapping>>(Mappings.Where(m => m.StockItemId == stockItemId).ToList());
++
++        public Task<bool> RemoveAsync(Guid modifierId, Guid stockItemId, CancellationToken ct = default)
++        {
++            var removed = Mappings.RemoveAll(m => m.ModifierId == modifierId && m.StockItemId == stockItemId) > 0;
++            return Task.FromResult(removed);
++        }
++
++        public Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default)
++            => Task.FromResult<IReadOnlyList<UnlocatedStockMapping>>([]);
+     }
+ }
+diff --git a/tests/Modules/Inventory/WasteRecording/WasteRecordingDatabaseTests.cs b/tests/Modules/Inventory/WasteRecording/WasteRecordingDatabaseTests.cs
+index 8e9c2e4ee..1bc1e7963 100644
+--- a/tests/Modules/Inventory/WasteRecording/WasteRecordingDatabaseTests.cs
++++ b/tests/Modules/Inventory/WasteRecording/WasteRecordingDatabaseTests.cs
+@@ -1,4 +1,5 @@
+ using ALKAROS.Inventory.BalanceProjection;
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.MovementLedger;
+ using ALKAROS.Inventory.StockMaster;
+ using ALKAROS.Inventory.Transactions;
+@@ -65,7 +66,7 @@ public sealed class WasteRecordingDatabaseTests : IClassFixture<WasteRecordingTe
+ 
+         var unitConverter = new UnitConverter();
+         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
+-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
++        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
+         var transactionRunner = new PostgresInventoryTransactionRunner(db.DataSource);
+         _wasteService = new WasteRecordingService(
+             transactionRunner, _wasteRepo, _movementRepo, _itemRepo, _locationRepo, _balanceRepo, unitConverter);
+diff --git a/tests/Modules/Menu/CounterProjection/DailyMenuCounterEndToEndTests.cs b/tests/Modules/Menu/CounterProjection/DailyMenuCounterEndToEndTests.cs
+index 19f1b756f..f4a74ef4f 100644
+--- a/tests/Modules/Menu/CounterProjection/DailyMenuCounterEndToEndTests.cs
++++ b/tests/Modules/Menu/CounterProjection/DailyMenuCounterEndToEndTests.cs
+@@ -1,3 +1,4 @@
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.IntegrationContracts;
+ using ALKAROS.Inventory.BalanceProjection;
+ using ALKAROS.Inventory.CrossChannelReservation;
+@@ -78,7 +79,8 @@ public sealed class DailyMenuCounterEndToEndTests : IClassFixture<CounterProject
+             new PostgresStockLocationRepository(_db.DataSource),
+             new PostgresStockItemRepository(_db.DataSource),
+             new PostgresProductStockMappingRepository(_db.DataSource),
+-            new UnitConverter());
++            new UnitConverter(),
++            new PostgresModifierStockMappingRepository(_db.DataSource));
+         var balances = new PostgresStockBalanceRepository(_db.DataSource);
+         var location = await master.CreateLocationAsync("LOC-" + suffix, "Pass", StockLocationType.Kitchen);
+         var productId = Guid.NewGuid();
+diff --git a/tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs b/tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs
+index bb3b6b2a1..c4909f7a9 100644
+--- a/tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs
++++ b/tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs
+@@ -1,4 +1,5 @@
+ using ALKAROS.Catalog.ProductCatalog;
++using ALKAROS.Inventory.ModifierStock;
+ using ALKAROS.Inventory.BalanceProjection;
+ using ALKAROS.Inventory.CrossChannelReservation;
+ using ALKAROS.Inventory.MovementLedger;
+@@ -55,7 +56,8 @@ public sealed class AvailabilityTestDatabase : PgTestDatabase
+             productId, "KF-" + productId.ToString("N")[..8]);
+         var master = new StockMasterService(
+             new PostgresStockLocationRepository(DataSource), new PostgresStockItemRepository(DataSource),
+-            new PostgresProductStockMappingRepository(DataSource), new UnitConverter());
++            new PostgresProductStockMappingRepository(DataSource), new UnitConverter(),
++            new PostgresModifierStockMappingRepository(DataSource));
+         foreach (var (onHand, multiplier) in ingredients)
+         {
+             var suffix = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();

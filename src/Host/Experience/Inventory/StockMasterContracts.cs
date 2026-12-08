@@ -43,6 +43,9 @@ public sealed record ProductStockMappingV1(
 /// <summary>V1-RMD-152: assigning a stock item to a modifier.</summary>
 public sealed record AssignModifierStockMappingV1(Guid StockItemId, decimal QuantityMultiplier = 1.0m, string? Notes = null);
 
+/// <summary>A product or modifier mapping whose stock item has no default location.</summary>
+public sealed record UnlocatedStockMappingV1(string Kind, Guid MappedId, Guid StockItemId, string StockItemName);
+
 /// <summary>
 /// V1-RMD-152: a modifier's own bill of materials.
 /// <paramref name="AvailableQuantity"/> is how many of this modifier the

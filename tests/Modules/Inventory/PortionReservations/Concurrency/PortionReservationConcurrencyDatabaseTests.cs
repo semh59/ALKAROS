@@ -1,4 +1,5 @@
 using ALKAROS.Inventory.BalanceProjection;
+using ALKAROS.Inventory.ModifierStock;
 using ALKAROS.Inventory.StockMaster;
 using ALKAROS.Measurements;
 using ALKAROS.TestHelpers;
@@ -57,7 +58,7 @@ public sealed class PortionReservationConcurrencyDatabaseTests : IClassFixture<P
 
         var unitConverter = new UnitConverter();
         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
+        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
 
         _arbitratorRepo = new PostgresPortionReservationArbitratorRepository(db.DataSource);
         _arbitrator = new PortionReservationArbitrator(_arbitratorRepo);

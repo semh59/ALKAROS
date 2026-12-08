@@ -1,0 +1,64 @@
+D:\PROJECT\ALKAROS\tests\Modules\Inventory\StockMaster\bin\Debug\net8.0\ALKAROS.Inventory.StockMaster.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:01.77]     ALKAROS.Inventory.StockMaster.Tests.StockMasterDomainTests.AssignProductRefusesAnItemWithoutADefaultLocation [FAIL]
+  Başarısız ALKAROS.Inventory.StockMaster.Tests.StockMasterDomainTests.AssignProductRefusesAnItemWithoutADefaultLocation [349 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Inventory.StockMaster.StockItemHasNoDefaultLocationException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Inventory.StockMaster.Tests.StockMasterDomainTests.AssignProductRefusesAnItemWithoutADefaultLocation() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\StockMaster\StockMasterDomainTests.cs:line 149
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.80]     ALKAROS.Inventory.StockMaster.Tests.StockMasterDomainTests.AssignModifierRefusesAnItemWithoutADefaultLocation [FAIL]
+[xUnit.net 00:00:01.81]     ALKAROS.Inventory.StockMaster.Tests.StockMasterDomainTests.ClearingTheDefaultLocationIsRefusedWhileAModifierIsMapped [FAIL]
+  Başarısız ALKAROS.Inventory.StockMaster.Tests.StockMasterDomainTests.AssignModifierRefusesAnItemWithoutADefaultLocation [3 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Inventory.StockMaster.StockItemHasNoDefaultLocationException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Inventory.StockMaster.Tests.StockMasterDomainTests.AssignModifierRefusesAnItemWithoutADefaultLocation() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\StockMaster\StockMasterDomainTests.cs:line 163
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Inventory.StockMaster.Tests.StockMasterDomainTests.ClearingTheDefaultLocationIsRefusedWhileAModifierIsMapped [3 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Inventory.StockMaster.StockItemDefaultLocationRequiredException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Inventory.StockMaster.Tests.StockMasterDomainTests.ClearingTheDefaultLocationIsRefusedWhileAModifierIsMapped() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\StockMaster\StockMasterDomainTests.cs:line 219
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.82]     ALKAROS.Inventory.StockMaster.Tests.StockMasterDomainTests.ClearingTheDefaultLocationIsRefusedWhileAProductIsMapped [FAIL]
+  Başarısız ALKAROS.Inventory.StockMaster.Tests.StockMasterDomainTests.ClearingTheDefaultLocationIsRefusedWhileAProductIsMapped [3 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Inventory.StockMaster.StockItemDefaultLocationRequiredException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Inventory.StockMaster.Tests.StockMasterDomainTests.ClearingTheDefaultLocationIsRefusedWhileAProductIsMapped() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\StockMaster\StockMasterDomainTests.cs:line 200
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     4, Başarılı:    23, Atlanan:     0, Toplam:    27, Süre: 739 ms - ALKAROS.Inventory.StockMaster.Tests.dll (net8.0)

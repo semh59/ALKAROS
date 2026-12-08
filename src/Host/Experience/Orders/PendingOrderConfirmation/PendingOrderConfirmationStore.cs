@@ -42,7 +42,6 @@ public sealed class PendingOrderConfirmationStore
     private readonly NpgsqlDataSource _dataSource;
     private readonly OrderStockConsumptionService _stockConsumption;
     private readonly ICrossChannelPortionArbiter _portionArbiter;
-    private readonly IProductStockMappingRepository _stockMappings;
     private readonly IStockItemRepository _stockItems;
     private readonly IDailyMenuItemLocator _dailyMenuItems;
 
@@ -53,7 +52,6 @@ public sealed class PendingOrderConfirmationStore
         NpgsqlDataSource dataSource,
         OrderStockConsumptionService stockConsumption,
         ICrossChannelPortionArbiter portionArbiter,
-        IProductStockMappingRepository stockMappings,
         IStockItemRepository stockItems,
         IDailyMenuItemLocator dailyMenuItems)
     {
@@ -63,7 +61,6 @@ public sealed class PendingOrderConfirmationStore
         _dataSource = dataSource ?? throw new ArgumentNullException(nameof(dataSource));
         _stockConsumption = stockConsumption ?? throw new ArgumentNullException(nameof(stockConsumption));
         _portionArbiter = portionArbiter ?? throw new ArgumentNullException(nameof(portionArbiter));
-        _stockMappings = stockMappings ?? throw new ArgumentNullException(nameof(stockMappings));
         _stockItems = stockItems ?? throw new ArgumentNullException(nameof(stockItems));
         _dailyMenuItems = dailyMenuItems ?? throw new ArgumentNullException(nameof(dailyMenuItems));
     }
@@ -324,27 +321,15 @@ public sealed class PendingOrderConfirmationStore
                 throw new InsufficientOrderStockException(item.ProductId, item.ProductNameSnapshot, stockItem.Name);
             }
             case CrossChannelReservationOutcome.NotConfigured:
-                throw await UnconfiguredStockExceptionAsync(order, result.UnconfiguredLines[0], cancellationToken)
-                    .ConfigureAwait(false);
+                throw UnconfiguredStockException(order, result.UnconfiguredLines[0]);
             default:
                 throw new InvalidOperationException($"Unhandled reservation outcome '{result.Outcome}'.");
         }
     }
 
-    private async Task<Exception> UnconfiguredStockExceptionAsync(
-        Order order, UnconfiguredLine line, CancellationToken cancellationToken)
+    private static ProductStockNotConfiguredException UnconfiguredStockException(Order order, UnconfiguredLine line)
     {
         var item = order.Items.First(i => i.Id == line.OrderItemId);
-        if (line.Gap == StockConfigurationGap.StockItemHasNoDefaultLocation)
-        {
-            foreach (var mapping in await _stockMappings.GetByProductIdAsync(item.ProductId, cancellationToken).ConfigureAwait(false))
-            {
-                var stockItem = await _stockItems.GetByIdAsync(mapping.StockItemId, cancellationToken).ConfigureAwait(false);
-                if (stockItem is { DefaultLocationId: null })
-                    return new StockItemHasNoDefaultLocationException(stockItem.Id, stockItem.Name);
-            }
-        }
-
         return new ProductStockNotConfiguredException(item.ProductId, item.ProductNameSnapshot);
     }
 

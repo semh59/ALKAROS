@@ -64,11 +64,9 @@ public sealed class PostgresCrossChannelPortionArbiter : ICrossChannelPortionArb
             var counted = line.DailyMenuItemId is not null;
             foreach (var mapping in lineMappings)
             {
+                // A stock item without a default location holds nothing; the line is served without a reservation.
                 if (mapping.DefaultLocationId is not { } locationId)
-                {
-                    unconfigured.Add(new UnconfiguredLine(line.OrderItemId, line.ProductId, StockConfigurationGap.StockItemHasNoDefaultLocation));
                     continue;
-                }
 
                 planned.Add(new PlannedHold(
                     line.OrderItemId,

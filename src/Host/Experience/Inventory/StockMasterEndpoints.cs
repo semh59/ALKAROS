@@ -146,16 +146,15 @@ public static class StockMasterEndpoints
         group.MapPost("/modifiers/{modifierId:guid}/stock-mappings", async (
             Guid modifierId,
             AssignModifierStockMappingV1 request,
-            IModifierStockMappingRepository mappings,
+            IStockMasterService service,
             IStockItemRepository items,
             CancellationToken cancellationToken) =>
         {
             if (await items.GetByIdAsync(request.StockItemId, cancellationToken) is null)
                 return Results.NotFound(new { error = new { code = "NOT_FOUND", message = "Stok kalemi bulunamadı." } });
 
-            var mapping = new ModifierStockMapping(
-                modifierId, request.StockItemId, request.QuantityMultiplier, request.Notes);
-            await mappings.AddOrUpdateAsync(mapping, cancellationToken);
+            var mapping = await service.AssignModifierToStockItemAsync(
+                modifierId, request.StockItemId, request.QuantityMultiplier, request.Notes, cancellationToken);
             return Results.Ok(new ModifierStockMappingV1(
                 mapping.ModifierId, mapping.StockItemId, mapping.QuantityMultiplier, mapping.Notes, null));
         });
@@ -197,6 +196,15 @@ public static class StockMasterEndpoints
             return removed
                 ? Results.NoContent()
                 : Results.NotFound(new { error = new { code = "NOT_FOUND", message = "Eşleme bulunamadı." } });
+        });
+
+        // Manager's to-do list: product and modifier mappings whose stock item has no default location.
+        group.MapGet("/stock-configuration-gaps", async (
+            IStockMasterService service,
+            CancellationToken cancellationToken) =>
+        {
+            var gaps = await service.GetUnlocatedStockMappingsAsync(cancellationToken);
+            return Results.Ok(gaps.Select(gap => new UnlocatedStockMappingV1(gap.Kind, gap.MappedId, gap.StockItemId, gap.StockItemName)));
         });
 
         // Semih's own "kalan stok bilgisi ver garsona" (2026-09-09): the
@@ -449,6 +457,8 @@ public sealed class StockMasterEndpointFilter : IEndpointFilter
         DuplicateStockItemException => (409, "DUPLICATE_RESOURCE", "Bu kodla bir stok kalemi zaten var."),
         DuplicateStockLocationException => (409, "DUPLICATE_RESOURCE", "Bu kodla bir stok konumu zaten var."),
         StockItemLocationLockedException => (409, "STOCK_LOCATION_LOCKED", "Bu kalemin stoku var; varsayılan konumu değiştirilemez."),
+        StockItemHasNoDefaultLocationException misconfigured => (409, "STOCK_ITEM_MISCONFIGURED", misconfigured.UserMessage),
+        StockItemDefaultLocationRequiredException required => (409, "STOCK_ITEM_MISCONFIGURED", required.UserMessage),
         InactiveStockItemException or InactiveStockLocationException => (409, "INACTIVE_RESOURCE", "Bu kayıt pasif durumda."),
         InvalidStockItemException or InvalidStockLocationException or InvalidProductStockMappingException =>
             (400, "VALIDATION_FAILED", "İstek doğrulanamadı."),

@@ -1338,6 +1338,109 @@ public sealed class OrderManagementTableDraftHttpTests : IAsyncLifetime
         Assert.Equal(2m, (await _database.DeliverDailyMenuEventsAsync(menuItemId)).ConsumedPortions);
     }
 
+    [Fact]
+    public async Task ALineSoldWithoutAStockLocationIsVoidedWithoutAnyStockMovement()
+    {
+        var product = await _database.SeedProductAsync("Adana", 520m);
+        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
+        await SetDefaultLocationAsync(stockItemId, null);
+        var orderId = Guid.NewGuid();
+        var item = new OrderItem(Guid.NewGuid(), orderId, product, "Adana", 2m, 520m, 10m, status: OrderItemState.Active);
+        var order = new Order(orderId, OrderSource.Waiter, "T-790", [item], servingUserId: Guid.NewGuid());
+        await using var app = await StartAsync();
+
+        await ConsumeAsync(app, order);
+        await VoidAsync(app, item);
+
+        Assert.Equal(0, await _database.ConsumptionMovementCountAsync(item.Id));
+        Assert.Equal(5m, await _database.OnHandQuantityAsync(stockItemId));
+    }
+
+    [Fact]
+    public async Task ALineSoldWithoutALocationIsNotRestoredWhenALocationIsAssignedLater()
+    {
+        var product = await _database.SeedProductAsync("Adana", 520m);
+        var stockItemId = await _database.SeedStockForProductAsync(product, 5m);
+        var locationId = await GetDefaultLocationAsync(stockItemId);
+        await SetDefaultLocationAsync(stockItemId, null);
+        var orderId = Guid.NewGuid();
+        var item = new OrderItem(Guid.NewGuid(), orderId, product, "Adana", 2m, 520m, 10m, status: OrderItemState.Active);
+        var order = new Order(orderId, OrderSource.Waiter, "T-791", [item], servingUserId: Guid.NewGuid());
+        await using var app = await StartAsync();
+        await ConsumeAsync(app, order);
+
+        await SetDefaultLocationAsync(stockItemId, locationId);
+        await VoidAsync(app, item);
+
+        Assert.Equal(0, await _database.ConsumptionMovementCountAsync(item.Id));
+        Assert.Equal(5m, await _database.OnHandQuantityAsync(stockItemId));
+    }
+
+    [Fact]
+    public async Task AModifierWhoseStockHasNoLocationIsSkippedWhileTheProductIsConsumed()
+    {
+        var product = await _database.SeedProductAsync("Köfte", 280m);
+        var productStockItemId = await _database.SeedStockForProductAsync(product, 10m);
+        var otherProduct = await _database.SeedProductAsync("Acı sos", 0m);
+        var modifierStockItemId = await _database.SeedStockForProductAsync(otherProduct, 5m);
+        await SetDefaultLocationAsync(modifierStockItemId, null);
+        var modifierId = Guid.NewGuid();
+        await using (var mapping = _database.DataSource.CreateCommand(
+            "INSERT INTO inventory.modifier_stock_mappings (modifier_id, stock_item_id, quantity_multiplier) VALUES (@modifier, @item, 1);"))
+        {
+            mapping.Parameters.AddWithValue("modifier", modifierId);
+            mapping.Parameters.AddWithValue("item", modifierStockItemId);
+            await mapping.ExecuteNonQueryAsync();
+        }
+        var orderId = Guid.NewGuid();
+        var itemId = Guid.NewGuid();
+        var item = new OrderItem(
+            itemId, orderId, product, "Köfte", 1m, 280m, 10m,
+            modifiers: [new OrderItemModifier(Guid.NewGuid(), itemId, modifierId, "Acılı", 0m, 1m)],
+            status: OrderItemState.Active);
+        var order = new Order(orderId, OrderSource.Waiter, "T-792", [item], servingUserId: Guid.NewGuid());
+        await using var app = await StartAsync();
+
+        await ConsumeAsync(app, order);
+
+        Assert.Equal(5m, await _database.OnHandQuantityAsync(modifierStockItemId));
+        Assert.Equal(9m, await _database.OnHandQuantityAsync(productStockItemId));
+        Assert.Equal(1, await _database.ConsumptionMovementCountAsync(itemId));
+    }
+
+    private async Task ConsumeAsync(WebApplication app, Order order)
+    {
+        await using var connection = await _database.DataSource.OpenConnectionAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        await app.Services.GetRequiredService<OrderStockConsumptionService>()
+            .ConsumeItemsAsync(order, order.Items, "submitted", Guid.NewGuid(), connection, transaction);
+        await transaction.CommitAsync();
+    }
+
+    private async Task VoidAsync(WebApplication app, OrderItem item)
+    {
+        await using var connection = await _database.DataSource.OpenConnectionAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        await app.Services.GetRequiredService<OrderItemVoidEffects>().ApplyAsync(
+            item, Guid.NewGuid(), "Müşteri vazgeçti", "Müşteri vazgeçti", DateTimeOffset.UtcNow, connection, transaction, CancellationToken.None);
+        await transaction.CommitAsync();
+    }
+
+    private async Task<Guid?> GetDefaultLocationAsync(Guid stockItemId)
+    {
+        await using var command = _database.DataSource.CreateCommand("SELECT default_location_id FROM inventory.stock_items WHERE id = @id;");
+        command.Parameters.AddWithValue("id", stockItemId);
+        return (Guid?)await command.ExecuteScalarAsync();
+    }
+
+    private async Task SetDefaultLocationAsync(Guid stockItemId, Guid? locationId)
+    {
+        await using var command = _database.DataSource.CreateCommand("UPDATE inventory.stock_items SET default_location_id = @location WHERE id = @id;");
+        command.Parameters.AddWithValue("id", stockItemId);
+        command.Parameters.AddWithValue("location", (object?)locationId ?? DBNull.Value);
+        await command.ExecuteNonQueryAsync();
+    }
+
     private static async Task<OrderDto> CreateDraftAsync(
         HttpClient client, Guid terminalId, string cookie, Guid tableId, Guid productId, int quantity)
     {

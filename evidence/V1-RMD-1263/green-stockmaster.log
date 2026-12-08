@@ -1,0 +1,41 @@
+D:\PROJECT\ALKAROS\tests\Modules\Inventory\StockMaster\bin\Debug\net8.0\ALKAROS.Inventory.StockMaster.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.74]     ALKAROS.Inventory.StockMaster.Tests.StockMasterDatabaseTests.DefaultLocationCanBeChangedAndClearedAfterCreation [FAIL]
+[xUnit.net 00:00:00.77]     ALKAROS.Inventory.StockMaster.Tests.StockMasterDatabaseTests.ProductStockMappingPersistsAndLoadsCorrectly [FAIL]
+[xUnit.net 00:00:00.79]     ALKAROS.Inventory.StockMaster.Tests.StockMasterDatabaseTests.DeletingStockItemReferencedByProductMappingThrowsForeignKeyRestriction [FAIL]
+  Başarısız ALKAROS.Inventory.StockMaster.Tests.StockMasterDatabaseTests.DefaultLocationCanBeChangedAndClearedAfterCreation [37 ms]
+  Hata İletisi:
+   Npgsql.PostgresException : 42P01: relation "inventory.modifier_stock_mappings" does not exist
+
+POSITION: 105
+  Yığın İzleme:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at ALKAROS.Inventory.ModifierStock.PostgresModifierStockMappingRepository.GetByStockItemIdAsync(Guid stockItemId, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Inventory\ModifierStock\PostgresModifierStockMappingRepository.cs:line 96
+   at ALKAROS.Inventory.ModifierStock.PostgresModifierStockMappingRepository.GetByStockItemIdAsync(Guid stockItemId, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Inventory\ModifierStock\PostgresModifierStockMappingRepository.cs:line 107
+   at ALKAROS.Inventory.StockMaster.StockMasterService.IsMappedAsync(Guid stockItemId, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Inventory\StockMaster\StockMasterService.cs:line 179
+   at ALKAROS.Inventory.StockMaster.StockMasterService.SetDefaultLocationAsync(Guid stockItemId, Nullable`1 defaultLocationId, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Inventory\StockMaster\StockMasterService.cs:line 135
+   at ALKAROS.Inventory.StockMaster.Tests.StockMasterDatabaseTests.DefaultLocationCanBeChangedAndClearedAfterCreation() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\StockMaster\StockMasterDatabaseTests.cs:line 188
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Inventory.StockMaster.Tests.StockMasterDatabaseTests.ProductStockMappingPersistsAndLoadsCorrectly [6 ms]
+  Hata İletisi:
+   ALKAROS.Inventory.StockMaster.StockItemHasNoDefaultLocationException : Stock item 2cf061c0-0f5b-4341-8d17-952e5981915d has no default location.
+  Yığın İzleme:
+     at ALKAROS.Inventory.StockMaster.StockMasterService.AssignProductToStockItemAsync(Guid productId, Guid stockItemId, Decimal quantityMultiplier, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Inventory\StockMaster\StockMasterService.cs:line 154
+   at ALKAROS.Inventory.StockMaster.Tests.StockMasterDatabaseTests.ProductStockMappingPersistsAndLoadsCorrectly() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\StockMaster\StockMasterDatabaseTests.cs:line 134
+--- End of stack trace from previous location ---
+  Başarısız ALKAROS.Inventory.StockMaster.Tests.StockMasterDatabaseTests.DeletingStockItemReferencedByProductMappingThrowsForeignKeyRestriction [6 ms]
+  Hata İletisi:
+   ALKAROS.Inventory.StockMaster.StockItemHasNoDefaultLocationException : Stock item 8e2c9d8c-4a70-4854-8dc0-1fe66b08f4ac has no default location.
+  Yığın İzleme:
+     at ALKAROS.Inventory.StockMaster.StockMasterService.AssignProductToStockItemAsync(Guid productId, Guid stockItemId, Decimal quantityMultiplier, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Inventory\StockMaster\StockMasterService.cs:line 154
+   at ALKAROS.Inventory.StockMaster.Tests.StockMasterDatabaseTests.DeletingStockItemReferencedByProductMappingThrowsForeignKeyRestriction() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\StockMaster\StockMasterDatabaseTests.cs:line 150
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     3, Başarılı:    24, Atlanan:     0, Toplam:    27, Süre: 558 ms - ALKAROS.Inventory.StockMaster.Tests.dll (net8.0)

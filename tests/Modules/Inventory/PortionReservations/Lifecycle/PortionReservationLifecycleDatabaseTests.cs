@@ -1,3 +1,4 @@
+using ALKAROS.Inventory.ModifierStock;
 using ALKAROS.Inventory.StockMaster;
 using ALKAROS.Measurements;
 using ALKAROS.TestHelpers;
@@ -43,7 +44,7 @@ public sealed class PortionReservationLifecycleDatabaseTests : IClassFixture<Por
 
         var unitConverter = new UnitConverter();
         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
+        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
         _lifecycleService = new PortionReservationLifecycleService(_reservationRepo, _itemRepo, _locationRepo);
     }
 

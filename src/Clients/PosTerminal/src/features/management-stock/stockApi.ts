@@ -1,5 +1,8 @@
 import type { CriticalStockReport, MappingTarget, StockItem, StockLocation, StockMapping, TargetOption, VarianceReport, WasteRecord } from "./models";
+
 import { createRequester } from "../management/http";
+
+export interface UnlocatedStockMapping { kind: "product" | "modifier"; mappedId: string; stockItemId: string; stockItemName: string }
 
 export interface NewStockItem { code: string; name: string; itemType: string; trackingUnitCode: string; defaultLocationId: string | null; reorderPoint: number | null }
 export interface NewStockLocation { code: string; name: string; locationType: string }
@@ -23,6 +26,7 @@ export interface StockClient {
   assignMapping: (kind: MappingTarget, targetId: string, input: MappingInput) => Promise<void>;
   removeMapping: (kind: MappingTarget, targetId: string, stockItemId: string) => Promise<void>;
   listWaste: (wasteSource: string, sourceReferenceId: string) => Promise<readonly WasteRecord[]>;
+  listConfigurationGaps: () => Promise<readonly UnlocatedStockMapping[]>;
 }
 
 // The business day starts at 06:00 Europe/Istanbul (fixed +03:00, no DST); `days` shifts to a later business day's start.
@@ -49,6 +53,7 @@ export function createStockClient(fetcher: typeof fetch = fetch): StockClient {
       send("POST", `/stock-items/${itemId}/physical-counts`, { stockLocationId, countedQuantity, notes: notes.trim() || null }),
     recordWaste: (itemId, input) => send("POST", `/stock-items/${itemId}/waste`, { ...input, idempotencyKey: crypto.randomUUID() }),
     getCriticalStock: () => json("/reports/critical-stock"),
+    listConfigurationGaps: () => json("/stock-configuration-gaps"),
     async listTargets(kind) {
       const response = await catalog(`/catalog/${kind === "product" ? "products" : "modifiers"}?limit=100`);
       const result = await response.json() as { items: TargetOption[] } | TargetOption[];

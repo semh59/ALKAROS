@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button, SelectField, StateMessage, TextField } from "../../design-system";
 import { formatQuantity, formatDateTime, businessDate } from "../../format";
 import { commonActions, managementText } from "../../strings";
-import { createStockClient, type StockClient } from "./stockApi";
+import { createStockClient, type StockClient, type UnlocatedStockMapping } from "./stockApi";
 import {
   guidPattern, itemTypeLabel, itemTypes, locationTypeLabel, locationTypes, parseQuantity, wasteHistorySources, wasteSourceLabel, wasteSources,
   type CriticalStockReport, type MappingTarget, type StockItem, type StockLocation, type StockMapping, type TargetOption, type VarianceReport, type WasteRecord,
@@ -52,6 +52,7 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
   const [variance, reloadVariance] = usePanel<VarianceReport>(useCallback(() => api.getVariance(range.from, range.to), [api, range]));
   const [items, reloadItems] = usePanel<readonly StockItem[]>(useCallback(() => canManage ? api.listItems() : Promise.resolve([]), [api, canManage]));
   const [locations, reloadLocations] = usePanel<readonly StockLocation[]>(useCallback(() => canManage ? api.listLocations() : Promise.resolve([]), [api, canManage]));
+  const [gaps, reloadGaps] = usePanel<readonly UnlocatedStockMapping[]>(useCallback(() => canManage ? api.listConfigurationGaps() : Promise.resolve([]), [api, canManage]));
 
   const [mapKind, setMapKind] = useState<MappingTarget>("product");
   const [mapTarget, setMapTarget] = useState("");
@@ -79,8 +80,11 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
       setBusy(false);
     }
   }
-  const refreshStock = () => { reloadItems(); reloadCritical(); };
+  const refreshStock = () => { reloadItems(); reloadCritical(); reloadGaps(); };
+  const refreshMappings = () => { reloadMappings(); reloadGaps(); };
   const invalid = () => setNotice({ tone: "error", text: t.invalidNumber });
+  const actionForm = useRef<HTMLFormElement>(null);
+  useEffect(() => { actionForm.current?.scrollIntoView?.({ block: "nearest" }); }, [action]);
   const openAction = (next: RowAction) => {
     setNotice(undefined);
     setFields(next.kind === "reorder" ? { reorder: next.item.reorderPoint === null ? "" : String(next.item.reorderPoint) } : { location: next.item.defaultLocationId ?? "", source: "Manual" });
@@ -158,7 +162,7 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
             </td></tr>)}</tbody>
         </table>}
 
-        {action && <form className="stock__form" aria-label={`${action.item.name}`} onSubmit={submitAction}>
+        {action && <form ref={actionForm} className="stock__form" aria-label={`${action.item.name}`} onSubmit={submitAction}>
           <h4>{action.item.name} · {action.kind === "count" ? t.count : action.kind === "waste" ? t.waste : action.kind === "location" ? t.setLocation : t.setReorder}</h4>
           {action.kind === "reorder"
             ? <TextField id="stock-reorder" label={t.reorderPoint} hint={t.reorderHint} inputMode="decimal" value={field("reorder")} onChange={set("reorder")} />
@@ -228,7 +232,7 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
           <tbody>{mappings.data.map((mapping) => <tr key={mapping.stockItemId}>
             <td>{mapping.stockItemName ?? itemName(mapping.stockItemId)}</td><td>{stat(mapping.quantityMultiplier)}</td>
             <td>{mapping.availableQuantity === null ? t.none : stat(mapping.availableQuantity)}</td>
-            <td><Button data-telemetry-id="b.management-stock.stocksection.9" variant="quiet" disabled={busy} onClick={() => void act(() => api.removeMapping(mapKind, mapTarget, mapping.stockItemId), t.mappingRemoved, reloadMappings)}>{t.removeMapping}</Button></td>
+            <td><Button data-telemetry-id="b.management-stock.stocksection.9" variant="quiet" disabled={busy} onClick={() => void act(() => api.removeMapping(mapKind, mapTarget, mapping.stockItemId), t.mappingRemoved, refreshMappings)}>{t.removeMapping}</Button></td>
           </tr>)}</tbody>
         </table>)}
         {mapTarget && <form className="stock__form" aria-label={t.addMapping} onSubmit={(event) => {
@@ -236,7 +240,7 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
           const multiplier = field("map-multiplier").trim() === "" ? 1 : parseQuantity(field("map-multiplier"));
           if (multiplier === null || multiplier <= 0) return invalid();
           void act(() => api.assignMapping(mapKind, mapTarget, { stockItemId: field("map-item"), quantityMultiplier: multiplier, notes: field("map-notes").trim() || null }),
-            t.mappingSaved, reloadMappings);
+            t.mappingSaved, refreshMappings);
         }}>
           <SelectField id="map-item" label={t.stockItem} value={field("map-item")} onChange={set("map-item")}>
             <option value="">{t.pick}</option>
@@ -272,6 +276,23 @@ export function StockSection({ capabilities, client }: { capabilities: ReadonlyS
             <td>{wasteSourceLabel(record.wasteSource)}</td><td>{record.reason}</td><td>{formatDateTime(record.recordedAt)}</td>
           </tr>)}</tbody>
         </table>)}
+      </div>}
+    </PanelView>}
+
+    {canManage && <PanelView title={t.gapsHeading} panel={gaps} onRetry={reloadGaps}>
+      {(list) => list.length === 0 ? <Empty /> : <div>
+        <p className="stock__hint">{t.gapHint}</p>
+        <table>
+          <thead><tr><th>{t.name}</th><th>{t.type}</th><th>{t.gapAction}</th></tr></thead>
+          <tbody>{list.map((gap) => {
+            const stockItem = items.state === "ready" ? items.data.find((item) => item.id === gap.stockItemId) : undefined;
+            return <tr key={`${gap.kind}-${gap.mappedId}-${gap.stockItemId}`}>
+              <td>{gap.stockItemName}</td>
+              <td>{gap.kind === "product" ? t.gapProduct : t.gapModifier}</td>
+              <td>{stockItem && <Button data-telemetry-id="b.management-stock.stocksection.14" variant="secondary" disabled={busy} onClick={() => openAction({ kind: "location", item: stockItem })}>{t.gapAssign}</Button>}</td>
+            </tr>;
+          })}</tbody>
+        </table>
       </div>}
     </PanelView>}
 

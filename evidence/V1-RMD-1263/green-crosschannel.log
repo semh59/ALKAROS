@@ -1,0 +1,13 @@
+D:\PROJECT\ALKAROS\tests\Modules\Inventory\CrossChannelReservation\bin\Debug\net8.0\ALKAROS.Inventory.CrossChannelReservation.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:03.11]     ALKAROS.Inventory.CrossChannelReservation.Tests.CrossChannelPortionArbiterTests.AStockItemWithoutLocationHoldsNothingAndDoesNotRefuseTheOrder [FAIL]
+  Başarısız ALKAROS.Inventory.CrossChannelReservation.Tests.CrossChannelPortionArbiterTests.AStockItemWithoutLocationHoldsNothingAndDoesNotRefuseTheOrder [12 ms]
+  Hata İletisi:
+   ALKAROS.Inventory.StockMaster.StockItemHasNoDefaultLocationException : Stock item 34928c31-efbf-46bc-b46a-21ff34b30308 has no default location.
+  Yığın İzleme:
+     at ALKAROS.Inventory.StockMaster.StockMasterService.AssignProductToStockItemAsync(Guid productId, Guid stockItemId, Decimal quantityMultiplier, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Inventory\StockMaster\StockMasterService.cs:line 154
+   at ALKAROS.Inventory.CrossChannelReservation.Tests.CrossChannelReservationTestDatabase.SeedStockAsync(Decimal onHand, Decimal multiplier, Boolean withDefaultLocation) in D:\PROJECT\ALKAROS\tests\Modules\Inventory\CrossChannelReservation\CrossChannelReservationTestDatabase.cs:line 95
+   at ALKAROS.Inventory.CrossChannelReservation.Tests.CrossChannelPortionArbiterTests.AStockItemWithoutLocationHoldsNothingAndDoesNotRefuseTheOrder() in D:\PROJECT\ALKAROS\tests\Modules\Inventory\CrossChannelReservation\CrossChannelPortionArbiterTests.cs:line 151
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:    39, Atlanan:     0, Toplam:    40, Süre: 2 s - ALKAROS.Inventory.CrossChannelReservation.Tests.dll (net8.0)

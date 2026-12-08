@@ -1,3 +1,4 @@
+using ALKAROS.Inventory.StockMaster;
 using Npgsql;
 
 namespace ALKAROS.Inventory.ModifierStock;
@@ -76,6 +77,58 @@ public sealed class PostgresModifierStockMappingRepository : IModifierStockMappi
             throw new InvalidOperationException(
                 $"Modifier stock mapping read exceeded {MaxUnpagedRows} rows; the filter is too broad.");
         }
+
+        return list;
+    }
+
+    public async Task<IReadOnlyList<ModifierStockMapping>> GetByStockItemIdAsync(Guid stockItemId, CancellationToken ct = default)
+    {
+        string sql = $@"
+            SELECT modifier_id, stock_item_id, quantity_multiplier, notes, created_at
+            FROM inventory.modifier_stock_mappings
+            WHERE stock_item_id = $1
+            ORDER BY modifier_id
+            LIMIT {MaxUnpagedRows + 1};";
+
+        await using var cmd = _dataSource.CreateCommand(sql);
+        cmd.Parameters.AddWithValue(stockItemId);
+
+        var list = new List<ModifierStockMapping>();
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            list.Add(new ModifierStockMapping(
+                reader.GetGuid(0),
+                reader.GetGuid(1),
+                reader.GetDecimal(2),
+                reader.IsDBNull(3) ? null : reader.GetString(3),
+                reader.GetFieldValue<DateTimeOffset>(4)));
+        }
+
+        if (list.Count > MaxUnpagedRows)
+            throw new InvalidOperationException(
+                $"GetByStockItemIdAsync returned more than {MaxUnpagedRows} rows; narrow the filter or paginate.");
+        return list;
+    }
+
+    public async Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default)
+    {
+        string sql = $@"
+            SELECT m.modifier_id, m.stock_item_id, s.name
+            FROM inventory.modifier_stock_mappings m
+            JOIN inventory.stock_items s ON s.id = m.stock_item_id
+            WHERE s.default_location_id IS NULL
+            ORDER BY s.name, m.modifier_id
+            LIMIT {MaxUnpagedRows + 1};";
+
+        await using var cmd = _dataSource.CreateCommand(sql);
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        var list = new List<UnlocatedStockMapping>();
+        while (await reader.ReadAsync(ct))
+            list.Add(new UnlocatedStockMapping("modifier", reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2)));
+        if (list.Count > MaxUnpagedRows)
+            throw new InvalidOperationException(
+                $"GetUnlocatedStockMappingsAsync returned more than {MaxUnpagedRows} rows; narrow the list or paginate.");
 
         return list;
     }

@@ -1167,7 +1167,8 @@ public sealed partial class PaymentRefundHttpTests : IAsyncLifetime
         var balances = new ALKAROS.Inventory.BalanceProjection.PostgresStockBalanceRepository(_source);
         var projector = new ALKAROS.Inventory.BalanceProjection.StockBalanceProjector(balances, movements, locations);
         var master = new ALKAROS.Inventory.StockMaster.StockMasterService(
-            locations, items, new ALKAROS.Inventory.StockMaster.PostgresProductStockMappingRepository(_source), converter);
+            locations, items, new ALKAROS.Inventory.StockMaster.PostgresProductStockMappingRepository(_source), converter,
+            new ALKAROS.Inventory.ModifierStock.PostgresModifierStockMappingRepository(_source));
         var recorder = new ALKAROS.Inventory.MovementLedger.StockMovementService(movements, items, locations, converter);
         var location = await master.CreateLocationAsync(
             "LOC-" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(), "Kitchen",

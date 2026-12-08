@@ -23,6 +23,7 @@ using ALKAROS.Host.Experience.Settings;
 using ALKAROS.Identity.Authorization.Behavioural;
 using ALKAROS.Identity.Authorization.Grants;
 using ALKAROS.Identity.Authorization;
+using ALKAROS.Inventory.StockMaster;
 using ALKAROS.Menu.CounterProjection;
 using ALKAROS.Menu.DailyMenuLifecycle;
 using ALKAROS.Menu.StaticMenu;
@@ -414,8 +415,11 @@ public sealed class ApiErrorCatalogTests
             (409, "INSUFFICIENT_STOCK", "'Çay' için yeterli stok yok."),
             ApiExceptionHandler.Resolve([], new InsufficientOrderStockException(Guid.NewGuid(), "Çay", "Çay yaprağı")));
         Assert.Equal(
-            (409, "STOCK_ITEM_MISCONFIGURED", "Bu ürünün stok kalemi için bir konum tanımlanmamış, lütfen yöneticiye bildirin."),
-            ApiExceptionHandler.Resolve([], new StockItemHasNoDefaultLocationException(Guid.NewGuid(), "Çay yaprağı")));
+            (409, "STOCK_ITEM_MISCONFIGURED", "Bu stok kalemi için varsayılan konum tanımlı değil; ürün bağlamadan önce konum seçin."),
+            ApiExceptionHandler.Resolve([], new StockItemHasNoDefaultLocationException(Guid.NewGuid())));
+        Assert.Equal(
+            (409, "STOCK_ITEM_MISCONFIGURED", "Bu stok kalemi bir ürüne bağlı; varsayılan konum boş bırakılamaz."),
+            ApiExceptionHandler.Resolve([], new StockItemDefaultLocationRequiredException(Guid.NewGuid())));
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using ALKAROS.Inventory.ModifierStock;
 using ALKAROS.Inventory.StockMaster;
 using ALKAROS.Measurements;
 using ALKAROS.TestHelpers;
@@ -58,7 +59,7 @@ public sealed class StockMovementDatabaseTests : IClassFixture<StockMovementTest
         _mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
         _movementRepo = new PostgresStockMovementRepository(db.DataSource);
         var unitConverter = new UnitConverter();
-        _masterService = new StockMasterService(_locationRepo, _itemRepo, _mappingRepo, unitConverter);
+        _masterService = new StockMasterService(_locationRepo, _itemRepo, _mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
         _movementService = new StockMovementService(_movementRepo, _itemRepo, _locationRepo, unitConverter);
     }
 

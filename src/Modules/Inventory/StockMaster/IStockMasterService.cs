@@ -1,4 +1,10 @@
+using ALKAROS.Inventory.ModifierStock;
+
 namespace ALKAROS.Inventory.StockMaster;
+
+/// <summary>A product or modifier mapping whose stock item has no default location (the manager's to-do list).</summary>
+/// <param name="Kind">"product" or "modifier".</param>
+public sealed record UnlocatedStockMapping(string Kind, Guid MappedId, Guid StockItemId, string StockItemName);
 
 public interface IStockMasterService
 {
@@ -42,6 +48,16 @@ public interface IStockMasterService
         decimal quantityMultiplier = 1.0m,
         string? notes = null,
         CancellationToken ct = default);
+
+    Task<ModifierStockMapping> AssignModifierToStockItemAsync(
+        Guid modifierId,
+        Guid stockItemId,
+        decimal quantityMultiplier = 1.0m,
+        string? notes = null,
+        CancellationToken ct = default);
+
+    /// <summary>Product and modifier mappings whose stock item has no default location.</summary>
+    Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default);
 
     Task<(StockItem Item, StockLocation Location)> ValidateMovementTargetAsync(
         Guid stockItemId,

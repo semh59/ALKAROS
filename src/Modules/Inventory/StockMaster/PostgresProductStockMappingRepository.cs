@@ -137,6 +137,28 @@ public sealed class PostgresProductStockMappingRepository : IProductStockMapping
         return list;
     }
 
+    public async Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default)
+    {
+        string sql = $@"
+            SELECT m.product_id, m.stock_item_id, s.name
+            FROM inventory.product_stock_mappings m
+            JOIN inventory.stock_items s ON s.id = m.stock_item_id
+            WHERE s.default_location_id IS NULL
+            ORDER BY s.name, m.product_id
+            LIMIT {MaxUnpagedRows + 1};";
+
+        await using var cmd = _dataSource.CreateCommand(sql);
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        var list = new List<UnlocatedStockMapping>();
+        while (await reader.ReadAsync(ct))
+            list.Add(new UnlocatedStockMapping("product", reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2)));
+
+        if (list.Count > MaxUnpagedRows)
+            throw new InvalidOperationException($"Unlocated product mapping read exceeded {MaxUnpagedRows} rows.");
+
+        return list;
+    }
+
     public async Task RemoveAsync(Guid productId, Guid stockItemId, CancellationToken ct = default)
     {
         const string sql = "DELETE FROM inventory.product_stock_mappings WHERE product_id = $1 AND stock_item_id = $2;";

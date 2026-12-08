@@ -1,3 +1,4 @@
+using ALKAROS.Inventory.ModifierStock;
 using ALKAROS.Measurements;
 
 namespace ALKAROS.Inventory.StockMaster;
@@ -8,17 +9,20 @@ public sealed class StockMasterService : IStockMasterService
     private readonly IStockItemRepository _itemRepo;
     private readonly IProductStockMappingRepository _mappingRepo;
     private readonly IUnitConverter _unitConverter;
+    private readonly IModifierStockMappingRepository _modifierMappingRepo;
 
     public StockMasterService(
         IStockLocationRepository locationRepo,
         IStockItemRepository itemRepo,
         IProductStockMappingRepository mappingRepo,
-        IUnitConverter unitConverter)
+        IUnitConverter unitConverter,
+        IModifierStockMappingRepository modifierMappingRepo)
     {
         _locationRepo = locationRepo ?? throw new ArgumentNullException(nameof(locationRepo));
         _itemRepo = itemRepo ?? throw new ArgumentNullException(nameof(itemRepo));
         _mappingRepo = mappingRepo ?? throw new ArgumentNullException(nameof(mappingRepo));
         _unitConverter = unitConverter ?? throw new ArgumentNullException(nameof(unitConverter));
+        _modifierMappingRepo = modifierMappingRepo ?? throw new ArgumentNullException(nameof(modifierMappingRepo));
     }
 
     public async Task<StockLocation> CreateLocationAsync(
@@ -128,6 +132,9 @@ public sealed class StockMasterService : IStockMasterService
             }
         }
 
+        if (defaultLocationId is null && await IsMappedAsync(stockItemId, ct))
+            throw new StockItemDefaultLocationRequiredException(stockItemId);
+
         item.Update(item.Name, item.ItemType, item.TrackingUnitCode, defaultLocationId, item.IsActive, item.ReorderPoint);
         await _itemRepo.UpdateAsync(item, ct);
         return item;
@@ -143,9 +150,40 @@ public sealed class StockMasterService : IStockMasterService
         var item = await _itemRepo.GetByIdAsync(stockItemId, ct)
             ?? throw new StockItemNotFoundException(stockItemId);
 
+        if (item.DefaultLocationId is null)
+            throw new StockItemHasNoDefaultLocationException(item.Id);
+
         var mapping = new ProductStockMapping(productId, item.Id, quantityMultiplier, notes);
         await _mappingRepo.AddOrUpdateAsync(mapping, ct);
         return mapping;
+    }
+
+    public async Task<ModifierStockMapping> AssignModifierToStockItemAsync(
+        Guid modifierId,
+        Guid stockItemId,
+        decimal quantityMultiplier = 1.0m,
+        string? notes = null,
+        CancellationToken ct = default)
+    {
+        var item = await _itemRepo.GetByIdAsync(stockItemId, ct)
+            ?? throw new StockItemNotFoundException(stockItemId);
+        if (item.DefaultLocationId is null)
+            throw new StockItemHasNoDefaultLocationException(item.Id);
+
+        var mapping = new ModifierStockMapping(modifierId, stockItemId, quantityMultiplier, notes);
+        await _modifierMappingRepo.AddOrUpdateAsync(mapping, ct);
+        return mapping;
+    }
+
+    private async Task<bool> IsMappedAsync(Guid stockItemId, CancellationToken ct) =>
+        (await _mappingRepo.GetByStockItemIdAsync(stockItemId, ct)).Count > 0
+        || (await _modifierMappingRepo.GetByStockItemIdAsync(stockItemId, ct)).Count > 0;
+
+    public async Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default)
+    {
+        var products = await _mappingRepo.GetUnlocatedStockMappingsAsync(ct);
+        var modifiers = await _modifierMappingRepo.GetUnlocatedStockMappingsAsync(ct);
+        return [.. products, .. modifiers];
     }
 
     public async Task<(StockItem Item, StockLocation Location)> ValidateMovementTargetAsync(

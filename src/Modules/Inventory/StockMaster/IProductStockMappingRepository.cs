@@ -15,5 +15,8 @@ public interface IProductStockMappingRepository
     Task<IReadOnlyList<ProductStockMapping>> GetByProductIdsAsync(IReadOnlyCollection<Guid> productIds, CancellationToken ct = default);
 
     Task<IReadOnlyList<ProductStockMapping>> GetByStockItemIdAsync(Guid stockItemId, CancellationToken ct = default);
+
+    /// <summary>Product mappings whose stock item has no default location.</summary>
+    Task<IReadOnlyList<UnlocatedStockMapping>> GetUnlocatedStockMappingsAsync(CancellationToken ct = default);
     Task RemoveAsync(Guid productId, Guid stockItemId, CancellationToken ct = default);
 }

@@ -1,4 +1,5 @@
 using ALKAROS.Inventory.BalanceProjection;
+using ALKAROS.Inventory.ModifierStock;
 using ALKAROS.Inventory.MovementLedger;
 using ALKAROS.Inventory.PortionReservations.CancellationEffects;
 using ALKAROS.Inventory.PortionReservations.Lifecycle;
@@ -83,14 +84,21 @@ public sealed class CrossChannelReservationTestDatabase : PgTestDatabase
             new PostgresStockLocationRepository(DataSource),
             new PostgresStockItemRepository(DataSource),
             new PostgresProductStockMappingRepository(DataSource),
-            new UnitConverter());
+            new UnitConverter(),
+            new PostgresModifierStockMappingRepository(DataSource));
         var suffix = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
         var location = await master.CreateLocationAsync("LOC-" + suffix, "Pass", StockLocationType.Kitchen);
         var item = await master.CreateStockItemAsync(
-            "SKU-" + suffix, "Son Porsiyon Levrek", StockItemType.RawMaterial, "portion",
-            defaultLocationId: withDefaultLocation ? location.Id : null);
+            "SKU-" + suffix, "Son Porsiyon Levrek", StockItemType.RawMaterial, "portion", location.Id);
         var productId = Guid.NewGuid();
         await master.AssignProductToStockItemAsync(productId, item.Id, multiplier);
+        if (!withDefaultLocation)
+        {
+            // The service refuses to map an unlocated item, so the location is cleared the way older rows lost it.
+            await using var clear = DataSource.CreateCommand("UPDATE inventory.stock_items SET default_location_id = NULL WHERE id = $1;");
+            clear.Parameters.AddWithValue(item.Id);
+            await clear.ExecuteNonQueryAsync();
+        }
         if (onHand > 0m)
             await Balances.ApplyOnHandDeltaAsync(item.Id, location.Id, onHand);
         return new StockFixture(productId, item.Id, location.Id);

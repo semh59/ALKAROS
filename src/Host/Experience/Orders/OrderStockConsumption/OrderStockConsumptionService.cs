@@ -63,6 +63,12 @@ public sealed class OrderStockConsumptionService
             new EventId(5912, nameof(LogTheoreticalConsumptionSkipped)),
             "Theoretical consumption skipped for product {ProductId}: ingredient {IngredientItemId} from unit '{UnitCode}' has no conversion rule to tracking unit '{TrackingUnitCode}' or the stock item is missing.");
 
+    private static readonly Action<ILogger, string, Guid, Guid, Exception?> LogUnlocatedStockSkipped =
+        LoggerMessage.Define<string, Guid, Guid>(
+            LogLevel.Warning,
+            new EventId(5913, nameof(LogUnlocatedStockSkipped)),
+            "Stock consumption skipped for {OwnerKind} {OwnerId}: stock item {StockItemId} has no default location.");
+
     public OrderStockConsumptionService(
         IProductStockMappingRepository mappings,
         IStockItemRepository stockItems,
@@ -181,8 +187,11 @@ public sealed class OrderStockConsumptionService
             {
                 var stockItem = await _stockItems.GetByIdAsync(mapping.StockItemId, cancellationToken)
                     ?? throw new StockItemNotFoundException(mapping.StockItemId);
-                var locationId = stockItem.DefaultLocationId
-                    ?? throw new StockItemHasNoDefaultLocationException(stockItem.Id, stockItem.Name);
+                if (stockItem.DefaultLocationId is not { } locationId)
+                {
+                    LogUnlocatedStockSkipped(_logger, "product", item.ProductId, stockItem.Id, null);
+                    continue;
+                }
 
                 var consumeQuantity = item.Quantity * mapping.QuantityMultiplier;
                 // V12-STK-001: this line's own hold (if a channel reserved it) becomes the
@@ -262,7 +271,7 @@ public sealed class OrderStockConsumptionService
             foreach (var mapping in mappings.Where(m => m.ModifierId == modifier.ModifierId))
             {
                 var stockItem = await _stockItems.GetByIdAsync(mapping.StockItemId, cancellationToken).ConfigureAwait(false);
-                if (stockItem is null)
+                if (stockItem?.DefaultLocationId is null)
                     continue;
 
                 var record = TheoreticalConsumptionRecord.ForModifier(
@@ -362,12 +371,10 @@ public sealed class OrderStockConsumptionService
     /// Resolves every (stock item, location) pair <see cref="ConsumeItemsAsync"/>
     /// is about to write to — products and modifiers alike — purely so the
     /// caller can lock them all up front in a fixed order. Deliberately
-    /// permissive about the same failures the main loop already turns into
-    /// a proper domain exception (no mapping, no stock item, no default
-    /// location): this pass just skips what it cannot resolve and leaves
-    /// raising the correctly-typed exception to the real consumption loop
-    /// below, so the two passes can never disagree about what "invalid"
-    /// means.
+    /// permissive about the failures the main loops turn into a domain
+    /// exception (no mapping, no stock item). A stock item without a default
+    /// location gets no lock here, because the consumption loops write no
+    /// balance row for it and skip it with a warning.
     /// </summary>
     private async Task<HashSet<(Guid StockItemId, Guid StockLocationId)>> CollectRequiredLocksAsync(
         IReadOnlyCollection<OrderItem> items,
@@ -446,8 +453,11 @@ public sealed class OrderStockConsumptionService
 
                 var stockItem = await _stockItems.GetByIdAsync(mapping.StockItemId, cancellationToken)
                     ?? throw new StockItemNotFoundException(mapping.StockItemId);
-                var locationId = stockItem.DefaultLocationId
-                    ?? throw new StockItemHasNoDefaultLocationException(stockItem.Id, stockItem.Name);
+                if (stockItem.DefaultLocationId is not { } locationId)
+                {
+                    LogUnlocatedStockSkipped(_logger, "modifier", modifier.ModifierId, stockItem.Id, null);
+                    continue;
+                }
 
                 var consumeQuantity = modifier.Quantity * mapping.QuantityMultiplier;
                 var coveredByAvailable = await _reservationGuard.ConvertOwnHoldsAndCheckAvailableAsync(
@@ -512,22 +522,6 @@ public sealed class InsufficientOrderStockException : Exception
     }
 
     public string UserMessage => $"'{ProductName}' için yeterli stok yok.";
-}
-
-/// <summary>A stock item mapped from a product has no `default_location_id` — there is nowhere to actually apply the consumption delta.</summary>
-public sealed class StockItemHasNoDefaultLocationException : Exception
-{
-    public Guid StockItemId { get; }
-    public string StockItemName { get; }
-
-    public StockItemHasNoDefaultLocationException(Guid stockItemId, string stockItemName)
-        : base($"Stock item '{stockItemName}' ({stockItemId}) has no default location configured.")
-    {
-        StockItemId = stockItemId;
-        StockItemName = stockItemName;
-    }
-
-    public const string UserMessage = "Bu ürünün stok kalemi için bir konum tanımlanmamış, lütfen yöneticiye bildirin.";
 }
 
 /// <summary>Products the manager declared as not stock-tracked (stock mode 1); one without any stock mapping sells with no stock effect.</summary>

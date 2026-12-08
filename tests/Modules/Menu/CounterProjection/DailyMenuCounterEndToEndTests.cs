@@ -1,3 +1,4 @@
+using ALKAROS.Inventory.ModifierStock;
 using ALKAROS.IntegrationContracts;
 using ALKAROS.Inventory.BalanceProjection;
 using ALKAROS.Inventory.CrossChannelReservation;
@@ -78,7 +79,8 @@ public sealed class DailyMenuCounterEndToEndTests : IClassFixture<CounterProject
             new PostgresStockLocationRepository(_db.DataSource),
             new PostgresStockItemRepository(_db.DataSource),
             new PostgresProductStockMappingRepository(_db.DataSource),
-            new UnitConverter());
+            new UnitConverter(),
+            new PostgresModifierStockMappingRepository(_db.DataSource));
         var balances = new PostgresStockBalanceRepository(_db.DataSource);
         var location = await master.CreateLocationAsync("LOC-" + suffix, "Pass", StockLocationType.Kitchen);
         var productId = Guid.NewGuid();

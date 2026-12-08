@@ -1,0 +1,17 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\Orders\TableDraft\bin\Debug\net8.0\ALKAROS.Host.Experience.Orders.TableDraft.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:02.74]     ALKAROS.Host.Experience.Orders.TableDraft.Tests.OrderManagementTableDraftHttpTests.AModifierWhoseStockHasNoLocationIsSkippedWhileTheProductIsConsumed [FAIL]
+  Başarısız ALKAROS.Host.Experience.Orders.TableDraft.Tests.OrderManagementTableDraftHttpTests.AModifierWhoseStockHasNoLocationIsSkippedWhileTheProductIsConsumed [204 ms]
+  Hata İletisi:
+   System.InvalidOperationException : unlocated modifier stock item
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Orders.OrderStockConsumption.OrderStockConsumptionService.ConsumeModifiersAsync(Order order, OrderItem item, String trigger, Guid actorId, NpgsqlConnection connection, NpgsqlTransaction transaction, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Host\Experience\Orders\OrderStockConsumption\OrderStockConsumptionService.cs:line 461
+   at ALKAROS.Host.Experience.Orders.OrderStockConsumption.OrderStockConsumptionService.ConsumeItemsAsync(Order order, IReadOnlyCollection`1 items, String trigger, Guid actorId, NpgsqlConnection connection, NpgsqlTransaction transaction, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Host\Experience\Orders\OrderStockConsumption\OrderStockConsumptionService.cs:line 247
+   at ALKAROS.Host.Experience.Orders.TableDraft.Tests.OrderManagementTableDraftHttpTests.ConsumeAsync(WebApplication app, Order order) in D:\PROJECT\ALKAROS\tests\Host\Experience\Orders\TableDraft\OrderManagementTableDraftHttpTests.cs:line 1415
+   at ALKAROS.Host.Experience.Orders.TableDraft.Tests.OrderManagementTableDraftHttpTests.ConsumeAsync(WebApplication app, Order order) in D:\PROJECT\ALKAROS\tests\Host\Experience\Orders\TableDraft\OrderManagementTableDraftHttpTests.cs:line 1417
+   at ALKAROS.Host.Experience.Orders.TableDraft.Tests.OrderManagementTableDraftHttpTests.ConsumeAsync(WebApplication app, Order order) in D:\PROJECT\ALKAROS\tests\Host\Experience\Orders\TableDraft\OrderManagementTableDraftHttpTests.cs:line 1417
+   at ALKAROS.Host.Experience.Orders.TableDraft.Tests.OrderManagementTableDraftHttpTests.AModifierWhoseStockHasNoLocationIsSkippedWhileTheProductIsConsumed() in D:\PROJECT\ALKAROS\tests\Host\Experience\Orders\TableDraft\OrderManagementTableDraftHttpTests.cs:line 1404
+   at ALKAROS.Host.Experience.Orders.TableDraft.Tests.OrderManagementTableDraftHttpTests.AModifierWhoseStockHasNoLocationIsSkippedWhileTheProductIsConsumed() in D:\PROJECT\ALKAROS\tests\Host\Experience\Orders\TableDraft\OrderManagementTableDraftHttpTests.cs:line 1408
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     1, Atlanan:     0, Toplam:     2, Süre: 1 s - ALKAROS.Host.Experience.Orders.TableDraft.Tests.dll (net8.0)

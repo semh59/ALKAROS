@@ -178,7 +178,6 @@ public sealed class QrOrderExpiryHostedServiceTests : IAsyncLifetime
             new PostgresDailyMenuItemLocator(_database.DataSource, new BusinessDateProvider()),
             NullLogger<OrderStockConsumptionService>.Instance),
         _database.CreateArbiter(),
-        new PostgresProductStockMappingRepository(_database.DataSource),
         new PostgresStockItemRepository(_database.DataSource),
         new PostgresDailyMenuItemLocator(_database.DataSource, new BusinessDateProvider()));
 }

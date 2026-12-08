@@ -13,6 +13,7 @@ using ALKAROS.Host.Experience.CustomerCredit;
 using ALKAROS.Host.Experience.Menu;
 using ALKAROS.Host.Experience.Orders.OrderStockConsumption;
 using ALKAROS.Host.Experience.Observability;
+using ALKAROS.Inventory.StockMaster;
 using ALKAROS.Host.Experience.Production;
 using ALKAROS.Host.Experience.Purchasing;
 using ALKAROS.Host.Experience.Recipes;
@@ -718,7 +719,8 @@ public static class ApiErrorCatalog
             OrderQuantityNotAllowedException => (400, "ORDER_QUANTITY_NOT_ALLOWED", OrderQuantityMessage),
             ProductStockNotConfiguredException stockNotConfigured => (409, "PRODUCT_STOCK_NOT_CONFIGURED", stockNotConfigured.UserMessage),
             InsufficientOrderStockException insufficientStock => (409, "INSUFFICIENT_STOCK", insufficientStock.UserMessage),
-            StockItemHasNoDefaultLocationException => (409, "STOCK_ITEM_MISCONFIGURED", StockItemHasNoDefaultLocationException.UserMessage),
+            StockItemHasNoDefaultLocationException misconfigured => (409, "STOCK_ITEM_MISCONFIGURED", misconfigured.UserMessage),
+            StockItemDefaultLocationRequiredException required => (409, "STOCK_ITEM_MISCONFIGURED", required.UserMessage),
             // V13-CSH-004: Cash/CashTender domain exceptions, most specific
             // first (CashVarianceThresholdExceededException/
             // ActiveCashSessionExistsException/InvalidCashSessionStateException

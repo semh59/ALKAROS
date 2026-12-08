@@ -381,7 +381,7 @@ public sealed class OnlineOperationsExceptionFilter : IEndpointFilter
         // V12-RMD-008: each refusal says what actually happened.
         OnlineOrderHandoverNotSupportedException => (409, "HANDOVER_NOT_SUPPORTED",
             "Bu siparişin teslimat türü tanınmadığı için teslim bildirilemez. Mutabakat ekranından inceleyin."),
-        InsufficientOrderStockException or ProductStockNotConfiguredException or StockItemHasNoDefaultLocationException
+        InsufficientOrderStockException or ProductStockNotConfiguredException
             or StockItemNotFoundException => (409, "STOCK_NOT_AVAILABLE",
                 "Siparişin stoğu düşülemedi (stok yetersiz ya da ürünün stok eşlemesi eksik). Stok ayarlarını kontrol edin."),
         InvalidOperationException => (409, "CONCURRENCY_CONFLICT", "Sipariş başka bir işlem tarafından değiştirildi."),

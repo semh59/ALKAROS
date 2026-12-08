@@ -1,3 +1,4 @@
+using ALKAROS.Inventory.ModifierStock;
 using ALKAROS.Measurements;
 using ALKAROS.TestHelpers;
 using FluentAssertions;
@@ -19,11 +20,34 @@ public sealed class StockMasterTestDb : PgTestDatabase
         var migration118 = Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "118-stock-items-reorder-point.up.sql");
         var sql118 = await File.ReadAllTextAsync(migration118);
         await RunAsync(DataSource, sql118);
+
+        await ApplyModifierMappingsAsync();
+    }
+
+    /// <summary>The modifier rules read modifier_stock_mappings, whose foreign key blocks dropping stock_items.</summary>
+    private async Task ApplyModifierMappingsAsync()
+    {
+        var modifierMappings = Directory.GetFiles(
+            Path.Combine(FindRepositoryRoot(), "database", "migrations"), "095-modifier-stock-mappings.up.sql", SearchOption.AllDirectories);
+        await RunAsync(DataSource, await File.ReadAllTextAsync(modifierMappings.Single()));
+    }
+
+    private static string FindRepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "database", "MigrationComposition", "order.json")))
+                return directory.FullName;
+            directory = directory.Parent;
+        }
+        throw new DirectoryNotFoundException("Repository root was not found from the test output directory.");
     }
 
     public async Task RollbackMigration059Async()
     {
         var downSqlPath = Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "059-stock-master.down.sql");
+        await RunAsync(DataSource, "DROP TABLE IF EXISTS inventory.modifier_stock_mappings;");
         var downSql = await File.ReadAllTextAsync(downSqlPath);
         await RunAsync(DataSource, downSql);
     }
@@ -41,6 +65,7 @@ public sealed class StockMasterTestDb : PgTestDatabase
         var migration118 = Path.Combine(AppContext.BaseDirectory, "Fixtures", "sql", "118-stock-items-reorder-point.up.sql");
         var sql118 = await File.ReadAllTextAsync(migration118);
         await RunAsync(DataSource, sql118);
+        await ApplyModifierMappingsAsync();
     }
 }
 
@@ -50,6 +75,7 @@ public sealed class StockMasterDatabaseTests : IClassFixture<StockMasterTestDb>
     private readonly PostgresStockLocationRepository _locationRepo;
     private readonly PostgresStockItemRepository _itemRepo;
     private readonly PostgresProductStockMappingRepository _mappingRepo;
+    private readonly PostgresModifierStockMappingRepository _modifierRepo;
     private readonly StockMasterService _service;
 
     public StockMasterDatabaseTests(StockMasterTestDb db)
@@ -58,7 +84,14 @@ public sealed class StockMasterDatabaseTests : IClassFixture<StockMasterTestDb>
         _locationRepo = new PostgresStockLocationRepository(db.DataSource);
         _itemRepo = new PostgresStockItemRepository(db.DataSource);
         _mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
-        _service = new StockMasterService(_locationRepo, _itemRepo, _mappingRepo, new UnitConverter());
+        _modifierRepo = new PostgresModifierStockMappingRepository(db.DataSource);
+        _service = new StockMasterService(_locationRepo, _itemRepo, _mappingRepo, new UnitConverter(), _modifierRepo);
+    }
+
+    private async Task<Guid> CreateLocationAsync()
+    {
+        var code = "LOC-" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+        return (await _service.CreateLocationAsync(code, "Depo", StockLocationType.Warehouse)).Id;
     }
 
     [Fact]
@@ -127,7 +160,7 @@ public sealed class StockMasterDatabaseTests : IClassFixture<StockMasterTestDb>
     public async Task ProductStockMappingPersistsAndLoadsCorrectly()
     {
         var itemCode = "SKU-" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
-        var item = await _service.CreateStockItemAsync(itemCode, "Burger Bun", StockItemType.RawMaterial, "piece");
+        var item = await _service.CreateStockItemAsync(itemCode, "Burger Bun", StockItemType.RawMaterial, "piece", await CreateLocationAsync());
 
         var productId = Guid.NewGuid();
         var mapping = await _service.AssignProductToStockItemAsync(productId, item.Id, quantityMultiplier: 1.0m, notes: "Single bun");
@@ -143,7 +176,7 @@ public sealed class StockMasterDatabaseTests : IClassFixture<StockMasterTestDb>
     public async Task DeletingStockItemReferencedByProductMappingThrowsForeignKeyRestriction()
     {
         var itemCode = "SKU-" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
-        var item = await _service.CreateStockItemAsync(itemCode, "Patty", StockItemType.Portion, "portion");
+        var item = await _service.CreateStockItemAsync(itemCode, "Patty", StockItemType.Portion, "portion", await CreateLocationAsync());
 
         var productId = Guid.NewGuid();
         await _service.AssignProductToStockItemAsync(productId, item.Id, quantityMultiplier: 1.0m);
@@ -151,6 +184,61 @@ public sealed class StockMasterDatabaseTests : IClassFixture<StockMasterTestDb>
         var act = () => _itemRepo.DeleteAsync(item.Id);
         await act.Should().ThrowAsync<PostgresException>()
             .Where(e => e.SqlState == "23503" || e.SqlState == "23001");
+    }
+
+    [Fact]
+    public async Task AssignModifierRefusesAnItemWithoutADefaultLocationAndPersistsWhenItHasOne()
+    {
+        var withoutLocation = await _service.CreateStockItemAsync("SKU-" + Guid.NewGuid().ToString("N")[..8], "Peynir", StockItemType.RawMaterial, "kg");
+        var modifierId = Guid.NewGuid();
+
+        var act = () => _service.AssignModifierToStockItemAsync(modifierId, withoutLocation.Id);
+        await act.Should().ThrowAsync<StockItemHasNoDefaultLocationException>();
+
+        var withLocation = await _service.CreateStockItemAsync(
+            "SKU-" + Guid.NewGuid().ToString("N")[..8], "Peynir", StockItemType.RawMaterial, "kg", await CreateLocationAsync());
+        await _service.AssignModifierToStockItemAsync(modifierId, withLocation.Id, 2m);
+
+        var loaded = await _modifierRepo.GetByModifierIdAsync(modifierId);
+        loaded.Should().ContainSingle(m => m.StockItemId == withLocation.Id && m.QuantityMultiplier == 2m);
+    }
+
+    [Fact]
+    public async Task ClearingTheDefaultLocationIsRefusedWhileAModifierIsMapped()
+    {
+        var location = await CreateLocationAsync();
+        var item = await _service.CreateStockItemAsync(
+            "SKU-" + Guid.NewGuid().ToString("N")[..8], "Sos", StockItemType.RawMaterial, "kg", location);
+        await _service.AssignModifierToStockItemAsync(Guid.NewGuid(), item.Id);
+
+        var act = () => _service.SetDefaultLocationAsync(item.Id, null);
+
+        await act.Should().ThrowAsync<StockItemDefaultLocationRequiredException>();
+        (await _itemRepo.GetByIdAsync(item.Id))!.DefaultLocationId.Should().Be(location);
+    }
+
+    [Fact]
+    public async Task UnlocatedMappingsListProductAndModifierRowsOfItemsWithoutALocation()
+    {
+        var location = await CreateLocationAsync();
+        var item = await _service.CreateStockItemAsync(
+            "SKU-" + Guid.NewGuid().ToString("N")[..8], "Ekmek", StockItemType.RawMaterial, "kg", location);
+        var productId = Guid.NewGuid();
+        var modifierId = Guid.NewGuid();
+        await _service.AssignProductToStockItemAsync(productId, item.Id);
+        await _service.AssignModifierToStockItemAsync(modifierId, item.Id);
+
+        // Rows written before the rule existed: the location is cleared directly in the database.
+        await using (var command = _db.DataSource.CreateCommand("UPDATE inventory.stock_items SET default_location_id = NULL WHERE id = @id"))
+        {
+            command.Parameters.AddWithValue("id", item.Id);
+            await command.ExecuteNonQueryAsync();
+        }
+
+        var gaps = await _service.GetUnlocatedStockMappingsAsync();
+
+        gaps.Should().Contain(g => g.Kind == "product" && g.MappedId == productId && g.StockItemId == item.Id && g.StockItemName == "Ekmek");
+        gaps.Should().Contain(g => g.Kind == "modifier" && g.MappedId == modifierId && g.StockItemId == item.Id && g.StockItemName == "Ekmek");
     }
 
     [Fact]

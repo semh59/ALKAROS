@@ -1439,8 +1439,6 @@ public sealed class OrderManagementExceptionFilter : IEndpointFilter
             (409, "PRODUCT_STOCK_NOT_CONFIGURED", stockNotConfigured.UserMessage),
         InsufficientOrderStockException insufficientStock =>
             (409, "INSUFFICIENT_STOCK", insufficientStock.UserMessage),
-        StockItemHasNoDefaultLocationException =>
-            (409, "STOCK_ITEM_MISCONFIGURED", StockItemHasNoDefaultLocationException.UserMessage),
         // V12-QRO-003: the order already holds stock for different lines (a concurrent change
         // between two accept attempts) — a refresh, not a stock shortage.
         CrossChannelReservationConflictException => (409, "CONCURRENCY_CONFLICT", "Sipariş başka bir işlem tarafından değiştirildi."),

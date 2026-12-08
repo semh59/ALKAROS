@@ -131,21 +131,42 @@ public sealed class CrossChannelPortionArbiterTests : IClassFixture<CrossChannel
     }
 
     [Fact]
-    public async Task AnUnmappedProductOrAStockItemWithoutLocationIsATypedRefusal()
+    public async Task AnUnmappedProductIsATypedRefusal()
     {
-        var unlocated = await _db.SeedStockAsync(onHand: 0m, withDefaultLocation: false);
         var unmappedProduct = Guid.NewGuid();
 
-        var result = await ReserveCommittedAsync(Request(
-            ReservationChannel.Cashier, Line(unmappedProduct), Line(unlocated.ProductId)));
+        var result = await ReserveCommittedAsync(Request(ReservationChannel.Cashier, Line(unmappedProduct)));
 
         result.Outcome.Should().Be(CrossChannelReservationOutcome.NotConfigured);
         result.UnconfiguredLines.Select(l => (l.ProductId, l.Gap)).Should().BeEquivalentTo(new[]
         {
-            (unmappedProduct, StockConfigurationGap.ProductHasNoStockMapping),
-            (unlocated.ProductId, StockConfigurationGap.StockItemHasNoDefaultLocation)
+            (unmappedProduct, StockConfigurationGap.ProductHasNoStockMapping)
         });
         result.Holds.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task AStockItemWithoutLocationHoldsNothingAndDoesNotRefuseTheOrder()
+    {
+        var unlocated = await _db.SeedStockAsync(onHand: 0m, withDefaultLocation: false);
+
+        var result = await ReserveCommittedAsync(Request(ReservationChannel.Cashier, Line(unlocated.ProductId)));
+
+        result.Outcome.Should().Be(CrossChannelReservationOutcome.Reserved);
+        result.Holds.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task AnUnlocatedLineIsSkippedWhileTheLocatedLineOfTheSameOrderIsStillHeld()
+    {
+        var located = await _db.SeedStockAsync(onHand: 2m);
+        var unlocated = await _db.SeedStockAsync(onHand: 0m, withDefaultLocation: false);
+
+        var result = await ReserveCommittedAsync(Request(
+            ReservationChannel.Cashier, Line(located.ProductId), Line(unlocated.ProductId)));
+
+        result.Outcome.Should().Be(CrossChannelReservationOutcome.Reserved);
+        result.Holds.Select(h => h.StockItemId).Should().BeEquivalentTo(new[] { located.StockItemId });
     }
 
     [Fact]

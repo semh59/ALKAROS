@@ -38,6 +38,7 @@ function fakeClient(overrides: Partial<StockClient> = {}): StockClient {
     listWaste: vi.fn().mockResolvedValue([
       { id: "w1", stockItemId: "i1", wasteSource: "Production", quantity: 2, unitCode: "kg", reason: "Yandı", recordedAt: "2026-09-30T10:00:00Z" },
     ]),
+    listConfigurationGaps: vi.fn().mockResolvedValue([]),
     ...overrides,
   };
 }
@@ -92,6 +93,16 @@ describe("stock section", () => {
     await render(<StockSection client={fakeClient()} capabilities={manager} />);
     expect(buttons()).toEqual(expect.arrayContaining(["Sayım gir", "Fire kaydet", "Sipariş noktası", "Ekle"]));
     expect(document.body.textContent).toContain("Açılış veya kapanış sayımı eksik olduğu için dışarıda kalan kalem sayısı: 4");
+  });
+
+  it("a manager sees the mappings whose stock item has no default location", async () => {
+    const client = fakeClient({
+      listConfigurationGaps: vi.fn().mockResolvedValue([{ kind: "product", mappedId: "p1", stockItemId: "i1", stockItemName: "Burger Ekmeği" }]),
+    });
+    await render(<StockSection client={client} capabilities={manager} />);
+    expect(document.body.textContent).toContain("Varsayılan lokasyonu eksik stok kalemleri");
+    expect(document.body.textContent).toContain("Burger Ekmeği");
+    expect(document.body.textContent).toContain("Ürün eşlemesi");
   });
 
   it("tells the manager how many items were left out because their usage has no single location", async () => {

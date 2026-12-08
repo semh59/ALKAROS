@@ -1,4 +1,5 @@
 using ALKAROS.Inventory.BalanceProjection;
+using ALKAROS.Inventory.ModifierStock;
 using ALKAROS.Inventory.MovementLedger;
 using ALKAROS.Inventory.StockMaster;
 using ALKAROS.Inventory.Transactions;
@@ -63,7 +64,7 @@ public sealed class ManualAdjustmentDatabaseTests : IClassFixture<ManualAdjustme
 
         var unitConverter = new UnitConverter();
         var mappingRepo = new PostgresProductStockMappingRepository(db.DataSource);
-        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter);
+        _masterService = new StockMasterService(_locationRepo, _itemRepo, mappingRepo, unitConverter, new PostgresModifierStockMappingRepository(db.DataSource));
         var transactionRunner = new PostgresInventoryTransactionRunner(db.DataSource);
         _adjustmentService = new InventoryAdjustmentService(
             transactionRunner, _movementRepo, _itemRepo, _locationRepo, _balanceRepo, unitConverter);

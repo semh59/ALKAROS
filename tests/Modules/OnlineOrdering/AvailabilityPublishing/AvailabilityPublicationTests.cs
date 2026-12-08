@@ -1,4 +1,5 @@
 using ALKAROS.Catalog.ProductCatalog;
+using ALKAROS.Inventory.ModifierStock;
 using ALKAROS.Inventory.BalanceProjection;
 using ALKAROS.Inventory.CrossChannelReservation;
 using ALKAROS.Inventory.MovementLedger;
@@ -55,7 +56,8 @@ public sealed class AvailabilityTestDatabase : PgTestDatabase
             productId, "KF-" + productId.ToString("N")[..8]);
         var master = new StockMasterService(
             new PostgresStockLocationRepository(DataSource), new PostgresStockItemRepository(DataSource),
-            new PostgresProductStockMappingRepository(DataSource), new UnitConverter());
+            new PostgresProductStockMappingRepository(DataSource), new UnitConverter(),
+            new PostgresModifierStockMappingRepository(DataSource));
         foreach (var (onHand, multiplier) in ingredients)
         {
             var suffix = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
