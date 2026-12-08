@@ -1,8 +1,8 @@
 # V1-RMD-1262 - Kayıt anında reddedilmiş çelişkili birim çifti dönüşüm kuralı sayılmaz (R9) ve V1-RMD-1260 turu 3 düzeltmesi bağımsız incelenir
 
 - Task ID: V1-RMD-1262
-- Status: InProgress
-- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
+- Status: Planned
+- Assignee: Unassigned
 - Work type: implementation
 - Surface state: Existing
 
@@ -29,7 +29,7 @@ Kod kanıtı (`git grep`, 2026-12-08):
 
 - `plan/v1/remediation/V1-RMD-1262-save-time-refused-unit-pairs-are-not-rules.md` (yalnız Status ve Assignee satırları)
 - `evidence/V1-RMD-1262/**`
-Sınırlı ek — aşağıdaki yollar başka görevlerin sahipliğindedir (V11-RMD-002, V11-RCP-001); bu görev yalnız listelenen değişikliği yapar
+- Sınırlı ek — aşağıdaki yollar başka görevlerin sahipliğindedir (V11-RMD-002, V11-RCP-001); bu görev yalnız listelenen değişikliği yapar
 (geri-tik olmadan):
 
   - src/BuildingBlocks/Measurements/IUnitConverter.cs (yeni `IsRefusedConversion` imzası)

@@ -60,7 +60,7 @@ Plan varsayımları (CTO onaylı):
 - `plan/v1/remediation/V1-RMD-1261-stock-item-default-location-rule-save-and-runtime.md` (yalnız Status ve Assignee satırları)
 - `evidence/V1-RMD-1261/**`
 
-Sınırlı ek — aşağıdaki yollar başka görevlerin (Done veya ilgili) sahipliğindedir; bu görev yalnız listelenen değişikliği yapar
+- Sınırlı ek — aşağıdaki yollar başka görevlerin (Done veya ilgili) sahipliğindedir; bu görev yalnız listelenen değişikliği yapar
 (geri-tik olmadan):
 
   - src/Modules/Inventory/StockMaster/Exceptions.cs (yeni `StockItemDefaultLocationRequiredException`, `StockItemHasNoDefaultLocationException` sınıfları)
