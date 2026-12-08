@@ -1,7 +1,7 @@
 # V1-RMD-1275 - Stok yazan yollar tanımsız birim dönüşümünü reddeder (F0191)
 
 - Task ID: V1-RMD-1275
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: remediation
 - Surface state: Existing
