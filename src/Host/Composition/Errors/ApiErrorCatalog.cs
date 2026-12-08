@@ -310,6 +310,8 @@ public static class ApiErrorCatalog
                 (StatusCodes.Status409Conflict, "BATCH_UNIT_MISMATCH", "Partinin birimi reçetenin verim birimine çevrilemiyor; partiyi reçetenin verim biriminde açın."),
             InvalidProductionStockEffectException =>
                 (StatusCodes.Status400BadRequest, "VALIDATION_FAILED", "İstek doğrulanamadı."),
+            ProductionUnitRuleMissingException rule =>
+                (StatusCodes.Status422UnprocessableEntity, "UNIT_RULE_MISSING", rule.UserMessage),
             PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } =>
                 (StatusCodes.Status409Conflict, "DUPLICATE_RESOURCE", "Aynı kimlikte bir kayıt zaten var."),
             PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } =>
@@ -412,6 +414,8 @@ public static class ApiErrorCatalog
                 (StatusCodes.Status400BadRequest, "MISSING_COST_BASIS", "Bir malzeme için maliyet verisi bulunamadı."),
             MissingStockUnitMappingException =>
                 (StatusCodes.Status400BadRequest, "MISSING_STOCK_UNIT_MAPPING", "Bir malzeme için stok takip birimi belirtilmedi."),
+            StockUnitRuleMissingException rule =>
+                (StatusCodes.Status422UnprocessableEntity, "UNIT_RULE_MISSING", rule.UserMessage),
             InvalidCostSnapshotException =>
                 (StatusCodes.Status400BadRequest, "VALIDATION_FAILED", "İstek doğrulanamadı."),
             PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } =>

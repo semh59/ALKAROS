@@ -29,10 +29,21 @@ public sealed class InsufficientProductionStockException : ProductionStockEffect
     }
 }
 
+public sealed class ProductionUnitRuleMissingException : ProductionStockEffectException
+{
+    public ProductionUnitRuleMissingException(string recipeUnitCode, string stockTrackingUnitCode)
+        : base($"No unit conversion rule between '{recipeUnitCode}' and '{stockTrackingUnitCode}'.")
+    {
+        UserMessage =
+            $"Reçetedeki birim '{recipeUnitCode}' ile stok takip birimi '{stockTrackingUnitCode}' arasında dönüşüm kuralı tanımlı değil. Önce birim dönüşüm kuralını tanımlayın.";
+    }
+
+    public string UserMessage { get; }
+}
+
 public sealed class InvalidProductionStockEffectException : ProductionStockEffectException
 {
     public InvalidProductionStockEffectException(string message) : base(message) { }
-    public InvalidProductionStockEffectException(string message, Exception innerException) : base(message, innerException) { }
 }
 
 /// <summary>
@@ -41,8 +52,8 @@ public sealed class InvalidProductionStockEffectException : ProductionStockEffec
 /// </summary>
 public sealed class ProductionBatchUnitMismatchException : ProductionStockEffectException
 {
-    public ProductionBatchUnitMismatchException(Guid batchId, string batchUnitCode, string yieldUnitCode, Exception innerException)
-        : base($"Batch '{batchId}' is measured in '{batchUnitCode}', which cannot be converted to the recipe yield unit '{yieldUnitCode}'.", innerException)
+    public ProductionBatchUnitMismatchException(Guid batchId, string batchUnitCode, string yieldUnitCode)
+        : base($"Batch '{batchId}' is measured in '{batchUnitCode}', which cannot be converted to the recipe yield unit '{yieldUnitCode}'.")
     {
         BatchUnitCode = batchUnitCode;
         YieldUnitCode = yieldUnitCode;

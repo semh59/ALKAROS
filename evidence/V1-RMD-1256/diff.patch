@@ -1,0 +1,734 @@
+diff --git a/src/BuildingBlocks/Measurements/IUnitConverter.cs b/src/BuildingBlocks/Measurements/IUnitConverter.cs
+index 796e0f4ed..829305516 100644
+--- a/src/BuildingBlocks/Measurements/IUnitConverter.cs
++++ b/src/BuildingBlocks/Measurements/IUnitConverter.cs
+@@ -12,11 +12,19 @@ public interface IUnitConverter
+     bool IsKnownUnit(string unitCode);
+ 
+     /// <summary>
+-    /// True when converting needs no operator rule: the same unit, or two known units of one physical dimension
+-    /// (mass, volume). Count units (piece, box, ...) have no physical ratio, so two different ones need a rule.
++    /// True when converting needs no operator rule: the same unit, two aliases of one unit (adet and piece), or two
++    /// known units of one physical dimension (mass, volume). Other Count units (box, pack, ...) have no physical
++    /// ratio, so two different ones need a rule.
+     /// </summary>
+     bool HasStandardConversion(string fromUnitCode, string toUnitCode);
+ 
++    /// <summary>
++    /// True when a conversion between two KNOWN units exists: <see cref="HasStandardConversion"/>, or an operator
++    /// rule registered with <see cref="RegisterConversion"/> in either direction. The single check that
++    /// production, orders and cost snapshots use before converting a recipe or stock quantity.
++    /// </summary>
++    bool HasDefinedConversion(string fromUnitCode, string toUnitCode);
++
+     /// <summary>
+     /// V1-RMD-319 (independent 2026-09-26 audit, finding K7): was concrete-<see cref="UnitConverter"/>-only
+     /// before this fix, so every caller holding the interface (every DI consumer in this codebase - the
+diff --git a/src/BuildingBlocks/Measurements/StandardUnits.cs b/src/BuildingBlocks/Measurements/StandardUnits.cs
+index 7ccbb0097..6b27b21a2 100644
+--- a/src/BuildingBlocks/Measurements/StandardUnits.cs
++++ b/src/BuildingBlocks/Measurements/StandardUnits.cs
+@@ -29,6 +29,14 @@ public static class StandardUnits
+     public static readonly UnitDefinition Paket = new("paket", UnitDimension.Count, "Paket", 1.0m);
+     public static readonly UnitDefinition Koli = new("koli", UnitDimension.Count, "Koli", 1.0m);
+ 
++    /// <summary>
++    /// Alias codes that name the same unit as their canonical code: they convert 1:1 with no operator rule.
++    /// </summary>
++    public static readonly FrozenDictionary<string, string> CanonicalCodes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
++    {
++        [Adet.Code] = Piece.Code
++    }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
++
+     public static readonly FrozenDictionary<string, UnitDefinition> All = new Dictionary<string, UnitDefinition>(StringComparer.OrdinalIgnoreCase)
+     {
+         [Kilogram.Code] = Kilogram,
+diff --git a/src/BuildingBlocks/Measurements/UnitConverter.cs b/src/BuildingBlocks/Measurements/UnitConverter.cs
+index 8447d0fb3..8ad82d451 100644
+--- a/src/BuildingBlocks/Measurements/UnitConverter.cs
++++ b/src/BuildingBlocks/Measurements/UnitConverter.cs
+@@ -29,6 +29,10 @@ public sealed class UnitConverter : IUnitConverter
+     private readonly ConcurrentDictionary<(string From, string To), bool> _directlyRegisteredPairs =
+         new();
+ 
++    // The spelling (as the caller wrote it) that first registered each canonical direct pair.
++    private readonly ConcurrentDictionary<(string From, string To), (string From, string To)> _registeredSpellings =
++        new();
++
+     public UnitConverter()
+     {
+         foreach (var (code, def) in StandardUnits.All)
+@@ -52,8 +56,8 @@ public sealed class UnitConverter : IUnitConverter
+         if (factor <= 0m)
+             throw new InvalidUnitConversionFactorException($"Conversion factor must be strictly positive, got {factor}.");
+ 
+-        var from = fromUnitCode.Trim().ToLowerInvariant();
+-        var to = toUnitCode.Trim().ToLowerInvariant();
++        var from = Normalize(fromUnitCode);
++        var to = Normalize(toUnitCode);
+ 
+         if (from == to)
+         {
+@@ -74,6 +78,17 @@ public sealed class UnitConverter : IUnitConverter
+             return;
+         }
+ 
++        // Aliases share one canonical key, so a rule spelled with another alias ("piece" for "adet") and a different
++        // factor is a contradiction, not a correction: it is refused rather than silently replacing the first rule.
++        var spelling = (From: fromUnitCode.Trim().ToLowerInvariant(), To: toUnitCode.Trim().ToLowerInvariant());
++        if (_registeredSpellings.TryGetValue((from, to), out var registered)
++            && registered != spelling
++            && Math.Abs(_customConversions[(from, to)] - factor) > InvertibilityTolerance)
++        {
++            throw new ContradictoryUnitConversionException(
++                $"Conversion '{registered.From}' -> '{registered.To}' is already registered with factor {_customConversions[(from, to)]}; '{spelling.From}' -> '{spelling.To}' with factor {factor} names the same units.");
++        }
++
+         // Validate contradictory conversion with inverse if already exists - UNLESS this exact (from, to)
+         // direction was already directly registered before (a legitimate factor update/correction for the
+         // same pair, not a contradiction with some other pair's own reverse).
+@@ -91,6 +106,7 @@ public sealed class UnitConverter : IUnitConverter
+         _customConversions[(from, to)] = factor;
+         _customConversions[(to, from)] = 1.0m / factor;
+         _directlyRegisteredPairs[(from, to)] = true;
++        _registeredSpellings[(from, to)] = spelling;
+     }
+ 
+     // The reverse of a registered rule divides by the registered factor instead of multiplying by its stored
+@@ -125,8 +141,8 @@ public sealed class UnitConverter : IUnitConverter
+         if (string.IsNullOrWhiteSpace(fromUnitCode) || string.IsNullOrWhiteSpace(toUnitCode))
+             return false;
+ 
+-        var from = fromUnitCode.Trim().ToLowerInvariant();
+-        var to = toUnitCode.Trim().ToLowerInvariant();
++        var from = Normalize(fromUnitCode);
++        var to = Normalize(toUnitCode);
+         if (from == to)
+             return true;
+         if (!_units.TryGetValue(from, out var fromDef) || !_units.TryGetValue(to, out var toDef))
+@@ -135,6 +151,25 @@ public sealed class UnitConverter : IUnitConverter
+         return fromDef.Dimension == toDef.Dimension && fromDef.Dimension != UnitDimension.Count;
+     }
+ 
++    public bool HasDefinedConversion(string fromUnitCode, string toUnitCode)
++    {
++        if (!IsKnownUnit(fromUnitCode) || !IsKnownUnit(toUnitCode))
++            return false;
++
++        var from = Normalize(fromUnitCode);
++        var to = Normalize(toUnitCode);
++        return HasStandardConversion(from, to)
++            || _directlyRegisteredPairs.ContainsKey((from, to))
++            || _directlyRegisteredPairs.ContainsKey((to, from));
++    }
++
++    // Every operation keys on the canonical code, so an operator rule for one alias applies to its synonym too.
++    private static string Normalize(string code)
++    {
++        var key = code.Trim().ToLowerInvariant();
++        return StandardUnits.CanonicalCodes.GetValueOrDefault(key, key);
++    }
++
+     public UnitDimension GetDimension(string unitCode)
+     {
+         if (string.IsNullOrWhiteSpace(unitCode))
+@@ -161,8 +196,8 @@ public sealed class UnitConverter : IUnitConverter
+         if (string.IsNullOrWhiteSpace(fromUnitCode) || string.IsNullOrWhiteSpace(toUnitCode))
+             return false;
+ 
+-        var from = fromUnitCode.Trim().ToLowerInvariant();
+-        var to = toUnitCode.Trim().ToLowerInvariant();
++        var from = Normalize(fromUnitCode);
++        var to = Normalize(toUnitCode);
+ 
+         // An operator-registered rule wins over the standard table: koli -> adet is 12, not the 1:1 of two Count units.
+         if (TryApplyCustom(from, to, quantity, out result))
+@@ -200,8 +235,8 @@ public sealed class UnitConverter : IUnitConverter
+         if (string.IsNullOrWhiteSpace(toUnitCode))
+             throw new ArgumentException("To unit code cannot be empty.", nameof(toUnitCode));
+ 
+-        var from = fromUnitCode.Trim().ToLowerInvariant();
+-        var to = toUnitCode.Trim().ToLowerInvariant();
++        var from = Normalize(fromUnitCode);
++        var to = Normalize(toUnitCode);
+ 
+         if (from != to && TryApplyCustom(from, to, quantity, out var registered))
+             return registered;
+diff --git a/src/Host/Composition/Errors/ApiErrorCatalog.cs b/src/Host/Composition/Errors/ApiErrorCatalog.cs
+index 2b1af99f5..e663191ff 100644
+--- a/src/Host/Composition/Errors/ApiErrorCatalog.cs
++++ b/src/Host/Composition/Errors/ApiErrorCatalog.cs
+@@ -412,6 +412,8 @@ public static class ApiErrorCatalog
+                 (StatusCodes.Status400BadRequest, "MISSING_COST_BASIS", "Bir malzeme için maliyet verisi bulunamadı."),
+             MissingStockUnitMappingException =>
+                 (StatusCodes.Status400BadRequest, "MISSING_STOCK_UNIT_MAPPING", "Bir malzeme için stok takip birimi belirtilmedi."),
++            StockUnitRuleMissingException rule =>
++                (StatusCodes.Status422UnprocessableEntity, "UNIT_RULE_MISSING", rule.UserMessage),
+             InvalidCostSnapshotException =>
+                 (StatusCodes.Status400BadRequest, "VALIDATION_FAILED", "İstek doğrulanamadı."),
+             PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } =>
+diff --git a/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs b/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
+index be8c5f53e..0dc4904bd 100644
+--- a/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
++++ b/src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
+@@ -9,6 +9,7 @@ using ALKAROS.Orders.OrderAggregate;
+ using ALKAROS.Recipes.CatalogMapping;
+ using ALKAROS.Recipes.TheoreticalConsumption;
+ using ALKAROS.Recipes.Versioning;
++using Microsoft.Extensions.Logging;
+ using Npgsql;
+ 
+ namespace ALKAROS.Host.Experience.Orders.OrderStockConsumption;
+@@ -54,6 +55,13 @@ public sealed class OrderStockConsumptionService
+     private readonly IUnitConverter _unitConverter;
+     private readonly IReservationAwareConsumptionGuard _reservationGuard;
+     private readonly IDailyMenuItemLocator _dailyMenuItems;
++    private readonly ILogger<OrderStockConsumptionService> _logger;
++
++    private static readonly Action<ILogger, Guid, Guid, string, string, Exception?> LogTheoreticalConsumptionSkipped =
++        LoggerMessage.Define<Guid, Guid, string, string>(
++            LogLevel.Warning,
++            new EventId(5912, nameof(LogTheoreticalConsumptionSkipped)),
++            "Theoretical consumption skipped for product {ProductId}: ingredient {IngredientItemId} from unit '{UnitCode}' has no conversion rule to tracking unit '{TrackingUnitCode}' or the stock item is missing.");
+ 
+     public OrderStockConsumptionService(
+         IProductStockMappingRepository mappings,
+@@ -66,8 +74,10 @@ public sealed class OrderStockConsumptionService
+         ITheoreticalConsumptionRecordRepository theoreticalConsumption,
+         IUnitConverter unitConverter,
+         IReservationAwareConsumptionGuard reservationGuard,
+-        IDailyMenuItemLocator dailyMenuItems)
++        IDailyMenuItemLocator dailyMenuItems,
++        ILogger<OrderStockConsumptionService> logger)
+     {
++        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+         _dailyMenuItems = dailyMenuItems ?? throw new ArgumentNullException(nameof(dailyMenuItems));
+         _mappings = mappings ?? throw new ArgumentNullException(nameof(mappings));
+         _stockItems = stockItems ?? throw new ArgumentNullException(nameof(stockItems));
+@@ -323,15 +333,17 @@ public sealed class OrderStockConsumptionService
+         foreach (var ingredient in version.Ingredients)
+         {
+             var stockItem = await _stockItems.GetByIdAsync(ingredient.IngredientItemId, cancellationToken).ConfigureAwait(false);
+-            if (stockItem is null)
++            if (stockItem is null || !_unitConverter.HasDefinedConversion(ingredient.UnitCode, stockItem.TrackingUnitCode))
++            {
++                LogTheoreticalConsumptionSkipped(
++                    _logger, item.ProductId, ingredient.IngredientItemId, ingredient.UnitCode, stockItem?.TrackingUnitCode ?? "(missing)", null);
+                 continue;
++            }
+ 
+             var theoreticalQuantity = item.Quantity / version.YieldQuantity
+                 * ingredient.Quantity
+                 * (1 + ingredient.LossPercentage / 100m);
+-
+-            if (!_unitConverter.TryConvert(theoreticalQuantity, ingredient.UnitCode, stockItem.TrackingUnitCode, out var converted))
+-                continue;
++            var converted = _unitConverter.Convert(theoreticalQuantity, ingredient.UnitCode, stockItem.TrackingUnitCode);
+ 
+             var record = new TheoreticalConsumptionRecord(
+                 id: Guid.NewGuid(),
+diff --git a/src/Modules/Production/StockEffects/Exceptions.cs b/src/Modules/Production/StockEffects/Exceptions.cs
+index 48b474eea..9e14621d7 100644
+--- a/src/Modules/Production/StockEffects/Exceptions.cs
++++ b/src/Modules/Production/StockEffects/Exceptions.cs
+@@ -5,7 +5,7 @@ namespace ALKAROS.Production.StockEffects;
+ public class ProductionStockEffectException : Exception
+ {
+     public ProductionStockEffectException(string message) : base(message) { }
+-    public ProductionStockEffectException(string message, Exception innerException) : base(message, innerException) { }
++    public ProductionStockEffectException(string message, Exception? innerException) : base(message, innerException) { }
+ }
+ 
+ public sealed class InsufficientProductionStockException : ProductionStockEffectException
+@@ -41,7 +41,7 @@ public sealed class InvalidProductionStockEffectException : ProductionStockEffec
+ /// </summary>
+ public sealed class ProductionBatchUnitMismatchException : ProductionStockEffectException
+ {
+-    public ProductionBatchUnitMismatchException(Guid batchId, string batchUnitCode, string yieldUnitCode, Exception innerException)
++    public ProductionBatchUnitMismatchException(Guid batchId, string batchUnitCode, string yieldUnitCode, Exception? innerException = null)
+         : base($"Batch '{batchId}' is measured in '{batchUnitCode}', which cannot be converted to the recipe yield unit '{yieldUnitCode}'.", innerException)
+     {
+         BatchUnitCode = batchUnitCode;
+diff --git a/src/Modules/Production/StockEffects/ProductionStockEffectService.cs b/src/Modules/Production/StockEffects/ProductionStockEffectService.cs
+index d07091ff2..7267f8501 100644
+--- a/src/Modules/Production/StockEffects/ProductionStockEffectService.cs
++++ b/src/Modules/Production/StockEffects/ProductionStockEffectService.cs
+@@ -196,20 +196,14 @@ public sealed class ProductionStockEffectService : IProductionStockEffectService
+             var wasteFactor = ing.LossPercentage / 100.0m;
+             var effectiveNativeQuantity = Math.Round(nativeQuantity * (1.0m + wasteFactor), 4, MidpointRounding.AwayFromZero);
+ 
+-            decimal effectiveStockQuantity;
+-            try
+-            {
+-                effectiveStockQuantity = Math.Round(
+-                    _unitConverter.Convert(effectiveNativeQuantity, ing.RecipeUnitCode, ing.StockTrackingUnitCode),
+-                    4, MidpointRounding.AwayFromZero);
+-            }
+-            catch (Exception exception) when (
+-                exception is ALKAROS.Measurements.UnknownUnitException
+-                or ALKAROS.Measurements.IncompatibleUnitDimensionException)
+-            {
++            // A recipe line without a unit rule is refused, never converted 1:1.
++            if (!_unitConverter.HasDefinedConversion(ing.RecipeUnitCode, ing.StockTrackingUnitCode))
+                 throw new InvalidProductionStockEffectException(
+-                    $"No unit conversion factor found between '{ing.RecipeUnitCode}' and '{ing.StockTrackingUnitCode}'.", exception);
+-            }
++                    $"No unit conversion rule between '{ing.RecipeUnitCode}' and '{ing.StockTrackingUnitCode}'.");
++
++            var effectiveStockQuantity = Math.Round(
++                _unitConverter.Convert(effectiveNativeQuantity, ing.RecipeUnitCode, ing.StockTrackingUnitCode),
++                4, MidpointRounding.AwayFromZero);
+ 
+             plannedConsumptions.Add(new PlannedConsumption(
+                 StockItemId: ing.StockItemId,
+@@ -607,15 +601,9 @@ public sealed class ProductionStockEffectService : IProductionStockEffectService
+         if (string.Equals(batchUnitCode, yieldUnitCode, StringComparison.OrdinalIgnoreCase))
+             return actualQuantity;
+ 
+-        try
+-        {
+-            return _unitConverter.Convert(actualQuantity, batchUnitCode, yieldUnitCode);
+-        }
+-        catch (Exception exception) when (
+-            exception is ALKAROS.Measurements.UnknownUnitException
+-            or ALKAROS.Measurements.IncompatibleUnitDimensionException)
+-        {
+-            throw new ProductionBatchUnitMismatchException(batchId, batchUnitCode, yieldUnitCode, exception);
+-        }
++        if (!_unitConverter.HasDefinedConversion(batchUnitCode, yieldUnitCode))
++            throw new ProductionBatchUnitMismatchException(batchId, batchUnitCode, yieldUnitCode);
++
++        return _unitConverter.Convert(actualQuantity, batchUnitCode, yieldUnitCode);
+     }
+ }
+diff --git a/src/Modules/Recipes/CostSnapshots/Exceptions.cs b/src/Modules/Recipes/CostSnapshots/Exceptions.cs
+index 6cf1f1438..3f7420bef 100644
+--- a/src/Modules/Recipes/CostSnapshots/Exceptions.cs
++++ b/src/Modules/Recipes/CostSnapshots/Exceptions.cs
+@@ -31,6 +31,22 @@ public sealed class InvalidCostSnapshotException : RecipeCostSnapshotException
+     public InvalidCostSnapshotException(string message) : base(message) { }
+ }
+ 
++/// <summary>
++/// An ingredient unit with no conversion rule to the stock tracking unit has no defined cost. Refused
++/// before any snapshot row is written, instead of converting 1:1.
++/// </summary>
++public sealed class StockUnitRuleMissingException : RecipeCostSnapshotException
++{
++    public StockUnitRuleMissingException(string recipeUnitCode, string stockUnitCode)
++        : base($"No conversion rule from ingredient unit '{recipeUnitCode}' to stock tracking unit '{stockUnitCode}'.")
++    {
++        UserMessage =
++            $"Malzemenin birimi '{recipeUnitCode}' ile stok takip birimi '{stockUnitCode}' arasında birim dönüşüm kuralı tanımlı değil. Önce birim dönüşüm kuralını tanımlayın.";
++    }
++
++    public string UserMessage { get; }
++}
++
+ public sealed class MissingCostBasisException : RecipeCostSnapshotException
+ {
+     public MissingCostBasisException(Guid stockItemId, DateOnly date)
+diff --git a/src/Modules/Recipes/CostSnapshots/IRecipeCostSnapshotService.cs b/src/Modules/Recipes/CostSnapshots/IRecipeCostSnapshotService.cs
+index 9f8497d09..bc4019b32 100644
+--- a/src/Modules/Recipes/CostSnapshots/IRecipeCostSnapshotService.cs
++++ b/src/Modules/Recipes/CostSnapshots/IRecipeCostSnapshotService.cs
+@@ -77,7 +77,9 @@ public sealed class RecipeCostSnapshotService : IRecipeCostSnapshotService
+             // Effective native quantity = raw_quantity * (1 + waste_factor)
+             var effNativeQty = Math.Round(ingredient.Quantity * (1m + wasteFactor), 4, MidpointRounding.AwayFromZero);
+ 
+-            // 4. Unit conversion to stock item's tracking unit
++            // 4. Unit conversion to stock item's tracking unit; a pair without a rule is refused, never converted 1:1
++            if (!_unitConverter.HasDefinedConversion(ingredient.UnitCode, stockUnit))
++                throw new StockUnitRuleMissingException(ingredient.UnitCode, stockUnit);
+             var stockQty = Math.Round(_unitConverter.Convert(effNativeQty, ingredient.UnitCode, stockUnit), 4, MidpointRounding.AwayFromZero);
+ 
+             // 5. Moving-average cost resolution
+diff --git a/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs b/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
+index 889182fbd..19f51ce1a 100644
+--- a/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
++++ b/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
+@@ -222,8 +222,83 @@ public sealed class DimensionSafeUnitTests
+     [InlineData("adet", "koli", false)]
+     [InlineData("kg", "adet", false)]
+     [InlineData("kg", "unknown-unit", false)]
++    [InlineData("adet", "piece", true)]
++    [InlineData("paket", "pack", false)]
+     public void HasStandardConversionAcceptsOnlyIdenticalOrPhysicallyCompatibleUnits(string from, string to, bool expected)
+     {
+         _converter.HasStandardConversion(from, to).Should().Be(expected);
+     }
++
++    [Fact]
++    public void ARuleForOneAliasAppliesToItsSynonym()
++    {
++        _converter.RegisterConversion("koli", "adet", 12m);
++
++        _converter.Convert(1m, "koli", "piece").Should().Be(12m);
++        _converter.HasDefinedConversion("koli", "piece").Should().BeTrue();
++    }
++
++    [Fact]
++    public void AnAliasSpellingWithADifferentFactorIsRefusedInsteadOfReplacingTheRule()
++    {
++        _converter.RegisterConversion("koli", "adet", 12m);
++
++        var act = () => _converter.RegisterConversion("koli", "piece", 24m);
++
++        act.Should().Throw<ContradictoryUnitConversionException>();
++        _converter.Convert(1m, "koli", "adet").Should().Be(12m);
++    }
++
++    [Fact]
++    public void AnAliasSpellingWithTheSameFactorIsAccepted()
++    {
++        _converter.RegisterConversion("koli", "adet", 12m);
++
++        var act = () => _converter.RegisterConversion("koli", "piece", 12m);
++
++        act.Should().NotThrow();
++    }
++
++    [Fact]
++    public void ASynonymPairAcceptsTheFactorOne()
++    {
++        var act = () => _converter.RegisterConversion("adet", "piece", 1m);
++
++        act.Should().NotThrow();
++    }
++
++    [Fact]
++    public void ASynonymPairRejectsAFactorOtherThanOne()
++    {
++        var act = () => _converter.RegisterConversion("piece", "adet", 2m);
++
++        act.Should().Throw<ContradictoryUnitConversionException>();
++        _converter.HasDefinedConversion("adet", "piece").Should().BeTrue();
++    }
++
++    [Theory]
++    [InlineData("kg", "g", true)]
++    [InlineData(" ADET ", "adet", true)]
++    [InlineData("adet", "koli", false)]
++    [InlineData("kg", "adet", false)]
++    [InlineData("kg", "unknown-unit", false)]
++    [InlineData("adet", "piece", true)]
++    [InlineData("piece", "ADET", true)]
++    [InlineData("paket", "pack", false)]
++    [InlineData("koli", "box", false)]
++    [InlineData("porsiyon", "portion", false)]
++    [InlineData("xyz", "xyz", false)]
++    public void HasDefinedConversionWithoutARegisteredRuleAcceptsOnlyTheStandardPairs(string from, string to, bool expected)
++    {
++        _converter.HasDefinedConversion(from, to).Should().Be(expected);
++    }
++
++    [Fact]
++    public void HasDefinedConversionAcceptsARegisteredRuleInBothDirections()
++    {
++        _converter.RegisterConversion("koli", "adet", 12m);
++
++        _converter.HasDefinedConversion("koli", "adet").Should().BeTrue();
++        _converter.HasDefinedConversion(" ADET", "KOLI ").Should().BeTrue();
++    }
+ }
+diff --git a/tests/Host/Errors/ApiErrorCatalogTests.cs b/tests/Host/Errors/ApiErrorCatalogTests.cs
+index b672a4d65..d69a12e20 100644
+--- a/tests/Host/Errors/ApiErrorCatalogTests.cs
++++ b/tests/Host/Errors/ApiErrorCatalogTests.cs
+@@ -169,6 +169,7 @@ public sealed class ApiErrorCatalogTests
+         { "RecipeCostSnapshots", Uninitialized<DuplicateCostSnapshotException>(), 409, "DUPLICATE_RESOURCE", "Bu tarihte bir maliyet anlık görüntüsü zaten var." },
+         { "RecipeCostSnapshots", Uninitialized<MissingCostBasisException>(), 400, "MISSING_COST_BASIS", "Bir malzeme için maliyet verisi bulunamadı." },
+         { "RecipeCostSnapshots", Uninitialized<MissingStockUnitMappingException>(), 400, "MISSING_STOCK_UNIT_MAPPING", "Bir malzeme için stok takip birimi belirtilmedi." },
++        { "RecipeCostSnapshots", new StockUnitRuleMissingException("adet", "koli"), 422, "UNIT_RULE_MISSING", "Malzemenin birimi 'adet' ile stok takip birimi 'koli' arasında birim dönüşüm kuralı tanımlı değil. Önce birim dönüşüm kuralını tanımlayın." },
+         { "RecipeCostSnapshots", Uninitialized<InvalidCostSnapshotException>(), 400, "VALIDATION_FAILED", "İstek doğrulanamadı." },
+         { "RecipeCostSnapshots", Pg("23505", null), 409, "DUPLICATE_RESOURCE", "Aynı kimlikte bir kayıt zaten var." },
+         { "RecipeCostSnapshots", Pg("23503", null), 400, "REFERENCE_NOT_FOUND", "Başvurulan bir kayıt mevcut değil." },
+diff --git a/tests/Host/Experience/Orders/Confirmation/QrOrderExpiryHostedServiceTests.cs b/tests/Host/Experience/Orders/Confirmation/QrOrderExpiryHostedServiceTests.cs
+index f5e0da91a..0751fcfed 100644
+--- a/tests/Host/Experience/Orders/Confirmation/QrOrderExpiryHostedServiceTests.cs
++++ b/tests/Host/Experience/Orders/Confirmation/QrOrderExpiryHostedServiceTests.cs
+@@ -175,7 +175,8 @@ public sealed class QrOrderExpiryHostedServiceTests : IAsyncLifetime
+             new PostgresTheoreticalConsumptionRecordRepository(_database.DataSource),
+             new UnitConverter(),
+             new PostgresReservationAwareConsumptionGuard(),
+-            new PostgresDailyMenuItemLocator(_database.DataSource, new BusinessDateProvider())),
++            new PostgresDailyMenuItemLocator(_database.DataSource, new BusinessDateProvider()),
++            NullLogger<OrderStockConsumptionService>.Instance),
+         _database.CreateArbiter(),
+         new PostgresProductStockMappingRepository(_database.DataSource),
+         new PostgresStockItemRepository(_database.DataSource),
+diff --git a/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs b/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
+index 369ff0eab..260c8fba8 100644
+--- a/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
++++ b/tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
+@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Hosting;
+ using Microsoft.AspNetCore.Hosting.Server;
+ using Microsoft.AspNetCore.Hosting.Server.Features;
+ using Microsoft.Extensions.DependencyInjection;
++using Npgsql;
+ using Xunit;
+ 
+ namespace ALKAROS.Host.Experience.Orders.TableDraft.Tests;
+@@ -1991,6 +1992,63 @@ public sealed class OrderManagementTableDraftHttpTests : IAsyncLifetime
+         Assert.Equal(2m, await _database.TheoreticalQuantityAsync(cheeseStock, extraCheese));
+     }
+ 
++    [Theory]
++    [InlineData("koli", 0L, 0.0)]
++    [InlineData("piece", 1L, 4.0)]
++    public async Task AnIngredientIsRecordedTheoreticallyOnlyWhenItsUnitHasAConversionRuleOrIsASynonym(string trackingUnit, long expectedRecords, double expectedQuantity)
++    {
++        var terminalId = Guid.NewGuid();
++        var cookie = await _database.SeedCashierSessionAsync(terminalId);
++        var tableId = await _database.SeedTableAsync();
++        var product = await _database.SeedStockedProductAsync("Adana kebap", 520m, 10m);
++        var ingredientStock = Guid.NewGuid();
++        var recipeId = Guid.NewGuid();
++        await using (var conn = await _database.DataSource.OpenConnectionAsync())
++        await using (var cmd = new NpgsqlCommand(
++            """
++            INSERT INTO inventory.stock_items (id, code, name, item_type, tracking_unit_code, is_active, row_version)
++            VALUES (@stock, @code, 'Egg', 'RawMaterial', @trackingUnit, true, 1);
++            INSERT INTO recipe.recipes (id, code, name) VALUES (@recipe, @code, 'Egg dish');
++            INSERT INTO recipe.recipe_versions (id, recipe_id, version_number, status, yield_quantity, yield_unit_code)
++            VALUES (@version, @recipe, 1, 'Active', 1.0000, 'portion');
++            INSERT INTO recipe.recipe_ingredients (id, recipe_version_id, ingredient_item_id, quantity, unit_code)
++            VALUES (@ingredient, @version, @stock, 2.0000, 'adet');
++            INSERT INTO recipe.product_recipe_mappings (product_id, recipe_id, is_active, created_at)
++            VALUES (@product, @recipe, true, NOW());
++            """, conn))
++        {
++            cmd.Parameters.AddWithValue("stock", ingredientStock);
++            cmd.Parameters.AddWithValue("code", "RMD1255-" + ingredientStock.ToString("N")[..8]);
++            cmd.Parameters.AddWithValue("recipe", recipeId);
++            cmd.Parameters.AddWithValue("version", Guid.NewGuid());
++            cmd.Parameters.AddWithValue("ingredient", Guid.NewGuid());
++            cmd.Parameters.AddWithValue("product", product);
++            cmd.Parameters.AddWithValue("trackingUnit", trackingUnit);
++            await cmd.ExecuteNonQueryAsync();
++        }
++        await using var app = await StartAsync();
++        using var client = CreateClient(app);
++
++        using var draftResponse = await client.SendAsync(JsonRequest(
++            DraftPath(terminalId), cookie,
++            new CreateTableDraftRequest(tableId, "M-1255",
++                [new OrderItemDraftDto(Guid.NewGuid(), product, "Adana kebap", 2, 520m, [])])));
++        var draft = await draftResponse.Content.ReadFromJsonAsync<OrderDto>();
++        using var submitResponse = await client.SendAsync(JsonRequest(
++            SubmitPath(terminalId, draft!.OrderId), cookie,
++            new SubmitTableOrderRequest(draft.OrderId, draft.RowVersion, Guid.NewGuid().ToString())));
++
++        Assert.Equal(HttpStatusCode.OK, submitResponse.StatusCode);
++        await using var check = await _database.DataSource.OpenConnectionAsync();
++        await using var totals = new NpgsqlCommand(
++            "SELECT COUNT(*), COALESCE(SUM(quantity), 0) FROM recipe.theoretical_consumption_records WHERE stock_item_id = @stock;", check);
++        totals.Parameters.AddWithValue("stock", ingredientStock);
++        await using var reader = await totals.ExecuteReaderAsync();
++        await reader.ReadAsync();
++        Assert.Equal(expectedRecords, reader.GetInt64(0));
++        Assert.Equal((decimal)expectedQuantity, reader.GetDecimal(1));
++    }
++
+     [Fact]
+     public async Task AModifierWithNoStockMappingDoesNotBlockTheOrder()
+     {
+diff --git a/tests/Modules/Production/StockEffects/ProductionStockEffectsDatabaseTests.cs b/tests/Modules/Production/StockEffects/ProductionStockEffectsDatabaseTests.cs
+index bff9098dd..404fa0a4a 100644
+--- a/tests/Modules/Production/StockEffects/ProductionStockEffectsDatabaseTests.cs
++++ b/tests/Modules/Production/StockEffects/ProductionStockEffectsDatabaseTests.cs
+@@ -570,18 +570,8 @@ public sealed class ProductionStockEffectsDatabaseTests : IClassFixture<Producti
+             .WithMessage("*cancelled*");
+     }
+ 
+-    /// <summary>
+-    /// V1-RMD-344 (independent 2026-09-26 audit, orta seviye bulgu): this module's own
+-    /// hardcoded ResolveConversionFactorAsync only knew metric mass/volume pairs directly -
+-    /// anything else (including two different Count-dimension units, like "adet" vs "piece")
+-    /// fell through to a raw recipe.unit_conversions lookup that would throw
+-    /// InvalidProductionStockEffectException with no matching row. The shared IUnitConverter
+-    /// this now delegates to already knows Count-dimension units natively (StandardUnits.All),
+-    /// so this succeeds with ZERO custom conversion row seeded - proving the fix actually
+-    /// replaced the duplicated logic, not just kept it working by accident.
+-    /// </summary>
+-    [Fact]
+-    public async Task ACountDimensionCrossUnitIngredientConvertsThroughTheSharedUnitConverterWithNoCustomDbRow()
++    /// <summary>Seeds an Active recipe of two eggs in "adet" for stock tracked in <paramref name="trackingUnit"/>.</summary>
++    private async Task<(Guid LocationId, Guid EggId, Guid VersionId)> SeedEggRecipeAsync(string trackingUnit)
+     {
+         var locationId = Guid.NewGuid();
+         var eggId = Guid.NewGuid();
+@@ -595,7 +585,7 @@ public sealed class ProductionStockEffectsDatabaseTests : IClassFixture<Producti
+             VALUES (@loc, @locCode, 'Count Unit Test Kitchen', 'Kitchen', true, 1);
+ 
+             INSERT INTO inventory.stock_items (id, code, name, item_type, tracking_unit_code, is_active, row_version)
+-            VALUES (@item, @itemCode, 'Eggs', 'RawMaterial', 'piece', true, 1);
++            VALUES (@item, @itemCode, 'Eggs', 'RawMaterial', @trackingUnit, true, 1);
+ 
+             INSERT INTO inventory.stock_balances (stock_balance_id, stock_item_id, stock_location_id, on_hand_quantity, reserved_quantity, available_quantity, updated_at, row_version)
+             VALUES (@bal, @item, @loc, 100.0000, 0, 100.0000, NOW(), 1);
+@@ -614,6 +604,7 @@ public sealed class ProductionStockEffectsDatabaseTests : IClassFixture<Producti
+             cmd.Parameters.AddWithValue("locCode", "LOC-" + Guid.NewGuid().ToString("N")[..8]);
+             cmd.Parameters.AddWithValue("item", eggId);
+             cmd.Parameters.AddWithValue("itemCode", "SKU-" + Guid.NewGuid().ToString("N")[..8]);
++            cmd.Parameters.AddWithValue("trackingUnit", trackingUnit);
+             cmd.Parameters.AddWithValue("bal", Guid.NewGuid());
+             cmd.Parameters.AddWithValue("recipeId", recipeId);
+             cmd.Parameters.AddWithValue("recipeCode", "RCP-" + Guid.NewGuid().ToString("N")[..8]);
+@@ -622,6 +613,19 @@ public sealed class ProductionStockEffectsDatabaseTests : IClassFixture<Producti
+             await cmd.ExecuteNonQueryAsync();
+         }
+ 
++        return (locationId, eggId, versionId);
++    }
++
++    /// <summary>
++    /// V1-RMD-344 (independent 2026-09-26 audit, orta seviye bulgu): this module's own
++    /// hardcoded ResolveConversionFactorAsync only knew metric mass/volume pairs directly -
++    /// "adet" and "piece" are synonyms (StandardUnits.CanonicalCodes), so this converts 1:1 with
++    /// ZERO custom conversion row seeded.
++    /// </summary>
++    [Fact]
++    public async Task ACountDimensionCrossUnitIngredientConvertsThroughTheSharedUnitConverterWithNoCustomDbRow()
++    {
++        var (locationId, eggId, versionId) = await SeedEggRecipeAsync("piece");
+         var batchId = await CreateBatchAsync(versionId, locationId, plannedQuantity: 1.0m);
+         var result = await _service.ExecuteBatchStockEffectsAsync(new ExecuteBatchStockEffectsCommand(
+             BatchId: batchId, ActualQuantity: 1.0m, SourceLocationId: locationId));
+@@ -632,4 +636,55 @@ public sealed class ProductionStockEffectsDatabaseTests : IClassFixture<Producti
+         consumption.Quantity.Should().Be(2.0000m);
+         consumption.UnitCode.Should().Be("piece");
+     }
++
++    [Fact]
++    public async Task ACountDimensionIngredientWithoutAUnitRuleIsRefusedAndConsumesNothing()
++    {
++        var (locationId, eggId, versionId) = await SeedEggRecipeAsync("koli");
++        var batchId = await CreateBatchAsync(versionId, locationId, plannedQuantity: 1.0m);
++
++        var act = () => _service.ExecuteBatchStockEffectsAsync(new ExecuteBatchStockEffectsCommand(
++            BatchId: batchId, ActualQuantity: 1.0m, SourceLocationId: locationId));
++
++        await act.Should().ThrowAsync<InvalidProductionStockEffectException>();
++        (await OnHandAsync(eggId, locationId)).Should().Be(100.0000m);
++    }
++
++    [Fact]
++    public async Task ACountDimensionIngredientWithARegisteredUnitRuleIsConverted()
++    {
++        var (locationId, eggId, versionId) = await SeedEggRecipeAsync("koli");
++        var converter = new ALKAROS.Measurements.UnitConverter();
++        converter.RegisterConversion("koli", "adet", 12m);
++        var service = new ProductionStockEffectService(
++            _db.DataSource,
++            new PostgresStockBalanceRepository(_db.DataSource),
++            new PostgresStockMovementRepository(_db.DataSource),
++            converter);
++        var batchId = await CreateBatchAsync(versionId, locationId, plannedQuantity: 1.0m);
++
++        var result = await service.ExecuteBatchStockEffectsAsync(new ExecuteBatchStockEffectsCommand(
++            BatchId: batchId, ActualQuantity: 1.0m, SourceLocationId: locationId));
++
++        var consumption = result.Consumptions.Should().ContainSingle(c => c.StockItemId == eggId).Subject;
++        consumption.NativeQuantity.Should().Be(2.0m);
++        consumption.NativeUnitCode.Should().Be("adet");
++        consumption.Quantity.Should().Be(0.1667m);
++        consumption.UnitCode.Should().Be("koli");
++    }
++
++    [Fact]
++    public async Task ABatchInACountUnitWithoutARuleToTheYieldUnitIsRefused()
++    {
++        var (_, versionId, _, _, locationId) = await SeedRecipeAndStockAsync(); // yield: 4 portion
++        var batchId = await CreateBatchAsync(versionId, locationId, plannedQuantity: 8.0m);
++        await SetBatchUnitAsync(batchId, "piece");
++
++        var act = () => _service.ExecuteBatchStockEffectsAsync(
++            new ExecuteBatchStockEffectsCommand(BatchId: batchId, ActualQuantity: 8.0m, SourceLocationId: locationId));
++
++        var refused = (await act.Should().ThrowAsync<ProductionBatchUnitMismatchException>()).Which;
++        refused.BatchUnitCode.Should().Be("piece");
++        refused.YieldUnitCode.Should().Be("portion");
++    }
+ }
+diff --git a/tests/Modules/Recipes/CostSnapshots/RecipeCostSnapshotDatabaseTests.cs b/tests/Modules/Recipes/CostSnapshots/RecipeCostSnapshotDatabaseTests.cs
+index 228649614..869d14564 100644
+--- a/tests/Modules/Recipes/CostSnapshots/RecipeCostSnapshotDatabaseTests.cs
++++ b/tests/Modules/Recipes/CostSnapshots/RecipeCostSnapshotDatabaseTests.cs
+@@ -216,6 +216,43 @@ VALUES ($1, $2, 'Fresh Tomatoes', 'RawMaterial', 'kg', true, 1);";
+         await act.Should().ThrowAsync<MissingStockUnitMappingException>();
+     }
+ 
++    [Fact]
++    public async Task AnIngredientWithoutAUnitRuleToTheStockUnitIsRefusedAndNoSnapshotIsWritten()
++    {
++        var (recipeId, _, stockItemId) = await SeedRecipeAndItemAsync();
++        var version = RecipeVersion.CreateDraft(recipeId, versionNumber: 2, yieldQuantity: 4m, yieldUnitCode: "portion");
++        version.AddIngredient(stockItemId, 2m, "adet", lossPercentage: 0m);
++        await _versionRepo.AddAsync(version);
++        var costBasisDate = new DateOnly(2026, 8, 1);
++
++        var act = () => _service.CreateSnapshotAsync(new CreateSnapshotCommand(
++            RecipeVersionId: version.Id,
++            CostBasisDate: costBasisDate,
++            StockItemUnits: new Dictionary<Guid, string> { [stockItemId] = "koli" },
++            FallbackItemCosts: new Dictionary<Guid, decimal> { [stockItemId] = 1.50m }));
++
++        await act.Should().ThrowAsync<StockUnitRuleMissingException>();
++        (await _snapshotRepo.GetByVersionAndDateAsync(version.Id, costBasisDate)).Should().BeNull();
++    }
++
++    [Fact]
++    public async Task AnAdetIngredientOnAPieceStockUnitIsCostedWithoutARule()
++    {
++        var (recipeId, _, stockItemId) = await SeedRecipeAndItemAsync();
++        var version = RecipeVersion.CreateDraft(recipeId, versionNumber: 2, yieldQuantity: 4m, yieldUnitCode: "portion");
++        version.AddIngredient(stockItemId, 2m, "adet", lossPercentage: 0m);
++        await _versionRepo.AddAsync(version);
++        var costBasisDate = new DateOnly(2026, 8, 2);
++
++        var snapshot = await _service.CreateSnapshotAsync(new CreateSnapshotCommand(
++            RecipeVersionId: version.Id,
++            CostBasisDate: costBasisDate,
++            StockItemUnits: new Dictionary<Guid, string> { [stockItemId] = "piece" },
++            FallbackItemCosts: new Dictionary<Guid, decimal> { [stockItemId] = 1.50m }));
++
++        snapshot.CalculatedCost.Should().Be(3.00m);
++    }
++
+     [Fact]
+     public async Task MovingAverageCostCountsADeliveryOnTheRestaurantsLocalDate()
+     {
+diff --git a/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs b/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
+index a9aabd57b..add6b729b 100644
+--- a/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
++++ b/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
+@@ -284,6 +284,28 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
+         (await _versionRepo.GetByIdAsync(draft.Id))!.Ingredients.Should().ContainSingle();
+     }
+ 
++    [Fact]
++    public async Task AddIngredientAcceptsAdetForAPieceStockItemWithoutAConversionRule()
++    {
++        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Yumurtalı");
++        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
++
++        await _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Yumurta", "piece"), 2m, "adet");
++
++        (await _versionRepo.GetByIdAsync(draft.Id))!.Ingredients.Should().ContainSingle();
++    }
++
++    [Fact]
++    public async Task AddIngredientRejectsAdetForAPorsiyonStockItemWithoutAConversionRule()
++    {
++        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Kutulu içecek");
++        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
++
++        var act = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Kutu", "porsiyon"), 2m, "adet");
++
++        await act.Should().ThrowAsync<IngredientUnitRuleMissingException>();
++    }
++
+     [Fact]
+     public async Task CreateNextVersionRejectsAVersionKeepingAnIngredientWithoutAConversionRule()
+     {

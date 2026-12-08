@@ -12,10 +12,19 @@ public interface IUnitConverter
     bool IsKnownUnit(string unitCode);
 
     /// <summary>
-    /// True when converting needs no operator rule: the same unit, or two known units of one physical dimension
-    /// (mass, volume). Count units (piece, box, ...) have no physical ratio, so two different ones need a rule.
+    /// True when converting needs no operator rule: the same unit, two aliases of one unit (adet and piece), or two
+    /// known units of one physical dimension (mass, volume). Other Count units (box, pack, ...) have no physical
+    /// ratio, so two different ones need a rule.
     /// </summary>
     bool HasStandardConversion(string fromUnitCode, string toUnitCode);
+
+    /// <summary>
+    /// True when the same unit is on both sides (known or not), or when a conversion between two KNOWN units exists:
+    /// <see cref="HasStandardConversion"/>, or an operator rule registered with <see cref="RegisterConversion"/> in
+    /// either direction. The single check that
+    /// production, orders and cost snapshots use before converting a recipe or stock quantity.
+    /// </summary>
+    bool HasDefinedConversion(string fromUnitCode, string toUnitCode);
 
     /// <summary>
     /// V1-RMD-319 (independent 2026-09-26 audit, finding K7): was concrete-<see cref="UnitConverter"/>-only

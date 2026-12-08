@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -10,7 +11,10 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.Extensions.Logging;
+using ALKAROS.Measurements;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using Xunit;
 
 namespace ALKAROS.Host.Experience.Orders.TableDraft.Tests;
@@ -1991,6 +1995,83 @@ public sealed class OrderManagementTableDraftHttpTests : IAsyncLifetime
         Assert.Equal(2m, await _database.TheoreticalQuantityAsync(cheeseStock, extraCheese));
     }
 
+    [Theory]
+    [InlineData("koli", true, false, 0L, 0.0, 1)]
+    [InlineData("piece", true, false, 1L, 4.0, 0)]
+    [InlineData("koli", true, true, 1L, 0.3333, 0)]
+    [InlineData("koli", false, false, 0L, 0.0, 1)]
+    public async Task AnIngredientIsRecordedTheoreticallyOnlyWhenItsUnitHasAConversionRuleOrIsASynonym(
+        string trackingUnit, bool stockItemExists, bool registerRule, long expectedRecords, double expectedQuantity, int expectedWarnings)
+    {
+        var terminalId = Guid.NewGuid();
+        var cookie = await _database.SeedCashierSessionAsync(terminalId);
+        var tableId = await _database.SeedTableAsync();
+        var product = await _database.SeedProductAsync("Adana kebap", 520m);
+        var productStock = await _database.SeedStockForProductAsync(product, 10m);
+        var ingredientStock = Guid.NewGuid();
+        var recipeId = Guid.NewGuid();
+        await using (var conn = await _database.DataSource.OpenConnectionAsync())
+        await using (var cmd = new NpgsqlCommand(
+            """
+            INSERT INTO inventory.stock_items (id, code, name, item_type, tracking_unit_code, is_active, row_version)
+            VALUES (@stock, @code, 'Egg', 'RawMaterial', @trackingUnit, true, 1);
+            INSERT INTO recipe.recipes (id, code, name) VALUES (@recipe, @code, 'Egg dish');
+            INSERT INTO recipe.recipe_versions (id, recipe_id, version_number, status, yield_quantity, yield_unit_code)
+            VALUES (@version, @recipe, 1, 'Active', 1.0000, 'portion');
+            INSERT INTO recipe.recipe_ingredients (id, recipe_version_id, ingredient_item_id, quantity, unit_code)
+            VALUES (@ingredient, @version, @stock, 2.0000, 'adet');
+            INSERT INTO recipe.product_recipe_mappings (product_id, recipe_id, is_active, created_at)
+            VALUES (@product, @recipe, true, NOW());
+            """, conn))
+        {
+            cmd.Parameters.AddWithValue("stock", ingredientStock);
+            cmd.Parameters.AddWithValue("code", "RMD1255-" + ingredientStock.ToString("N")[..8]);
+            cmd.Parameters.AddWithValue("recipe", recipeId);
+            cmd.Parameters.AddWithValue("version", Guid.NewGuid());
+            cmd.Parameters.AddWithValue("ingredient", Guid.NewGuid());
+            cmd.Parameters.AddWithValue("product", product);
+            cmd.Parameters.AddWithValue("trackingUnit", trackingUnit);
+            await cmd.ExecuteNonQueryAsync();
+        }
+        if (!stockItemExists)
+        {
+            await using var deleteConnection = await _database.DataSource.OpenConnectionAsync();
+            await using var delete = new NpgsqlCommand("DELETE FROM inventory.stock_items WHERE id = @stock;", deleteConnection);
+            delete.Parameters.AddWithValue("stock", ingredientStock);
+            await delete.ExecuteNonQueryAsync();
+        }
+        var logs = new CapturingLoggerProvider();
+        await using var app = await StartAsync(logs);
+        if (registerRule)
+            app.Services.GetRequiredService<IUnitConverter>().RegisterConversion("koli", "adet", 12m);
+        using var client = CreateClient(app);
+
+        using var draftResponse = await client.SendAsync(JsonRequest(
+            DraftPath(terminalId), cookie,
+            new CreateTableDraftRequest(tableId, "M-1255",
+                [new OrderItemDraftDto(Guid.NewGuid(), product, "Adana kebap", 2, 520m, [])])));
+        var draft = await draftResponse.Content.ReadFromJsonAsync<OrderDto>();
+        using var submitResponse = await client.SendAsync(JsonRequest(
+            SubmitPath(terminalId, draft!.OrderId), cookie,
+            new SubmitTableOrderRequest(draft.OrderId, draft.RowVersion, Guid.NewGuid().ToString())));
+
+        Assert.Equal(HttpStatusCode.OK, submitResponse.StatusCode);
+        Assert.Equal(8m, await _database.OnHandQuantityAsync(productStock));
+        var shownTracking = stockItemExists ? trackingUnit : "(missing)";
+        var expectedWarning = $"Theoretical consumption skipped for product {product}: ingredient {ingredientStock} from unit 'adet' has no conversion rule to tracking unit '{shownTracking}' or the stock item is missing.";
+        var skipped = logs.Warnings.Where(message => message.Contains(ingredientStock.ToString())).ToArray();
+        Assert.Equal(expectedWarnings, skipped.Length);
+        Assert.All(skipped, message => Assert.Equal(expectedWarning, message));
+        await using var check = await _database.DataSource.OpenConnectionAsync();
+        await using var totals = new NpgsqlCommand(
+            "SELECT COUNT(*), COALESCE(SUM(quantity), 0) FROM recipe.theoretical_consumption_records WHERE stock_item_id = @stock;", check);
+        totals.Parameters.AddWithValue("stock", ingredientStock);
+        await using var reader = await totals.ExecuteReaderAsync();
+        await reader.ReadAsync();
+        Assert.Equal(expectedRecords, reader.GetInt64(0));
+        Assert.Equal((decimal)expectedQuantity, reader.GetDecimal(1));
+    }
+
     [Fact]
     public async Task AModifierWithNoStockMappingDoesNotBlockTheOrder()
     {
@@ -2481,16 +2562,43 @@ public sealed class OrderManagementTableDraftHttpTests : IAsyncLifetime
         return request;
     }
 
-    private async Task<WebApplication> StartAsync()
+    private async Task<WebApplication> StartAsync(CapturingLoggerProvider? logs = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = [] });
         builder.WebHost.UseUrls("http://127.0.0.1:0");
+        if (logs is not null)
+            builder.Logging.AddProvider(logs);
         builder.Services.AddSingleton(_database.DataSource);
         builder.Services.AddOrderManagementExperience();
         var app = builder.Build();
         app.MapOrderManagementApi();
         await app.StartAsync();
         return app;
+    }
+
+    /// <summary>Keeps the warnings the host logs, so a test can assert what an operator would be told.</summary>
+    private sealed class CapturingLoggerProvider : ILoggerProvider
+    {
+        public ConcurrentQueue<string> Warnings { get; } = new();
+
+        public ILogger CreateLogger(string categoryName) => new WarningLogger(this);
+
+        public void Dispose()
+        {
+        }
+
+        private sealed class WarningLogger(CapturingLoggerProvider owner) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => logLevel == LogLevel.Warning;
+
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            {
+                if (IsEnabled(logLevel))
+                    owner.Warnings.Enqueue(formatter(state, exception));
+            }
+        }
     }
 
     private static HttpClient CreateClient(WebApplication app)

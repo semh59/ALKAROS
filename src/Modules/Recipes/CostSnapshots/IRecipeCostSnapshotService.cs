@@ -77,7 +77,9 @@ public sealed class RecipeCostSnapshotService : IRecipeCostSnapshotService
             // Effective native quantity = raw_quantity * (1 + waste_factor)
             var effNativeQty = Math.Round(ingredient.Quantity * (1m + wasteFactor), 4, MidpointRounding.AwayFromZero);
 
-            // 4. Unit conversion to stock item's tracking unit
+            // 4. Unit conversion to stock item's tracking unit; a pair without a rule is refused, never converted 1:1
+            if (!_unitConverter.HasDefinedConversion(ingredient.UnitCode, stockUnit))
+                throw new StockUnitRuleMissingException(ingredient.UnitCode, stockUnit);
             var stockQty = Math.Round(_unitConverter.Convert(effNativeQty, ingredient.UnitCode, stockUnit), 4, MidpointRounding.AwayFromZero);
 
             // 5. Moving-average cost resolution

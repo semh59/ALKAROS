@@ -29,6 +29,10 @@ public sealed class UnitConverter : IUnitConverter
     private readonly ConcurrentDictionary<(string From, string To), bool> _directlyRegisteredPairs =
         new();
 
+    // The spelling (as the caller wrote it) that first registered each canonical direct pair.
+    private readonly ConcurrentDictionary<(string From, string To), (string From, string To)> _registeredSpellings =
+        new();
+
     public UnitConverter()
     {
         foreach (var (code, def) in StandardUnits.All)
@@ -52,8 +56,8 @@ public sealed class UnitConverter : IUnitConverter
         if (factor <= 0m)
             throw new InvalidUnitConversionFactorException($"Conversion factor must be strictly positive, got {factor}.");
 
-        var from = fromUnitCode.Trim().ToLowerInvariant();
-        var to = toUnitCode.Trim().ToLowerInvariant();
+        var from = Normalize(fromUnitCode);
+        var to = Normalize(toUnitCode);
 
         if (from == to)
         {
@@ -74,6 +78,17 @@ public sealed class UnitConverter : IUnitConverter
             return;
         }
 
+        // Aliases share one canonical key, so a rule spelled with another alias ("piece" for "adet") and a different
+        // factor is a contradiction, not a correction: it is refused rather than silently replacing the first rule.
+        var spelling = (From: fromUnitCode.Trim().ToLowerInvariant(), To: toUnitCode.Trim().ToLowerInvariant());
+        if (_registeredSpellings.TryGetValue((from, to), out var registered)
+            && registered != spelling
+            && Math.Abs(_customConversions[(from, to)] - factor) > InvertibilityTolerance)
+        {
+            throw new ContradictoryUnitConversionException(
+                $"Conversion '{registered.From}' -> '{registered.To}' is already registered with factor {_customConversions[(from, to)]}; '{spelling.From}' -> '{spelling.To}' with factor {factor} names the same units.");
+        }
+
         // Validate contradictory conversion with inverse if already exists - UNLESS this exact (from, to)
         // direction was already directly registered before (a legitimate factor update/correction for the
         // same pair, not a contradiction with some other pair's own reverse).
@@ -91,6 +106,7 @@ public sealed class UnitConverter : IUnitConverter
         _customConversions[(from, to)] = factor;
         _customConversions[(to, from)] = 1.0m / factor;
         _directlyRegisteredPairs[(from, to)] = true;
+        _registeredSpellings.TryAdd((from, to), spelling);
     }
 
     // The reverse of a registered rule divides by the registered factor instead of multiplying by its stored
@@ -125,8 +141,8 @@ public sealed class UnitConverter : IUnitConverter
         if (string.IsNullOrWhiteSpace(fromUnitCode) || string.IsNullOrWhiteSpace(toUnitCode))
             return false;
 
-        var from = fromUnitCode.Trim().ToLowerInvariant();
-        var to = toUnitCode.Trim().ToLowerInvariant();
+        var from = Normalize(fromUnitCode);
+        var to = Normalize(toUnitCode);
         if (from == to)
             return true;
         if (!_units.TryGetValue(from, out var fromDef) || !_units.TryGetValue(to, out var toDef))
@@ -134,6 +150,24 @@ public sealed class UnitConverter : IUnitConverter
 
         return fromDef.Dimension == toDef.Dimension && fromDef.Dimension != UnitDimension.Count;
     }
+
+    public bool HasDefinedConversion(string fromUnitCode, string toUnitCode)
+    {
+        if (string.IsNullOrWhiteSpace(fromUnitCode) || string.IsNullOrWhiteSpace(toUnitCode))
+            return false;
+
+        var from = Normalize(fromUnitCode);
+        var to = Normalize(toUnitCode);
+        // The same unit on both sides needs no rule, known or not: a batch measured in its own yield unit is never converted.
+        if (from == to)
+            return true;
+        if (_directlyRegisteredPairs.ContainsKey((from, to)) || _directlyRegisteredPairs.ContainsKey((to, from)))
+            return true;
+        return IsKnownUnit(from) && IsKnownUnit(to) && HasStandardConversion(from, to);
+    }
+
+    // Every operation keys on the canonical code, so an operator rule for one alias applies to its synonym too.
+    private static string Normalize(string code) => StandardUnits.Canonical(code);
 
     public UnitDimension GetDimension(string unitCode)
     {
@@ -161,8 +195,8 @@ public sealed class UnitConverter : IUnitConverter
         if (string.IsNullOrWhiteSpace(fromUnitCode) || string.IsNullOrWhiteSpace(toUnitCode))
             return false;
 
-        var from = fromUnitCode.Trim().ToLowerInvariant();
-        var to = toUnitCode.Trim().ToLowerInvariant();
+        var from = Normalize(fromUnitCode);
+        var to = Normalize(toUnitCode);
 
         // An operator-registered rule wins over the standard table: koli -> adet is 12, not the 1:1 of two Count units.
         if (TryApplyCustom(from, to, quantity, out result))
@@ -200,19 +234,19 @@ public sealed class UnitConverter : IUnitConverter
         if (string.IsNullOrWhiteSpace(toUnitCode))
             throw new ArgumentException("To unit code cannot be empty.", nameof(toUnitCode));
 
-        var from = fromUnitCode.Trim().ToLowerInvariant();
-        var to = toUnitCode.Trim().ToLowerInvariant();
+        var from = Normalize(fromUnitCode);
+        var to = Normalize(toUnitCode);
 
-        if (from != to && TryApplyCustom(from, to, quantity, out var registered))
+        if (from == to)
+            return quantity;
+
+        if (TryApplyCustom(from, to, quantity, out var registered))
             return registered;
 
         if (!_units.TryGetValue(from, out var fromDef))
             throw new UnknownUnitException(fromUnitCode);
         if (!_units.TryGetValue(to, out var toDef))
             throw new UnknownUnitException(toUnitCode);
-
-        if (from == to)
-            return quantity;
 
         if (fromDef.Dimension == toDef.Dimension)
         {

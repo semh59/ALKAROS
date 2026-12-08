@@ -217,6 +217,43 @@ VALUES ($1, $2, 'Fresh Tomatoes', 'RawMaterial', 'kg', true, 1);";
     }
 
     [Fact]
+    public async Task AnIngredientWithoutAUnitRuleToTheStockUnitIsRefusedAndNoSnapshotIsWritten()
+    {
+        var (recipeId, _, stockItemId) = await SeedRecipeAndItemAsync();
+        var version = RecipeVersion.CreateDraft(recipeId, versionNumber: 2, yieldQuantity: 4m, yieldUnitCode: "portion");
+        version.AddIngredient(stockItemId, 2m, "adet", lossPercentage: 0m);
+        await _versionRepo.AddAsync(version);
+        var costBasisDate = new DateOnly(2026, 8, 1);
+
+        var act = () => _service.CreateSnapshotAsync(new CreateSnapshotCommand(
+            RecipeVersionId: version.Id,
+            CostBasisDate: costBasisDate,
+            StockItemUnits: new Dictionary<Guid, string> { [stockItemId] = "koli" },
+            FallbackItemCosts: new Dictionary<Guid, decimal> { [stockItemId] = 1.50m }));
+
+        await act.Should().ThrowAsync<StockUnitRuleMissingException>();
+        (await _snapshotRepo.GetByVersionAndDateAsync(version.Id, costBasisDate)).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task AnAdetIngredientOnAPieceStockUnitIsCostedWithoutARule()
+    {
+        var (recipeId, _, stockItemId) = await SeedRecipeAndItemAsync();
+        var version = RecipeVersion.CreateDraft(recipeId, versionNumber: 2, yieldQuantity: 4m, yieldUnitCode: "portion");
+        version.AddIngredient(stockItemId, 2m, "adet", lossPercentage: 0m);
+        await _versionRepo.AddAsync(version);
+        var costBasisDate = new DateOnly(2026, 8, 2);
+
+        var snapshot = await _service.CreateSnapshotAsync(new CreateSnapshotCommand(
+            RecipeVersionId: version.Id,
+            CostBasisDate: costBasisDate,
+            StockItemUnits: new Dictionary<Guid, string> { [stockItemId] = "piece" },
+            FallbackItemCosts: new Dictionary<Guid, decimal> { [stockItemId] = 1.50m }));
+
+        snapshot.CalculatedCost.Should().Be(3.00m);
+    }
+
+    [Fact]
     public async Task MovingAverageCostCountsADeliveryOnTheRestaurantsLocalDate()
     {
         // V1-RMD-423 (V1-RMD-398 G-08): 22:30 UTC on 5 August is 01:30 on 6 August in Istanbul (UTC+3); that delivery

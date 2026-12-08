@@ -31,6 +31,22 @@ public sealed class InvalidCostSnapshotException : RecipeCostSnapshotException
     public InvalidCostSnapshotException(string message) : base(message) { }
 }
 
+/// <summary>
+/// An ingredient unit with no conversion rule to the stock tracking unit has no defined cost. Refused
+/// before any snapshot row is written, instead of converting 1:1.
+/// </summary>
+public sealed class StockUnitRuleMissingException : RecipeCostSnapshotException
+{
+    public StockUnitRuleMissingException(string recipeUnitCode, string stockUnitCode)
+        : base($"No conversion rule from ingredient unit '{recipeUnitCode}' to stock tracking unit '{stockUnitCode}'.")
+    {
+        UserMessage =
+            $"Malzemenin birimi '{recipeUnitCode}' ile stok takip birimi '{stockUnitCode}' arasında birim dönüşüm kuralı tanımlı değil. Önce birim dönüşüm kuralını tanımlayın.";
+    }
+
+    public string UserMessage { get; }
+}
+
 public sealed class MissingCostBasisException : RecipeCostSnapshotException
 {
     public MissingCostBasisException(Guid stockItemId, DateOnly date)

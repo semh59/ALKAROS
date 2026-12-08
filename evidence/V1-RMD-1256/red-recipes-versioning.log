@@ -1,0 +1,13 @@
+D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\bin\Debug\net8.0\ALKAROS.Recipes.Versioning.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:00.94]     ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsAdetForAPieceStockItemWithoutAConversionRule [FAIL]
+  Başarısız ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsAdetForAPieceStockItemWithoutAConversionRule [12 ms]
+  Hata İletisi:
+   ALKAROS.Recipes.Versioning.IngredientUnitRuleMissingException : No conversion rule from 'adet' to 'piece' for stock item 'Yumurta'.
+  Yığın İzleme:
+     at ALKAROS.Recipes.Versioning.RecipeLifecycleService.EnsureUnitRulesAsync(IReadOnlyCollection`1 lines, CancellationToken ct, Boolean copying) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 50
+   at ALKAROS.Recipes.Versioning.RecipeLifecycleService.AddIngredientToDraftAsync(Guid versionId, Guid ingredientItemId, Decimal quantity, String unitCode, Decimal lossPercentage, Int32 sortOrder, String notes, CancellationToken ct) in D:\PROJECT\ALKAROS\src\Modules\Recipes\Versioning\RecipeLifecycleService.cs:line 193
+   at ALKAROS.Recipes.Versioning.Tests.RecipeVersionDatabaseTests.AddIngredientAcceptsAdetForAPieceStockItemWithoutAConversionRule() in D:\PROJECT\ALKAROS\tests\Modules\Recipes\Versioning\RecipeVersionDatabaseTests.cs:line 293
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:    22, Atlanan:     0, Toplam:    23, Süre: 1 s - ALKAROS.Recipes.Versioning.Tests.dll (net8.0)

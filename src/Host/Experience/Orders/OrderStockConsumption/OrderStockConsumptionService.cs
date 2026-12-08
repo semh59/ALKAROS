@@ -9,6 +9,7 @@ using ALKAROS.Orders.OrderAggregate;
 using ALKAROS.Recipes.CatalogMapping;
 using ALKAROS.Recipes.TheoreticalConsumption;
 using ALKAROS.Recipes.Versioning;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace ALKAROS.Host.Experience.Orders.OrderStockConsumption;
@@ -54,6 +55,13 @@ public sealed class OrderStockConsumptionService
     private readonly IUnitConverter _unitConverter;
     private readonly IReservationAwareConsumptionGuard _reservationGuard;
     private readonly IDailyMenuItemLocator _dailyMenuItems;
+    private readonly ILogger<OrderStockConsumptionService> _logger;
+
+    private static readonly Action<ILogger, Guid, Guid, string, string, Exception?> LogTheoreticalConsumptionSkipped =
+        LoggerMessage.Define<Guid, Guid, string, string>(
+            LogLevel.Warning,
+            new EventId(5912, nameof(LogTheoreticalConsumptionSkipped)),
+            "Theoretical consumption skipped for product {ProductId}: ingredient {IngredientItemId} from unit '{UnitCode}' has no conversion rule to tracking unit '{TrackingUnitCode}' or the stock item is missing.");
 
     public OrderStockConsumptionService(
         IProductStockMappingRepository mappings,
@@ -66,8 +74,10 @@ public sealed class OrderStockConsumptionService
         ITheoreticalConsumptionRecordRepository theoreticalConsumption,
         IUnitConverter unitConverter,
         IReservationAwareConsumptionGuard reservationGuard,
-        IDailyMenuItemLocator dailyMenuItems)
+        IDailyMenuItemLocator dailyMenuItems,
+        ILogger<OrderStockConsumptionService> logger)
     {
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _dailyMenuItems = dailyMenuItems ?? throw new ArgumentNullException(nameof(dailyMenuItems));
         _mappings = mappings ?? throw new ArgumentNullException(nameof(mappings));
         _stockItems = stockItems ?? throw new ArgumentNullException(nameof(stockItems));
@@ -323,15 +333,17 @@ public sealed class OrderStockConsumptionService
         foreach (var ingredient in version.Ingredients)
         {
             var stockItem = await _stockItems.GetByIdAsync(ingredient.IngredientItemId, cancellationToken).ConfigureAwait(false);
-            if (stockItem is null)
+            if (stockItem is null || !_unitConverter.HasDefinedConversion(ingredient.UnitCode, stockItem.TrackingUnitCode))
+            {
+                LogTheoreticalConsumptionSkipped(
+                    _logger, item.ProductId, ingredient.IngredientItemId, ingredient.UnitCode, stockItem?.TrackingUnitCode ?? "(missing)", null);
                 continue;
+            }
 
             var theoreticalQuantity = item.Quantity / version.YieldQuantity
                 * ingredient.Quantity
                 * (1 + ingredient.LossPercentage / 100m);
-
-            if (!_unitConverter.TryConvert(theoreticalQuantity, ingredient.UnitCode, stockItem.TrackingUnitCode, out var converted))
-                continue;
+            var converted = _unitConverter.Convert(theoreticalQuantity, ingredient.UnitCode, stockItem.TrackingUnitCode);
 
             var record = new TheoreticalConsumptionRecord(
                 id: Guid.NewGuid(),

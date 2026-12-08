@@ -1,0 +1,18 @@
+ M src/BuildingBlocks/Measurements/IUnitConverter.cs
+ M src/BuildingBlocks/Measurements/StandardUnits.cs
+ M src/BuildingBlocks/Measurements/UnitConverter.cs
+ M src/Host/Composition/Errors/ApiErrorCatalog.cs
+ M src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs
+ M src/Modules/Production/StockEffects/Exceptions.cs
+ M src/Modules/Production/StockEffects/ProductionStockEffectService.cs
+ M src/Modules/Recipes/CostSnapshots/Exceptions.cs
+ M src/Modules/Recipes/CostSnapshots/IRecipeCostSnapshotService.cs
+ M tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
+ M tests/Host/Errors/ApiErrorCatalogTests.cs
+ M tests/Host/Experience/Orders/Confirmation/QrOrderExpiryHostedServiceTests.cs
+ M tests/Host/Experience/Orders/TableDraft/OrderManagementTableDraftHttpTests.cs
+ M tests/Modules/Production/StockEffects/ProductionStockEffectsDatabaseTests.cs
+ M tests/Modules/Recipes/CostSnapshots/RecipeCostSnapshotDatabaseTests.cs
+ M tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
+?? evidence/V1-RMD-1255/
+?? evidence/V1-RMD-1256/

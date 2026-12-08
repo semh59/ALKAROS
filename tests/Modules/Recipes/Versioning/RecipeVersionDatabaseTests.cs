@@ -285,6 +285,58 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
     }
 
     [Fact]
+    public async Task AddIngredientAcceptsAdetForAPieceStockItemWithoutAConversionRule()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Yumurtalı");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+
+        await _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Yumurta", "piece"), 2m, "adet");
+
+        (await _versionRepo.GetByIdAsync(draft.Id))!.Ingredients.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task SaveTimeAndRuntimeAgreeOnEveryUnitPairIncludingAliasRulesFromTheDatabase()
+    {
+        await _unitConversions.AddConversionAsync(new UnitConversion(Guid.NewGuid(), "pack", "adet", 10m));
+        var runtime = new UnitConverter();
+        foreach (var rule in await _unitConversions.GetActiveConversionsAsync())
+            runtime.RegisterConversion(rule.FromUnitCode, rule.ToUnitCode, rule.Factor);
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Paket kurabiye");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+        (string Unit, string Tracking, bool Accepted)[] pairs =
+        [
+            ("piece", "pack", true),
+            ("adet", "pack", true),
+            ("porsiyon", "pack", false),
+        ];
+
+        foreach (var (unit, tracking, accepted) in pairs)
+        {
+            var stockItem = _stockUnits.Add($"{unit} -> {tracking}", tracking);
+            var act = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, stockItem, 1m, unit);
+
+            if (accepted)
+                await act.Should().NotThrowAsync($"{unit} -> {tracking} has a rule or is a synonym");
+            else
+                await act.Should().ThrowAsync<IngredientUnitRuleMissingException>($"{unit} -> {tracking} has no rule");
+            runtime.HasDefinedConversion(unit, tracking).Should().Be(accepted, $"runtime must agree for {unit} -> {tracking}");
+        }
+        runtime.HasDefinedConversion("kutu", "pack").Should().BeFalse("an unknown unit never has a defined conversion");
+    }
+
+    [Fact]
+    public async Task AddIngredientRejectsAdetForAPorsiyonStockItemWithoutAConversionRule()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Kutulu içecek");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+
+        var act = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Kutu", "porsiyon"), 2m, "adet");
+
+        await act.Should().ThrowAsync<IngredientUnitRuleMissingException>();
+    }
+
+    [Fact]
     public async Task CreateNextVersionRejectsAVersionKeepingAnIngredientWithoutAConversionRule()
     {
         var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Şekerli su");

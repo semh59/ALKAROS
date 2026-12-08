@@ -29,6 +29,23 @@ public static class StandardUnits
     public static readonly UnitDefinition Paket = new("paket", UnitDimension.Count, "Paket", 1.0m);
     public static readonly UnitDefinition Koli = new("koli", UnitDimension.Count, "Koli", 1.0m);
 
+    /// <summary>
+    /// Alias codes that name the same unit as their canonical code: they convert 1:1 with no operator rule.
+    /// </summary>
+    public static readonly FrozenDictionary<string, string> CanonicalCodes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        [Adet.Code] = Piece.Code
+    }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The key every unit comparison uses: the trimmed, lower-cased code, with an alias replaced by its canonical code.
+    /// </summary>
+    public static string Canonical(string code)
+    {
+        var key = code.Trim().ToLowerInvariant();
+        return CanonicalCodes.GetValueOrDefault(key, key);
+    }
+
     public static readonly FrozenDictionary<string, UnitDefinition> All = new Dictionary<string, UnitDefinition>(StringComparer.OrdinalIgnoreCase)
     {
         [Kilogram.Code] = Kilogram,

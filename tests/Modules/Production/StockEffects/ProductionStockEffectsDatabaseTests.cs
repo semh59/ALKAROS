@@ -570,18 +570,8 @@ public sealed class ProductionStockEffectsDatabaseTests : IClassFixture<Producti
             .WithMessage("*cancelled*");
     }
 
-    /// <summary>
-    /// V1-RMD-344 (independent 2026-09-26 audit, orta seviye bulgu): this module's own
-    /// hardcoded ResolveConversionFactorAsync only knew metric mass/volume pairs directly -
-    /// anything else (including two different Count-dimension units, like "adet" vs "piece")
-    /// fell through to a raw recipe.unit_conversions lookup that would throw
-    /// InvalidProductionStockEffectException with no matching row. The shared IUnitConverter
-    /// this now delegates to already knows Count-dimension units natively (StandardUnits.All),
-    /// so this succeeds with ZERO custom conversion row seeded - proving the fix actually
-    /// replaced the duplicated logic, not just kept it working by accident.
-    /// </summary>
-    [Fact]
-    public async Task ACountDimensionCrossUnitIngredientConvertsThroughTheSharedUnitConverterWithNoCustomDbRow()
+    /// <summary>Seeds an Active recipe of two eggs in "adet" for stock tracked in <paramref name="trackingUnit"/>.</summary>
+    private async Task<(Guid LocationId, Guid EggId, Guid VersionId)> SeedEggRecipeAsync(string trackingUnit, string ingredientUnit = "adet")
     {
         var locationId = Guid.NewGuid();
         var eggId = Guid.NewGuid();
@@ -595,7 +585,7 @@ public sealed class ProductionStockEffectsDatabaseTests : IClassFixture<Producti
             VALUES (@loc, @locCode, 'Count Unit Test Kitchen', 'Kitchen', true, 1);
 
             INSERT INTO inventory.stock_items (id, code, name, item_type, tracking_unit_code, is_active, row_version)
-            VALUES (@item, @itemCode, 'Eggs', 'RawMaterial', 'piece', true, 1);
+            VALUES (@item, @itemCode, 'Eggs', 'RawMaterial', @trackingUnit, true, 1);
 
             INSERT INTO inventory.stock_balances (stock_balance_id, stock_item_id, stock_location_id, on_hand_quantity, reserved_quantity, available_quantity, updated_at, row_version)
             VALUES (@bal, @item, @loc, 100.0000, 0, 100.0000, NOW(), 1);
@@ -607,13 +597,15 @@ public sealed class ProductionStockEffectsDatabaseTests : IClassFixture<Producti
             VALUES (@versionId, @recipeId, 1, 'Active', 1.0000, 'portion', NOW(), 1);
 
             INSERT INTO recipe.recipe_ingredients (id, recipe_version_id, ingredient_item_id, quantity, unit_code, loss_percentage, created_at)
-            VALUES (@ing, @versionId, @item, 2.0000, 'adet', 0.00, NOW());
+            VALUES (@ing, @versionId, @item, 2.0000, @ingredientUnit, 0.00, NOW());
             """, conn))
         {
             cmd.Parameters.AddWithValue("loc", locationId);
             cmd.Parameters.AddWithValue("locCode", "LOC-" + Guid.NewGuid().ToString("N")[..8]);
             cmd.Parameters.AddWithValue("item", eggId);
             cmd.Parameters.AddWithValue("itemCode", "SKU-" + Guid.NewGuid().ToString("N")[..8]);
+            cmd.Parameters.AddWithValue("trackingUnit", trackingUnit);
+            cmd.Parameters.AddWithValue("ingredientUnit", ingredientUnit);
             cmd.Parameters.AddWithValue("bal", Guid.NewGuid());
             cmd.Parameters.AddWithValue("recipeId", recipeId);
             cmd.Parameters.AddWithValue("recipeCode", "RCP-" + Guid.NewGuid().ToString("N")[..8]);
@@ -622,6 +614,18 @@ public sealed class ProductionStockEffectsDatabaseTests : IClassFixture<Producti
             await cmd.ExecuteNonQueryAsync();
         }
 
+        return (locationId, eggId, versionId);
+    }
+
+    /// <summary>
+    /// A module-local conversion table only knew metric mass/volume pairs, so a count-unit ingredient
+    /// needs the shared converter: "adet" and "piece" are synonyms (StandardUnits.CanonicalCodes) and
+    /// must convert 1:1 with no custom conversion row seeded.
+    /// </summary>
+    [Fact]
+    public async Task ACountDimensionCrossUnitIngredientConvertsThroughTheSharedUnitConverterWithNoCustomDbRow()
+    {
+        var (locationId, eggId, versionId) = await SeedEggRecipeAsync("piece");
         var batchId = await CreateBatchAsync(versionId, locationId, plannedQuantity: 1.0m);
         var result = await _service.ExecuteBatchStockEffectsAsync(new ExecuteBatchStockEffectsCommand(
             BatchId: batchId, ActualQuantity: 1.0m, SourceLocationId: locationId));
@@ -631,5 +635,71 @@ public sealed class ProductionStockEffectsDatabaseTests : IClassFixture<Producti
         consumption.NativeUnitCode.Should().Be("adet");
         consumption.Quantity.Should().Be(2.0000m);
         consumption.UnitCode.Should().Be("piece");
+    }
+
+    [Fact]
+    public async Task AnIngredientInTheSameCustomUnitAsItsStockIsConsumedWithoutARule()
+    {
+        var (locationId, eggId, versionId) = await SeedEggRecipeAsync("tepsi", ingredientUnit: "tepsi");
+        var batchId = await CreateBatchAsync(versionId, locationId, plannedQuantity: 1.0m);
+
+        await _service.ExecuteBatchStockEffectsAsync(new ExecuteBatchStockEffectsCommand(
+            BatchId: batchId, ActualQuantity: 1.0m, SourceLocationId: locationId));
+
+        (await OnHandAsync(eggId, locationId)).Should().Be(98.0000m);
+    }
+
+    [Fact]
+    public async Task ACountDimensionIngredientWithoutAUnitRuleIsRefusedAndConsumesNothing()
+    {
+        var (locationId, eggId, versionId) = await SeedEggRecipeAsync("koli");
+        var batchId = await CreateBatchAsync(versionId, locationId, plannedQuantity: 1.0m);
+
+        var act = () => _service.ExecuteBatchStockEffectsAsync(new ExecuteBatchStockEffectsCommand(
+            BatchId: batchId, ActualQuantity: 1.0m, SourceLocationId: locationId));
+
+        var refused = (await act.Should().ThrowAsync<ProductionUnitRuleMissingException>()).Which;
+        refused.UserMessage.Should().Contain("koli").And.Contain("adet");
+        (await OnHandAsync(eggId, locationId)).Should().Be(100.0000m);
+    }
+
+    [Fact]
+    public async Task ACountDimensionIngredientWithARegisteredUnitRuleIsConverted()
+    {
+        var (locationId, eggId, versionId) = await SeedEggRecipeAsync("koli");
+        var converter = new ALKAROS.Measurements.UnitConverter();
+        converter.RegisterConversion("koli", "adet", 12m);
+        var service = new ProductionStockEffectService(
+            _db.DataSource,
+            new PostgresStockBalanceRepository(_db.DataSource),
+            new PostgresStockMovementRepository(_db.DataSource),
+            converter);
+        var batchId = await CreateBatchAsync(versionId, locationId, plannedQuantity: 1.0m);
+
+        var result = await service.ExecuteBatchStockEffectsAsync(new ExecuteBatchStockEffectsCommand(
+            BatchId: batchId, ActualQuantity: 1.0m, SourceLocationId: locationId));
+
+        var consumption = result.Consumptions.Should().ContainSingle(c => c.StockItemId == eggId).Subject;
+        consumption.NativeQuantity.Should().Be(2.0m);
+        consumption.NativeUnitCode.Should().Be("adet");
+        consumption.Quantity.Should().Be(0.1667m);
+        consumption.UnitCode.Should().Be("koli");
+    }
+
+    [Fact]
+    public async Task ABatchInACountUnitWithoutARuleToTheYieldUnitIsRefused()
+    {
+        var (_, versionId, tomatoId, _, locationId) = await SeedRecipeAndStockAsync(); // yield: 4 portion
+        var batchId = await CreateBatchAsync(versionId, locationId, plannedQuantity: 8.0m);
+        await SetBatchUnitAsync(batchId, "piece");
+
+        var act = () => _service.ExecuteBatchStockEffectsAsync(
+            new ExecuteBatchStockEffectsCommand(BatchId: batchId, ActualQuantity: 8.0m, SourceLocationId: locationId));
+
+        var refused = (await act.Should().ThrowAsync<ProductionBatchUnitMismatchException>()).Which;
+        refused.BatchUnitCode.Should().Be("piece");
+        refused.YieldUnitCode.Should().Be("portion");
+        refused.InnerException.Should().BeNull();
+        (await OnHandAsync(tomatoId, locationId)).Should().Be(50.0000m);
     }
 }

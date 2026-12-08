@@ -1,7 +1,7 @@
 # V1-RMD-1258 - Kayıtlı kötü reçete satırları çalışma zamanında sessizce dönüştürülmez; adet ve piece eşanlamlıdır; kayıt kontrolü eşanlamlı kuralı görür (V1-RMD-1256 yerine)
 
 - Task ID: V1-RMD-1258
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

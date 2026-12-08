@@ -196,20 +196,13 @@ public sealed class ProductionStockEffectService : IProductionStockEffectService
             var wasteFactor = ing.LossPercentage / 100.0m;
             var effectiveNativeQuantity = Math.Round(nativeQuantity * (1.0m + wasteFactor), 4, MidpointRounding.AwayFromZero);
 
-            decimal effectiveStockQuantity;
-            try
-            {
-                effectiveStockQuantity = Math.Round(
-                    _unitConverter.Convert(effectiveNativeQuantity, ing.RecipeUnitCode, ing.StockTrackingUnitCode),
-                    4, MidpointRounding.AwayFromZero);
-            }
-            catch (Exception exception) when (
-                exception is ALKAROS.Measurements.UnknownUnitException
-                or ALKAROS.Measurements.IncompatibleUnitDimensionException)
-            {
-                throw new InvalidProductionStockEffectException(
-                    $"No unit conversion factor found between '{ing.RecipeUnitCode}' and '{ing.StockTrackingUnitCode}'.", exception);
-            }
+            // A recipe line without a unit rule is refused, never converted 1:1.
+            if (!_unitConverter.HasDefinedConversion(ing.RecipeUnitCode, ing.StockTrackingUnitCode))
+                throw new ProductionUnitRuleMissingException(ing.RecipeUnitCode, ing.StockTrackingUnitCode);
+
+            var effectiveStockQuantity = Math.Round(
+                _unitConverter.Convert(effectiveNativeQuantity, ing.RecipeUnitCode, ing.StockTrackingUnitCode),
+                4, MidpointRounding.AwayFromZero);
 
             plannedConsumptions.Add(new PlannedConsumption(
                 StockItemId: ing.StockItemId,
@@ -607,15 +600,9 @@ public sealed class ProductionStockEffectService : IProductionStockEffectService
         if (string.Equals(batchUnitCode, yieldUnitCode, StringComparison.OrdinalIgnoreCase))
             return actualQuantity;
 
-        try
-        {
-            return _unitConverter.Convert(actualQuantity, batchUnitCode, yieldUnitCode);
-        }
-        catch (Exception exception) when (
-            exception is ALKAROS.Measurements.UnknownUnitException
-            or ALKAROS.Measurements.IncompatibleUnitDimensionException)
-        {
-            throw new ProductionBatchUnitMismatchException(batchId, batchUnitCode, yieldUnitCode, exception);
-        }
+        if (!_unitConverter.HasDefinedConversion(batchUnitCode, yieldUnitCode))
+            throw new ProductionBatchUnitMismatchException(batchId, batchUnitCode, yieldUnitCode);
+
+        return _unitConverter.Convert(actualQuantity, batchUnitCode, yieldUnitCode);
     }
 }

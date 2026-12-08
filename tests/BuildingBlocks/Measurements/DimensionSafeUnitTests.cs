@@ -222,8 +222,113 @@ public sealed class DimensionSafeUnitTests
     [InlineData("adet", "koli", false)]
     [InlineData("kg", "adet", false)]
     [InlineData("kg", "unknown-unit", false)]
+    [InlineData("adet", "piece", true)]
+    [InlineData("paket", "pack", false)]
     public void HasStandardConversionAcceptsOnlyIdenticalOrPhysicallyCompatibleUnits(string from, string to, bool expected)
     {
         _converter.HasStandardConversion(from, to).Should().Be(expected);
+    }
+
+    [Fact]
+    public void ARuleForOneAliasAppliesToItsSynonym()
+    {
+        _converter.RegisterConversion("koli", "adet", 12m);
+
+        _converter.Convert(1m, "koli", "piece").Should().Be(12m);
+        _converter.HasDefinedConversion("koli", "piece").Should().BeTrue();
+    }
+
+    [Fact]
+    public void AnAliasSpellingWithADifferentFactorIsRefusedInsteadOfReplacingTheRule()
+    {
+        _converter.RegisterConversion("koli", "adet", 12m);
+
+        var act = () => _converter.RegisterConversion("koli", "piece", 24m);
+
+        act.Should().Throw<ContradictoryUnitConversionException>();
+        _converter.Convert(1m, "koli", "adet").Should().Be(12m);
+    }
+
+    [Fact]
+    public void ASecondSameFactorAliasDoesNotReplaceTheFirstSpellingSoADifferentFactorIsStillRefused()
+    {
+        _converter.RegisterConversion("koli", "adet", 12m);
+        _converter.RegisterConversion("koli", "piece", 12m);
+
+        var act = () => _converter.RegisterConversion("koli", "piece", 24m);
+
+        act.Should().Throw<ContradictoryUnitConversionException>();
+        _converter.Convert(1m, "koli", "piece").Should().Be(12m);
+    }
+
+    [Fact]
+    public void AnAliasSpellingWithTheSameFactorIsAccepted()
+    {
+        _converter.RegisterConversion("koli", "adet", 12m);
+
+        var act = () => _converter.RegisterConversion("koli", "piece", 12m);
+
+        act.Should().NotThrow();
+        _converter.Convert(1m, "koli", "piece").Should().Be(12m);
+    }
+
+    [Fact]
+    public void ASynonymPairAcceptsTheFactorOne()
+    {
+        var act = () => _converter.RegisterConversion("adet", "piece", 1m);
+
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void ASynonymPairRejectsAFactorOtherThanOne()
+    {
+        var act = () => _converter.RegisterConversion("piece", "adet", 2m);
+
+        act.Should().Throw<ContradictoryUnitConversionException>();
+        _converter.Convert(1m, "adet", "piece").Should().Be(1m);
+    }
+
+    [Theory]
+    [InlineData("kg", "g", true)]
+    [InlineData(" ADET ", "adet", true)]
+    [InlineData("adet", "koli", false)]
+    [InlineData("kg", "adet", false)]
+    [InlineData("kg", "unknown-unit", false)]
+    [InlineData("adet", "piece", true)]
+    [InlineData("piece", "ADET", true)]
+    [InlineData("paket", "pack", false)]
+    [InlineData("koli", "box", false)]
+    [InlineData("porsiyon", "portion", false)]
+    [InlineData("xyz", "xyz", true)]
+    [InlineData("xyz", "tepsi", false)]
+    public void HasDefinedConversionWithoutARegisteredRuleAcceptsOnlyTheStandardPairs(string from, string to, bool expected)
+    {
+        _converter.HasDefinedConversion(from, to).Should().Be(expected);
+    }
+
+    [Fact]
+    public void ConvertReturnsTheQuantityUnchangedForTheSameUnknownUnitOnBothSides()
+    {
+        _converter.Convert(4m, "tepsi", "tepsi").Should().Be(4m);
+        _converter.Convert(4m, " TEPSI ", "tepsi").Should().Be(4m);
+    }
+
+    [Fact]
+    public void AnOperatorRuleBetweenAnUnknownUnitAndAStandardUnitIsDefinedAndConverts()
+    {
+        _converter.RegisterConversion("tepsi", "adet", 12m);
+
+        _converter.HasDefinedConversion("tepsi", "adet").Should().BeTrue();
+        _converter.Convert(1m, "tepsi", "adet").Should().Be(12m);
+    }
+
+    [Fact]
+    public void HasDefinedConversionAcceptsARegisteredRuleInBothDirections()
+    {
+        _converter.RegisterConversion("koli", "adet", 12m);
+
+        _converter.HasDefinedConversion("koli", "adet").Should().BeTrue();
+        _converter.HasDefinedConversion(" ADET", "KOLI ").Should().BeTrue();
     }
 }

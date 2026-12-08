@@ -53,14 +53,12 @@ public sealed class RecipeLifecycleService : IRecipeLifecycleService
 
     private bool HasConversionRule(string unitCode, string trackingUnitCode, IReadOnlyList<UnitConversion> rules)
     {
-        var unit = unitCode.Trim();
-        var tracking = trackingUnitCode.Trim();
+        var unit = StandardUnits.Canonical(unitCode);
+        var tracking = StandardUnits.Canonical(trackingUnitCode);
         return _unitConverter.HasStandardConversion(unit, tracking)
             || rules.Any(rule =>
-                (string.Equals(rule.FromUnitCode, unit, StringComparison.OrdinalIgnoreCase)
-                    && string.Equals(rule.ToUnitCode, tracking, StringComparison.OrdinalIgnoreCase))
-                || (string.Equals(rule.FromUnitCode, tracking, StringComparison.OrdinalIgnoreCase)
-                    && string.Equals(rule.ToUnitCode, unit, StringComparison.OrdinalIgnoreCase)));
+                (StandardUnits.Canonical(rule.FromUnitCode) == unit && StandardUnits.Canonical(rule.ToUnitCode) == tracking)
+                || (StandardUnits.Canonical(rule.FromUnitCode) == tracking && StandardUnits.Canonical(rule.ToUnitCode) == unit));
     }
 
     public async Task<IReadOnlyList<IngredientUnitGap>> FindIngredientUnitGapsAsync(CancellationToken ct = default)

@@ -1,0 +1,19 @@
+D:\PROJECT\ALKAROS\tests\Modules\Production\StockEffects\bin\Debug\net8.0\ALKAROS.Production.StockEffects.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:02.66]     ALKAROS.Production.StockEffects.Tests.ProductionStockEffectsDatabaseTests.ACountDimensionIngredientWithoutAUnitRuleIsRefusedAndConsumesNothing [FAIL]
+  Başarısız ALKAROS.Production.StockEffects.Tests.ProductionStockEffectsDatabaseTests.ACountDimensionIngredientWithoutAUnitRuleIsRefusedAndConsumesNothing [427 ms]
+  Hata İletisi:
+   Expected a <ALKAROS.Production.StockEffects.ProductionUnitRuleMissingException> to be thrown, but no exception was thrown.
+  Yığın İzleme:
+     at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.ThrowInternal[TException](Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.AsyncFunctionAssertions`2.ThrowAsync[TException](String because, Object[] becauseArgs)
+   at ALKAROS.Production.StockEffects.Tests.ProductionStockEffectsDatabaseTests.ACountDimensionIngredientWithoutAUnitRuleIsRefusedAndConsumesNothing() in D:\PROJECT\ALKAROS\tests\Modules\Production\StockEffects\ProductionStockEffectsDatabaseTests.cs:line 662
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:    14, Atlanan:     0, Toplam:    15, Süre: 1 s - ALKAROS.Production.StockEffects.Tests.dll (net8.0)
