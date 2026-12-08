@@ -42,8 +42,7 @@ export async function listAllPages<T>(call: (path: string) => Promise<Response>,
   let cursor: string | null = null;
   for (let page = 0; page < MaximumListPages; page++) {
     const query = `limit=100${cursor === null ? "" : `&cursor=${encodeURIComponent(cursor)}`}`;
-    const result = await (await call(`${path}?${query}`)).json() as { items: T[]; nextCursor: string | null } | T[];
-    if (Array.isArray(result)) return result;
+    const result = await (await call(`${path}?${query}`)).json() as { items: T[]; nextCursor: string | null };
     items.push(...result.items);
     if (!result.nextCursor) return items;
     cursor = result.nextCursor;

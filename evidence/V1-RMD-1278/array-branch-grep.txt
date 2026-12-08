@@ -1,0 +1,2 @@
+grep Array.isArray http.ts (expect empty):
+exit=1

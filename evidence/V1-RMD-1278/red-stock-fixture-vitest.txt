@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/management-stock/StockSection.test.tsx (19 tests | 1 failed) 864ms
+     × the client maps mappings and waste history to the server's routes 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/management-stock/StockSection.test.tsx > stock section > the client maps mappings and waste history to the server's routes
+TypeError: result.items is not iterable (cannot read property undefined)
+ ❯ listAllPages src/features/management/http.ts:46:11
+     44|     const query = `limit=100${cursor === null ? "" : `&cursor=${encode…
+     45|     const result = await (await call(`${path}?${query}`)).json() as { …
+     46|     items.push(...result.items);
+       |           ^
+     47|     if (!result.nextCursor) return items;
+     48|     cursor = result.nextCursor;
+ ❯ seen src/features/management-stock/StockSection.test.tsx:272:7
+ ❯ src/features/management-stock/StockSection.test.tsx:284:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+   Start at  23:02:12
+   Duration  1.94s (transform 196ms, setup 0ms, import 289ms, tests 864ms, environment 539ms)
+

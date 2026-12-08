@@ -266,7 +266,7 @@ describe("stock section", () => {
     expect(document.body.textContent).not.toContain("Bilinmiyor");
   });
   it("the client maps mappings and waste history to the server's routes", async () => {
-    const fetcher = vi.fn((_url: string, _init?: RequestInit) => Promise.resolve(new Response("[]", { status: 200 })));
+    const fetcher = vi.fn((url: string, _init?: RequestInit) => Promise.resolve(new Response(url.includes("/catalog/") ? JSON.stringify({ items: [], nextCursor: null }) : "[]", { status: 200 })));
     const api = createStockClient(fetcher as unknown as typeof fetch);
     const seen = async (work: () => Promise<unknown>) => {
       await work();
