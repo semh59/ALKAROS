@@ -1,7 +1,7 @@
 # V1-RMD-1266 - Lokasyonsuz stok kalemli satış günlük menü sayacına girer; sayaç iptalde geri döner, yeniden teslimde bir kez sayılır, yeniden inşada kaybolmaz (V1-RMD-1264 B kısmı, karar bekliyor)
 
 - Task ID: V1-RMD-1266
-- Status: Planned
+- Status: Blocked
 - Assignee: Unassigned
 - Work type: implementation
 - Surface state: Planned
@@ -25,6 +25,10 @@ Karar (CTO) gelmeden uygulanmaz.
 
 - V1-RMD-1263
 
+## Blocker
+
+- Yüzey eksik: bu görevin planında yalnız plan ve evidence yolları vardı. CTO onayıyla uygulanacak tasarımın gerçek yüzeyi (migration, Menu servisi, Host çağrı noktaları, raporlama, test projeleri ve fixture satırları) aramayla belirlendi; Planned bir dosyada yüzey plan commit'iyle değiştirilemediğinden bu görev kapatılır ve uygulama V1-RMD-1268 ile yapılır (aynı tasarım, tam yüzey). Bu görev ancak yerine geçen V1-RMD-1268 `Done` olduğunda kapanır.
+
 ## Acceptance evidence
 
 - Lokasyonsuz kalemli satış sayacı artırır; stok düşülmez (test, karar sonrası).
@@ -34,4 +38,4 @@ Karar (CTO) gelmeden uygulanmaz.
 
 ## Handoff
 
-- None
+- V1-RMD-1268
