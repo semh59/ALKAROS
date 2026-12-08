@@ -1,0 +1,2 @@
+src/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationService.cs
+tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs

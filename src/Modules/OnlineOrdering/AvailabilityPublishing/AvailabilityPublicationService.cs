@@ -7,7 +7,8 @@ namespace ALKAROS.OnlineOrdering.AvailabilityPublishing;
 /// be sold. The single approved source is V11-INV-007's reserved/available balance projection
 /// (<c>inventory.stock_balances.available_quantity</c>, read across schemas — V0-ARC-001), so a
 /// cross-channel hold (V12-STK-001) lowers what the channels see at once. A product's units are the
-/// fewest of its mapped stock items, each divided by its multiplier.
+/// fewest of its mapped stock items that have a default location, each divided by its multiplier. A stock
+/// item without one has no balance to sell from, so it does not zero the product: that gap is a manager warning.
 ///
 /// Ordering (V12-RMD-005): a refresh takes a per-channel transaction lock, draws one version from
 /// <c>online_ordering.availability_observation_seq</c> and reads the source under that lock, so every refresh is
@@ -291,7 +292,7 @@ public sealed class AvailabilityPublicationService
             JOIN inventory.stock_items s ON s.id = m.stock_item_id
             LEFT JOIN inventory.stock_balances b
                 ON b.stock_item_id = m.stock_item_id AND b.stock_location_id = s.default_location_id
-            WHERE m.product_id = ANY($1)
+            WHERE m.product_id = ANY($1) AND s.default_location_id IS NOT NULL
             GROUP BY m.product_id;
             """, connection, transaction);
         command.Parameters.AddWithValue(productIds);

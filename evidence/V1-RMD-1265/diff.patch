@@ -1,0 +1,114 @@
+diff --git a/src/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationService.cs b/src/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationService.cs
+index e8359bc7e..061c7b4c2 100644
+--- a/src/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationService.cs
++++ b/src/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationService.cs
+@@ -7,7 +7,8 @@ namespace ALKAROS.OnlineOrdering.AvailabilityPublishing;
+ /// be sold. The single approved source is V11-INV-007's reserved/available balance projection
+ /// (<c>inventory.stock_balances.available_quantity</c>, read across schemas — V0-ARC-001), so a
+ /// cross-channel hold (V12-STK-001) lowers what the channels see at once. A product's units are the
+-/// fewest of its mapped stock items, each divided by its multiplier.
++/// fewest of its mapped stock items that have a default location, each divided by its multiplier. A stock
++/// item without one has no balance to sell from, so it does not zero the product: that gap is a manager warning.
+ ///
+ /// Ordering (V12-RMD-005): a refresh takes a per-channel transaction lock, draws one version from
+ /// <c>online_ordering.availability_observation_seq</c> and reads the source under that lock, so every refresh is
+@@ -291,7 +292,7 @@ public sealed class AvailabilityPublicationService
+             JOIN inventory.stock_items s ON s.id = m.stock_item_id
+             LEFT JOIN inventory.stock_balances b
+                 ON b.stock_item_id = m.stock_item_id AND b.stock_location_id = s.default_location_id
+-            WHERE m.product_id = ANY($1)
++            WHERE m.product_id = ANY($1) AND s.default_location_id IS NOT NULL
+             GROUP BY m.product_id;
+             """, connection, transaction);
+         command.Parameters.AddWithValue(productIds);
+diff --git a/tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs b/tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs
+index c4909f7a9..cc7caf9c2 100644
+--- a/tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs
++++ b/tests/Modules/OnlineOrdering/AvailabilityPublishing/AvailabilityPublicationTests.cs
+@@ -54,22 +54,36 @@ public sealed class AvailabilityTestDatabase : PgTestDatabase
+         var productId = Guid.NewGuid();
+         await ExecAsync("INSERT INTO catalog.products (product_id, sku, name, product_type, stock_mode, active) VALUES ($1, $2, 'Kuru Fasulye', 1, 1, true);",
+             productId, "KF-" + productId.ToString("N")[..8]);
+-        var master = new StockMasterService(
+-            new PostgresStockLocationRepository(DataSource), new PostgresStockItemRepository(DataSource),
+-            new PostgresProductStockMappingRepository(DataSource), new UnitConverter(),
+-            new PostgresModifierStockMappingRepository(DataSource));
+         foreach (var (onHand, multiplier) in ingredients)
+         {
+             var suffix = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+-            var location = await master.CreateLocationAsync("L-" + suffix, "Pass", StockLocationType.Kitchen);
+-            var item = await master.CreateStockItemAsync("S-" + suffix, "Porsiyon", StockItemType.RawMaterial, "portion", defaultLocationId: location.Id);
+-            await master.AssignProductToStockItemAsync(productId, item.Id, multiplier);
++            var location = await StockMaster.CreateLocationAsync("L-" + suffix, "Pass", StockLocationType.Kitchen);
++            var item = await StockMaster.CreateStockItemAsync("S-" + suffix, "Porsiyon", StockItemType.RawMaterial, "portion", defaultLocationId: location.Id);
++            await StockMaster.AssignProductToStockItemAsync(productId, item.Id, multiplier);
+             await new PostgresStockBalanceRepository(DataSource).ApplyOnHandDeltaAsync(item.Id, location.Id, onHand);
+         }
+ 
+         return productId;
+     }
+ 
++    /// <summary>
++    /// Maps an ingredient with no balance row. Without a location it is the state a stock item is left in when its location is removed.
++    /// </summary>
++    public async Task AddIngredientWithoutStockAsync(Guid productId, decimal multiplier, bool hasLocation)
++    {
++        var suffix = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
++        var location = await StockMaster.CreateLocationAsync("L-" + suffix, "Pass", StockLocationType.Kitchen);
++        var item = await StockMaster.CreateStockItemAsync("S-" + suffix, "Porsiyon", StockItemType.RawMaterial, "portion", defaultLocationId: location.Id);
++        await StockMaster.AssignProductToStockItemAsync(productId, item.Id, multiplier);
++        if (!hasLocation)
++            await ExecAsync("UPDATE inventory.stock_items SET default_location_id = NULL WHERE id = $1;", item.Id);
++    }
++
++    private StockMasterService StockMaster => new(
++        new PostgresStockLocationRepository(DataSource), new PostgresStockItemRepository(DataSource),
++        new PostgresProductStockMappingRepository(DataSource), new UnitConverter(),
++        new PostgresModifierStockMappingRepository(DataSource));
++
+     public PostgresCrossChannelPortionArbiter Arbiter()
+     {
+         var items = new PostgresStockItemRepository(DataSource);
+@@ -226,6 +240,42 @@ public sealed class AvailabilityPublicationTests : IClassFixture<AvailabilityTes
+         channel.Batches.Single().Should().Equal(new ChannelAvailability(channel.Products[0].ExternalId, 3));
+     }
+ 
++    [Fact]
++    public async Task AnIngredientWithoutADefaultLocationDoesNotZeroAProductThatHasALocatedIngredient()
++    {
++        var product = await _db.SeedProductAsync((10m, 2m));
++        await _db.AddIngredientWithoutStockAsync(product, 1m, hasLocation: false);
++        var channel = ChannelFor(product);
++
++        await Service(channel).RunPassAsync();
++
++        channel.Batches.Single().Should().Equal(new ChannelAvailability(channel.Products[0].ExternalId, 5));
++    }
++
++    [Fact]
++    public async Task ALocatedIngredientWithNoStockStillLimitsTheProductToZero()
++    {
++        var product = await _db.SeedProductAsync((10m, 2m));
++        await _db.AddIngredientWithoutStockAsync(product, 1m, hasLocation: true);
++        var channel = ChannelFor(product);
++
++        await Service(channel).RunPassAsync();
++
++        channel.Batches.Single().Should().Equal(new ChannelAvailability(channel.Products[0].ExternalId, 0));
++    }
++
++    [Fact]
++    public async Task AProductWhoseOnlyIngredientHasNoDefaultLocationIsNotPublishedAsSoldOut()
++    {
++        var product = await _db.SeedProductAsync();
++        await _db.AddIngredientWithoutStockAsync(product, 1m, hasLocation: false);
++        var channel = ChannelFor(product);
++
++        await Service(channel).RunPassAsync();
++
++        channel.Batches.Should().BeEmpty();
++    }
++
+     [Fact]
+     public async Task ADelayedOlderObservationNeverOverwritesANewerState()
+     {

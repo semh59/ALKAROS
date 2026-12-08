@@ -1,0 +1,1590 @@
+Oluşturma başlatıldı: 8.12.2026 16:28:26.
+     1>1 düğümünde "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (Clean hedef).
+     1>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\.msCoverageSourceRootsMapping_ALKAROS.Host.Experience.OnlineOrdering.Tests" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\testhost.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Host.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Host.runtimeconfig.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Host.exe" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\testhost.exe" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\xunit.runner.visualstudio.testadapter.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\xunit.runner.reporters.netcoreapp10.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\xunit.runner.utility.netcoreapp10.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\145-yemeksepeti-webhook-inbox.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\066-static-menu.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\079-integrations-manage-permission.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\147-online-catalog-publications.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\148-online-availability-states.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\152-online-publishing-ordering.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\152-online-publishing-ordering.down.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\153-online-order-provider-link.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\153-online-order-provider-link.down.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\154-provider-neutral-inbox-and-mapping.down.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\154-provider-neutral-inbox-and-mapping.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\155-online-platform-credentials.down.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\155-online-platform-credentials.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\156-provider-order-polling.down.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\156-provider-order-polling.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\157-platform-store-status.down.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\157-platform-store-status.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\150-online-intake-backoff-and-unique-order.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\150-online-intake-backoff-and-unique-order.down.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\151-online-order-customer-note-scrub.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\151-online-order-customer-note-scrub.down.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\002-inbox-messages.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\003-outbox-messages.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\033-message-lease-generation.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\005-users.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\008-identity-authorization.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\009-identity-device-sessions.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\006-catalog.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\015-audit-log.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\010-tables.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\011-orders.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\102-orders-party-size.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\104-order-items-seat.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\105-order-items-course.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\229-order-item-without-kitchen.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\014-kitchen-tickets.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\092-kitchen-ticket-items-age-restricted.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\113-kitchen-ticket-items-is-held.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\084-catalog-products-age-restricted.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\019-billing.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\042-authorization-role-catalog.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\043-authorization-permission-split.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\044-authorization-policies.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\045-authorization-grants.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\046-authorization-delegations.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\048-behavioural-tightening.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\051-delegation-revoke-actor.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\052-authorization-grants-rate-index.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\056-orders-serving-user-id.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\118-stock-items-reorder-point.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\120-payments.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\123-payment-allocations.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\059-stock-master.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\060-stock-movements.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\061-stock-balances.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\064-portion-reservations.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\065-reservation-balance-projection.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\095-modifier-stock-mappings.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\087-inventory-stock-balances-non-negative.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\057-unit-conversions.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\058-recipe-versions.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\067-daily-menus.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\073-daily-menu-counter-applied-events.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\115-product-recipe-mappings.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\116-theoretical-consumption-records.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\026-typed-settings.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\063-waste-records.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\144-yemeksepeti-product-mappings.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\146-yemeksepeti-inbox-processing.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\146-yemeksepeti-inbox-processing.down.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\040-wave9-schema-additions.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\053-catalog-products-row-version.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\103-products-prep-time.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\216-product-half-portion.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\128-qnb-credentials.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Fixtures\sql\171-online-order-invoice-drafts.up.sql" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.runtimeconfig.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.VisualStudio.CodeCoverage.Shim.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.Extensions.Diagnostics.Abstractions.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.Extensions.Hosting.Abstractions.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.Extensions.Options.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.TestPlatform.CoreUtilities.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.TestPlatform.PlatformAbstractions.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.VisualStudio.TestPlatform.ObjectModel.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.TestPlatform.CommunicationUtilities.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.TestPlatform.CrossPlatEngine.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.TestPlatform.Utilities.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Microsoft.VisualStudio.TestPlatform.Common.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Newtonsoft.Json.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\Npgsql.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\xunit.abstractions.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\xunit.assert.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\xunit.core.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\xunit.execution.dotnet.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\cs\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\cs\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\de\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\de\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\es\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\es\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\fr\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\fr\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\it\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\it\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ja\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ja\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ko\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ko\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\pl\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\pl\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\pt-BR\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\pt-BR\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ru\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ru\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\tr\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\tr\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\zh-Hans\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\zh-Hans\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\zh-Hant\Microsoft.TestPlatform.CoreUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\zh-Hant\Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\cs\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\cs\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\cs\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\de\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\de\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\de\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\es\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\es\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\es\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\fr\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\fr\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\fr\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\it\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\it\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\it\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ja\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ja\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ja\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ko\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ko\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ko\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\pl\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\pl\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\pl\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\pt-BR\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\pt-BR\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\pt-BR\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ru\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ru\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ru\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\tr\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\tr\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\tr\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\zh-Hans\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\zh-Hans\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\zh-Hans\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\zh-Hant\Microsoft.TestPlatform.CommunicationUtilities.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\zh-Hant\Microsoft.TestPlatform.CrossPlatEngine.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\zh-Hant\Microsoft.VisualStudio.TestPlatform.Common.resources.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Audit.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Billing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Billing.PaymentClosure.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Cash.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Catalog.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.CustomerAccounts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.CustomerData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Host.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Identity.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Inventory.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Invoicing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Kitchen.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Measurements.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Menu.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Observability.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.OnlineOrdering.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Operations.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Orders.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Payments.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Payments.TenderComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Privacy.Anonymization.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Production.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Purchasing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.QrOrdering.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.QrRelay.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Recipes.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Reconciliation.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Reporting.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Security.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Settings.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Support.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.TestHelpers.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Host.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.TestHelpers.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Audit.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Billing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Billing.PaymentClosure.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Cash.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Catalog.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.CustomerAccounts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.CustomerData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Identity.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Inventory.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Invoicing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Kitchen.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Measurements.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Menu.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Observability.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.OnlineOrdering.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Operations.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Orders.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Payments.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Payments.TenderComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Privacy.Anonymization.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Production.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Purchasing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.QrOrdering.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.QrRelay.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Recipes.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Reconciliation.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Reporting.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Security.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Settings.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Support.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\obj\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\obj\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\obj\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\obj\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\obj\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\obj\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\obj\Debug\net8.0\ALKAROS..1C386573.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\obj\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\obj\Debug\net8.0\refint\ALKAROS.Host.Experience.OnlineOrdering.Tests.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\obj\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\obj\Debug\net8.0\ALKAROS.Host.Experience.OnlineOrdering.Tests.genruntimeconfig.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\obj\Debug\net8.0\ref\ALKAROS.Host.Experience.OnlineOrdering.Tests.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 1 düğümünde "D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" (2:2) oluşturuyor (Clean hedef).
+     2>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Host.exe" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Host.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Host.runtimeconfig.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Host.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Host.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\Microsoft.Extensions.Diagnostics.Abstractions.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\Microsoft.Extensions.Hosting.Abstractions.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\Microsoft.Extensions.Options.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\Npgsql.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Audit.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Billing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Billing.PaymentClosure.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Cash.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Catalog.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.CustomerAccounts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.CustomerData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Identity.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Inventory.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Invoicing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Kitchen.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Measurements.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Menu.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Observability.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.OnlineOrdering.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Operations.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Orders.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Payments.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Payments.TenderComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Privacy.Anonymization.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Production.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Purchasing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.QrOrdering.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.QrRelay.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Recipes.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Reconciliation.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Reporting.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Security.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Settings.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Support.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Orders.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Billing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Billing.PaymentClosure.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Kitchen.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Catalog.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Cash.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Reporting.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Reconciliation.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Settings.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Support.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Identity.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Audit.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.CustomerData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.CustomerAccounts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Observability.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Security.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Operations.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Recipes.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Inventory.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Menu.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Purchasing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Production.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.QrOrdering.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.OnlineOrdering.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.QrRelay.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Payments.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Payments.TenderComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Invoicing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Privacy.Anonymization.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Measurements.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\obj\Debug\net8.0\ALKAROS.Host.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\obj\Debug\net8.0\ALKAROS.Host.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\obj\Debug\net8.0\ALKAROS.Host.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\obj\Debug\net8.0\ALKAROS.Host.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\obj\Debug\net8.0\ALKAROS.Host.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\obj\Debug\net8.0\ALKAROS.Host.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\obj\Debug\net8.0\ALKAROS..64453A17.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\obj\Debug\net8.0\ALKAROS.Host.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\obj\Debug\net8.0\refint\ALKAROS.Host.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\obj\Debug\net8.0\ALKAROS.Host.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\obj\Debug\net8.0\ALKAROS.Host.genruntimeconfig.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Host\obj\Debug\net8.0\ref\ALKAROS.Host.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 12 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Audit\ALKAROS.Audit.csproj" (10:2) oluşturuyor (Clean hedef).
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\bin\Debug\net8.0\ALKAROS.Audit.deps.json" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 11 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Identity\ALKAROS.Identity.csproj" (7:2) oluşturuyor (Clean hedef).
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\bin\Debug\net8.0\ALKAROS.Identity.deps.json" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\bin\Debug\net8.0\ALKAROS.Audit.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\bin\Debug\net8.0\ALKAROS.Audit.pdb" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\bin\Debug\net8.0\ALKAROS.Identity.dll" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\bin\Debug\net8.0\ALKAROS.Identity.pdb" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\obj\Debug\net8.0\ALKAROS.Audit.csproj.AssemblyReference.cache" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\obj\Debug\net8.0\ALKAROS.Identity.csproj.AssemblyReference.cache" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\obj\Debug\net8.0\ALKAROS.Audit.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\obj\Debug\net8.0\ALKAROS.Identity.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\obj\Debug\net8.0\ALKAROS.Audit.AssemblyInfoInputs.cache" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\obj\Debug\net8.0\ALKAROS.Identity.AssemblyInfoInputs.cache" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\obj\Debug\net8.0\ALKAROS.Audit.AssemblyInfo.cs" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\obj\Debug\net8.0\ALKAROS.Identity.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\obj\Debug\net8.0\ALKAROS.Identity.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\obj\Debug\net8.0\ALKAROS.Audit.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\obj\Debug\net8.0\ALKAROS.Identity.sourcelink.json" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\obj\Debug\net8.0\ALKAROS.Audit.sourcelink.json" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\obj\Debug\net8.0\ALKAROS..70497C16.Up2Date" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\obj\Debug\net8.0\ALKAROS..610F342E.Up2Date" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\obj\Debug\net8.0\ALKAROS.Identity.dll" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\obj\Debug\net8.0\ALKAROS.Audit.dll" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\obj\Debug\net8.0\refint\ALKAROS.Identity.dll" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\obj\Debug\net8.0\refint\ALKAROS.Audit.dll" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\obj\Debug\net8.0\ALKAROS.Identity.pdb" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\obj\Debug\net8.0\ALKAROS.Audit.pdb" dosyası siliniyor.
+     7>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Identity\obj\Debug\net8.0\ref\ALKAROS.Identity.dll" dosyası siliniyor.
+    10>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Audit\obj\Debug\net8.0\ref\ALKAROS.Audit.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 6 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Billing\ALKAROS.Billing.csproj" (12:2) oluşturuyor (Clean hedef).
+    12>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.Billing.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.Billing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.Billing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.Orders.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.Orders.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\obj\Debug\net8.0\ALKAROS.Billing.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\obj\Debug\net8.0\ALKAROS.Billing.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\obj\Debug\net8.0\ALKAROS.Billing.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\obj\Debug\net8.0\ALKAROS.Billing.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\obj\Debug\net8.0\ALKAROS.Billing.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\obj\Debug\net8.0\ALKAROS.Billing.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\obj\Debug\net8.0\ALKAROS..53A39B18.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\obj\Debug\net8.0\ALKAROS.Billing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\obj\Debug\net8.0\refint\ALKAROS.Billing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\obj\Debug\net8.0\ALKAROS.Billing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\obj\Debug\net8.0\ref\ALKAROS.Billing.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 2 düğümünde "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\ALKAROS.TestHelpers.csproj" (3:2) oluşturuyor (Clean hedef).
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\bin\Debug\net8.0\ALKAROS.TestHelpers.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\bin\Debug\net8.0\ALKAROS.TestHelpers.runtimeconfig.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\bin\Debug\net8.0\ALKAROS.TestHelpers.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 10 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Catalog\ALKAROS.Catalog.csproj" (4:2) oluşturuyor (Clean hedef).
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\bin\Debug\net8.0\ALKAROS.Catalog.deps.json" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\bin\Debug\net8.0\ALKAROS.TestHelpers.pdb" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\bin\Debug\net8.0\ALKAROS.Catalog.dll" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\bin\Debug\net8.0\ALKAROS.Catalog.pdb" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\obj\Debug\net8.0\ALKAROS.Catalog.csproj.AssemblyReference.cache" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\obj\Debug\net8.0\ALKAROS.TestHelpers.csproj.AssemblyReference.cache" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\obj\Debug\net8.0\ALKAROS.Catalog.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 8 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Cash\ALKAROS.Cash.csproj" (11:2) oluşturuyor (Clean hedef).
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Cash.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Cash.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Cash.pdb" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\obj\Debug\net8.0\ALKAROS.TestHelpers.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Billing.dll" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\obj\Debug\net8.0\ALKAROS.Catalog.AssemblyInfoInputs.cache" dosyası siliniyor.
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Orders.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Payments.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\obj\Debug\net8.0\ALKAROS.TestHelpers.AssemblyInfoInputs.cache" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\obj\Debug\net8.0\ALKAROS.Catalog.AssemblyInfo.cs" dosyası siliniyor.
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Payments.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Billing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Orders.pdb" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\obj\Debug\net8.0\ALKAROS.TestHelpers.AssemblyInfo.cs" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\obj\Debug\net8.0\ALKAROS.Catalog.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\obj\Debug\net8.0\ALKAROS.TestHelpers.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\obj\Debug\net8.0\ALKAROS.Catalog.sourcelink.json" dosyası siliniyor.
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\obj\Debug\net8.0\ALKAROS.Cash.csproj.AssemblyReference.cache" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\obj\Debug\net8.0\ALKAROS.TestHelpers.sourcelink.json" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\obj\Debug\net8.0\ALKAROS..0EF98083.Up2Date" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\obj\Debug\net8.0\ALKAROS..9084C301.Up2Date" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\obj\Debug\net8.0\ALKAROS.Catalog.dll" dosyası siliniyor.
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\obj\Debug\net8.0\ALKAROS.Cash.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\obj\Debug\net8.0\ALKAROS.TestHelpers.dll" dosyası siliniyor.
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\obj\Debug\net8.0\ALKAROS.Cash.AssemblyInfoInputs.cache" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\obj\Debug\net8.0\refint\ALKAROS.Catalog.dll" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\obj\Debug\net8.0\refint\ALKAROS.TestHelpers.dll" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\obj\Debug\net8.0\ALKAROS.Catalog.pdb" dosyası siliniyor.
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\obj\Debug\net8.0\ALKAROS.Cash.AssemblyInfo.cs" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\obj\Debug\net8.0\ALKAROS.TestHelpers.pdb" dosyası siliniyor.
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\obj\Debug\net8.0\ALKAROS.Cash.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+     4>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Catalog\obj\Debug\net8.0\ref\ALKAROS.Catalog.dll" dosyası siliniyor.
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\obj\Debug\net8.0\ALKAROS.Cash.sourcelink.json" dosyası siliniyor.
+     3>CoreClean:
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\obj\Debug\net8.0\ALKAROS.TestHelpers.genruntimeconfig.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\obj\Debug\net8.0\ref\ALKAROS.TestHelpers.dll" dosyası siliniyor.
+    11>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\obj\Debug\net8.0\ALKAROS..E77F626B.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\obj\Debug\net8.0\ALKAROS.Cash.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\obj\Debug\net8.0\refint\ALKAROS.Cash.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\obj\Debug\net8.0\ALKAROS.Cash.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Cash\obj\Debug\net8.0\ref\ALKAROS.Cash.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 9 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\ALKAROS.Billing.PaymentClosure.csproj" (6:2) oluşturuyor (Clean hedef).
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Billing.PaymentClosure.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Billing.PaymentClosure.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Billing.PaymentClosure.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Billing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 5 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Inventory\ALKAROS.Inventory.csproj" (39:2) oluşturuyor (Clean hedef).
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\bin\Debug\net8.0\ALKAROS.Inventory.deps.json" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\bin\Debug\net8.0\ALKAROS.Inventory.dll" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Orders.dll" dosyası siliniyor.
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\bin\Debug\net8.0\ALKAROS.Inventory.pdb" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Payments.dll" dosyası siliniyor.
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\bin\Debug\net8.0\ALKAROS.Measurements.dll" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\bin\Debug\net8.0\ALKAROS.Measurements.pdb" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 7 düğümünde "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\ALKAROS.CustomerAccounts.csproj" (9:2) oluşturuyor (Clean hedef).
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.CustomerAccounts.deps.json" dosyası siliniyor.
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Billing.pdb" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.CustomerAccounts.dll" dosyası siliniyor.
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\obj\Debug\net8.0\ALKAROS.Inventory.csproj.AssemblyReference.cache" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Payments.pdb" dosyası siliniyor.
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\obj\Debug\net8.0\ALKAROS.Inventory.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\obj\Debug\net8.0\ALKAROS.Inventory.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\obj\Debug\net8.0\ALKAROS.Inventory.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\obj\Debug\net8.0\ALKAROS.Inventory.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.CustomerAccounts.pdb" dosyası siliniyor.
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\obj\Debug\net8.0\ALKAROS.Inventory.sourcelink.json" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\obj\Debug\net8.0\ALKAROS..CA1090B8.Up2Date" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Audit.dll" dosyası siliniyor.
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\obj\Debug\net8.0\ALKAROS.Inventory.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\obj\Debug\net8.0\refint\ALKAROS.Inventory.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\obj\Debug\net8.0\ALKAROS.Inventory.pdb" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 3 düğümünde "D:\PROJECT\ALKAROS\src\Modules\CustomerData\ALKAROS.CustomerData.csproj" (5:2) oluşturuyor (Clean hedef).
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\bin\Debug\net8.0\ALKAROS.CustomerData.deps.json" dosyası siliniyor.
+    39>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Inventory\obj\Debug\net8.0\ref\ALKAROS.Inventory.dll" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Billing.dll" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\bin\Debug\net8.0\ALKAROS.CustomerData.dll" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\bin\Debug\net8.0\ALKAROS.CustomerData.pdb" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Cash.dll" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Orders.pdb" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\bin\Debug\net8.0\ALKAROS.Audit.dll" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.CustomerData.dll" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\obj\Debug\net8.0\ALKAROS.Billing.PaymentClosure.csproj.AssemblyReference.cache" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Orders.dll" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\obj\Debug\net8.0\ALKAROS.Billing.PaymentClosure.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Payments.dll" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\obj\Debug\net8.0\ALKAROS.Billing.PaymentClosure.AssemblyInfoInputs.cache" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\obj\Debug\net8.0\ALKAROS.Billing.PaymentClosure.AssemblyInfo.cs" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\bin\Debug\net8.0\ALKAROS.Audit.pdb" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\obj\Debug\net8.0\ALKAROS.Billing.PaymentClosure.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\obj\Debug\net8.0\ALKAROS.CustomerData.csproj.AssemblyReference.cache" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\obj\Debug\net8.0\ALKAROS.Billing.PaymentClosure.sourcelink.json" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\obj\Debug\net8.0\ALKAROS.CustomerData.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\obj\Debug\net8.0\ALKAROS..66AA753E.Up2Date" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Payments.pdb" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\obj\Debug\net8.0\ALKAROS.CustomerData.AssemblyInfoInputs.cache" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\obj\Debug\net8.0\ALKAROS.Billing.PaymentClosure.dll" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.CustomerData.pdb" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\obj\Debug\net8.0\ALKAROS.CustomerData.AssemblyInfo.cs" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\obj\Debug\net8.0\refint\ALKAROS.Billing.PaymentClosure.dll" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Cash.pdb" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\obj\Debug\net8.0\ALKAROS.CustomerData.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\obj\Debug\net8.0\ALKAROS.Billing.PaymentClosure.pdb" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Audit.pdb" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\obj\Debug\net8.0\ALKAROS.CustomerData.sourcelink.json" dosyası siliniyor.
+     6>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\obj\Debug\net8.0\ref\ALKAROS.Billing.PaymentClosure.dll" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Billing.pdb" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\obj\Debug\net8.0\ALKAROS..BB4F5DAD.Up2Date" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\obj\Debug\net8.0\ALKAROS.CustomerData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\obj\Debug\net8.0\refint\ALKAROS.CustomerData.dll" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+     5>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\obj\Debug\net8.0\ALKAROS.CustomerData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerData\obj\Debug\net8.0\ref\ALKAROS.CustomerData.dll" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Orders.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\obj\Debug\net8.0\ALKAROS.CustomerAccounts.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\obj\Debug\net8.0\ALKAROS.CustomerAccounts.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\obj\Debug\net8.0\ALKAROS.CustomerAccounts.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\obj\Debug\net8.0\ALKAROS.CustomerAccounts.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\obj\Debug\net8.0\ALKAROS.CustomerAccounts.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\obj\Debug\net8.0\ALKAROS.CustomerAccounts.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\obj\Debug\net8.0\ALKAROS..6F0B9E4E.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\obj\Debug\net8.0\ALKAROS.CustomerAccounts.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 2 düğümünde "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\ALKAROS.Measurements.csproj" (13:3) oluşturuyor (Clean hedef).
+    13>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\bin\Debug\net8.0\ALKAROS.Measurements.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\bin\Debug\net8.0\ALKAROS.Measurements.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\bin\Debug\net8.0\ALKAROS.Measurements.pdb" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 4 düğümünde "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\ALKAROS.IntegrationContracts.csproj" (40:2) oluşturuyor (Clean hedef).
+    40>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\bin\Debug\net8.0\ALKAROS.IntegrationContracts.deps.json" dosyası siliniyor.
+    13>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\obj\Debug\net8.0\ALKAROS.Measurements.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\obj\Debug\net8.0\ALKAROS.Measurements.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\obj\Debug\net8.0\ALKAROS.Measurements.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\obj\Debug\net8.0\ALKAROS.Measurements.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\obj\Debug\net8.0\ALKAROS.Measurements.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\obj\Debug\net8.0\ALKAROS.Measurements.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\obj\Debug\net8.0\refint\ALKAROS.Measurements.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\obj\Debug\net8.0\ALKAROS.Measurements.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\obj\Debug\net8.0\ref\ALKAROS.Measurements.dll" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\obj\Debug\net8.0\refint\ALKAROS.CustomerAccounts.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 10 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Kitchen\ALKAROS.Kitchen.csproj" (14:3) oluşturuyor (Clean hedef).
+    14>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.Kitchen.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.Kitchen.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.Kitchen.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.Orders.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.Orders.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+    40>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\obj\Debug\net8.0\ALKAROS.CustomerAccounts.pdb" dosyası siliniyor.
+    14>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+     9>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\obj\Debug\net8.0\ref\ALKAROS.CustomerAccounts.dll" dosyası siliniyor.
+    14>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\obj\Debug\net8.0\ALKAROS.Kitchen.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\obj\Debug\net8.0\ALKAROS.Kitchen.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\obj\Debug\net8.0\ALKAROS.Kitchen.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\obj\Debug\net8.0\ALKAROS.Kitchen.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\obj\Debug\net8.0\ALKAROS.Kitchen.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\obj\Debug\net8.0\ALKAROS.Kitchen.sourcelink.json" dosyası siliniyor.
+    40>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+    14>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\obj\Debug\net8.0\ALKAROS..C7539337.Up2Date" dosyası siliniyor.
+    40>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\obj\Debug\net8.0\ALKAROS.IntegrationContracts.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+    14>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\obj\Debug\net8.0\ALKAROS.Kitchen.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\obj\Debug\net8.0\refint\ALKAROS.Kitchen.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\obj\Debug\net8.0\ALKAROS.Kitchen.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Kitchen\obj\Debug\net8.0\ref\ALKAROS.Kitchen.dll" dosyası siliniyor.
+    13>"D:\PROJECT\ALKAROS\src\BuildingBlocks\Measurements\ALKAROS.Measurements.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    40>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\obj\Debug\net8.0\ALKAROS.IntegrationContracts.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\obj\Debug\net8.0\ALKAROS.IntegrationContracts.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\obj\Debug\net8.0\ALKAROS.IntegrationContracts.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\obj\Debug\net8.0\ALKAROS.IntegrationContracts.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\obj\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\obj\Debug\net8.0\refint\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\obj\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\obj\Debug\net8.0\ref\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 1 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Observability\ALKAROS.Observability.csproj" (15:3) oluşturuyor (Clean hedef).
+    15>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\bin\Debug\net8.0\ALKAROS.Observability.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\bin\Debug\net8.0\ALKAROS.Observability.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\bin\Debug\net8.0\ALKAROS.Observability.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\obj\Debug\net8.0\ALKAROS.Observability.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\obj\Debug\net8.0\ALKAROS.Observability.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\obj\Debug\net8.0\ALKAROS.Observability.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\obj\Debug\net8.0\ALKAROS.Observability.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\obj\Debug\net8.0\ALKAROS.Observability.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\obj\Debug\net8.0\ALKAROS.Observability.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\obj\Debug\net8.0\ALKAROS..28F419FF.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\obj\Debug\net8.0\ALKAROS.Observability.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\obj\Debug\net8.0\refint\ALKAROS.Observability.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\obj\Debug\net8.0\ALKAROS.Observability.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Observability\obj\Debug\net8.0\ref\ALKAROS.Observability.dll" dosyası siliniyor.
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 2 düğümünde "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\ALKAROS.QrRelay.csproj" (34:3) oluşturuyor (Clean hedef).
+    34>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.QrRelay.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.QrRelay.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.QrRelay.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.QrOrdering.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.QrOrdering.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\obj\Debug\net8.0\ALKAROS.QrRelay.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\obj\Debug\net8.0\ALKAROS.QrRelay.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\obj\Debug\net8.0\ALKAROS.QrRelay.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\obj\Debug\net8.0\ALKAROS.QrRelay.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\obj\Debug\net8.0\ALKAROS.QrRelay.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\obj\Debug\net8.0\ALKAROS.QrRelay.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\obj\Debug\net8.0\ALKAROS..530C19BC.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\obj\Debug\net8.0\ALKAROS.QrRelay.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\obj\Debug\net8.0\refint\ALKAROS.QrRelay.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\obj\Debug\net8.0\ALKAROS.QrRelay.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Integrations\QrRelay\obj\Debug\net8.0\ref\ALKAROS.QrRelay.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 11 düğümünde "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\ALKAROS.OnlineOrdering.csproj" (19:2) oluşturuyor (Clean hedef).
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.OnlineOrdering.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.OnlineOrdering.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.OnlineOrdering.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Catalog.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 12 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Operations\ALKAROS.Operations.csproj" (21:2) oluşturuyor (Clean hedef).
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Operations.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Operations.dll" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Catalog.pdb" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Operations.pdb" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Audit.dll" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Identity.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\obj\Debug\net8.0\ALKAROS.OnlineOrdering.csproj.AssemblyReference.cache" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Observability.dll" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\obj\Debug\net8.0\ALKAROS.OnlineOrdering.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\obj\Debug\net8.0\ALKAROS.OnlineOrdering.AssemblyInfoInputs.cache" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Security.dll" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\obj\Debug\net8.0\ALKAROS.OnlineOrdering.AssemblyInfo.cs" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\obj\Debug\net8.0\ALKAROS.OnlineOrdering.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\obj\Debug\net8.0\ALKAROS.OnlineOrdering.sourcelink.json" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Security.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\obj\Debug\net8.0\ALKAROS..24339782.Up2Date" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\obj\Debug\net8.0\ALKAROS.OnlineOrdering.dll" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\obj\Debug\net8.0\refint\ALKAROS.OnlineOrdering.dll" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Observability.pdb" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\obj\Debug\net8.0\ALKAROS.OnlineOrdering.pdb" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Audit.pdb" dosyası siliniyor.
+    19>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\obj\Debug\net8.0\ref\ALKAROS.OnlineOrdering.dll" dosyası siliniyor.
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" projesi (1) 6 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Payments\ALKAROS.Payments.csproj" (24:2) oluşturuyor (Clean hedef).
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Payments.deps.json" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.Identity.pdb" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Payments.dll" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Payments.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Billing.dll" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\obj\Debug\net8.0\ALKAROS.Operations.csproj.AssemblyReference.cache" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\obj\Debug\net8.0\ALKAROS.Operations.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\obj\Debug\net8.0\ALKAROS.Operations.AssemblyInfoInputs.cache" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\obj\Debug\net8.0\ALKAROS.Operations.AssemblyInfo.cs" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Orders.dll" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\obj\Debug\net8.0\ALKAROS.Operations.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\obj\Debug\net8.0\ALKAROS.Operations.sourcelink.json" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\obj\Debug\net8.0\ALKAROS..29C52C40.Up2Date" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\obj\Debug\net8.0\ALKAROS.Operations.dll" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\obj\Debug\net8.0\refint\ALKAROS.Operations.dll" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Billing.pdb" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\obj\Debug\net8.0\ALKAROS.Operations.pdb" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+    21>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Operations\obj\Debug\net8.0\ref\ALKAROS.Operations.dll" dosyası siliniyor.
+    24>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Orders.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\obj\Debug\net8.0\ALKAROS.Payments.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\obj\Debug\net8.0\ALKAROS.Payments.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\obj\Debug\net8.0\ALKAROS.Payments.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\obj\Debug\net8.0\ALKAROS.Payments.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\obj\Debug\net8.0\ALKAROS.Payments.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\obj\Debug\net8.0\ALKAROS.Payments.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\obj\Debug\net8.0\ALKAROS..39B46A20.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\obj\Debug\net8.0\ALKAROS.Payments.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\obj\Debug\net8.0\refint\ALKAROS.Payments.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\obj\Debug\net8.0\ALKAROS.Payments.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\obj\Debug\net8.0\ref\ALKAROS.Payments.dll" dosyası siliniyor.
+    40>"D:\PROJECT\ALKAROS\src\BuildingBlocks\IntegrationContracts\ALKAROS.IntegrationContracts.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+   5:2>"D:\PROJECT\ALKAROS\src\Modules\CustomerData\ALKAROS.CustomerData.csproj" projesi (5:2) 1 düğümünde "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\ALKAROS.SensitiveData.csproj" (30:7) oluşturuyor (Clean hedef).
+    30>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\bin\Debug\net8.0\ALKAROS.SensitiveData.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\obj\Debug\net8.0\ALKAROS.SensitiveData.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\obj\Debug\net8.0\ALKAROS.SensitiveData.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\obj\Debug\net8.0\ALKAROS.SensitiveData.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\obj\Debug\net8.0\ALKAROS.SensitiveData.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\obj\Debug\net8.0\ALKAROS.SensitiveData.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\obj\Debug\net8.0\ALKAROS.SensitiveData.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\obj\Debug\net8.0\ALKAROS..1A89635C.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\obj\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\obj\Debug\net8.0\refint\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\obj\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\obj\Debug\net8.0\ref\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 10 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Recipes\ALKAROS.Recipes.csproj" (28:3) oluşturuyor (Clean hedef).
+    28>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\bin\Debug\net8.0\ALKAROS.Recipes.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\bin\Debug\net8.0\ALKAROS.Recipes.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\bin\Debug\net8.0\ALKAROS.Recipes.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\bin\Debug\net8.0\ALKAROS.Measurements.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\bin\Debug\net8.0\ALKAROS.Measurements.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\obj\Debug\net8.0\ALKAROS.Recipes.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\obj\Debug\net8.0\ALKAROS.Recipes.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\obj\Debug\net8.0\ALKAROS.Recipes.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\obj\Debug\net8.0\ALKAROS.Recipes.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\obj\Debug\net8.0\ALKAROS.Recipes.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\obj\Debug\net8.0\ALKAROS.Recipes.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\obj\Debug\net8.0\ALKAROS..EE203652.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\obj\Debug\net8.0\ALKAROS.Recipes.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\obj\Debug\net8.0\refint\ALKAROS.Recipes.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\obj\Debug\net8.0\ALKAROS.Recipes.pdb" dosyası siliniyor.
+  14:3>"D:\PROJECT\ALKAROS\src\Modules\Kitchen\ALKAROS.Kitchen.csproj" projesi (14:3) 3 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Tables\ALKAROS.Tables.csproj" (37:8) oluşturuyor (Clean hedef).
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\bin\Debug\net8.0\ALKAROS.Tables.deps.json" dosyası siliniyor.
+    28>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Recipes\obj\Debug\net8.0\ref\ALKAROS.Recipes.dll" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+  11:2>"D:\PROJECT\ALKAROS\src\Modules\Cash\ALKAROS.Cash.csproj" projesi (11:2) 8 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Orders\ALKAROS.Orders.csproj" (23:8) oluşturuyor (Clean hedef).
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\bin\Debug\net8.0\ALKAROS.Orders.deps.json" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\bin\Debug\net8.0\ALKAROS.Orders.dll" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\bin\Debug\net8.0\ALKAROS.Orders.pdb" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\obj\Debug\net8.0\ALKAROS.Tables.csproj.AssemblyReference.cache" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\obj\Debug\net8.0\ALKAROS.Tables.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\obj\Debug\net8.0\ALKAROS.Tables.AssemblyInfoInputs.cache" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\obj\Debug\net8.0\ALKAROS.Tables.AssemblyInfo.cs" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\obj\Debug\net8.0\ALKAROS.Tables.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\obj\Debug\net8.0\ALKAROS.Tables.sourcelink.json" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\obj\Debug\net8.0\ALKAROS..08C3B043.Up2Date" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\obj\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\obj\Debug\net8.0\ALKAROS.Orders.csproj.AssemblyReference.cache" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\obj\Debug\net8.0\refint\ALKAROS.Tables.dll" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\obj\Debug\net8.0\ALKAROS.Orders.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\obj\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\obj\Debug\net8.0\ALKAROS.Orders.AssemblyInfoInputs.cache" dosyası siliniyor.
+    37>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Tables\obj\Debug\net8.0\ref\ALKAROS.Tables.dll" dosyası siliniyor.
+    23>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\obj\Debug\net8.0\ALKAROS.Orders.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\obj\Debug\net8.0\ALKAROS.Orders.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\obj\Debug\net8.0\ALKAROS.Orders.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\obj\Debug\net8.0\ALKAROS..A62ABC94.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\obj\Debug\net8.0\ALKAROS.Orders.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\obj\Debug\net8.0\refint\ALKAROS.Orders.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\obj\Debug\net8.0\ALKAROS.Orders.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Orders\obj\Debug\net8.0\ref\ALKAROS.Orders.dll" dosyası siliniyor.
+   9:2>"D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\ALKAROS.CustomerAccounts.csproj" projesi (9:2) 7 düğümünde "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\ALKAROS.ModuleComposition.csproj" (18:15) oluşturuyor (Clean hedef).
+    18>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\bin\Debug\net8.0\ALKAROS.ModuleComposition.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\obj\Debug\net8.0\ALKAROS.ModuleComposition.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\obj\Debug\net8.0\ALKAROS.ModuleComposition.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\obj\Debug\net8.0\ALKAROS.ModuleComposition.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\obj\Debug\net8.0\ALKAROS.ModuleComposition.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\obj\Debug\net8.0\ALKAROS.ModuleComposition.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\obj\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\obj\Debug\net8.0\refint\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 1 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Invoicing\ALKAROS.Invoicing.csproj" (8:3) oluşturuyor (Clean hedef).
+     8>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.Invoicing.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.Invoicing.dll" dosyası siliniyor.
+    18>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\obj\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+     8>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.Invoicing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.Audit.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.CustomerData.dll" dosyası siliniyor.
+    18>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\obj\Debug\net8.0\ref\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+     8>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.CustomerData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\bin\Debug\net8.0\ALKAROS.Audit.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\obj\Debug\net8.0\ALKAROS.Invoicing.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\obj\Debug\net8.0\ALKAROS.Invoicing.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\obj\Debug\net8.0\ALKAROS.Invoicing.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\obj\Debug\net8.0\ALKAROS.Invoicing.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\obj\Debug\net8.0\ALKAROS.Invoicing.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\obj\Debug\net8.0\ALKAROS.Invoicing.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\obj\Debug\net8.0\ALKAROS..1E94E8D6.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\obj\Debug\net8.0\ALKAROS.Invoicing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\obj\Debug\net8.0\refint\ALKAROS.Invoicing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\obj\Debug\net8.0\ALKAROS.Invoicing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Invoicing\obj\Debug\net8.0\ref\ALKAROS.Invoicing.dll" dosyası siliniyor.
+   6:2>"D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\ALKAROS.Billing.PaymentClosure.csproj" projesi (6:2) 9 düğümünde "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\ALKAROS.Messaging.csproj" (16:9) oluşturuyor (Clean hedef).
+    16>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\bin\Debug\net8.0\ALKAROS.Messaging.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\obj\Debug\net8.0\ALKAROS.Messaging.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\obj\Debug\net8.0\ALKAROS.Messaging.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\obj\Debug\net8.0\ALKAROS.Messaging.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\obj\Debug\net8.0\ALKAROS.Messaging.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\obj\Debug\net8.0\ALKAROS.Messaging.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\obj\Debug\net8.0\ALKAROS.Messaging.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\obj\Debug\net8.0\ALKAROS..6A5216E0.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\obj\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\obj\Debug\net8.0\refint\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\obj\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\obj\Debug\net8.0\ref\ALKAROS.Messaging.dll" dosyası siliniyor.
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 12 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Reporting\ALKAROS.Reporting.csproj" (35:3) oluşturuyor (Clean hedef).
+    35>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\bin\Debug\net8.0\ALKAROS.Reporting.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\bin\Debug\net8.0\ALKAROS.Reporting.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\bin\Debug\net8.0\ALKAROS.Reporting.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\obj\Debug\net8.0\ALKAROS.Reporting.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\obj\Debug\net8.0\ALKAROS.Reporting.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\obj\Debug\net8.0\ALKAROS.Reporting.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\obj\Debug\net8.0\ALKAROS.Reporting.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\obj\Debug\net8.0\ALKAROS.Reporting.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\obj\Debug\net8.0\ALKAROS.Reporting.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\obj\Debug\net8.0\ALKAROS..B0DFB318.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\obj\Debug\net8.0\ALKAROS.Reporting.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\obj\Debug\net8.0\refint\ALKAROS.Reporting.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\obj\Debug\net8.0\ALKAROS.Reporting.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reporting\obj\Debug\net8.0\ref\ALKAROS.Reporting.dll" dosyası siliniyor.
+    18>"D:\PROJECT\ALKAROS\src\BuildingBlocks\ModuleComposition\ALKAROS.ModuleComposition.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 11 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\ALKAROS.Reconciliation.csproj" (31:3) oluşturuyor (Clean hedef).
+    31>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\bin\Debug\net8.0\ALKAROS.Reconciliation.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\bin\Debug\net8.0\ALKAROS.Reconciliation.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\bin\Debug\net8.0\ALKAROS.Reconciliation.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\obj\Debug\net8.0\ALKAROS.Reconciliation.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\obj\Debug\net8.0\ALKAROS.Reconciliation.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\obj\Debug\net8.0\ALKAROS.Reconciliation.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\obj\Debug\net8.0\ALKAROS.Reconciliation.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\obj\Debug\net8.0\ALKAROS.Reconciliation.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 1 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\ALKAROS.Privacy.RetentionExecution.csproj" (25:3) oluşturuyor (Clean hedef).
+    25>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\bin\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.deps.json" dosyası siliniyor.
+    31>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\obj\Debug\net8.0\ALKAROS.Reconciliation.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\obj\Debug\net8.0\ALKAROS..D5962067.Up2Date" dosyası siliniyor.
+    25>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\bin\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.dll" dosyası siliniyor.
+    31>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\obj\Debug\net8.0\ALKAROS.Reconciliation.dll" dosyası siliniyor.
+    25>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\bin\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.pdb" dosyası siliniyor.
+    31>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\obj\Debug\net8.0\refint\ALKAROS.Reconciliation.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\obj\Debug\net8.0\ALKAROS.Reconciliation.pdb" dosyası siliniyor.
+    25>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+    31>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Reconciliation\obj\Debug\net8.0\ref\ALKAROS.Reconciliation.dll" dosyası siliniyor.
+    25>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\obj\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\obj\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+  34:3>"D:\PROJECT\ALKAROS\src\Integrations\QrRelay\ALKAROS.QrRelay.csproj" projesi (34:3) 3 düğümünde "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\ALKAROS.QrOrdering.csproj" (29:4) oluşturuyor (Clean hedef).
+    29>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.QrOrdering.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.QrOrdering.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.QrOrdering.pdb" dosyası siliniyor.
+    25>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\obj\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.AssemblyInfoInputs.cache" dosyası siliniyor.
+    29>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+    25>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\obj\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.AssemblyInfo.cs" dosyası siliniyor.
+    29>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+    25>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\obj\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+    29>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+    25>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\obj\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\obj\Debug\net8.0\ALKAROS..823F8469.Up2Date" dosyası siliniyor.
+    29>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+    25>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\obj\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.dll" dosyası siliniyor.
+    29>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\obj\Debug\net8.0\ALKAROS.QrOrdering.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\obj\Debug\net8.0\ALKAROS.QrOrdering.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\obj\Debug\net8.0\ALKAROS.QrOrdering.AssemblyInfoInputs.cache" dosyası siliniyor.
+    25>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\obj\Debug\net8.0\refint\ALKAROS.Privacy.RetentionExecution.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\obj\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\obj\Debug\net8.0\ref\ALKAROS.Privacy.RetentionExecution.dll" dosyası siliniyor.
+    29>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\obj\Debug\net8.0\ALKAROS.QrOrdering.AssemblyInfo.cs" dosyası siliniyor.
+  24:2>"D:\PROJECT\ALKAROS\src\Modules\Payments\ALKAROS.Payments.csproj" projesi (24:2) 6 düğümünde "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\ALKAROS.Secrets.csproj" (33:12) oluşturuyor (Clean hedef).
+    33>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\bin\Debug\net8.0\ALKAROS.Secrets.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\obj\Debug\net8.0\ALKAROS.Secrets.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\obj\Debug\net8.0\ALKAROS.Secrets.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\obj\Debug\net8.0\ALKAROS.Secrets.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\obj\Debug\net8.0\ALKAROS.Secrets.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\obj\Debug\net8.0\ALKAROS.Secrets.sourcelink.json" dosyası siliniyor.
+    29>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\obj\Debug\net8.0\ALKAROS.QrOrdering.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+    33>CoreClean:
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\obj\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\obj\Debug\net8.0\refint\ALKAROS.Secrets.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\obj\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\obj\Debug\net8.0\ref\ALKAROS.Secrets.dll" dosyası siliniyor.
+    29>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\obj\Debug\net8.0\ALKAROS.QrOrdering.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\obj\Debug\net8.0\ALKAROS..E51082AF.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\obj\Debug\net8.0\ALKAROS.QrOrdering.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\obj\Debug\net8.0\refint\ALKAROS.QrOrdering.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\obj\Debug\net8.0\ALKAROS.QrOrdering.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\QrOrdering\obj\Debug\net8.0\ref\ALKAROS.QrOrdering.dll" dosyası siliniyor.
+    33>"D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\Secrets\ALKAROS.Secrets.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+  21:2>"D:\PROJECT\ALKAROS\src\Modules\Operations\ALKAROS.Operations.csproj" projesi (21:2) 8 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Security\ALKAROS.Security.csproj" (32:4) oluşturuyor (Clean hedef).
+    32>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.Security.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.Security.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.Security.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.Audit.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.Identity.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.Identity.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\bin\Debug\net8.0\ALKAROS.Audit.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\obj\Debug\net8.0\ALKAROS.Security.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\obj\Debug\net8.0\ALKAROS.Security.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\obj\Debug\net8.0\ALKAROS.Security.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\obj\Debug\net8.0\ALKAROS.Security.AssemblyInfo.cs" dosyası siliniyor.
+    25>"D:\PROJECT\ALKAROS\src\Modules\Privacy\RetentionExecution\ALKAROS.Privacy.RetentionExecution.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    15>"D:\PROJECT\ALKAROS\src\Modules\Observability\ALKAROS.Observability.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    35>"D:\PROJECT\ALKAROS\src\Modules\Reporting\ALKAROS.Reporting.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    30>"D:\PROJECT\ALKAROS\src\BuildingBlocks\Security\SensitiveData\ALKAROS.SensitiveData.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    32>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Security\obj\Debug\net8.0\ALKAROS.Security.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+    16>"D:\PROJECT\ALKAROS\src\BuildingBlocks\Messaging\ALKAROS.Messaging.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    32>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Security\obj\Debug\net8.0\ALKAROS.Security.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\obj\Debug\net8.0\ALKAROS..8B7F633E.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\obj\Debug\net8.0\ALKAROS.Security.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\obj\Debug\net8.0\refint\ALKAROS.Security.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\obj\Debug\net8.0\ALKAROS.Security.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Security\obj\Debug\net8.0\ref\ALKAROS.Security.dll" dosyası siliniyor.
+    10>"D:\PROJECT\ALKAROS\src\Modules\Audit\ALKAROS.Audit.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    31>"D:\PROJECT\ALKAROS\src\Modules\Reconciliation\ALKAROS.Reconciliation.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+     7>"D:\PROJECT\ALKAROS\src\Modules\Identity\ALKAROS.Identity.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 7 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Settings\ALKAROS.Settings.csproj" (38:3) oluşturuyor (Clean hedef).
+    38>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\bin\Debug\net8.0\ALKAROS.Settings.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\bin\Debug\net8.0\ALKAROS.Settings.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\bin\Debug\net8.0\ALKAROS.Settings.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\obj\Debug\net8.0\ALKAROS.Settings.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\obj\Debug\net8.0\ALKAROS.Settings.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\obj\Debug\net8.0\ALKAROS.Settings.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\obj\Debug\net8.0\ALKAROS.Settings.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\obj\Debug\net8.0\ALKAROS.Settings.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\obj\Debug\net8.0\ALKAROS.Settings.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\obj\Debug\net8.0\ALKAROS..FE0AB2B4.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\obj\Debug\net8.0\ALKAROS.Settings.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\obj\Debug\net8.0\refint\ALKAROS.Settings.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\obj\Debug\net8.0\ALKAROS.Settings.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Settings\obj\Debug\net8.0\ref\ALKAROS.Settings.dll" dosyası siliniyor.
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 9 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Support\ALKAROS.Support.csproj" (36:3) oluşturuyor (Clean hedef).
+    36>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Support\bin\Debug\net8.0\ALKAROS.Support.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\bin\Debug\net8.0\ALKAROS.Support.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\bin\Debug\net8.0\ALKAROS.Support.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\bin\Debug\net8.0\ALKAROS.Audit.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\bin\Debug\net8.0\ALKAROS.Observability.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\bin\Debug\net8.0\ALKAROS.Observability.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\bin\Debug\net8.0\ALKAROS.Audit.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\obj\Debug\net8.0\ALKAROS.Support.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\obj\Debug\net8.0\ALKAROS.Support.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\obj\Debug\net8.0\ALKAROS.Support.AssemblyInfoInputs.cache" dosyası siliniyor.
+    37>"D:\PROJECT\ALKAROS\src\Modules\Tables\ALKAROS.Tables.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    36>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Support\obj\Debug\net8.0\ALKAROS.Support.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\obj\Debug\net8.0\ALKAROS.Support.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\obj\Debug\net8.0\ALKAROS.Support.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\obj\Debug\net8.0\ALKAROS..64D994AA.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\obj\Debug\net8.0\ALKAROS.Support.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\obj\Debug\net8.0\refint\ALKAROS.Support.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\obj\Debug\net8.0\ALKAROS.Support.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Support\obj\Debug\net8.0\ref\ALKAROS.Support.dll" dosyası siliniyor.
+    29>"D:\PROJECT\ALKAROS\src\Modules\QrOrdering\ALKAROS.QrOrdering.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+     5>"D:\PROJECT\ALKAROS\src\Modules\CustomerData\ALKAROS.CustomerData.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    38>"D:\PROJECT\ALKAROS\src\Modules\Settings\ALKAROS.Settings.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+     8>"D:\PROJECT\ALKAROS\src\Modules\Invoicing\ALKAROS.Invoicing.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 2 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\ALKAROS.Payments.TenderComposition.csproj" (20:3) oluşturuyor (Clean hedef).
+    20>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Payments.TenderComposition.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Payments.TenderComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Payments.TenderComposition.pdb" dosyası siliniyor.
+    36>"D:\PROJECT\ALKAROS\src\Modules\Support\ALKAROS.Support.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    20>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Billing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Cash.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 3 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Menu\ALKAROS.Menu.csproj" (17:3) oluşturuyor (Clean hedef).
+    17>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\bin\Debug\net8.0\ALKAROS.Menu.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\bin\Debug\net8.0\ALKAROS.Menu.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\bin\Debug\net8.0\ALKAROS.Menu.pdb" dosyası siliniyor.
+    20>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Orders.dll" dosyası siliniyor.
+    17>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\obj\Debug\net8.0\ALKAROS.Menu.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\obj\Debug\net8.0\ALKAROS.Menu.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\obj\Debug\net8.0\ALKAROS.Menu.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\obj\Debug\net8.0\ALKAROS.Menu.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\obj\Debug\net8.0\ALKAROS.Menu.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\obj\Debug\net8.0\ALKAROS.Menu.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\obj\Debug\net8.0\ALKAROS..C08A0C9C.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\obj\Debug\net8.0\ALKAROS.Menu.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\obj\Debug\net8.0\refint\ALKAROS.Menu.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\obj\Debug\net8.0\ALKAROS.Menu.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Menu\obj\Debug\net8.0\ref\ALKAROS.Menu.dll" dosyası siliniyor.
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 7 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Purchasing\ALKAROS.Purchasing.csproj" (26:3) oluşturuyor (Clean hedef).
+    26>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.Purchasing.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.Purchasing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.Purchasing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.Inventory.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.Measurements.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+    20>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Payments.dll" dosyası siliniyor.
+    26>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.Inventory.pdb" dosyası siliniyor.
+    32>"D:\PROJECT\ALKAROS\src\Modules\Security\ALKAROS.Security.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    26>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.Measurements.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\obj\Debug\net8.0\ALKAROS.Purchasing.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\obj\Debug\net8.0\ALKAROS.Purchasing.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+    20>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Secrets.dll" dosyası siliniyor.
+    26>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\obj\Debug\net8.0\ALKAROS.Purchasing.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\obj\Debug\net8.0\ALKAROS.Purchasing.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\obj\Debug\net8.0\ALKAROS.Purchasing.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\obj\Debug\net8.0\ALKAROS.Purchasing.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\obj\Debug\net8.0\ALKAROS..23097ADA.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\obj\Debug\net8.0\ALKAROS.Purchasing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\obj\Debug\net8.0\refint\ALKAROS.Purchasing.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\obj\Debug\net8.0\ALKAROS.Purchasing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Purchasing\obj\Debug\net8.0\ref\ALKAROS.Purchasing.dll" dosyası siliniyor.
+    20>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.SensitiveData.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Tables.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+    23>"D:\PROJECT\ALKAROS\src\Modules\Orders\ALKAROS.Orders.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    20>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Payments.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Cash.pdb" dosyası siliniyor.
+    21>"D:\PROJECT\ALKAROS\src\Modules\Operations\ALKAROS.Operations.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    20>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Billing.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+    12>"D:\PROJECT\ALKAROS\src\Modules\Billing\ALKAROS.Billing.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    20>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Orders.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Secrets.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.SensitiveData.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\bin\Debug\net8.0\ALKAROS.Tables.pdb" dosyası siliniyor.
+    17>"D:\PROJECT\ALKAROS\src\Modules\Menu\ALKAROS.Menu.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    20>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\obj\Debug\net8.0\ALKAROS.Payments.TenderComposition.csproj.AssemblyReference.cache" dosyası siliniyor.
+    39>"D:\PROJECT\ALKAROS\src\Modules\Inventory\ALKAROS.Inventory.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 9 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Production\ALKAROS.Production.csproj" (27:3) oluşturuyor (Clean hedef).
+    27>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.Production.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.Production.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.Production.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.IntegrationContracts.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.Inventory.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.Measurements.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.Messaging.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.Inventory.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.Messaging.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.IntegrationContracts.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\bin\Debug\net8.0\ALKAROS.Measurements.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\obj\Debug\net8.0\ALKAROS.Production.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\obj\Debug\net8.0\ALKAROS.Production.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\obj\Debug\net8.0\ALKAROS.Production.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\obj\Debug\net8.0\ALKAROS.Production.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\obj\Debug\net8.0\ALKAROS.Production.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\obj\Debug\net8.0\ALKAROS.Production.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\obj\Debug\net8.0\ALKAROS..256C4AAE.Up2Date" dosyası siliniyor.
+    24>"D:\PROJECT\ALKAROS\src\Modules\Payments\ALKAROS.Payments.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    27>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Production\obj\Debug\net8.0\ALKAROS.Production.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\obj\Debug\net8.0\refint\ALKAROS.Production.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\obj\Debug\net8.0\ALKAROS.Production.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Production\obj\Debug\net8.0\ref\ALKAROS.Production.dll" dosyası siliniyor.
+    20>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\obj\Debug\net8.0\ALKAROS.Payments.TenderComposition.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\obj\Debug\net8.0\ALKAROS.Payments.TenderComposition.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\obj\Debug\net8.0\ALKAROS.Payments.TenderComposition.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\obj\Debug\net8.0\ALKAROS.Payments.TenderComposition.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+    11>"D:\PROJECT\ALKAROS\src\Modules\Cash\ALKAROS.Cash.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    20>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\obj\Debug\net8.0\ALKAROS.Payments.TenderComposition.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\obj\Debug\net8.0\ALKAROS..4DB61133.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\obj\Debug\net8.0\ALKAROS.Payments.TenderComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\obj\Debug\net8.0\refint\ALKAROS.Payments.TenderComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\obj\Debug\net8.0\ALKAROS.Payments.TenderComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\obj\Debug\net8.0\ref\ALKAROS.Payments.TenderComposition.dll" dosyası siliniyor.
+    26>"D:\PROJECT\ALKAROS\src\Modules\Purchasing\ALKAROS.Purchasing.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+   2:2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" projesi (2:2) 10 düğümünde "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\ALKAROS.Privacy.Anonymization.csproj" (22:3) oluşturuyor (Clean hedef).
+    22>CoreClean:
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\bin\Debug\net8.0\ALKAROS.Privacy.Anonymization.deps.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\bin\Debug\net8.0\ALKAROS.Privacy.Anonymization.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\bin\Debug\net8.0\ALKAROS.Privacy.Anonymization.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\bin\Debug\net8.0\ALKAROS.ModuleComposition.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\bin\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\bin\Debug\net8.0\ALKAROS.ModuleComposition.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\bin\Debug\net8.0\ALKAROS.Privacy.RetentionExecution.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\obj\Debug\net8.0\ALKAROS.Privacy.Anonymization.csproj.AssemblyReference.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\obj\Debug\net8.0\ALKAROS.Privacy.Anonymization.GeneratedMSBuildEditorConfig.editorconfig" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\obj\Debug\net8.0\ALKAROS.Privacy.Anonymization.AssemblyInfoInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\obj\Debug\net8.0\ALKAROS.Privacy.Anonymization.AssemblyInfo.cs" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\obj\Debug\net8.0\ALKAROS.Privacy.Anonymization.csproj.CoreCompileInputs.cache" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\obj\Debug\net8.0\ALKAROS.Privacy.Anonymization.sourcelink.json" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\obj\Debug\net8.0\ALKAROS..7B43F8B2.Up2Date" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\obj\Debug\net8.0\ALKAROS.Privacy.Anonymization.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\obj\Debug\net8.0\refint\ALKAROS.Privacy.Anonymization.dll" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\obj\Debug\net8.0\ALKAROS.Privacy.Anonymization.pdb" dosyası siliniyor.
+         "D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\obj\Debug\net8.0\ref\ALKAROS.Privacy.Anonymization.dll" dosyası siliniyor.
+     9>"D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\ALKAROS.CustomerAccounts.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    27>"D:\PROJECT\ALKAROS\src\Modules\Production\ALKAROS.Production.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+     6>"D:\PROJECT\ALKAROS\src\Modules\Billing\PaymentClosure\ALKAROS.Billing.PaymentClosure.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    22>"D:\PROJECT\ALKAROS\src\Modules\Privacy\Anonymization\ALKAROS.Privacy.Anonymization.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    20>"D:\PROJECT\ALKAROS\src\Modules\Payments\TenderComposition\ALKAROS.Payments.TenderComposition.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    28>"D:\PROJECT\ALKAROS\src\Modules\Recipes\ALKAROS.Recipes.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+     3>"D:\PROJECT\ALKAROS\tests\BuildingBlocks\TestHelpers\ALKAROS.TestHelpers.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+     4>"D:\PROJECT\ALKAROS\src\Modules\Catalog\ALKAROS.Catalog.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    34>"D:\PROJECT\ALKAROS\src\Integrations\QrRelay\ALKAROS.QrRelay.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    19>"D:\PROJECT\ALKAROS\src\Modules\OnlineOrdering\ALKAROS.OnlineOrdering.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+    14>"D:\PROJECT\ALKAROS\src\Modules\Kitchen\ALKAROS.Kitchen.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+     2>"D:\PROJECT\ALKAROS\src\Host\ALKAROS.Host.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+     1>"D:\PROJECT\ALKAROS\tests\Host\Experience\OnlineOrdering\ALKAROS.Host.Experience.OnlineOrdering.Tests.csproj" Projesini Oluşturma İşlemi Tamamlandı (Clean hedef).
+
+Oluşturma başarılı oldu.
+    0 Uyarı
+    0 Hata
+
+Geçen Süre 00:00:02.55

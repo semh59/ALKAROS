@@ -1,7 +1,7 @@
 # V1-RMD-1265 - Lokasyonsuz stok kalemi çevrim içi müsaitliği 0 yayınlatmaz; ürün yalnız lokasyonlu kalemlerle hesaplanır (V1-RMD-1264 yerine, A kısmı)
 
 - Task ID: V1-RMD-1265
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
