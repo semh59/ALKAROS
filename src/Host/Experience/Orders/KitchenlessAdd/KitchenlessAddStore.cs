@@ -3,6 +3,7 @@ using System.Text.Json;
 using ALKAROS.Audit.EventStore;
 using ALKAROS.Billing.BillFoundation;
 using ALKAROS.Host.Experience.Orders.OrderStockConsumption;
+using ALKAROS.Host.Experience.Orders.TableDraft;
 using ALKAROS.Orders.OrderAggregate;
 using ALKAROS.Orders.SubmitOrder;
 using Npgsql;
@@ -47,6 +48,12 @@ public sealed class KitchenlessAddStore(
 
         var (sku, name, price, taxRate, allowsHalf) = await ReadProductAsync(connection, transaction, request.ProductId, cancellationToken);
         OrderQuantityRule.Require(request.Quantity, allowsHalf, request.ProductId);
+        // This line carries no options, so any group the product requires (min_selections > 0) refuses it, as on
+        // every other staff path.
+        var applicableGroups = await TableDraftService.ResolveApplicableModifierGroupsAsync(
+            connection, transaction, [request.ProductId], cancellationToken);
+        TableDraftService.ValidateModifierGroupSelections(
+            new OrderItemDraftDto(Guid.NewGuid(), request.ProductId, name, request.Quantity, price, null), [], applicableGroups);
 
         var now = DateTimeOffset.UtcNow;
         var item = new OrderItem(Guid.NewGuid(), orderId, request.ProductId, name, request.Quantity, price, taxRate, skuSnapshot: sku)

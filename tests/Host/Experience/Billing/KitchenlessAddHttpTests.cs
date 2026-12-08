@@ -176,6 +176,41 @@ public sealed class KitchenlessAddHttpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AProductWithARequiredOptionGroupIsRefusedWithoutOptionsAndNothingIsAdded()
+    {
+        var terminalId = Guid.NewGuid();
+        var (_, cookie) = await _database.SeedSessionWithPermissionsAsync(terminalId, "cashier", "orders.add-without-kitchen");
+        var seeded = await SeedAsync(withBill: false);
+        await RequireOptionGroupAsync(seeded.ProductId, minSelections: 1);
+        await using var app = await StartAsync();
+        using var client = CreateClient(app);
+
+        using var response = await client.SendAsync(Add(terminalId, seeded, cookie, "other", seeded.RowVersion));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("VALIDATION_FAILED", await ErrorCode(response));
+        Assert.Equal(1L, await Count("SELECT count(*) FROM orders.order_items WHERE order_id = @id;", seeded.OrderId));
+        Assert.Equal(5m, await OnHandAsync(seeded.StockItemId));
+    }
+
+    [Fact]
+    public async Task AProductWithOnlyAnOptionalOptionGroupIsAddedAsBefore()
+    {
+        var terminalId = Guid.NewGuid();
+        var (_, cookie) = await _database.SeedSessionWithPermissionsAsync(terminalId, "cashier", "orders.add-without-kitchen");
+        var seeded = await SeedAsync(withBill: false);
+        await RequireOptionGroupAsync(seeded.ProductId, minSelections: 0);
+        await using var app = await StartAsync();
+        using var client = CreateClient(app);
+
+        using var response = await client.SendAsync(Add(terminalId, seeded, cookie, "other", seeded.RowVersion));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(2L, await Count("SELECT count(*) FROM orders.order_items WHERE order_id = @id;", seeded.OrderId));
+        Assert.Equal(4m, await OnHandAsync(seeded.StockItemId));
+    }
+
+    [Fact]
     public async Task ADraftOrderBecomesSubmittedWhenItsFirstLineIsAddedWithoutAKitchen()
     {
         var terminalId = Guid.NewGuid();
@@ -451,6 +486,22 @@ public sealed class KitchenlessAddHttpTests : IAsyncLifetime
             ("order", orderId), ("bill", withBill ? billId : DBNull.Value), ("table", tableId));
         var stored = await new PostgresOrderRepository(_source).GetByIdAsync(orderId);
         return new Seeded(orderId, stored!.RowVersion, productId, stockItemId);
+    }
+
+    /// <summary>Attaches one modifier group with the given minimum to the product, with one option in it.</summary>
+    private async Task RequireOptionGroupAsync(Guid productId, int minSelections)
+    {
+        var groupId = Guid.NewGuid();
+        await Exec(
+            """
+            INSERT INTO catalog.modifier_groups (modifier_group_id, code, name, selection_type, min_selections, max_selections, active)
+            VALUES (@group, @code, 'Boy', 1, @min, 1, true);
+            INSERT INTO catalog.modifiers (modifier_id, modifier_group_id, code, name, price_delta, active)
+            VALUES (gen_random_uuid(), @group, @code || 'A', 'Büyük boy', 5.00, true);
+            INSERT INTO catalog.product_modifier_groups (product_modifier_group_id, product_id, modifier_group_id)
+            VALUES (gen_random_uuid(), @product, @group);
+            """,
+            ("group", groupId), ("code", "OPT-" + groupId.ToString("N")[..12]), ("min", minSelections), ("product", productId));
     }
 
     /// <summary>Waits until some backend of this database is blocked on a row lock, so the call under test has reached it.</summary>
