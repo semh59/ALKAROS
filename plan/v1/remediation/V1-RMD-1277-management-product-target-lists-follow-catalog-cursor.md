@@ -1,7 +1,7 @@
 # V1-RMD-1277 - Reçete, stok eşleme ve menü maliyet ekranları ürün/modifier listesinin yalnız ilk sayfasını alır
 
 - Task ID: V1-RMD-1277
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: remediation
 - Surface state: Existing
