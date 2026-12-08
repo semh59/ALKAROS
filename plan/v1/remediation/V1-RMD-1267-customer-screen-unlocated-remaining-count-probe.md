@@ -1,8 +1,8 @@
 # V1-RMD-1267 - Müşteri ekranı kalan adedi lokasyonsuz stok kalemi için 0 göstermez (kanıt testi; sapma yoksa düzeltme yok)
 
 - Task ID: V1-RMD-1267
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
 
