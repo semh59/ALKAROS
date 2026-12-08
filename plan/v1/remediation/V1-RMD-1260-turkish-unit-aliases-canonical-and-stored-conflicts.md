@@ -1,8 +1,8 @@
 # V1-RMD-1260 - Türkçe birim takma adları (porsiyon, paket, koli) kanonik İngilizce birimle eşleşir; mevcut çelişkili kayıtlı kurallar çalışma zamanında reddedilir
 
 - Task ID: V1-RMD-1260
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
 
