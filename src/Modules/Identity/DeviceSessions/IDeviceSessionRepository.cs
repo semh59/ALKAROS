@@ -10,6 +10,9 @@ public interface IDeviceSessionRepository
 
     Task<bool> RevokeAsync(Guid sessionId, DateTimeOffset revokedAt, CancellationToken cancellationToken = default);
 
+    /// <summary>V1-RMD-1269: sets <c>locked_at</c> on an active session; the first lock time is kept.</summary>
+    Task<bool> LockAsync(Guid sessionId, DateTimeOffset lockedAt, CancellationToken cancellationToken = default);
+
     Task<int> RevokeForDeviceAsync(Guid userId, string deviceId, DateTimeOffset revokedAt, CancellationToken cancellationToken = default);
 
     /// <summary>

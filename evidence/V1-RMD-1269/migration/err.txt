@@ -1,0 +1,9 @@
+psql:database/migrations/V15/V15-KVK-001/170-privacy-retention-execution.up.sql:84: NOTICE:  trigger "tr_retention_policies_immutable" for relation "privacy.retention_policies" does not exist, skipping
+psql:database/migrations/V15/V15-KVK-001/170-privacy-retention-execution.up.sql:87: NOTICE:  trigger "tr_retention_rules_immutable" for relation "privacy.retention_rules" does not exist, skipping
+psql:database/migrations/V15/V15-KVK-001/170-privacy-retention-execution.up.sql:90: NOTICE:  trigger "tr_retention_runs_immutable" for relation "privacy.retention_runs" does not exist, skipping
+psql:database/migrations/V15/V15-KVK-001/170-privacy-retention-execution.up.sql:93: NOTICE:  trigger "tr_retention_run_items_immutable" for relation "privacy.retention_run_items" does not exist, skipping
+psql:database/migrations/V15/V15-KVK-001/170-privacy-retention-execution.up.sql:109: NOTICE:  trigger "tr_retention_policies_complete" for relation "privacy.retention_policies" does not exist, skipping
+psql:database/migrations/V15/V15-KVK-001/170-privacy-retention-execution.up.sql:128: NOTICE:  trigger "tr_legal_holds_guard" for relation "privacy.legal_holds" does not exist, skipping
+psql:database/migrations/V15/V15-KVK-001/170-privacy-retention-execution.up.sql:153: NOTICE:  trigger "tr_retention_work_items_guard" for relation "privacy.retention_work_items" does not exist, skipping
+psql:database/migrations/V15/V15-KVK-001/170-privacy-retention-execution.up.sql:162: ERROR:  retention policy 1 must define a window for every data class
+BAÐLAM:  PL/pgSQL function privacy.assert_policy_complete() line 4 at RAISE

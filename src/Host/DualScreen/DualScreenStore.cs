@@ -139,6 +139,31 @@ public sealed partial class DualScreenStore
         return new CashierPrincipal(reader.GetGuid(1), terminalId, reader.GetGuid(0), reader.GetString(2));
     }
 
+    /// <summary>
+    /// V1-RMD-1269: the active session behind a raw cookie token, with its kiosk lock state. Null when the token
+    /// matches no unrevoked, unexpired session.
+    /// </summary>
+    public async Task<CookieSession?> FindSessionAsync(string? rawToken, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(rawToken))
+            return null;
+
+        await using var command = _dataSource.CreateCommand(
+            """
+            SELECT session_id, user_id, locked_at IS NOT NULL
+            FROM identity.device_sessions
+            WHERE token_hash = @token_hash
+              AND revoked_at IS NULL
+              AND expires_at > now()
+            LIMIT 1;
+            """);
+        command.Parameters.AddWithValue("token_hash", DeviceSessionToken.Hash(rawToken));
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+            return null;
+        return new CookieSession(reader.GetGuid(0), reader.GetGuid(1), reader.GetBoolean(2));
+    }
+
     public async Task<DisplayPrincipal?> AuthenticateDisplayAsync(
         string? rawToken,
         CancellationToken cancellationToken)

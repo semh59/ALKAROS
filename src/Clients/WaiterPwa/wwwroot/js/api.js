@@ -46,6 +46,8 @@ export async function api(path, options) {
   const errorCode = data && data.error && data.error.code;
   const isCredentialCheckFailure = errorCode === 'INVALID_PIN' || errorCode === 'INVALID_CREDENTIALS';
   if (response.status === 401 && !isCredentialCheckFailure) showLogin();
+  // V1-RMD-1269: the server holds the kiosk lock; any request on a locked session answers 423 SESSION_LOCKED.
+  if (response.status === 423 && errorCode === 'SESSION_LOCKED') window.dispatchEvent(new Event('alkaros:session-locked'));
   return {
     ok: false,
     status: response.status,

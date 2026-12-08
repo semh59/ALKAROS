@@ -750,6 +750,7 @@ public static partial class DualScreenApplication
         }
 
         UseDualScreenErrorHandling(app);
+        UseSessionLock(app);
 
         MapApi(app);
         if (monitoring)

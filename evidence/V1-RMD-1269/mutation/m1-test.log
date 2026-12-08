@@ -1,0 +1,44 @@
+D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\bin\Debug\net8.0\ALKAROS.Host.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:21.67]     ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.ALockedSessionAnswers423ToItsOwnCookieUntilTheCorrectPinUnlocksIt [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.ALockedSessionAnswers423ToItsOwnCookieUntilTheCorrectPinUnlocksIt [5 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Locked
+Actual:   OK
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.ALockedSessionAnswers423ToItsOwnCookieUntilTheCorrectPinUnlocksIt() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenLockTests.cs:line 66
+   at ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.ALockedSessionAnswers423ToItsOwnCookieUntilTheCorrectPinUnlocksIt() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenLockTests.cs:line 67
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:19.11]     ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.AWrongPinKeepsTheLockAndFiveWrongPinsStillEndTheSession [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.AWrongPinKeepsTheLockAndFiveWrongPinsStillEndTheSession [3 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Locked
+Actual:   OK
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.AWrongPinKeepsTheLockAndFiveWrongPinsStillEndTheSession() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenLockTests.cs:line 151
+   at ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.AWrongPinKeepsTheLockAndFiveWrongPinsStillEndTheSession() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenLockTests.cs:line 161
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:57.10]     ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.TheCorrectPinUnlocksAndTheSameUserContinuesWithARotatedCookie [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.TheCorrectPinUnlocksAndTheSameUserContinuesWithARotatedCookie [3 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Locked
+Actual:   OK
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.TheCorrectPinUnlocksAndTheSameUserContinuesWithARotatedCookie() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenLockTests.cs:line 177
+   at ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.TheCorrectPinUnlocksAndTheSameUserContinuesWithARotatedCookie() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenLockTests.cs:line 191
+--- End of stack trace from previous location ---
+[xUnit.net 00:02:18.94]     ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.TheLockSurvivesAHostRestart [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.TheLockSurvivesAHostRestart [6 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Locked
+Actual:   OK
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.TheLockSurvivesAHostRestart() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenLockTests.cs:line 131
+   at ALKAROS.Host.Tests.DualScreen.DualScreenLockTests.TheLockSurvivesAHostRestart() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenLockTests.cs:line 131
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     4, Başarılı:     4, Atlanan:     0, Toplam:     8, Süre: 2 m 21 s - ALKAROS.Host.Tests.dll (net8.0)

@@ -40,6 +40,52 @@ namespace ALKAROS.Host.DualScreen;
 
 public static partial class DualScreenApplication
 {
+    // V1-RMD-1269 (F0140): these calls must work on a locked session: unlock with the PIN, read the lock, sign out
+    // and sign in again. Every other API or hub request that presents a locked session gets 423.
+    private static readonly string[] LockExemptPaths =
+    [
+        "/api/v1/auth/unlock",
+        "/api/v1/auth/lock-status",
+        "/api/v1/auth/logout",
+        "/api/v1/auth/login",
+    ];
+
+    private static void UseSessionLock(WebApplication app)
+    {
+        app.Use(async (context, next) =>
+        {
+            var path = context.Request.Path;
+            var guarded = path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
+                || path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase);
+            if (!guarded || Array.Exists(LockExemptPaths, exempt => path.Equals(exempt, StringComparison.OrdinalIgnoreCase))
+                || !await PresentedSessionLockedAsync(context))
+            {
+                await next();
+                return;
+            }
+
+            await Error(context, StatusCodes.Status423Locked, "SESSION_LOCKED", "Ekran kilitli. Devam etmek için PIN girin.")
+                .ExecuteAsync(context);
+        });
+    }
+
+    /// <summary>
+    /// Every session cookie the request presents is checked, so dropping one cookie cannot route around a locked
+    /// session that the other cookie still carries.
+    /// </summary>
+    private static async Task<bool> PresentedSessionLockedAsync(HttpContext context)
+    {
+        var store = context.RequestServices.GetRequiredService<DualScreenStore>();
+        foreach (var cookieName in new[] { CashierCookieName, CatalogManagementEndpoints.ManagerCookieName })
+        {
+            var session = await store.FindSessionAsync(context.Request.Cookies[cookieName], context.RequestAborted);
+            if (session is { Locked: true })
+                return true;
+        }
+
+        return false;
+    }
+
     private static void MapApi(WebApplication app)
     {
         app.MapGet("/health/ready", async (DualScreenStore store, CancellationToken cancellationToken) =>
@@ -90,6 +136,15 @@ public static partial class DualScreenApplication
 
             if (newTerminalKey is not null)
                 AppendCookie(context, terminalKeyCookie, newTerminalKey, DateTimeOffset.UtcNow.Add(TerminalKeyLifetime));
+            // V1-RMD-1269: a locked session of another user in this browser is ended, so signing in as someone
+            // else cannot leave the previous person's locked session behind.
+            foreach (var cookieName in new[] { CashierCookieName, CatalogManagementEndpoints.ManagerCookieName })
+            {
+                var previous = await store.FindSessionAsync(context.Request.Cookies[cookieName], cancellationToken);
+                if (previous is { Locked: true } && previous.UserId != success.UserId)
+                    await sessions.RevokeAsync(previous.SessionId, cancellationToken);
+            }
+
             await sessions.RevokeDeviceAsync(success.UserId, deviceId, cancellationToken);
             var (session, rawToken) = await sessions.CreateSessionAsync(
                 success.UserId, deviceId, SessionTokenIssuer.DefaultLifetime, cancellationToken);
@@ -222,6 +277,16 @@ public static partial class DualScreenApplication
                     principal.UserId, $"cashier:{terminalId:D}", context.Request.Cookies[CashierCookieName]!,
                     SessionTokenIssuer.DefaultLifetime, cancellationToken);
                 AppendCookie(context, CashierCookieName, rawToken, session.ExpiresAt);
+
+                // V1-RMD-1269: a locked manager/supervisor session presented with this device is ended too; the
+                // user signs in again for management screens.
+                var managerSession = await store.FindSessionAsync(
+                    context.Request.Cookies[CatalogManagementEndpoints.ManagerCookieName], cancellationToken);
+                if (managerSession is { Locked: true })
+                {
+                    await sessions.RevokeAsync(managerSession.SessionId, cancellationToken);
+                    context.Response.Cookies.Delete(CatalogManagementEndpoints.ManagerCookieName);
+                }
             }
 
             if (result is UnlockFailure { Reason: UnlockFailureReason.LockedOut })
@@ -245,6 +310,44 @@ public static partial class DualScreenApplication
                     new { error = new { code = "INVALID_PIN", message = "PIN hatalı." } },
                     statusCode: StatusCodes.Status401Unauthorized),
             };
+        }).RequireRateLimiting("terminal-read");
+
+        // V1-RMD-1269: locks every session the request presents. Refused without a PIN, so a device is never locked
+        // into a state where only a full sign-in could bring it back.
+        app.MapPost("/api/v1/auth/lock", async (
+            Guid terminalId,
+            HttpContext context,
+            DualScreenStore store,
+            IUserStore users,
+            IDeviceSessionService sessions,
+            CancellationToken cancellationToken) =>
+        {
+            var principal = await RequireCashierAsync(context, terminalId, store, cancellationToken);
+            if ((await users.GetByIdAsync(principal.UserId, cancellationToken))?.PinHash is null)
+            {
+                return Results.Json(
+                    new { error = new { code = "PIN_NOT_SET", message = "Bu kullanıcı için PIN tanımlı değil." } },
+                    statusCode: StatusCodes.Status409Conflict);
+            }
+
+            foreach (var cookieName in new[] { CashierCookieName, CatalogManagementEndpoints.ManagerCookieName })
+            {
+                var presented = await store.FindSessionAsync(context.Request.Cookies[cookieName], cancellationToken);
+                if (presented is not null)
+                    await sessions.LockAsync(presented.SessionId, cancellationToken);
+            }
+
+            return Results.Ok(new { locked = true });
+        }).RequireRateLimiting("terminal-write");
+
+        app.MapGet("/api/v1/auth/lock-status", async (
+            Guid terminalId,
+            HttpContext context,
+            DualScreenStore store,
+            CancellationToken cancellationToken) =>
+        {
+            await RequireCashierAsync(context, terminalId, store, cancellationToken);
+            return Results.Ok(new { locked = await PresentedSessionLockedAsync(context) });
         }).RequireRateLimiting("terminal-read");
 
         // V1-RMD-151: setting or clearing one's own PIN. The current password

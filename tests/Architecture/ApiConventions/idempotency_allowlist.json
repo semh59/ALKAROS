@@ -81,6 +81,10 @@
       "reason": "Oturum işlemi (giriş, çıkış, PIN, kilit açma); isteğinde tekrar anahtarı yok. Anahtar, deneme sayacı ve oturum güvenliğiyle birlikte tasarlanmalı.",
       "task": "V1-IAM-024"
     },
+    "POST /api/v1/auth/lock": {
+      "reason": "Kilit oturum satırına yazılır (locked_at); aynı çağrının tekrarı aynı kilidi bırakır ve ilk kilit zamanı korunur.",
+      "task": "V1-RMD-1269"
+    },
     "POST /api/v1/auth/logout": {
       "reason": "Oturum işlemi (giriş, çıkış, PIN, kilit açma); isteğinde tekrar anahtarı yok. Anahtar, deneme sayacı ve oturum güvenliğiyle birlikte tasarlanmalı.",
       "task": "V1-IAM-024"

@@ -91,6 +91,21 @@ public sealed class PostgresDeviceSessionRepository : IDeviceSessionRepository
         return affected > 0;
     }
 
+    public async Task<bool> LockAsync(Guid sessionId, DateTimeOffset lockedAt, CancellationToken cancellationToken = default)
+    {
+        await using var command = _dataSource.CreateCommand(
+            $"""
+            UPDATE {Sessions}
+            SET locked_at = COALESCE(locked_at, @locked_at)
+            WHERE session_id = @session_id AND revoked_at IS NULL AND expires_at > @locked_at;
+            """);
+        command.Parameters.AddWithValue("session_id", sessionId);
+        command.Parameters.AddWithValue("locked_at", lockedAt);
+
+        var affected = await command.ExecuteNonQueryAsync(cancellationToken);
+        return affected > 0;
+    }
+
     public async Task<int> RevokeForDeviceAsync(Guid userId, string deviceId, DateTimeOffset revokedAt, CancellationToken cancellationToken = default)
     {
         await using var command = _dataSource.CreateCommand(

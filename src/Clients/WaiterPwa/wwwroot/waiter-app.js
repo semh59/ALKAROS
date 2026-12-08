@@ -27,7 +27,7 @@ import { toast } from './js/toast.js';
 import { closeOptions } from './js/options-sheet.js';
 import {
   requestWakeLock, toggleFullscreen, onFullscreenChange,
-  openPinSheet, confirmPin, resetIdleTimer, lockScreen, reapplyPersistedLock, renderPinDots, renderPinPad, submitPin,
+  openPinSheet, confirmPin, resetIdleTimer, lockScreen, presentLock, signInWithPassword, renderPinDots, renderPinPad, submitPin,
 } from './js/kiosk-lock.js';
 import {
   loadZones, loadTables, renderZones, renderTables, showScreen, openTable,
@@ -98,6 +98,7 @@ import { openProfileSheet, openShiftSummarySheet } from './js/sheets/profile.js'
       applyUser(result.data);
       return 'yes';
     }
+    if (result.status === 423 && result.data && result.data.error && result.data.error.code === 'SESSION_LOCKED') return 'locked';
     if (result.status === 401 || result.status === 403) return 'no';
     return 'offline';
   }
@@ -599,6 +600,16 @@ import { openProfileSheet, openShiftSummarySheet } from './js/sheets/profile.js'
     el.optionsBody.addEventListener('click', onOptionsBodyClick);
     el.optionsConfirm.addEventListener('click', onOptionsConfirm);
 
+    el.lockSignIn.addEventListener('click', () => void signInWithPassword());
+    // V1-RMD-1269: the server is the authority on the lock. A 423 from any call locks the screen; the live
+    // connection is closed while locked and reopened after the PIN.
+    window.addEventListener('alkaros:session-locked', () => presentLock(null));
+    window.addEventListener('alkaros:locked', () => {
+      if (hub) void hub.stop();
+      hub = null;
+    });
+    window.addEventListener('alkaros:unlocked', () => connectHub());
+
     el.pinKeys.addEventListener('click', (event) => {
       const key = event.target.closest('[data-pin]');
       if (!key) return;
@@ -910,8 +921,15 @@ import { openProfileSheet, openShiftSummarySheet } from './js/sheets/profile.js'
       showLogin();
       return;
     }
-    // Locked before any data loads, and it stays locked if loading fails.
-    reapplyPersistedLock();
+    // The server says the session is locked: no data loads until the PIN is entered, then the session is loaded
+    // the same way a fresh start loads it.
+    if (session === 'locked') {
+      presentLock(async () => {
+        await hasValidSession();
+        await start();
+      });
+      return;
+    }
     await start();
   }
 

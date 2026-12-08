@@ -155,7 +155,7 @@ export const el = {};
   'optionsBackdrop', 'optionsSheet', 'optionsTitle', 'optionsSub', 'optionsBody',
   'optionsClose', 'optionsConfirm', 'optionsFootLabel', 'optionsFootValue',
   'toasts', 'loginOverlay', 'loginForm', 'loginUsername', 'loginPassword', 'loginError', 'loginSubmit',
-  'lockOverlay', 'lockSub', 'pinDots', 'pinKeys'
+  'lockOverlay', 'lockSub', 'pinDots', 'pinKeys', 'lockSignIn'
 ].forEach((id) => { el[id] = document.getElementById(id); });
 
 // V1-RMD-170: the write side of state.draftsByTable, reunited here with

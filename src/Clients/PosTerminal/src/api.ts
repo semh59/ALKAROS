@@ -20,6 +20,7 @@ import type {
   TokenTerminalCredentialStatus,
   UserLookupResult,
 } from "./contracts";
+import { sessionLockedText } from "./strings";
 
 // V1-CDP-002/004: fetchIdleScreensaver's result — the content type decides
 // whether CustomerDisplay.tsx renders an <img> or a <video>.
@@ -138,10 +139,11 @@ async function request<T>(
     // never a session to drop) - the handler only sets state to what it
     // already is in that case.
     if (response.status === 401 && !keepSessionOn401) onSessionExpired?.();
+    const code = body?.error?.code ?? "REQUEST_FAILED";
     throw new ApiError(
       response.status,
-      body?.error?.code ?? "REQUEST_FAILED",
-      body?.error?.message ?? "İşlem tamamlanamadı.",
+      code,
+      code === "SESSION_LOCKED" ? sessionLockedText : (body?.error?.message ?? "İşlem tamamlanamadı."),
       retryAfterSeconds(response.headers),
     );
   }

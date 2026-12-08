@@ -191,3 +191,6 @@ public sealed record CashierPrincipal(Guid UserId, Guid TerminalId, Guid Session
 public sealed record DisplayPrincipal(Guid DisplayId, Guid TerminalId, Guid SessionId, DateTimeOffset ExpiresAt);
 
 public sealed record OrderMutationResult(Guid OrderId, long Revision);
+
+/// <summary>V1-RMD-1269: an active device session behind a cookie and whether the kiosk lock holds it.</summary>
+public sealed record CookieSession(Guid SessionId, Guid UserId, bool Locked);

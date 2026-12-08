@@ -1,0 +1,10 @@
+D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\bin\Debug\net8.0\ALKAROS.Host.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:09:46.64]     ALKAROS.Host.Tests.DualScreen.DualScreenHalfPortionTests.AddingToAHalfPortionLineAfterTheFlagWasSwitchedOffIsRefusedAndLeavesTheLineAlone [FAIL]
+  Başarısız ALKAROS.Host.Tests.DualScreen.DualScreenHalfPortionTests.AddingToAHalfPortionLineAfterTheFlagWasSwitchedOffIsRefusedAndLeavesTheLineAlone [1 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Success
+Actual:   MigrationFailed
+  Yığın İzleme:
+     at ALKAROS.Host.Tests.DualScreen.DualScreenHalfPortionTests.InitializeAsync() in D:\PROJECT\ALKAROS\tests\Host\MigrationComposition\DualScreen\DualScreenHalfPortionTests.cs:line 28

@@ -1,7 +1,7 @@
 # V1-RMD-1269 - Kiosk kilidi sunucu tarafında oturumu durdurur (F0140)
 
 - Task ID: V1-RMD-1269
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing

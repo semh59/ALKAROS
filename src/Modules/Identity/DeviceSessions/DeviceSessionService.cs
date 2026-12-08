@@ -45,6 +45,9 @@ public sealed class DeviceSessionService : IDeviceSessionService
     public Task<bool> RevokeAsync(Guid sessionId, CancellationToken cancellationToken = default)
         => _repository.RevokeAsync(sessionId, DateTimeOffset.UtcNow, cancellationToken);
 
+    public Task<bool> LockAsync(Guid sessionId, CancellationToken cancellationToken = default)
+        => _repository.LockAsync(sessionId, DateTimeOffset.UtcNow, cancellationToken);
+
     public Task<int> RevokeDeviceAsync(Guid userId, string deviceId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrEmpty(deviceId);

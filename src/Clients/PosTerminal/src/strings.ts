@@ -56,6 +56,9 @@ export const navLabels = {
   management: "Yönetim",
 } as const;
 
+/** V1-RMD-1269: the server holds the kiosk lock; shown in place of the raw SESSION_LOCKED code. */
+export const sessionLockedText = "Ekran kilitli. Devam etmek için PIN girin.";
+
 /** Yönetim alanı kabuğu ve Gün sonu ve mutabakat bölümü (V1-RMD-445). */
 export const managementText = {
   title: "Yönetim",

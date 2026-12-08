@@ -338,3 +338,23 @@ describe("addItem line note", () => {
     expect(await bodyOf("")).not.toHaveProperty("specialInstructions");
   });
 });
+
+describe("kiosk lock answer", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("shows the Turkish lock text, never the raw SESSION_LOCKED code, on a 423 from any call", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(
+      jsonResponse({ error: { code: "SESSION_LOCKED", message: "Ekran kilitli. Devam etmek için PIN girin." } }, 423),
+    ));
+
+    const failure = (await api.createPairing("d").catch((reason: unknown) => reason)) as ApiError;
+
+    expect(failure).toBeInstanceOf(ApiError);
+    expect(failure.status).toBe(423);
+    expect(failure.code).toBe("SESSION_LOCKED");
+    expect(failure.message).toBe("Ekran kilitli. Devam etmek için PIN girin.");
+    expect(failure.message).not.toContain("SESSION_LOCKED");
+  });
+});

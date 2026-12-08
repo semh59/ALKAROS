@@ -9,7 +9,7 @@
   },
   "phaseBRange": {
     "min": "031",
-    "max": "237"
+    "max": "238"
   },
   "migrations": [
     {
@@ -2032,6 +2032,14 @@
       "phase": "B",
       "tables": [
         "daily_menu_counter_sales"
+      ],
+      "deferredConstraints": []
+    },
+    {
+      "id": "238",
+      "phase": "B",
+      "tables": [
+        "device_sessions"
       ],
       "deferredConstraints": []
     }

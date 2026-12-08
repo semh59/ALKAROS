@@ -22,6 +22,12 @@ public interface IDeviceSessionService
 
     Task<bool> RevokeAsync(Guid sessionId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// V1-RMD-1269: locks an active session until a correct PIN unlocks it. A locked session keeps
+    /// authenticating; the Host refuses its requests with 423 (see DualScreenApplication).
+    /// </summary>
+    Task<bool> LockAsync(Guid sessionId, CancellationToken cancellationToken = default);
+
     Task<int> RevokeDeviceAsync(Guid userId, string deviceId, CancellationToken cancellationToken = default);
 
     /// <summary>V15-SEC-002: revokes every active session for a user, all devices.</summary>

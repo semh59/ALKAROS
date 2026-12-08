@@ -1,0 +1,5 @@
+db=alkaros_mig_1269_182910
+before_up locked_at_cols=0
+up_exit=0 locked_at_cols=1
+down_exit=0 locked_at_cols=0
+up_again_exit=0 locked_at_cols=1

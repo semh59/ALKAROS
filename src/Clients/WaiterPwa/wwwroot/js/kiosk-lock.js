@@ -131,11 +131,9 @@ export async function confirmPin() {
   toast(removing ? 'Ekran kilidi kaldırıldı.' : 'Ekran kilidi kuruldu.');
 }
 
-const LOCKED_KEY = 'alkaros_waiter_locked';
-
-export function reapplyPersistedLock() {
-  if (state.pinArmed && localStorage.getItem(LOCKED_KEY) === '1') lockScreen();
-}
+// V1-RMD-1269: the lock is held by the server. A reload finds out from /auth/session (423) and comes back here, so
+// nothing about the lock is kept in the browser. `afterUnlock` runs once after a correct PIN (boot resumes there).
+let afterUnlock = null;
 
 let idleTimer = null;
 
@@ -145,12 +143,34 @@ export function resetIdleTimer() {
   idleTimer = window.setTimeout(lockScreen, IDLE_LOCK_MS);
 }
 
-export function lockScreen() {
+// Asks the server to hold the lock, then shows the overlay. A 409 means the account has no PIN, so there is no lock.
+export async function lockScreen() {
   if (!state.pinArmed || state.locked) return;
+  const result = await api(`/api/v1/auth/lock?terminalId=${state.terminalId}`, { method: 'POST', body: {} });
+  if (result.ok) {
+    presentLock(null);
+    return;
+  }
+  if (result.status === 409) {
+    // The server has no PIN for this account, so this device has no lock to offer.
+    state.pinArmed = false;
+    localStorage.setItem('alkaros_waiter_pin_armed', '0');
+    toast('Bu hesapta PIN tanımlı değil, ekran kilidi kapatıldı.', { warning: true });
+    return;
+  }
+  // Fail closed: the screen locks here even when the server could not take the lock. Unlocking still needs the
+  // server to check the PIN, so an offline lock cannot be walked around.
+  presentLock(null);
+}
+
+// Shows the lock overlay for a session the server reports as locked (or has just locked).
+export function presentLock(onUnlock) {
+  if (state.locked) {
+    if (onUnlock) afterUnlock = onUnlock;
+    return;
+  }
   state.locked = true;
-  // Persisted so a page reload cannot walk around the lock: init() re-locks
-  // while this flag is set and the session is still valid.
-  localStorage.setItem(LOCKED_KEY, '1');
+  afterUnlock = onUnlock;
   state.pinBuffer = '';
   el.lockSub.textContent = 'PIN kodunuzu girin';
   el.pinDots.classList.remove('is-wrong');
@@ -161,6 +181,13 @@ export function lockScreen() {
   // around it.
   trapBackgroundExcept(el.lockOverlay);
   el.pinKeys.querySelector('[data-pin="1"]')?.focus();
+  window.dispatchEvent(new Event('alkaros:locked'));
+}
+
+// The lock screen's own way out: end the locked session, then the password sign-in.
+export async function signInWithPassword() {
+  await api(`/api/v1/auth/logout?terminalId=${state.terminalId}`, { method: 'POST', body: {} });
+  showLogin();
 }
 
 export function renderPinDots() {
@@ -193,24 +220,22 @@ export async function submitPin() {
 
   if (result.ok) {
     state.locked = false;
-    localStorage.setItem(LOCKED_KEY, '0');
     state.pinBuffer = '';
     el.lockOverlay.hidden = true;
     releaseTrap();
+    window.dispatchEvent(new Event('alkaros:unlocked'));
     resetIdleTimer();
+    const next = afterUnlock;
+    afterUnlock = null;
+    if (next) await next();
     return;
   }
 
   if (result.status === 409) {
-    // The server says this account has no PIN, so the flag on this device
-    // is stale - drop the lock rather than trapping the waiter behind it.
-    state.pinArmed = false;
-    localStorage.setItem('alkaros_waiter_pin_armed', '0');
-    localStorage.setItem(LOCKED_KEY, '0');
-    state.locked = false;
-    el.lockOverlay.hidden = true;
-    releaseTrap();
-    toast('Bu hesapta PIN tanımlı değil, kilit kaldırıldı.', { warning: true });
+    // The server has no PIN for this account, and it still holds the session locked: only a full sign-in
+    // (after the logout) can end the lock.
+    toast('Bu hesapta PIN tanımlı değil. Şifrenizle giriş yapın.', { warning: true });
+    await signInWithPassword();
     return;
   }
 
