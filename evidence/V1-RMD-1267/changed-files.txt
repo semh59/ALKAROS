@@ -1,0 +1,1 @@
+tests/Host/MigrationComposition/DualScreen/DualScreenStoreTests.cs

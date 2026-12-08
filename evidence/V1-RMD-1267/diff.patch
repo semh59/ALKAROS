@@ -1,0 +1,41 @@
+diff --git a/tests/Host/MigrationComposition/DualScreen/DualScreenStoreTests.cs b/tests/Host/MigrationComposition/DualScreen/DualScreenStoreTests.cs
+index 34a6be3a1..39bcdf26b 100644
+--- a/tests/Host/MigrationComposition/DualScreen/DualScreenStoreTests.cs
++++ b/tests/Host/MigrationComposition/DualScreen/DualScreenStoreTests.cs
+@@ -1287,6 +1287,36 @@ public sealed class DualScreenStoreTests : IAsyncLifetime
+         Assert.Null(item.RemainingCount);
+     }
+ 
++    [Fact]
++    public async Task GetCatalogAsyncKeepsAProductWhoseOnlyMappedItemHasNoDefaultLocation()
++    {
++        var productId = Guid.NewGuid();
++        await SeedProductAsync(productId);
++        await SeedUnlocatedStockMappingAsync(productId, quantityMultiplier: 1.0m);
++
++        var page = await _store!.GetCatalogAsync(null, 50, null, CancellationToken.None);
++
++        var item = Assert.Single(page.Items, p => p.ProductId == productId);
++        Assert.Null(item.RemainingCount);
++    }
++
++    private async Task SeedUnlocatedStockMappingAsync(Guid productId, decimal quantityMultiplier)
++    {
++        var suffix = Guid.NewGuid().ToString("N")[..8];
++        await using var command = _dataSource!.CreateCommand(
++            """
++            INSERT INTO inventory.stock_items (id, code, name, item_type, tracking_unit_code, default_location_id)
++            VALUES (@stock_item_id, @stock_item_code, 'Unlocated Test Stock Item', 'Portion', 'adet', NULL);
++            INSERT INTO inventory.product_stock_mappings (product_id, stock_item_id, quantity_multiplier)
++            VALUES (@product_id, @stock_item_id, @quantity_multiplier);
++            """);
++        command.Parameters.AddWithValue("stock_item_id", Guid.NewGuid());
++        command.Parameters.AddWithValue("stock_item_code", "UNLOC-" + suffix);
++        command.Parameters.AddWithValue("product_id", productId);
++        command.Parameters.AddWithValue("quantity_multiplier", quantityMultiplier);
++        await command.ExecuteNonQueryAsync();
++    }
++
+     [Fact]
+     public async Task GetCatalogAsyncDropsProductWhenStockExhausted()
+     {
