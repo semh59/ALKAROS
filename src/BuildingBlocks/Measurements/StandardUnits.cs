@@ -31,10 +31,14 @@ public static class StandardUnits
 
     /// <summary>
     /// Alias codes that name the same unit as their canonical code: they convert 1:1 with no operator rule.
+    /// Koli and paket are not aliases of piece or adet (a box or pack is not a piece), so they still need a rule there.
     /// </summary>
     public static readonly FrozenDictionary<string, string> CanonicalCodes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        [Adet.Code] = Piece.Code
+        [Adet.Code] = Piece.Code,
+        [Porsiyon.Code] = Portion.Code,
+        [Paket.Code] = Pack.Code,
+        [Koli.Code] = Box.Code
     }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>

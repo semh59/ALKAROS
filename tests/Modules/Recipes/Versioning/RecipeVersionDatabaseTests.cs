@@ -326,6 +326,21 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
     }
 
     [Fact]
+    public async Task AnIngredientInATurkishAliasOfItsStockUnitIsAcceptedWithoutARuleButAPieceStockItemIsNot()
+    {
+        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Kutulu bisküvi");
+        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
+
+        var koliOnBox = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Koli bisküvi", "box"), 1m, "koli");
+        var porsiyonOnPortion = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Porsiyon çorba", "portion"), 1m, "porsiyon");
+        var koliOnPiece = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Koli adet", "piece"), 1m, "koli");
+
+        await koliOnBox.Should().NotThrowAsync("koli and box are one unit");
+        await porsiyonOnPortion.Should().NotThrowAsync("porsiyon and portion are one unit");
+        await koliOnPiece.Should().ThrowAsync<IngredientUnitRuleMissingException>("koli and piece still need a rule");
+    }
+
+    [Fact]
     public async Task AddIngredientRejectsAdetForAPorsiyonStockItemWithoutAConversionRule()
     {
         var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Kutulu içecek");

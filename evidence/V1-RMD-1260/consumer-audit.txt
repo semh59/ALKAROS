@@ -1,0 +1,33 @@
+V1-RMD-1260 tüketici denetimi (kanıt: consumer-callers.txt; kaynak: git grep, son kod)
+
+Yeni eşleme: porsiyon->portion, paket->pack, koli->box (CanonicalCodes). koli/paket ile piece/adet arası hâlâ kural ister.
+
+HasDefinedConversion çağrıları (kural kapısı):
+- OrderStockConsumptionService:336 (teorik tüketim). Etki: koli/box, porsiyon/portion, paket/pack kuralsız tanımlı; reddedilmiş yazım tanımsız
+  (sipariş atlar, uyarı loglar). Test: TableDraft theory (koli/adet kuralsız kalır), loader testleri.
+- ProductionStockEffectService:200 (malzeme) ve :603 (parti birimi). Etki: porsiyon verimli reçete + portion partisi kuralsız tamamlanır
+  (409 BATCH_UNIT_MISMATCH gerilemesi kapanır). Test: APortionBatchCompletesAgainstAPorsiyonYieldRecipeWithoutARule.
+- IRecipeCostSnapshotService:81 (maliyet). Etki: aynı kapı. Test: CostSnapshots 16 yeşil (kural eksik testi korunur).
+
+CanConvert / TryConvert / Convert çağrıları (stok hareketi, fire, sayım, mal kabul):
+- StockMovementService:64, InventoryAdjustmentService:77/83, WasteRecordingService:109/114, IPurchasingService:246/252.
+  SAYISAL ETKİ VAR (kasıtlı, CTO kararı). Kural, kendi yazımında tanımlı olduğunda eşanlamlısına da uygulanır. Örnek: `koli`->`adet` 12
+  kayıtlıysa, `box` birimli 5 alım artık 60 adet (önce 1:1 kabul ile 5 adetti). `koli`->`piece` ile `box`->`piece` aynı çifttir.
+  Kural olmayan Count çiftleri hâlâ 1:1 kabul edilir (V1-RMD-1258 residual R4b).
+  Reddedilmiş (refuse) çiftler: CanConvert ve TryConvert false, Convert ContradictoryUnitConversionException fırlatır; hareket reddedilir.
+- OrderStockConsumptionService:346, ProductionStockEffectService:204/606, IRecipeCostSnapshotService:83: yalnız HasDefinedConversion
+  kapısından geçen çiftlerde çağrılır; kapı değişikliği dolaylı olarak uygular.
+
+RecipeLifecycleService (kayıt kontrolü, 56-61):
+- Kanonik karşılaştırma. Ingredient koli / tracking box kuralsız kabul (kanonik özdeş). Test: RecipeVersionDatabaseTests.
+- BİLİNEN SINIR (R9): kayıt kontrolü reddedilmiş çifti görmez. Böyle bir reçete kaydedilebilir, satışta malzeme atlanır ve uyarı loglanır.
+  Bu dosya bu görevin yüzeyinde değil; ayrı görev.
+
+Veritabanı kuralları (ikinci yazımla saklanmış satırlar):
+- Yükleyici: RegisterConversion'da reddedilen satır loglanır (5910). Sonra RefuseStoredConversion, tüm yükleme bittikten sonra uygulanır:
+  - özdeş yazım (box->box) ve fiziksel çift (kg->g) reddedilmez; standart faktör geçerli kalır.
+  - diğer çiftler (koli->box, koli->piece ile box->piece çakışması) yazım ve kanonik çift olarak reddedilir.
+- Başarılı bir RegisterConversion (yönetici düzeltmesi) aynı kanonik çiftin tüm reddedilmiş yazımlarını temizler (ClearRefusal). Testler: aynı yazımla düzeltme ve farklı yazımla düzeltme (box->piece düzeltmesi koli->piece reddini de kaldırır).
+- Yeni kural POST /unit-conversions RegisterConversion'dan geçer; çelişki kayda girmeden reddedilir.
+
+Kapsam dışı kalan (residual): reddedilmiş bir satırın veritabanındaki kaydı temizlenmez; düzeltme yönetici işidir (migration yok).

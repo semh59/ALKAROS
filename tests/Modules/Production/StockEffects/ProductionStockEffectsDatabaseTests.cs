@@ -650,6 +650,37 @@ public sealed class ProductionStockEffectsDatabaseTests : IClassFixture<Producti
     }
 
     [Fact]
+    public async Task APortionBatchCompletesAgainstAPorsiyonYieldRecipeWithoutARule()
+    {
+        var (_, _, tomatoId, _, locationId) = await SeedRecipeAndStockAsync();
+        var versionId = Guid.NewGuid();
+        await using (var conn = await _db.DataSource.OpenConnectionAsync())
+        await using (var cmd = new NpgsqlCommand(
+            """
+            INSERT INTO recipe.recipes (id, code, name, created_at, row_version)
+            VALUES (@recipe, @code, 'Sarma', NOW(), 1);
+            INSERT INTO recipe.recipe_versions (id, recipe_id, version_number, status, yield_quantity, yield_unit_code, created_at, row_version)
+            VALUES (@version, @recipe, 1, 'Active', 1.0000, 'porsiyon', NOW(), 1);
+            INSERT INTO recipe.recipe_ingredients (id, recipe_version_id, ingredient_item_id, quantity, unit_code, loss_percentage, created_at)
+            VALUES (gen_random_uuid(), @version, @tomato, 2.0000, 'kg', 0.00, NOW());
+            """, conn))
+        {
+            cmd.Parameters.AddWithValue("recipe", Guid.NewGuid());
+            cmd.Parameters.AddWithValue("code", "RCP-" + Guid.NewGuid().ToString("N")[..8]);
+            cmd.Parameters.AddWithValue("version", versionId);
+            cmd.Parameters.AddWithValue("tomato", tomatoId);
+            await cmd.ExecuteNonQueryAsync();
+        }
+        var batchId = await CreateBatchAsync(versionId, locationId, plannedQuantity: 3.0m);
+        var before = await OnHandAsync(tomatoId, locationId);
+
+        await _service.ExecuteBatchStockEffectsAsync(new ExecuteBatchStockEffectsCommand(
+            BatchId: batchId, ActualQuantity: 3.0m, SourceLocationId: locationId));
+
+        (await OnHandAsync(tomatoId, locationId)).Should().Be(before - 6.0000m);
+    }
+
+    [Fact]
     public async Task ACountDimensionIngredientWithoutAUnitRuleIsRefusedAndConsumesNothing()
     {
         var (locationId, eggId, versionId) = await SeedEggRecipeAsync("koli");

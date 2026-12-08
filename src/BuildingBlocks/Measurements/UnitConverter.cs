@@ -29,6 +29,11 @@ public sealed class UnitConverter : IUnitConverter
     private readonly ConcurrentDictionary<(string From, string To), bool> _directlyRegisteredPairs =
         new();
 
+    // Stored rows the loader refused, keyed by the spelling as written and by the canonical pair. A canonical pair
+    // refused under one spelling is refused under every spelling of it.
+    private readonly ConcurrentDictionary<(string From, string To), bool> _refusedSpellings = new();
+    private readonly ConcurrentDictionary<(string From, string To), bool> _refusedPairs = new();
+
     // The spelling (as the caller wrote it) that first registered each canonical direct pair.
     private readonly ConcurrentDictionary<(string From, string To), (string From, string To)> _registeredSpellings =
         new();
@@ -48,6 +53,12 @@ public sealed class UnitConverter : IUnitConverter
     }
 
     public void RegisterConversion(string fromUnitCode, string toUnitCode, decimal factor)
+    {
+        Register(fromUnitCode, toUnitCode, factor);
+        ClearRefusal(fromUnitCode, toUnitCode);
+    }
+
+    private void Register(string fromUnitCode, string toUnitCode, decimal factor)
     {
         if (string.IsNullOrWhiteSpace(fromUnitCode))
             throw new ArgumentException("From unit code cannot be empty.", nameof(fromUnitCode));
@@ -158,6 +169,8 @@ public sealed class UnitConverter : IUnitConverter
 
         var from = Normalize(fromUnitCode);
         var to = Normalize(toUnitCode);
+        if (IsRefused(fromUnitCode, toUnitCode))
+            return false;
         // The same unit on both sides needs no rule, known or not: a batch measured in its own yield unit is never converted.
         if (from == to)
             return true;
@@ -166,8 +179,61 @@ public sealed class UnitConverter : IUnitConverter
         return IsKnownUnit(from) && IsKnownUnit(to) && HasStandardConversion(from, to);
     }
 
+    public void RefuseStoredConversion(string fromUnitCode, string toUnitCode)
+    {
+        var spelled = Spelled(fromUnitCode, toUnitCode);
+        var from = Normalize(fromUnitCode);
+        var to = Normalize(toUnitCode);
+
+        // The identity of a unit and a physical pair (kg to g) keep their defined factor: a stored row that contradicts
+        // them is logged by the loader and ignored, so refusing it would only stop every stock movement of that unit.
+        if (spelled.From == spelled.To || IsPhysicalPair(from, to))
+            return;
+
+        _refusedSpellings[spelled] = true;
+        _refusedSpellings[(spelled.To, spelled.From)] = true;
+        if (from == to)
+            return;
+        _refusedPairs[(from, to)] = true;
+        _refusedPairs[(to, from)] = true;
+    }
+
+    private bool IsPhysicalPair(string from, string to) =>
+        _units.TryGetValue(from, out var fromDef) && _units.TryGetValue(to, out var toDef)
+        && fromDef.Dimension == toDef.Dimension && fromDef.Dimension != UnitDimension.Count;
+
     // Every operation keys on the canonical code, so an operator rule for one alias applies to its synonym too.
     private static string Normalize(string code) => StandardUnits.Canonical(code);
+
+    private static (string From, string To) Spelled(string fromUnitCode, string toUnitCode) =>
+        (fromUnitCode.Trim().ToLowerInvariant(), toUnitCode.Trim().ToLowerInvariant());
+
+    private bool IsRefused(string fromUnitCode, string toUnitCode) =>
+        _refusedSpellings.ContainsKey(Spelled(fromUnitCode, toUnitCode))
+        || _refusedPairs.ContainsKey((Normalize(fromUnitCode), Normalize(toUnitCode)));
+
+    // A rule registered after a refusal (a manager's correction) is the new truth for both spellings and the canonical pair.
+    private void ClearRefusal(string fromUnitCode, string toUnitCode)
+    {
+        var spelled = Spelled(fromUnitCode, toUnitCode);
+        _refusedSpellings.TryRemove(spelled, out _);
+        _refusedSpellings.TryRemove((spelled.To, spelled.From), out _);
+
+        var from = Normalize(fromUnitCode);
+        var to = Normalize(toUnitCode);
+        if (from == to)
+            return;
+
+        _refusedPairs.TryRemove((from, to), out _);
+        _refusedPairs.TryRemove((to, from), out _);
+        // A correction under one spelling also frees the refused spellings of the same canonical pair.
+        foreach (var key in _refusedSpellings.Keys)
+        {
+            var canonical = (Normalize(key.From), Normalize(key.To));
+            if (canonical == (from, to) || canonical == (to, from))
+                _refusedSpellings.TryRemove(key, out _);
+        }
+    }
 
     public UnitDimension GetDimension(string unitCode)
     {
@@ -193,6 +259,8 @@ public sealed class UnitConverter : IUnitConverter
             return false;
 
         if (string.IsNullOrWhiteSpace(fromUnitCode) || string.IsNullOrWhiteSpace(toUnitCode))
+            return false;
+        if (IsRefused(fromUnitCode, toUnitCode))
             return false;
 
         var from = Normalize(fromUnitCode);
@@ -236,6 +304,10 @@ public sealed class UnitConverter : IUnitConverter
 
         var from = Normalize(fromUnitCode);
         var to = Normalize(toUnitCode);
+
+        if (IsRefused(fromUnitCode, toUnitCode))
+            throw new ContradictoryUnitConversionException(
+                $"Conversion '{fromUnitCode}' -> '{toUnitCode}' is refused: its stored rule contradicts another rule.");
 
         if (from == to)
             return quantity;

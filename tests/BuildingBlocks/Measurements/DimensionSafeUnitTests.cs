@@ -223,7 +223,12 @@ public sealed class DimensionSafeUnitTests
     [InlineData("kg", "adet", false)]
     [InlineData("kg", "unknown-unit", false)]
     [InlineData("adet", "piece", true)]
-    [InlineData("paket", "pack", false)]
+    [InlineData("paket", "pack", true)]
+    [InlineData("koli", "adet", false)]
+    [InlineData("porsiyon", "adet", false)]
+    [InlineData("porsiyon", "portion", true)]
+    [InlineData("koli", "box", true)]
+    [InlineData("paket", "adet", false)]
     public void HasStandardConversionAcceptsOnlyIdenticalOrPhysicallyCompatibleUnits(string from, string to, bool expected)
     {
         _converter.HasStandardConversion(from, to).Should().Be(expected);
@@ -293,13 +298,17 @@ public sealed class DimensionSafeUnitTests
     [InlineData("kg", "g", true)]
     [InlineData(" ADET ", "adet", true)]
     [InlineData("adet", "koli", false)]
+    [InlineData("koli", "adet", false)]
+    [InlineData("koli", "piece", false)]
+    [InlineData("paket", "piece", false)]
     [InlineData("kg", "adet", false)]
     [InlineData("kg", "unknown-unit", false)]
     [InlineData("adet", "piece", true)]
     [InlineData("piece", "ADET", true)]
-    [InlineData("paket", "pack", false)]
-    [InlineData("koli", "box", false)]
-    [InlineData("porsiyon", "portion", false)]
+    [InlineData("paket", "pack", true)]
+    [InlineData("koli", "box", true)]
+    [InlineData("porsiyon", "portion", true)]
+    [InlineData(" PORSIYON ", "Portion", true)]
     [InlineData("xyz", "xyz", true)]
     [InlineData("xyz", "tepsi", false)]
     public void HasDefinedConversionWithoutARegisteredRuleAcceptsOnlyTheStandardPairs(string from, string to, bool expected)
@@ -312,6 +321,77 @@ public sealed class DimensionSafeUnitTests
     {
         _converter.Convert(4m, "tepsi", "tepsi").Should().Be(4m);
         _converter.Convert(4m, " TEPSI ", "tepsi").Should().Be(4m);
+    }
+
+    [Fact]
+    public void TheTurkishAliasesOfCountUnitsConvertOneToOneWithoutARule()
+    {
+        _converter.Convert(3m, "porsiyon", "portion").Should().Be(3m);
+        _converter.Convert(2m, "koli", "box").Should().Be(2m);
+        _converter.Convert(2m, "paket", "pack").Should().Be(2m);
+    }
+
+    [Fact]
+    public void ARefusedStoredSpellingIsUndefinedEvenWhenItsCanonicalPairIsTheSameUnit()
+    {
+        _converter.RefuseStoredConversion("koli", "box");
+
+        _converter.HasDefinedConversion("koli", "box").Should().BeFalse();
+        _converter.HasDefinedConversion("box", "koli").Should().BeFalse();
+        _converter.HasDefinedConversion("box", "box").Should().BeTrue();
+        _converter.HasDefinedConversion("koli", "koli").Should().BeTrue();
+        _converter.CanConvert("koli", "box").Should().BeFalse("a refused pair must not be converted 1:1 by stock movements");
+        var act = () => _converter.Convert(1m, "koli", "box");
+        act.Should().Throw<ContradictoryUnitConversionException>();
+    }
+
+    [Fact]
+    public void ACorrectionAfterACanonicalCollisionRefusalDefinesEverySpellingOfThatPair()
+    {
+        _converter.RefuseStoredConversion("box", "piece");
+
+        _converter.RegisterConversion("box", "piece", 24m);
+
+        _converter.HasDefinedConversion("koli", "adet").Should().BeTrue();
+        _converter.HasDefinedConversion("piece", "box").Should().BeTrue();
+        _converter.Convert(1m, "koli", "adet").Should().Be(24m);
+    }
+
+    [Fact]
+    public void ACorrectionUnderAnotherSpellingFreesTheRefusedSpellingsOfThatPair()
+    {
+        _converter.RefuseStoredConversion("koli", "piece");
+        _converter.RefuseStoredConversion("box", "piece");
+
+        _converter.RegisterConversion("box", "piece", 12m);
+
+        _converter.HasDefinedConversion("koli", "piece").Should().BeTrue();
+        _converter.Convert(1m, "koli", "piece").Should().Be(12m);
+    }
+
+    [Fact]
+    public void ARefusedSpellingIsDefinedAgainOnceTheManagerRegistersACorrection()
+    {
+        _converter.RefuseStoredConversion("koli", "box");
+
+        _converter.RegisterConversion("koli", "box", 1m);
+
+        _converter.HasDefinedConversion("koli", "box").Should().BeTrue();
+        _converter.Convert(2m, "koli", "box").Should().Be(2m);
+    }
+
+    [Fact]
+    public void ARefusedCanonicalCollisionIsUndefinedForEverySpelling()
+    {
+        _converter.RefuseStoredConversion("box", "piece");
+
+        _converter.HasDefinedConversion("koli", "piece").Should().BeFalse();
+        _converter.HasDefinedConversion("box", "adet").Should().BeFalse();
+        _converter.HasDefinedConversion("piece", "box").Should().BeFalse();
+        _converter.CanConvert("koli", "piece").Should().BeFalse("the first row's factor must not be applied either");
+        _converter.TryConvert(1m, "box", "piece", out _).Should().BeFalse();
+        var act = () => _converter.Convert(1m, "koli", "piece");
+        act.Should().Throw<ContradictoryUnitConversionException>();
     }
 
     [Fact]

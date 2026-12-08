@@ -1,0 +1,20 @@
+src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs:336:            if (stockItem is null || !_unitConverter.HasDefinedConversion(ingredient.UnitCode, stockItem.TrackingUn
+src/Host/Experience/Orders/OrderStockConsumption/OrderStockConsumptionService.cs:346:            var converted = _unitConverter.Convert(theoreticalQuantity, ingredient.UnitCode, stockItem.TrackingUnit
+src/Modules/Inventory/ManualAdjustments/InventoryAdjustmentService.cs:77:            if (!_unitConverter.CanConvert(requestedUnit, item.TrackingUnitCode))
+src/Modules/Inventory/ManualAdjustments/InventoryAdjustmentService.cs:83:            quantityInTrackingUnit = _unitConverter.Convert(request.Quantity, requestedUnit, item.TrackingUnitCode);
+src/Modules/Inventory/MovementLedger/StockMovementService.cs:64:            if (!_unitConverter.CanConvert(normalizedUnit, item.TrackingUnitCode))
+src/Modules/Inventory/WasteRecording/WasteRecordingService.cs:109:            if (!_unitConverter.CanConvert(requestedUnit, item.TrackingUnitCode))
+src/Modules/Inventory/WasteRecording/WasteRecordingService.cs:114:            normalizedQuantity = _unitConverter.Convert(request.Quantity, requestedUnit, item.TrackingUnitCode);
+src/Modules/Production/StockEffects/ProductionStockEffectService.cs:200:            if (!_unitConverter.HasDefinedConversion(ing.RecipeUnitCode, ing.StockTrackingUnitCode))
+src/Modules/Production/StockEffects/ProductionStockEffectService.cs:204:                _unitConverter.Convert(effectiveNativeQuantity, ing.RecipeUnitCode, ing.StockTrackingUnitCode),
+src/Modules/Production/StockEffects/ProductionStockEffectService.cs:603:        if (!_unitConverter.HasDefinedConversion(batchUnitCode, yieldUnitCode))
+src/Modules/Production/StockEffects/ProductionStockEffectService.cs:606:        return _unitConverter.Convert(actualQuantity, batchUnitCode, yieldUnitCode);
+src/Modules/Purchasing/OrdersAndReceipts/IPurchasingService.cs:246:                    if (!_unitConverter.CanConvert(line.UnitCode, stockItem.TrackingUnitCode))
+src/Modules/Purchasing/OrdersAndReceipts/IPurchasingService.cs:252:                    trackingQuantity = _unitConverter.Convert(eval.AcceptedQuantity, line.UnitCode, stockItem.TrackingUnitCode);
+src/Modules/Recipes/CostSnapshots/IRecipeCostSnapshotService.cs:81:            if (!_unitConverter.HasDefinedConversion(ingredient.UnitCode, stockUnit))
+src/Modules/Recipes/CostSnapshots/IRecipeCostSnapshotService.cs:83:            var stockQty = Math.Round(_unitConverter.Convert(effNativeQty, ingredient.UnitCode, stockUnit), 4, MidpointRounding.AwayF
+src/Modules/Recipes/Versioning/RecipeLifecycleService.cs:56:        var unit = StandardUnits.Canonical(unitCode);
+src/Modules/Recipes/Versioning/RecipeLifecycleService.cs:57:        var tracking = StandardUnits.Canonical(trackingUnitCode);
+src/Modules/Recipes/Versioning/RecipeLifecycleService.cs:58:        return _unitConverter.HasStandardConversion(unit, tracking)
+src/Modules/Recipes/Versioning/RecipeLifecycleService.cs:60:                (StandardUnits.Canonical(rule.FromUnitCode) == unit && StandardUnits.Canonical(rule.ToUnitCode) == tracking)
+src/Modules/Recipes/Versioning/RecipeLifecycleService.cs:61:                || (StandardUnits.Canonical(rule.FromUnitCode) == tracking && StandardUnits.Canonical(rule.ToUnitCode) == unit));

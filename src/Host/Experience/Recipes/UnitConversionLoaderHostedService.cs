@@ -108,6 +108,8 @@ public sealed class UnitConversionLoaderHostedService : IHostedService, IDisposa
             return false;
         }
 
+        // Refusals are applied after the whole batch: a refusal set mid-load would be cleared by a later valid row of the same pair.
+        var rejected = new List<UnitConversion>();
         foreach (var conversion in active)
         {
             try
@@ -118,10 +120,15 @@ public sealed class UnitConversionLoaderHostedService : IHostedService, IDisposa
             {
                 // Never let one bad/contradictory stored row (e.g. two rows written before this fix
                 // existed, with no runtime check to catch the conflict at write time) crash the whole
-                // Host on every future startup - log it loudly and keep loading the rest.
+                // Host on every future startup - log it loudly and keep loading the rest. The pair is refused
+                // at runtime too: otherwise an alias identity or the other row's factor would convert silently.
                 LogRejectedConversion(_logger, conversion.FromUnitCode, conversion.ToUnitCode, ex);
+                rejected.Add(conversion);
             }
         }
+
+        foreach (var conversion in rejected)
+            _converter.RefuseStoredConversion(conversion.FromUnitCode, conversion.ToUnitCode);
 
         return true;
     }

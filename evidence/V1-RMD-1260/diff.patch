@@ -1,0 +1,465 @@
+diff --git a/src/BuildingBlocks/Measurements/IUnitConverter.cs b/src/BuildingBlocks/Measurements/IUnitConverter.cs
+index cbe3a03d3..d5bafc671 100644
+--- a/src/BuildingBlocks/Measurements/IUnitConverter.cs
++++ b/src/BuildingBlocks/Measurements/IUnitConverter.cs
+@@ -12,9 +12,9 @@ public interface IUnitConverter
+     bool IsKnownUnit(string unitCode);
+ 
+     /// <summary>
+-    /// True when converting needs no operator rule: the same unit, two aliases of one unit (adet and piece), or two
+-    /// known units of one physical dimension (mass, volume). Other Count units (box, pack, ...) have no physical
+-    /// ratio, so two different ones need a rule.
++    /// True when converting needs no operator rule: the same unit, two aliases of one unit (adet and piece,
++    /// porsiyon and portion, paket and pack, koli and box), or two known units of one physical dimension (mass,
++    /// volume). Other Count units have no physical ratio, so two different ones need a rule.
+     /// </summary>
+     bool HasStandardConversion(string fromUnitCode, string toUnitCode);
+ 
+@@ -35,4 +35,11 @@ public interface IUnitConverter
+     /// not otherwise relate) that <see cref="Convert"/>/<see cref="TryConvert"/> then honour.
+     /// </summary>
+     void RegisterConversion(string fromUnitCode, string toUnitCode, decimal factor);
++
++    /// <summary>
++    /// Marks a stored conversion row that the runtime refused to load (it contradicts another row, or the aliases
++    /// made it contradict itself). Its spelled pair and its canonical pair are then undefined for
++    /// <see cref="HasDefinedConversion"/>, so no quantity is converted through them.
++    /// </summary>
++    void RefuseStoredConversion(string fromUnitCode, string toUnitCode);
+ }
+diff --git a/src/BuildingBlocks/Measurements/StandardUnits.cs b/src/BuildingBlocks/Measurements/StandardUnits.cs
+index c38f8a5e5..2ff0f97bc 100644
+--- a/src/BuildingBlocks/Measurements/StandardUnits.cs
++++ b/src/BuildingBlocks/Measurements/StandardUnits.cs
+@@ -31,10 +31,14 @@ public static class StandardUnits
+ 
+     /// <summary>
+     /// Alias codes that name the same unit as their canonical code: they convert 1:1 with no operator rule.
++    /// Koli and paket are not aliases of piece or adet (a box or pack is not a piece), so they still need a rule there.
+     /// </summary>
+     public static readonly FrozenDictionary<string, string> CanonicalCodes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+     {
+-        [Adet.Code] = Piece.Code
++        [Adet.Code] = Piece.Code,
++        [Porsiyon.Code] = Portion.Code,
++        [Paket.Code] = Pack.Code,
++        [Koli.Code] = Box.Code
+     }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+ 
+     /// <summary>
+diff --git a/src/BuildingBlocks/Measurements/UnitConverter.cs b/src/BuildingBlocks/Measurements/UnitConverter.cs
+index 919a378ac..7c2bc8f92 100644
+--- a/src/BuildingBlocks/Measurements/UnitConverter.cs
++++ b/src/BuildingBlocks/Measurements/UnitConverter.cs
+@@ -29,6 +29,11 @@ public sealed class UnitConverter : IUnitConverter
+     private readonly ConcurrentDictionary<(string From, string To), bool> _directlyRegisteredPairs =
+         new();
+ 
++    // Stored rows the loader refused, keyed by the spelling as written and by the canonical pair. A canonical pair
++    // refused under one spelling is refused under every spelling of it.
++    private readonly ConcurrentDictionary<(string From, string To), bool> _refusedSpellings = new();
++    private readonly ConcurrentDictionary<(string From, string To), bool> _refusedPairs = new();
++
+     // The spelling (as the caller wrote it) that first registered each canonical direct pair.
+     private readonly ConcurrentDictionary<(string From, string To), (string From, string To)> _registeredSpellings =
+         new();
+@@ -48,6 +53,12 @@ public sealed class UnitConverter : IUnitConverter
+     }
+ 
+     public void RegisterConversion(string fromUnitCode, string toUnitCode, decimal factor)
++    {
++        Register(fromUnitCode, toUnitCode, factor);
++        ClearRefusal(fromUnitCode, toUnitCode);
++    }
++
++    private void Register(string fromUnitCode, string toUnitCode, decimal factor)
+     {
+         if (string.IsNullOrWhiteSpace(fromUnitCode))
+             throw new ArgumentException("From unit code cannot be empty.", nameof(fromUnitCode));
+@@ -158,6 +169,8 @@ public sealed class UnitConverter : IUnitConverter
+ 
+         var from = Normalize(fromUnitCode);
+         var to = Normalize(toUnitCode);
++        if (IsRefused(fromUnitCode, toUnitCode))
++            return false;
+         // The same unit on both sides needs no rule, known or not: a batch measured in its own yield unit is never converted.
+         if (from == to)
+             return true;
+@@ -166,9 +179,62 @@ public sealed class UnitConverter : IUnitConverter
+         return IsKnownUnit(from) && IsKnownUnit(to) && HasStandardConversion(from, to);
+     }
+ 
++    public void RefuseStoredConversion(string fromUnitCode, string toUnitCode)
++    {
++        var spelled = Spelled(fromUnitCode, toUnitCode);
++        var from = Normalize(fromUnitCode);
++        var to = Normalize(toUnitCode);
++
++        // The identity of a unit and a physical pair (kg to g) keep their defined factor: a stored row that contradicts
++        // them is logged by the loader and ignored, so refusing it would only stop every stock movement of that unit.
++        if (spelled.From == spelled.To || IsPhysicalPair(from, to))
++            return;
++
++        _refusedSpellings[spelled] = true;
++        _refusedSpellings[(spelled.To, spelled.From)] = true;
++        if (from == to)
++            return;
++        _refusedPairs[(from, to)] = true;
++        _refusedPairs[(to, from)] = true;
++    }
++
++    private bool IsPhysicalPair(string from, string to) =>
++        _units.TryGetValue(from, out var fromDef) && _units.TryGetValue(to, out var toDef)
++        && fromDef.Dimension == toDef.Dimension && fromDef.Dimension != UnitDimension.Count;
++
+     // Every operation keys on the canonical code, so an operator rule for one alias applies to its synonym too.
+     private static string Normalize(string code) => StandardUnits.Canonical(code);
+ 
++    private static (string From, string To) Spelled(string fromUnitCode, string toUnitCode) =>
++        (fromUnitCode.Trim().ToLowerInvariant(), toUnitCode.Trim().ToLowerInvariant());
++
++    private bool IsRefused(string fromUnitCode, string toUnitCode) =>
++        _refusedSpellings.ContainsKey(Spelled(fromUnitCode, toUnitCode))
++        || _refusedPairs.ContainsKey((Normalize(fromUnitCode), Normalize(toUnitCode)));
++
++    // A rule registered after a refusal (a manager's correction) is the new truth for both spellings and the canonical pair.
++    private void ClearRefusal(string fromUnitCode, string toUnitCode)
++    {
++        var spelled = Spelled(fromUnitCode, toUnitCode);
++        _refusedSpellings.TryRemove(spelled, out _);
++        _refusedSpellings.TryRemove((spelled.To, spelled.From), out _);
++
++        var from = Normalize(fromUnitCode);
++        var to = Normalize(toUnitCode);
++        if (from == to)
++            return;
++
++        _refusedPairs.TryRemove((from, to), out _);
++        _refusedPairs.TryRemove((to, from), out _);
++        // A correction under one spelling also frees the refused spellings of the same canonical pair.
++        foreach (var key in _refusedSpellings.Keys)
++        {
++            var canonical = (Normalize(key.From), Normalize(key.To));
++            if (canonical == (from, to) || canonical == (to, from))
++                _refusedSpellings.TryRemove(key, out _);
++        }
++    }
++
+     public UnitDimension GetDimension(string unitCode)
+     {
+         if (string.IsNullOrWhiteSpace(unitCode))
+@@ -194,6 +260,8 @@ public sealed class UnitConverter : IUnitConverter
+ 
+         if (string.IsNullOrWhiteSpace(fromUnitCode) || string.IsNullOrWhiteSpace(toUnitCode))
+             return false;
++        if (IsRefused(fromUnitCode, toUnitCode))
++            return false;
+ 
+         var from = Normalize(fromUnitCode);
+         var to = Normalize(toUnitCode);
+@@ -237,6 +305,10 @@ public sealed class UnitConverter : IUnitConverter
+         var from = Normalize(fromUnitCode);
+         var to = Normalize(toUnitCode);
+ 
++        if (IsRefused(fromUnitCode, toUnitCode))
++            throw new ContradictoryUnitConversionException(
++                $"Conversion '{fromUnitCode}' -> '{toUnitCode}' is refused: its stored rule contradicts another rule.");
++
+         if (from == to)
+             return quantity;
+ 
+diff --git a/src/Host/Experience/Recipes/UnitConversionLoaderHostedService.cs b/src/Host/Experience/Recipes/UnitConversionLoaderHostedService.cs
+index fb58c385f..df86f3fe2 100644
+--- a/src/Host/Experience/Recipes/UnitConversionLoaderHostedService.cs
++++ b/src/Host/Experience/Recipes/UnitConversionLoaderHostedService.cs
+@@ -108,6 +108,8 @@ public sealed class UnitConversionLoaderHostedService : IHostedService, IDisposa
+             return false;
+         }
+ 
++        // Refusals are applied after the whole batch: a refusal set mid-load would be cleared by a later valid row of the same pair.
++        var rejected = new List<UnitConversion>();
+         foreach (var conversion in active)
+         {
+             try
+@@ -118,11 +120,16 @@ public sealed class UnitConversionLoaderHostedService : IHostedService, IDisposa
+             {
+                 // Never let one bad/contradictory stored row (e.g. two rows written before this fix
+                 // existed, with no runtime check to catch the conflict at write time) crash the whole
+-                // Host on every future startup - log it loudly and keep loading the rest.
++                // Host on every future startup - log it loudly and keep loading the rest. The pair is refused
++                // at runtime too: otherwise an alias identity or the other row's factor would convert silently.
+                 LogRejectedConversion(_logger, conversion.FromUnitCode, conversion.ToUnitCode, ex);
++                rejected.Add(conversion);
+             }
+         }
+ 
++        foreach (var conversion in rejected)
++            _converter.RefuseStoredConversion(conversion.FromUnitCode, conversion.ToUnitCode);
++
+         return true;
+     }
+ }
+diff --git a/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs b/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
+index d40280264..593c67be0 100644
+--- a/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
++++ b/tests/BuildingBlocks/Measurements/DimensionSafeUnitTests.cs
+@@ -223,7 +223,12 @@ public sealed class DimensionSafeUnitTests
+     [InlineData("kg", "adet", false)]
+     [InlineData("kg", "unknown-unit", false)]
+     [InlineData("adet", "piece", true)]
+-    [InlineData("paket", "pack", false)]
++    [InlineData("paket", "pack", true)]
++    [InlineData("koli", "adet", false)]
++    [InlineData("porsiyon", "adet", false)]
++    [InlineData("porsiyon", "portion", true)]
++    [InlineData("koli", "box", true)]
++    [InlineData("paket", "adet", false)]
+     public void HasStandardConversionAcceptsOnlyIdenticalOrPhysicallyCompatibleUnits(string from, string to, bool expected)
+     {
+         _converter.HasStandardConversion(from, to).Should().Be(expected);
+@@ -293,13 +298,17 @@ public sealed class DimensionSafeUnitTests
+     [InlineData("kg", "g", true)]
+     [InlineData(" ADET ", "adet", true)]
+     [InlineData("adet", "koli", false)]
++    [InlineData("koli", "adet", false)]
++    [InlineData("koli", "piece", false)]
++    [InlineData("paket", "piece", false)]
+     [InlineData("kg", "adet", false)]
+     [InlineData("kg", "unknown-unit", false)]
+     [InlineData("adet", "piece", true)]
+     [InlineData("piece", "ADET", true)]
+-    [InlineData("paket", "pack", false)]
+-    [InlineData("koli", "box", false)]
+-    [InlineData("porsiyon", "portion", false)]
++    [InlineData("paket", "pack", true)]
++    [InlineData("koli", "box", true)]
++    [InlineData("porsiyon", "portion", true)]
++    [InlineData(" PORSIYON ", "Portion", true)]
+     [InlineData("xyz", "xyz", true)]
+     [InlineData("xyz", "tepsi", false)]
+     public void HasDefinedConversionWithoutARegisteredRuleAcceptsOnlyTheStandardPairs(string from, string to, bool expected)
+@@ -314,6 +323,77 @@ public sealed class DimensionSafeUnitTests
+         _converter.Convert(4m, " TEPSI ", "tepsi").Should().Be(4m);
+     }
+ 
++    [Fact]
++    public void TheTurkishAliasesOfCountUnitsConvertOneToOneWithoutARule()
++    {
++        _converter.Convert(3m, "porsiyon", "portion").Should().Be(3m);
++        _converter.Convert(2m, "koli", "box").Should().Be(2m);
++        _converter.Convert(2m, "paket", "pack").Should().Be(2m);
++    }
++
++    [Fact]
++    public void ARefusedStoredSpellingIsUndefinedEvenWhenItsCanonicalPairIsTheSameUnit()
++    {
++        _converter.RefuseStoredConversion("koli", "box");
++
++        _converter.HasDefinedConversion("koli", "box").Should().BeFalse();
++        _converter.HasDefinedConversion("box", "koli").Should().BeFalse();
++        _converter.HasDefinedConversion("box", "box").Should().BeTrue();
++        _converter.HasDefinedConversion("koli", "koli").Should().BeTrue();
++        _converter.CanConvert("koli", "box").Should().BeFalse("a refused pair must not be converted 1:1 by stock movements");
++        var act = () => _converter.Convert(1m, "koli", "box");
++        act.Should().Throw<ContradictoryUnitConversionException>();
++    }
++
++    [Fact]
++    public void ACorrectionAfterACanonicalCollisionRefusalDefinesEverySpellingOfThatPair()
++    {
++        _converter.RefuseStoredConversion("box", "piece");
++
++        _converter.RegisterConversion("box", "piece", 24m);
++
++        _converter.HasDefinedConversion("koli", "adet").Should().BeTrue();
++        _converter.HasDefinedConversion("piece", "box").Should().BeTrue();
++        _converter.Convert(1m, "koli", "adet").Should().Be(24m);
++    }
++
++    [Fact]
++    public void ACorrectionUnderAnotherSpellingFreesTheRefusedSpellingsOfThatPair()
++    {
++        _converter.RefuseStoredConversion("koli", "piece");
++        _converter.RefuseStoredConversion("box", "piece");
++
++        _converter.RegisterConversion("box", "piece", 12m);
++
++        _converter.HasDefinedConversion("koli", "piece").Should().BeTrue();
++        _converter.Convert(1m, "koli", "piece").Should().Be(12m);
++    }
++
++    [Fact]
++    public void ARefusedSpellingIsDefinedAgainOnceTheManagerRegistersACorrection()
++    {
++        _converter.RefuseStoredConversion("koli", "box");
++
++        _converter.RegisterConversion("koli", "box", 1m);
++
++        _converter.HasDefinedConversion("koli", "box").Should().BeTrue();
++        _converter.Convert(2m, "koli", "box").Should().Be(2m);
++    }
++
++    [Fact]
++    public void ARefusedCanonicalCollisionIsUndefinedForEverySpelling()
++    {
++        _converter.RefuseStoredConversion("box", "piece");
++
++        _converter.HasDefinedConversion("koli", "piece").Should().BeFalse();
++        _converter.HasDefinedConversion("box", "adet").Should().BeFalse();
++        _converter.HasDefinedConversion("piece", "box").Should().BeFalse();
++        _converter.CanConvert("koli", "piece").Should().BeFalse("the first row's factor must not be applied either");
++        _converter.TryConvert(1m, "box", "piece", out _).Should().BeFalse();
++        var act = () => _converter.Convert(1m, "koli", "piece");
++        act.Should().Throw<ContradictoryUnitConversionException>();
++    }
++
+     [Fact]
+     public void AnOperatorRuleBetweenAnUnknownUnitAndAStandardUnitIsDefinedAndConverts()
+     {
+diff --git a/tests/Host/Experience/Recipes/UnitConversionLoaderRetryTests.cs b/tests/Host/Experience/Recipes/UnitConversionLoaderRetryTests.cs
+index cbb5393a6..1bae65060 100644
+--- a/tests/Host/Experience/Recipes/UnitConversionLoaderRetryTests.cs
++++ b/tests/Host/Experience/Recipes/UnitConversionLoaderRetryTests.cs
+@@ -44,6 +44,74 @@ public sealed class UnitConversionLoaderRetryTests
+         Assert.Equal(callsAtStop, repository.Calls);
+     }
+ 
++    [Fact]
++    public async Task AStoredRuleThatBecomesContradictoryUnderTheAliasesIsRefusedAtRuntime()
++    {
++        var converter = new UnitConverter();
++        var repository = new FlakyRepository(failures: 0, new UnitConversion(Guid.NewGuid(), "koli", "box", 12m));
++        var loader = new UnitConversionLoaderHostedService(converter, repository, NullLogger<UnitConversionLoaderHostedService>.Instance);
++
++        await loader.StartAsync(CancellationToken.None);
++        await loader.StopAsync(CancellationToken.None);
++
++        Assert.False(converter.HasDefinedConversion("koli", "box"));
++        Assert.False(converter.TryConvert(2m, "koli", "box", out _));
++        Assert.True(converter.HasDefinedConversion("box", "box"));
++    }
++
++    [Fact]
++    public async Task AStoredCanonicalCollisionIsRefusedForBothSpellings()
++    {
++        var converter = new UnitConverter();
++        var repository = new FlakyRepository(
++            failures: 0,
++            new UnitConversion(Guid.NewGuid(), "koli", "piece", 12m),
++            new UnitConversion(Guid.NewGuid(), "box", "piece", 24m));
++        var loader = new UnitConversionLoaderHostedService(converter, repository, NullLogger<UnitConversionLoaderHostedService>.Instance);
++
++        await loader.StartAsync(CancellationToken.None);
++        await loader.StopAsync(CancellationToken.None);
++
++        Assert.False(converter.HasDefinedConversion("koli", "piece"));
++        Assert.False(converter.HasDefinedConversion("box", "piece"));
++    }
++
++    [Fact]
++    public async Task ALaterValidRowOfARefusedCollisionDoesNotClearTheRefusal()
++    {
++        var converter = new UnitConverter();
++        var repository = new FlakyRepository(
++            failures: 0,
++            new UnitConversion(Guid.NewGuid(), "koli", "piece", 12m),
++            new UnitConversion(Guid.NewGuid(), "box", "piece", 24m),
++            new UnitConversion(Guid.NewGuid(), "koli", "adet", 12m));
++        var loader = new UnitConversionLoaderHostedService(converter, repository, NullLogger<UnitConversionLoaderHostedService>.Instance);
++
++        await loader.StartAsync(CancellationToken.None);
++        await loader.StopAsync(CancellationToken.None);
++
++        Assert.False(converter.HasDefinedConversion("koli", "piece"));
++        Assert.False(converter.HasDefinedConversion("koli", "adet"));
++    }
++
++    [Fact]
++    public async Task AStoredSameSpellingRowAndAStandardPhysicalRowAreIgnoredNotRefused()
++    {
++        var converter = new UnitConverter();
++        var repository = new FlakyRepository(
++            failures: 0,
++            new UnitConversion(Guid.NewGuid(), "box", "box", 12m),
++            new UnitConversion(Guid.NewGuid(), "kg", "g", 100m));
++        var loader = new UnitConversionLoaderHostedService(converter, repository, NullLogger<UnitConversionLoaderHostedService>.Instance);
++
++        await loader.StartAsync(CancellationToken.None);
++        await loader.StopAsync(CancellationToken.None);
++
++        Assert.True(converter.HasDefinedConversion("box", "box"));
++        Assert.Equal(2m, converter.Convert(2m, "box", "box"));
++        Assert.Equal(1000m, converter.Convert(1m, "kg", "g"));
++    }
++
+     private static async Task WaitUntilAsync(Func<bool> condition)
+     {
+         var deadline = DateTime.UtcNow.AddSeconds(5);
+diff --git a/tests/Modules/Production/StockEffects/ProductionStockEffectsDatabaseTests.cs b/tests/Modules/Production/StockEffects/ProductionStockEffectsDatabaseTests.cs
+index 2a5494520..17e871971 100644
+--- a/tests/Modules/Production/StockEffects/ProductionStockEffectsDatabaseTests.cs
++++ b/tests/Modules/Production/StockEffects/ProductionStockEffectsDatabaseTests.cs
+@@ -649,6 +649,37 @@ public sealed class ProductionStockEffectsDatabaseTests : IClassFixture<Producti
+         (await OnHandAsync(eggId, locationId)).Should().Be(98.0000m);
+     }
+ 
++    [Fact]
++    public async Task APortionBatchCompletesAgainstAPorsiyonYieldRecipeWithoutARule()
++    {
++        var (_, _, tomatoId, _, locationId) = await SeedRecipeAndStockAsync();
++        var versionId = Guid.NewGuid();
++        await using (var conn = await _db.DataSource.OpenConnectionAsync())
++        await using (var cmd = new NpgsqlCommand(
++            """
++            INSERT INTO recipe.recipes (id, code, name, created_at, row_version)
++            VALUES (@recipe, @code, 'Sarma', NOW(), 1);
++            INSERT INTO recipe.recipe_versions (id, recipe_id, version_number, status, yield_quantity, yield_unit_code, created_at, row_version)
++            VALUES (@version, @recipe, 1, 'Active', 1.0000, 'porsiyon', NOW(), 1);
++            INSERT INTO recipe.recipe_ingredients (id, recipe_version_id, ingredient_item_id, quantity, unit_code, loss_percentage, created_at)
++            VALUES (gen_random_uuid(), @version, @tomato, 2.0000, 'kg', 0.00, NOW());
++            """, conn))
++        {
++            cmd.Parameters.AddWithValue("recipe", Guid.NewGuid());
++            cmd.Parameters.AddWithValue("code", "RCP-" + Guid.NewGuid().ToString("N")[..8]);
++            cmd.Parameters.AddWithValue("version", versionId);
++            cmd.Parameters.AddWithValue("tomato", tomatoId);
++            await cmd.ExecuteNonQueryAsync();
++        }
++        var batchId = await CreateBatchAsync(versionId, locationId, plannedQuantity: 3.0m);
++        var before = await OnHandAsync(tomatoId, locationId);
++
++        await _service.ExecuteBatchStockEffectsAsync(new ExecuteBatchStockEffectsCommand(
++            BatchId: batchId, ActualQuantity: 3.0m, SourceLocationId: locationId));
++
++        (await OnHandAsync(tomatoId, locationId)).Should().Be(before - 6.0000m);
++    }
++
+     [Fact]
+     public async Task ACountDimensionIngredientWithoutAUnitRuleIsRefusedAndConsumesNothing()
+     {
+diff --git a/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs b/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
+index 3a4c9ab28..515fe430f 100644
+--- a/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
++++ b/tests/Modules/Recipes/Versioning/RecipeVersionDatabaseTests.cs
+@@ -325,6 +325,21 @@ public sealed class RecipeVersionDatabaseTests : IClassFixture<RecipeVersioningT
+         runtime.HasDefinedConversion("kutu", "pack").Should().BeFalse("an unknown unit never has a defined conversion");
+     }
+ 
++    [Fact]
++    public async Task AnIngredientInATurkishAliasOfItsStockUnitIsAcceptedWithoutARuleButAPieceStockItemIsNot()
++    {
++        var recipe = await _lifecycleService.CreateRecipeAsync("RECIPE-" + Guid.NewGuid().ToString("N")[..8], "Kutulu bisküvi");
++        var draft = await _lifecycleService.CreateInitialDraftVersionAsync(recipe.Id, 1m, "portion");
++
++        var koliOnBox = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Koli bisküvi", "box"), 1m, "koli");
++        var porsiyonOnPortion = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Porsiyon çorba", "portion"), 1m, "porsiyon");
++        var koliOnPiece = () => _lifecycleService.AddIngredientToDraftAsync(draft.Id, _stockUnits.Add("Koli adet", "piece"), 1m, "koli");
++
++        await koliOnBox.Should().NotThrowAsync("koli and box are one unit");
++        await porsiyonOnPortion.Should().NotThrowAsync("porsiyon and portion are one unit");
++        await koliOnPiece.Should().ThrowAsync<IngredientUnitRuleMissingException>("koli and piece still need a rule");
++    }
++
+     [Fact]
+     public async Task AddIngredientRejectsAdetForAPorsiyonStockItemWithoutAConversionRule()
+     {

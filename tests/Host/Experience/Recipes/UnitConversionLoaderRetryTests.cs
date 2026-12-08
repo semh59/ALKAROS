@@ -44,6 +44,74 @@ public sealed class UnitConversionLoaderRetryTests
         Assert.Equal(callsAtStop, repository.Calls);
     }
 
+    [Fact]
+    public async Task AStoredRuleThatBecomesContradictoryUnderTheAliasesIsRefusedAtRuntime()
+    {
+        var converter = new UnitConverter();
+        var repository = new FlakyRepository(failures: 0, new UnitConversion(Guid.NewGuid(), "koli", "box", 12m));
+        var loader = new UnitConversionLoaderHostedService(converter, repository, NullLogger<UnitConversionLoaderHostedService>.Instance);
+
+        await loader.StartAsync(CancellationToken.None);
+        await loader.StopAsync(CancellationToken.None);
+
+        Assert.False(converter.HasDefinedConversion("koli", "box"));
+        Assert.False(converter.TryConvert(2m, "koli", "box", out _));
+        Assert.True(converter.HasDefinedConversion("box", "box"));
+    }
+
+    [Fact]
+    public async Task AStoredCanonicalCollisionIsRefusedForBothSpellings()
+    {
+        var converter = new UnitConverter();
+        var repository = new FlakyRepository(
+            failures: 0,
+            new UnitConversion(Guid.NewGuid(), "koli", "piece", 12m),
+            new UnitConversion(Guid.NewGuid(), "box", "piece", 24m));
+        var loader = new UnitConversionLoaderHostedService(converter, repository, NullLogger<UnitConversionLoaderHostedService>.Instance);
+
+        await loader.StartAsync(CancellationToken.None);
+        await loader.StopAsync(CancellationToken.None);
+
+        Assert.False(converter.HasDefinedConversion("koli", "piece"));
+        Assert.False(converter.HasDefinedConversion("box", "piece"));
+    }
+
+    [Fact]
+    public async Task ALaterValidRowOfARefusedCollisionDoesNotClearTheRefusal()
+    {
+        var converter = new UnitConverter();
+        var repository = new FlakyRepository(
+            failures: 0,
+            new UnitConversion(Guid.NewGuid(), "koli", "piece", 12m),
+            new UnitConversion(Guid.NewGuid(), "box", "piece", 24m),
+            new UnitConversion(Guid.NewGuid(), "koli", "adet", 12m));
+        var loader = new UnitConversionLoaderHostedService(converter, repository, NullLogger<UnitConversionLoaderHostedService>.Instance);
+
+        await loader.StartAsync(CancellationToken.None);
+        await loader.StopAsync(CancellationToken.None);
+
+        Assert.False(converter.HasDefinedConversion("koli", "piece"));
+        Assert.False(converter.HasDefinedConversion("koli", "adet"));
+    }
+
+    [Fact]
+    public async Task AStoredSameSpellingRowAndAStandardPhysicalRowAreIgnoredNotRefused()
+    {
+        var converter = new UnitConverter();
+        var repository = new FlakyRepository(
+            failures: 0,
+            new UnitConversion(Guid.NewGuid(), "box", "box", 12m),
+            new UnitConversion(Guid.NewGuid(), "kg", "g", 100m));
+        var loader = new UnitConversionLoaderHostedService(converter, repository, NullLogger<UnitConversionLoaderHostedService>.Instance);
+
+        await loader.StartAsync(CancellationToken.None);
+        await loader.StopAsync(CancellationToken.None);
+
+        Assert.True(converter.HasDefinedConversion("box", "box"));
+        Assert.Equal(2m, converter.Convert(2m, "box", "box"));
+        Assert.Equal(1000m, converter.Convert(1m, "kg", "g"));
+    }
+
     private static async Task WaitUntilAsync(Func<bool> condition)
     {
         var deadline = DateTime.UtcNow.AddSeconds(5);

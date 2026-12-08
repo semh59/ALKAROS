@@ -12,9 +12,9 @@ public interface IUnitConverter
     bool IsKnownUnit(string unitCode);
 
     /// <summary>
-    /// True when converting needs no operator rule: the same unit, two aliases of one unit (adet and piece), or two
-    /// known units of one physical dimension (mass, volume). Other Count units (box, pack, ...) have no physical
-    /// ratio, so two different ones need a rule.
+    /// True when converting needs no operator rule: the same unit, two aliases of one unit (adet and piece,
+    /// porsiyon and portion, paket and pack, koli and box), or two known units of one physical dimension (mass,
+    /// volume). Other Count units have no physical ratio, so two different ones need a rule.
     /// </summary>
     bool HasStandardConversion(string fromUnitCode, string toUnitCode);
 
@@ -35,4 +35,11 @@ public interface IUnitConverter
     /// not otherwise relate) that <see cref="Convert"/>/<see cref="TryConvert"/> then honour.
     /// </summary>
     void RegisterConversion(string fromUnitCode, string toUnitCode, decimal factor);
+
+    /// <summary>
+    /// Marks a stored conversion row that the runtime refused to load (it contradicts another row, or the aliases
+    /// made it contradict itself). Its spelled pair and its canonical pair are then undefined for
+    /// <see cref="HasDefinedConversion"/>, so no quantity is converted through them.
+    /// </summary>
+    void RefuseStoredConversion(string fromUnitCode, string toUnitCode);
 }
