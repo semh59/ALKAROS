@@ -1,8 +1,8 @@
 # V1-RMD-1259 - Ürün ve modifier yalnız varsayılan lokasyonu olan stok kalemine bağlanır; eksik kayıtlar satışı durdurmaz (V1-RMD-1257 yerine)
 
 - Task ID: V1-RMD-1259
-- Status: InProgress
-- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
+- Status: Blocked
+- Assignee: Unassigned
 - Work type: implementation
 - Surface state: Existing
 
@@ -158,6 +158,12 @@ TableDraft testleri ve `ApiErrorCatalog`).
 - V1-RMD-1250
 - V1-RMD-431
 
+## Blocker
+
+- Yüzey yetersiz: kural servis katmanında kalacağı için `StockMasterService` kurucusu modifier eşlemesi deposunu alır; bu kurucuyu kullanan
+  16 test dosyası ve gap okuması bu göreve dahil değildir. Bu görev ancak yerine geçen V1-RMD-1261 `Done` olduğunda kapanır; kendi
+  yüzeyinde uygulanmaz.
+
 ## Acceptance evidence
 
 1. Kırmızı: yeni testler düzeltme öncesi başarısız (`evidence/V1-RMD-1259/red-*.log`).
@@ -170,4 +176,4 @@ TableDraft testleri ve `ApiErrorCatalog`).
 
 ## Handoff
 
-- None
+- V1-RMD-1261
