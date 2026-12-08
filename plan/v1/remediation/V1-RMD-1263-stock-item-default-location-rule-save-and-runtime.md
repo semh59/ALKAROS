@@ -1,8 +1,8 @@
 # V1-RMD-1263 - Ürün ve modifier yalnız varsayılan lokasyonu olan stok kalemine bağlanır; eksik kayıtlar satışı durdurmaz (V1-RMD-1261 yerine)
 
 - Task ID: V1-RMD-1263
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
 - Work type: implementation
 - Surface state: Existing
 
