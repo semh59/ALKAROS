@@ -1,8 +1,8 @@
 # V1-RMD-1261 - Ürün ve modifier yalnız varsayılan lokasyonu olan stok kalemine bağlanır; eksik kayıtlar satışı durdurmaz (V1-RMD-1259 yerine)
 
 - Task ID: V1-RMD-1261
-- Status: InProgress
-- Assignee: claude-code-session_019vXeYVRQwbW6WC9QK1d6GH
+- Status: Blocked
+- Assignee: Unassigned
 - Work type: implementation
 - Surface state: Existing
 
@@ -175,6 +175,12 @@ plan commit'i açılır. `RecipeLifecycleService.cs` bu göreve dahil değildir 
 - V1-RMD-1250
 - V1-RMD-431
 
+## Blocker
+
+- Yüzey eksik: `tests/Host/Experience/Orders/Confirmation/QrOrderExpiryHostedServiceTests.cs` `PendingOrderConfirmationStore`
+  kurucusunu kullanır ve kurucudan `stockMappings` argümanı kaldırıldığı için derlenmesi bu dosyanın değişmesini gerektirir; dosya
+  bu görevin yüzeyinde yoktur. Bu görev ancak yerine geçen V1-RMD-1263 `Done` olduğunda kapanır; kendi yüzeyinde uygulanmaz.
+
 ## Acceptance evidence
 
 1. Kırmızı: yeni testler düzeltme öncesi başarısız (`evidence/V1-RMD-1261/red-*.log`).
@@ -185,4 +191,4 @@ plan commit'i açılır. `RecipeLifecycleService.cs` bu göreve dahil değildir 
 
 ## Handoff
 
-- None
+- V1-RMD-1263
