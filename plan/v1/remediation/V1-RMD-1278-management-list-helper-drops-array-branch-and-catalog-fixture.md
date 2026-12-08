@@ -1,7 +1,7 @@
 # V1-RMD-1278 - Yönetim liste yardımcısından düz dizi dalının kaldırılması ve stok fixture'ının sunucu biçimine çevrilmesi
 
 - Task ID: V1-RMD-1278
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: remediation
 - Surface state: Existing
