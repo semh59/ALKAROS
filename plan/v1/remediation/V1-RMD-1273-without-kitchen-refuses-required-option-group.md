@@ -1,7 +1,7 @@
 # V1-RMD-1273 - Mutfaksız ekleme, zorunlu seçenek grubu olan ürünü seçeneksiz kabul etmez
 
 - Task ID: V1-RMD-1273
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: remediation
 - Surface state: Existing
