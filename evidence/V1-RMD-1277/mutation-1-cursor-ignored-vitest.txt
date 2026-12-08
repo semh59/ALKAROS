@@ -1,0 +1,125 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/management-recipes/api.test.ts (7 tests | 2 failed) 47ms
+     × follows the catalog cursor until the last product page 8ms
+     × stops with a Turkish error instead of truncating a catalog that never ends 3ms
+ ❯ src/features/management-stock/stockApi.test.ts (4 tests | 2 failed) 44ms
+     × follows the catalog cursor for product targets 8ms
+     × follows the catalog cursor for modifier targets 1ms
+ ❯ src/features/management-menus-recipe-cost/api.test.ts (3 tests | 1 failed) 40ms
+     × follows the catalog cursor until the last product page 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/management-menus-recipe-cost/api.test.ts > cost client > follows the catalog cursor until the last product page
+AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "/api/v1/management/catalog/products?limit=100",
+-   "/api/v1/management/catalog/products?limit=100&cursor=c2",
+  ]
+
+ ❯ src/features/management-menus-recipe-cost/api.test.ts:28:52
+     26|       : { items: first, nextCursor: "c2" }));
+     27|     const products = await createMenusClient(fetcher as unknown as typ…
+     28|     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+       |                                                    ^
+     29|       "/api/v1/management/catalog/products?limit=100",
+     30|       "/api/v1/management/catalog/products?limit=100&cursor=c2",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/features/management-recipes/api.test.ts > recipes client routes > follows the catalog cursor until the last product page
+AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "/api/v1/management/catalog/products?limit=100",
+-   "/api/v1/management/catalog/products?limit=100&cursor=c%202%2Fx",
+  ]
+
+ ❯ src/features/management-recipes/api.test.ts:74:52
+     72|       : { items: first, nextCursor: "c 2/x" }), { status: 200 })));
+     73|     const products = await createRecipesClient(fetcher as unknown as t…
+     74|     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+       |                                                    ^
+     75|       `${base}/catalog/products?limit=100`,
+     76|       `${base}/catalog/products?limit=100&cursor=c%202%2Fx`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/features/management-recipes/api.test.ts > recipes client routes > stops with a Turkish error instead of truncating a catalog that never ends
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/features/management-recipes/api.test.ts:84:89
+     82|   it("stops with a Turkish error instead of truncating a catalog that …
+     83|     const fetcher = vi.fn(() => Promise.resolve(new Response(JSON.stri…
+     84|     await expect(createRecipesClient(fetcher as unknown as typeof fetc…
+       |                                                                                         ^
+     85|   });
+     86| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/features/management-stock/stockApi.test.ts > stock client variance window > follows the catalog cursor for product targets
+AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "/api/v1/management/catalog/products?limit=100",
+-   "/api/v1/management/catalog/products?limit=100&cursor=c2",
+  ]
+
+ ❯ src/features/management-stock/stockApi.test.ts:33:52
+     31|     const targets = await createStockClient(fetcher).listTargets(kind);
+     32|
+     33|     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+       |                                                    ^
+     34|       `/api/v1/management/catalog/${path}?limit=100`,
+     35|       `/api/v1/management/catalog/${path}?limit=100&cursor=c2`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/features/management-stock/stockApi.test.ts > stock client variance window > follows the catalog cursor for modifier targets
+AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "/api/v1/management/catalog/modifiers?limit=100",
+-   "/api/v1/management/catalog/modifiers?limit=100&cursor=c2",
+  ]
+
+ ❯ src/features/management-stock/stockApi.test.ts:33:52
+     31|     const targets = await createStockClient(fetcher).listTargets(kind);
+     32|
+     33|     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+       |                                                    ^
+     34|       `/api/v1/management/catalog/${path}?limit=100`,
+     35|       `/api/v1/management/catalog/${path}?limit=100&cursor=c2`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  5 failed | 9 passed (14)
+   Start at  22:55:25
+   Duration  983ms (transform 89ms, setup 0ms, import 156ms, tests 132ms, environment 0ms)
+

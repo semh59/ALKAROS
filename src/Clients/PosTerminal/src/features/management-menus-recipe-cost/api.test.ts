@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createCostClient } from "./api";
+import { createCostClient, createMenusClient } from "./api";
 
 const reply = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
 
@@ -17,5 +17,18 @@ describe("cost client", () => {
   it("treats a missing effective snapshot as no cost", async () => {
     const fetcher = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ error: { code: "NOT_FOUND", message: "yok" } }), { status: 404 })));
     expect(await createCostClient(fetcher as unknown as typeof fetch).getEffective("v1", "2026-09-30")).toBeNull();
+  });
+
+  it("follows the catalog cursor until the last product page", async () => {
+    const first = Array.from({ length: 100 }, (_, index) => ({ id: `p${index}`, name: `Ürün ${index}` }));
+    const fetcher = vi.fn((url: string, _init?: RequestInit) => reply(url.includes("cursor=")
+      ? { items: [{ id: "p100", name: "Ürün 100" }], nextCursor: null }
+      : { items: first, nextCursor: "c2" }));
+    const products = await createMenusClient(fetcher as unknown as typeof fetch).listProducts();
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      "/api/v1/management/catalog/products?limit=100",
+      "/api/v1/management/catalog/products?limit=100&cursor=c2",
+    ]);
+    expect(products).toHaveLength(101);
   });
 });

@@ -64,4 +64,24 @@ describe("recipes client routes", () => {
     await client.listStockItems();
     expect(last().url).toBe(`${base}/inventory/stock-items`);
   });
+
+  it("follows the catalog cursor until the last product page", async () => {
+    const first = Array.from({ length: 100 }, (_, index) => ({ id: `p${index}`, name: `Ürün ${index}` }));
+    const fetcher = vi.fn((url: string) => Promise.resolve(new Response(JSON.stringify(url.includes("cursor=")
+      ? { items: [{ id: "p100", name: "Ürün 100" }], nextCursor: null }
+      : { items: first, nextCursor: "c 2/x" }), { status: 200 })));
+    const products = await createRecipesClient(fetcher as unknown as typeof fetch).listProducts();
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      `${base}/catalog/products?limit=100`,
+      `${base}/catalog/products?limit=100&cursor=c%202%2Fx`,
+    ]);
+    expect(products).toHaveLength(101);
+    expect(products.at(-1)).toEqual({ id: "p100", name: "Ürün 100" });
+  });
+
+  it("stops with a Turkish error instead of truncating a catalog that never ends", async () => {
+    const fetcher = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ items: [], nextCursor: "more" }), { status: 200 })));
+    await expect(createRecipesClient(fetcher as unknown as typeof fetch).listProducts()).rejects.toMatchObject({ code: "LIST_TOO_LARGE", message: "Liste çok büyük; eksiksiz alınamadı." });
+    expect(fetcher).toHaveBeenCalledTimes(100);
+  });
 });

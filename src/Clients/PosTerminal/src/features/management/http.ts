@@ -33,3 +33,20 @@ export function createRequester(fetcher: typeof fetch, { prefix = "", timeoutMs 
     throw new ManagementApiError(response.status, body?.error?.code ?? "REQUEST_FAILED", body?.error?.message ?? fallbackByStatus(response.status));
   };
 }
+
+const MaximumListPages = 100;
+
+/** Follows the server's `nextCursor` until it is empty; a list beyond the page cap fails instead of being cut short. */
+export async function listAllPages<T>(call: (path: string) => Promise<Response>, path: string): Promise<T[]> {
+  const items: T[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < MaximumListPages; page++) {
+    const query = `limit=100${cursor === null ? "" : `&cursor=${encodeURIComponent(cursor)}`}`;
+    const result = await (await call(`${path}?${query}`)).json() as { items: T[]; nextCursor: string | null } | T[];
+    if (Array.isArray(result)) return result;
+    items.push(...result.items);
+    if (!result.nextCursor) return items;
+    cursor = result.nextCursor;
+  }
+  throw new ManagementApiError(500, "LIST_TOO_LARGE", "Liste çok büyük; eksiksiz alınamadı.");
+}

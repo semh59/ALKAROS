@@ -1,4 +1,4 @@
-import { ManagementApiError, createRequester } from "../management/http";
+import { ManagementApiError, createRequester, listAllPages } from "../management/http";
 import type { IngredientUnitGap, ProductMapping, ProductOption, Recipe, RecipeVersion, StockItemOption, UnitConversion } from "./models";
 
 export interface IngredientInput { ingredientItemId: string; quantity: number; unitCode: string; lossPercentage: number }
@@ -42,10 +42,7 @@ export function createRecipesClient(fetcher: typeof fetch = fetch): RecipesClien
     createConversion: (fromUnitCode, toUnitCode, factor) => send("POST", "/recipes/unit-conversions", { fromUnitCode, toUnitCode, factor }),
     listUnitGaps: () => json("/recipes/unit-gaps"),
     listStockItems: () => json("/inventory/stock-items"),
-    async listProducts() {
-      const result = await json<{ items: ProductOption[] } | ProductOption[]>("/catalog/products?limit=100");
-      return Array.isArray(result) ? result : result.items;
-    },
+    listProducts: () => listAllPages<ProductOption>(call, "/catalog/products"),
     async getMapping(productId) {
       try {
         return await json<ProductMapping>(`/recipes/products/${productId}/mapping`);

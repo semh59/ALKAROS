@@ -21,4 +21,20 @@ describe("stock client variance window", () => {
     await expect(createStockClient(fetcher).getVariance("", "2026-12-03")).rejects.toThrow(RangeError);
     expect(fetcher).not.toHaveBeenCalled();
   });
+
+  it.each([["product", "products"], ["modifier", "modifiers"]] as const)("follows the catalog cursor for %s targets", async (kind, path) => {
+    const first = Array.from({ length: 100 }, (_, index) => ({ id: `t${index}`, name: `Hedef ${index}` }));
+    const fetcher = vi.fn<typeof fetch>(async (input) => new Response(JSON.stringify(String(input).includes("cursor=")
+      ? { items: [{ id: "t100", name: "Hedef 100" }], nextCursor: null }
+      : { items: first, nextCursor: "c2" }), { status: 200 }));
+
+    const targets = await createStockClient(fetcher).listTargets(kind);
+
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      `/api/v1/management/catalog/${path}?limit=100`,
+      `/api/v1/management/catalog/${path}?limit=100&cursor=c2`,
+    ]);
+    expect(targets).toHaveLength(101);
+    expect(targets.at(-1)).toEqual({ id: "t100", name: "Hedef 100" });
+  });
 });

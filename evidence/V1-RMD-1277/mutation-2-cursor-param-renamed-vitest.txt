@@ -1,0 +1,59 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/management-recipes/api.test.ts (7 tests | 1 failed) 66ms
+     × follows the catalog cursor until the last product page 19ms
+ ❯ src/features/management-stock/stockApi.test.ts (4 tests | 2 failed) 65ms
+     × follows the catalog cursor for product targets 17ms
+     × follows the catalog cursor for modifier targets 13ms
+ ❯ src/features/management-menus-recipe-cost/api.test.ts (3 tests | 1 failed) 74ms
+     × follows the catalog cursor until the last product page 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/management-menus-recipe-cost/api.test.ts > cost client > follows the catalog cursor until the last product page
+Error: Liste çok büyük; eksiksiz alınamadı.
+ ❯ listAllPages src/features/management/http.ts:51:9
+     49|     cursor = result.nextCursor;
+     50|   }
+     51|   throw new ManagementApiError(500, "LIST_TOO_LARGE", "Liste çok büyük…
+       |         ^
+     52| }
+     53|
+ ❯ src/features/management-menus-recipe-cost/api.test.ts:27:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/features/management-recipes/api.test.ts > recipes client routes > follows the catalog cursor until the last product page
+Error: Liste çok büyük; eksiksiz alınamadı.
+ ❯ listAllPages src/features/management/http.ts:51:9
+     49|     cursor = result.nextCursor;
+     50|   }
+     51|   throw new ManagementApiError(500, "LIST_TOO_LARGE", "Liste çok büyük…
+       |         ^
+     52| }
+     53|
+ ❯ src/features/management-recipes/api.test.ts:73:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/features/management-stock/stockApi.test.ts > stock client variance window > follows the catalog cursor for product targets
+ FAIL  src/features/management-stock/stockApi.test.ts > stock client variance window > follows the catalog cursor for modifier targets
+Error: Liste çok büyük; eksiksiz alınamadı.
+ ❯ listAllPages src/features/management/http.ts:51:9
+     49|     cursor = result.nextCursor;
+     50|   }
+     51|   throw new ManagementApiError(500, "LIST_TOO_LARGE", "Liste çok büyük…
+       |         ^
+     52| }
+     53|
+ ❯ src/features/management-stock/stockApi.test.ts:31:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  4 failed | 10 passed (14)
+   Start at  22:55:35
+   Duration  1.06s (transform 93ms, setup 0ms, import 167ms, tests 204ms, environment 0ms)
+

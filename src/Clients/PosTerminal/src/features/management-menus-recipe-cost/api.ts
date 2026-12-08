@@ -1,5 +1,5 @@
 import type { CostSnapshot, DailyMenu, DailyMenuDetails, Menu, MenuComposition, ProductOption, RecipeVersionOption } from "./models";
-import { ManagementApiError, createRequester } from "../management/http";
+import { ManagementApiError, createRequester, listAllPages } from "../management/http";
 
 export interface MenusClient {
   listMenus: () => Promise<readonly Menu[]>;
@@ -47,10 +47,7 @@ export function createMenusClient(fetcher: typeof fetch = fetch): MenusClient {
     setDailyItemPrice: (itemId, price) => send("PUT", `${base}/daily-menus/items/${itemId}/price`, { newPrice: price }),
     setDailyItemPortions: (itemId, portions) => send("PUT", `${base}/daily-menus/items/${itemId}/planned-portions`, { newPlannedPortions: portions }),
     setDailyItemActive: (itemId, isActive) => send("PUT", `${base}/daily-menus/items/${itemId}/status`, { isActive }),
-    async listProducts() {
-      const result = await json<{ items: ProductOption[] } | ProductOption[]>("/catalog/products?limit=100");
-      return Array.isArray(result) ? result : result.items;
-    },
+    listProducts: () => listAllPages<ProductOption>(call, "/catalog/products"),
     listRecipeVersions: () => listRecipeVersions(json),
   };
 }

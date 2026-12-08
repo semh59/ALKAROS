@@ -1,6 +1,6 @@
 import type { CriticalStockReport, MappingTarget, StockItem, StockLocation, StockMapping, TargetOption, VarianceReport, WasteRecord } from "./models";
 
-import { createRequester } from "../management/http";
+import { createRequester, listAllPages } from "../management/http";
 
 export interface UnlocatedStockMapping { kind: "product" | "modifier"; mappedId: string; stockItemId: string; stockItemName: string }
 
@@ -54,11 +54,7 @@ export function createStockClient(fetcher: typeof fetch = fetch): StockClient {
     recordWaste: (itemId, input) => send("POST", `/stock-items/${itemId}/waste`, { ...input, idempotencyKey: crypto.randomUUID() }),
     getCriticalStock: () => json("/reports/critical-stock"),
     listConfigurationGaps: () => json("/stock-configuration-gaps"),
-    async listTargets(kind) {
-      const response = await catalog(`/catalog/${kind === "product" ? "products" : "modifiers"}?limit=100`);
-      const result = await response.json() as { items: TargetOption[] } | TargetOption[];
-      return Array.isArray(result) ? result : result.items;
-    },
+    listTargets: (kind) => listAllPages<TargetOption>(catalog, `/catalog/${kind === "product" ? "products" : "modifiers"}`),
     async listMappings(kind, targetId) {
       const rows = await json<readonly (Omit<StockMapping, "stockItemName"> & { stockItemName?: string })[]>(mappingBase(kind, targetId));
       return rows.map((row) => ({ ...row, stockItemName: row.stockItemName ?? null }));
