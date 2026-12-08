@@ -154,7 +154,7 @@ TableDraft testleri ve `ApiErrorCatalog`).
 ## Dependencies
 
 - V1-RMD-1258
-- V1-RMD-1246
+- V1-RMD-1260
 - V1-RMD-1250
 - V1-RMD-431
 
