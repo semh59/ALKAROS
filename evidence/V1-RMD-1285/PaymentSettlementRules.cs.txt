@@ -1,0 +1,14 @@
+using ALKAROS.Payments.PaymentAggregate;
+
+namespace ALKAROS.Payments.SettlementRules;
+
+/// <summary>
+/// The one rule that decides which payments still hold money toward a bill: the allocation ceiling, the remaining
+/// amount shown to the cashier and the closure projection all ask it, so they cannot disagree.
+/// A partly refunded payment keeps counting at its approved amount; a fully refunded one stops counting.
+/// </summary>
+public static class PaymentSettlementRules
+{
+    public static bool CountsTowardSettlement(PaymentStatus status) =>
+        status is PaymentStatus.Approved or PaymentStatus.PartiallyRefunded;
+}

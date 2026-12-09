@@ -1,0 +1,72 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\PaymentTender\bin\Debug\net8.0\ALKAROS.Host.Experience.PaymentTender.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:10:25.50]     ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.APartlyRefundedEftTenderStillHoldsItsApprovedAmountInTheCeiling [FAIL]
+  Başarısız ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.APartlyRefundedEftTenderStillHoldsItsApprovedAmountInTheCeiling [4 s]
+  Hata İletisi:
+   Npgsql.PostgresException : 23503: insert or update on table "payment_status_history" violates foreign key constraint "fk_payment_status_history_changed_by"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+  Yığın İzleme:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at ALKAROS.Payments.PaymentAggregate.PostgresPaymentRepository.InsertHistoryAsync(NpgsqlConnection connection, NpgsqlTransaction transaction, PaymentStatusHistoryEntry row, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\Payments\PaymentAggregate\PostgresPaymentRepository.cs:line 222
+   at ALKAROS.Payments.PaymentAggregate.PostgresPaymentRepository.InsertHistoryAsync(NpgsqlConnection connection, NpgsqlTransaction transaction, PaymentStatusHistoryEntry row, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\Payments\PaymentAggregate\PostgresPaymentRepository.cs:line 222
+   at ALKAROS.Payments.PaymentAggregate.PostgresPaymentRepository.SaveAsync(Payment payment, Int64 expectedRowVersion, NpgsqlConnection connection, NpgsqlTransaction transaction, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\Payments\PaymentAggregate\PostgresPaymentRepository.cs:line 120
+   at ALKAROS.Payments.PaymentAggregate.PostgresPaymentReversalRepository.AppendAsync(Guid paymentId, Decimal amount, String reason, Guid refundedBy, String idempotencyKey, NpgsqlConnection connection, NpgsqlTransaction transaction, Nullable`1 at, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\Payments\PaymentAggregate\PostgresPaymentReversalRepository.cs:line 95
+   at ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.AppendReversalAsync(Guid paymentId, Decimal amount) in D:\PROJECT\ALKAROS\tests\Host\Experience\PaymentTender\RefundedTenderCeilingHttpTests.cs:line 80
+   at ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.AppendReversalAsync(Guid paymentId, Decimal amount) in D:\PROJECT\ALKAROS\tests\Host\Experience\PaymentTender\RefundedTenderCeilingHttpTests.cs:line 83
+   at ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.AppendReversalAsync(Guid paymentId, Decimal amount) in D:\PROJECT\ALKAROS\tests\Host\Experience\PaymentTender\RefundedTenderCeilingHttpTests.cs:line 83
+   at ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.APartlyRefundedEftTenderStillHoldsItsApprovedAmountInTheCeiling() in D:\PROJECT\ALKAROS\tests\Host\Experience\PaymentTender\RefundedTenderCeilingHttpTests.cs:line 45
+   at ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.APartlyRefundedEftTenderStillHoldsItsApprovedAmountInTheCeiling() in D:\PROJECT\ALKAROS\tests\Host\Experience\PaymentTender\RefundedTenderCeilingHttpTests.cs:line 50
+--- End of stack trace from previous location ---
+[xUnit.net 00:15:03.67]     ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.ACancelATipOrATenderWaitsForTheLockTheOthersHoldAndRunsOnceItIsReleased(lockName: "payment-allocation", action: "tenders") [FAIL]
+  Başarısız ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.ACancelATipOrATenderWaitsForTheLockTheOthersHoldAndRunsOnceItIsReleased(lockName: "payment-allocation", action: "tenders") [5 s]
+  Hata İletisi:
+   System.OutOfMemoryException : Exception of type 'System.OutOfMemoryException' was thrown.
+  Yığın İzleme:
+     at System.Linq.Expressions.Compiler.VariableBinder.VisitLambda[T](Expression`1 node)
+   at System.Linq.Expressions.Expression`1.Compile()
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.CreateFilterPipeline(MethodInfo methodInfo, Expression targetExpression, RequestDelegateFactoryContext factoryContext, Expression`1 targetFactory)
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.CreateTargetableRequestDelegate(MethodInfo methodInfo, Expression targetExpression, RequestDelegateFactoryContext factoryContext, Expression`1 targetFactory)
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.Create(Delegate handler, RequestDelegateFactoryOptions options, RequestDelegateMetadataResult metadataResult)
+   at Microsoft.AspNetCore.Routing.RouteEndpointDataSource.CreateRouteEndpointBuilder(RouteEntry entry, RoutePattern groupPrefix, IReadOnlyList`1 groupConventions, IReadOnlyList`1 groupFinallyConventions)
+   at Microsoft.AspNetCore.Routing.RouteEndpointDataSource.GetGroupedEndpoints(RouteGroupContext context)
+   at Microsoft.AspNetCore.Routing.CompositeEndpointDataSource.CreateEndpointsUnsynchronized()
+   at Microsoft.AspNetCore.Routing.CompositeEndpointDataSource.EnsureEndpointsInitialized()
+   at Microsoft.AspNetCore.Routing.DataSourceDependentCache`1.Initialize()
+   at System.Threading.LazyInitializer.EnsureInitializedCore[T](T& target, Boolean& initialized, Object& syncLock, Func`1 valueFactory)
+   at Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyCache..ctor(EndpointDataSource dataSource)
+   at InvokeStub_AuthorizationPolicyCache..ctor(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at System.Reflection.RuntimeConstructorInfo.Invoke(BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSiteMain(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteRuntimeResolver.VisitRootCache(ServiceCallSite callSite, RuntimeResolverContext context)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteVisitor`2.VisitCallSite(ServiceCallSite callSite, TArgument argument)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.CreateServiceAccessor(ServiceIdentifier serviceIdentifier)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.GetService(Type serviceType)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddlewareInternal..ctor(RequestDelegate next, IServiceProvider services, IAuthorizationPolicyProvider policyProvider, ILogger`1 logger)
+   at InvokeStub_AuthorizationMiddlewareInternal..ctor(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at System.Reflection.RuntimeConstructorInfo.Invoke(BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at Microsoft.Extensions.Internal.ActivatorUtilities.ConstructorMatcher.CreateInstance(IServiceProvider provider)
+   at Microsoft.Extensions.Internal.ActivatorUtilities.CreateInstance(IServiceProvider provider, Type instanceType, Object[] parameters)
+   at Microsoft.AspNetCore.Builder.ApplicationBuilder.Build()
+   at Microsoft.AspNetCore.Hosting.GenericWebHostService.StartAsync(CancellationToken cancellationToken)
+   at Microsoft.Extensions.Hosting.Internal.Host.<StartAsync>b__15_1(IHostedService service, CancellationToken token)
+   at Microsoft.Extensions.Hosting.Internal.Host.ForeachService[T](IEnumerable`1 services, CancellationToken token, Boolean concurrent, Boolean abortOnFirstException, List`1 exceptions, Func`3 operation)
+   at Microsoft.Extensions.Hosting.Internal.Host.<StartAsync>g__LogAndRethrow|15_3(<>c__DisplayClass15_0&)
+   at Microsoft.Extensions.Hosting.Internal.Host.StartAsync(CancellationToken cancellationToken)
+   at ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.StartAsync() in D:\PROJECT\ALKAROS\tests\Host\Experience\PaymentTender\PaymentTenderHttpTests.cs:line 1592
+   at ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.ACancelATipOrATenderWaitsForTheLockTheOthersHoldAndRunsOnceItIsReleased(String lockName, String action) in D:\PROJECT\ALKAROS\tests\Host\Experience\PaymentTender\PaymentTenderHttpTests.cs:line 518
+--- End of stack trace from previous location ---
+Etkin test çalıştırması iptal edildi. Nedeni: Test ana işlemi kilitlendi : Out of memory.
+
+
+Başarısız! - Başarısız:     2, Başarılı:   128, Atlanan:     0, Toplam:   130, Süre: 15 m 3 s - ALKAROS.Host.Experience.PaymentTender.Tests.dll (net8.0)
+Test Çalıştırması Durduruldu.
+exit=1

@@ -1,0 +1,5 @@
+Red (fix absent): V1-RMD-1285 test ARefundedEftTender... fails: remaining Expected 200, Actual 100 (RefundedTenderCeilingHttpTests.cs:line 23). Log: red-http-filtered.log.
+Fix applied in working tree (partial-fix.diff): shared rule, repository SumAllocatedAsync, closure calculator, GET tenders remaining.
+Green attempt: remaining becomes 200 (line 23 passes); the third EFT tender returns 409 Conflict (green-filtered.log, line 30).
+Cause: src/Modules/Cash/TenderHandler/CashTenderHandler.cs:126 and src/Modules/Payments/EftTender/EftTenderHandler.cs:133 pre-check the ceiling with a gross Sum of all allocations. Neither file is in V1-RMD-1285's owned surface, so the surface is incomplete.
+Action: V1-RMD-1285 Blocked; replacement V1-RMD-1286 with the full surface.

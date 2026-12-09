@@ -1,0 +1,102 @@
+diff --git a/src/Host/DualScreen/DualScreenApplication.Payments.cs b/src/Host/DualScreen/DualScreenApplication.Payments.cs
+index 5f86c5182..4f4731b36 100644
+--- a/src/Host/DualScreen/DualScreenApplication.Payments.cs
++++ b/src/Host/DualScreen/DualScreenApplication.Payments.cs
+@@ -13,6 +13,7 @@ using ALKAROS.Payments.Allocations.Persistence;
+ using ALKAROS.Payments.CardSettlement;
+ using ALKAROS.Payments.EftTender;
+ using ALKAROS.Payments.PaymentAggregate;
++using ALKAROS.Payments.SettlementRules;
+ using ALKAROS.Payments.Token.TerminalCredential;
+ using ALKAROS.Payments.TenderRouting;
+ using ALKAROS.Settings.ManagerSelfApproval;
+@@ -224,8 +225,14 @@ public static partial class DualScreenApplication
+             if (bill is null)
+                 return Results.NotFound();
+ 
++            var payments = await paymentRepository.GetByBillIdAsync(billId, cancellationToken);
++            var paymentsById = payments.ToDictionary(p => p.Id);
+             var allocations = await allocationRepository.GetByBillIdAsync(billId, cancellationToken);
+-            var allocatedTotal = allocations.Sum(a => a.Amount);
++            // Only allocations of payments that still hold money count, the same rule the allocation ceiling and closure use.
++            var allocatedTotal = allocations
++                .Where(a => paymentsById.TryGetValue(a.PaymentId, out var holder)
++                    && PaymentSettlementRules.CountsTowardSettlement(holder.Status))
++                .Sum(a => a.Amount);
+             // V1-RMD-298 (independent 2026-09-26 audit, finding K1): the real (discount/tip-adjusted)
+             // ceiling, not bill.PayableAmount - billing.bill_adjustments never updates that field. This is
+             // the value the cashier UI's remainingAmount() reads directly.
+@@ -233,8 +240,6 @@ public static partial class DualScreenApplication
+             var adjustedPayableAmount = AdjustmentCalculator.Calculate(bill, billAdjustments).AdjustedPayableAmount;
+             var remaining = adjustedPayableAmount - allocatedTotal;
+ 
+-            var payments = await paymentRepository.GetByBillIdAsync(billId, cancellationToken);
+-            var paymentsById = payments.ToDictionary(p => p.Id);
+             var methods = await PaymentMethodLookup.ForPaymentsAsync(dataSource, [.. paymentsById.Keys], cancellationToken);
+ 
+             var lines = new List<PaymentAllocationLineV1>(allocations.Count);
+diff --git a/src/Modules/Billing/PaymentClosure/BillPaymentClosureCalculator.cs b/src/Modules/Billing/PaymentClosure/BillPaymentClosureCalculator.cs
+index 383ae5567..7cab334eb 100644
+--- a/src/Modules/Billing/PaymentClosure/BillPaymentClosureCalculator.cs
++++ b/src/Modules/Billing/PaymentClosure/BillPaymentClosureCalculator.cs
+@@ -2,6 +2,7 @@ using ALKAROS.Billing.Adjustments;
+ using ALKAROS.Billing.BillFoundation;
+ using ALKAROS.Payments.Allocations.Persistence;
+ using ALKAROS.Payments.PaymentAggregate;
++using ALKAROS.Payments.SettlementRules;
+ 
+ namespace ALKAROS.Billing.PaymentClosure;
+ 
+@@ -31,7 +32,7 @@ public static class BillPaymentClosureCalculator
+         // settled bill back into one that asks for money again. A fully refunded payment no longer counts, and
+         // Pending/Unknown/Declined/Cancelled never contribute.
+         var approvedPaymentIds = payments
+-            .Where(p => p.Status is PaymentStatus.Approved or PaymentStatus.PartiallyRefunded)
++            .Where(p => PaymentSettlementRules.CountsTowardSettlement(p.Status))
+             .Select(p => p.Id)
+             .ToHashSet();
+ 
+diff --git a/src/Modules/Payments/Allocations/Persistence/PostgresPaymentAllocationRepository.cs b/src/Modules/Payments/Allocations/Persistence/PostgresPaymentAllocationRepository.cs
+index de7c85394..abec7bf3b 100644
+--- a/src/Modules/Payments/Allocations/Persistence/PostgresPaymentAllocationRepository.cs
++++ b/src/Modules/Payments/Allocations/Persistence/PostgresPaymentAllocationRepository.cs
+@@ -1,6 +1,7 @@
+ using ALKAROS.Billing.Adjustments;
+ using ALKAROS.Billing.BillFoundation;
+ using ALKAROS.Payments.PaymentAggregate;
++using ALKAROS.Payments.SettlementRules;
+ using Npgsql;
+ 
+ namespace ALKAROS.Payments.Allocations.Persistence;
+@@ -158,13 +159,29 @@ public sealed class PostgresPaymentAllocationRepository : IPaymentAllocationRepo
+         await command.ExecuteNonQueryAsync(cancellationToken);
+     }
+ 
++    // Only allocations whose payment still holds money count (PaymentSettlementRules): a fully refunded tender
++    // must not keep the bill's ceiling blocked, the same rule the closure and the cashier's remaining amount use.
+     private static async Task<decimal> SumAllocatedAsync(
+         NpgsqlConnection connection, NpgsqlTransaction transaction, Guid billId, CancellationToken cancellationToken)
+     {
+         await using var command = CreateCommand(connection, transaction,
+-            $"SELECT COALESCE(SUM(amount), 0) FROM {Allocations} WHERE bill_id = @bill_id;");
++            $"""
++            SELECT p.status, a.amount
++            FROM {Allocations} a
++            JOIN payments.payments p ON p.payment_id = a.payment_id
++            WHERE a.bill_id = @bill_id;
++            """);
+         command.Parameters.AddWithValue("bill_id", billId);
+-        return (decimal)(await command.ExecuteScalarAsync(cancellationToken))!;
++
++        decimal total = 0m;
++        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
++        while (await reader.ReadAsync(cancellationToken))
++        {
++            var status = Enum.Parse<PaymentStatus>(reader.GetString(0));
++            if (PaymentSettlementRules.CountsTowardSettlement(status))
++                total += reader.GetDecimal(1);
++        }
++        return total;
+     }
+ 
+     private static async Task InsertAsync(

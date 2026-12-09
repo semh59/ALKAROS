@@ -1,0 +1,15 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\PaymentTender\bin\Debug\net8.0\ALKAROS.Host.Experience.PaymentTender.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:15.20]     ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.ARefundedEftTenderNoLongerHoldsItsShareOfTheCeilingSoTheBillCanBeCollectedToFull [FAIL]
+  Başarısız ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.ARefundedEftTenderNoLongerHoldsItsShareOfTheCeilingSoTheBillCanBeCollectedToFull [3 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   Conflict
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.ARefundedEftTenderNoLongerHoldsItsShareOfTheCeilingSoTheBillCanBeCollectedToFull() in D:\PROJECT\ALKAROS\tests\Host\Experience\PaymentTender\RefundedTenderCeilingHttpTests.cs:line 30
+   at ALKAROS.Host.Experience.PaymentTender.Tests.PaymentTenderHttpTests.ARefundedEftTenderNoLongerHoldsItsShareOfTheCeilingSoTheBillCanBeCollectedToFull() in D:\PROJECT\ALKAROS\tests\Host\Experience\PaymentTender\RefundedTenderCeilingHttpTests.cs:line 32
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     1, Atlanan:     0, Toplam:     2, Süre: 11 s - ALKAROS.Host.Experience.PaymentTender.Tests.dll (net8.0)
+exit=1

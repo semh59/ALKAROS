@@ -1,0 +1,7 @@
+MSBUILD : error MSB1001: Bilinmeyen anahtar.
+    Tam komut satırı: 'C:\Users\semih\.dotnet\sdk\10.0.302\MSBuild.exe -maxcpucount --verbosity:m -tlp:default=auto --property:VSTestTestCaseFilter="PaymentTenderHttpTests" --property:VSTestNoBuild=true --property:VSTestNoLogo=true --property:NuGetInteractive=false --property:VSTestArtifactsProcessingMode=collect --property:VSTestSessionCorrelationId=16336_efeef30c-a736-40fc-9f1a-60bd47986663 --target:VSTest --nologo -nodereuse:false tests/Host/Experience/PaymentTender/ALKAROS.Host.Experience.PaymentTender.Tests.csproj --filter-displayname ARefunded -distributedlogger:Microsoft.DotNet.Cli.Commands.MSBuild.MSBuildLogger,C:\Users\semih\.dotnet\sdk\10.0.302\dotnet.dll*Microsoft.DotNet.Cli.Commands.MSBuild.MSBuildForwardingLogger,C:\Users\semih\.dotnet\sdk\10.0.302\dotnet.dll -tlp:DISABLENODEDISPLAY'
+  Yanıt dosyaları tarafından eklenen anahtarlar:
+Anahtar: --filter-displayname
+
+Anahtar sözdizimi için "MSBuild -help" yazın
+exit=1
