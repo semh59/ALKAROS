@@ -1,8 +1,8 @@
 # V1-RMD-1280 - Günlük menü aç/kapat güncellemesinde satır sürüm koşulu ve 409 çakışma yanıtı
 
 - Task ID: V1-RMD-1280
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: remediation
 - Surface state: Existing
 
