@@ -81,14 +81,14 @@ public sealed class PostgresDailyMenuRepository : IDailyMenuRepository
         return MapMenu(reader);
     }
 
-    public async Task UpdateAsync(DailyMenu menu, CancellationToken ct = default)
+    public async Task UpdateAsync(DailyMenu menu, int expectedRowVersion, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(menu);
 
         const string sql = @"
             UPDATE menu.daily_menus
             SET status = $1, opened_at = $2, closed_at = $3, closed_by = $4, note = $5, row_version = $6, updated_at = $7
-            WHERE daily_menu_id = $8;";
+            WHERE daily_menu_id = $8 AND row_version = $9;";
 
         await using var cmd = _dataSource.CreateCommand(sql);
         cmd.Parameters.AddWithValue(menu.Status.ToString());
@@ -99,10 +99,11 @@ public sealed class PostgresDailyMenuRepository : IDailyMenuRepository
         cmd.Parameters.AddWithValue(menu.RowVersion);
         cmd.Parameters.AddWithValue(menu.UpdatedAt);
         cmd.Parameters.AddWithValue(menu.Id);
+        cmd.Parameters.AddWithValue(expectedRowVersion);
 
         var affected = await cmd.ExecuteNonQueryAsync(ct);
         if (affected == 0)
-            throw new DailyMenuNotFoundException(menu.Id);
+            throw new DailyMenuConcurrencyException(menu.Id);
     }
 
     public async Task<IReadOnlyList<DailyMenu>> GetAllAsync(CancellationToken ct = default)

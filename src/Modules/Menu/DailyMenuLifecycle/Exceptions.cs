@@ -73,3 +73,14 @@ public sealed class InvalidDailyMenuTransitionException : DailyMenuException
 {
     public InvalidDailyMenuTransitionException(string message) : base(message) { }
 }
+
+public sealed class DailyMenuConcurrencyException : DailyMenuException
+{
+    public Guid DailyMenuId { get; }
+
+    public DailyMenuConcurrencyException(Guid dailyMenuId)
+        : base($"Daily menu '{dailyMenuId}' was changed by another request; reload it and try again.")
+    {
+        DailyMenuId = dailyMenuId;
+    }
+}

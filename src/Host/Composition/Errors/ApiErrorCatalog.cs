@@ -223,6 +223,8 @@ public static class ApiErrorCatalog
                 (StatusCodes.Status409Conflict, "DAILY_MENU_CLOSED", "Günlük menü kapatıldığı için değiştirilemez."),
             InvalidDailyMenuTransitionException =>
                 (StatusCodes.Status409Conflict, "INVALID_TRANSITION", "Günlük menü bu durumda bu işlemi kabul etmiyor."),
+            DailyMenuConcurrencyException =>
+                (StatusCodes.Status409Conflict, "CONCURRENCY_CONFLICT", "Günlük menü başka bir işlem tarafından değiştirildi. Sayfayı yenileyip tekrar deneyin."),
             InvalidMenuCommandException or InvalidDailyMenuOperationException =>
                 (StatusCodes.Status400BadRequest, "VALIDATION_FAILED", "İstek doğrulanamadı."),
             PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } =>

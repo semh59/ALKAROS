@@ -95,6 +95,32 @@ public sealed class DailyMenuLifecycleDatabaseTests : IClassFixture<DailyMenuLif
     }
 
     [Fact]
+    public async Task AStaleOpenCannotReopenAMenuClosedByAnotherManager()
+    {
+        var testDate = new DateOnly(2029, 3, 1).AddDays(Random.Shared.Next(1, 1000));
+        var created = await _service.CreateDailyMenuAsync(new CreateDailyMenuCommand(testDate, null));
+        var stale = await _menuRepo.GetByIdAsync(created.Id);
+
+        await _service.OpenDailyMenuAsync(new OpenDailyMenuCommand(created.Id));
+        await _service.CloseDailyMenuAsync(new CloseDailyMenuCommand(created.Id, Guid.NewGuid()));
+
+        stale!.Open(DateTimeOffset.UtcNow);
+        Exception? thrown = null;
+        try
+        {
+            await _menuRepo.UpdateAsync(stale, expectedRowVersion: 1, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            thrown = ex;
+        }
+
+        Assert.IsType<DailyMenuConcurrencyException>(thrown);
+        var persisted = await _menuRepo.GetByIdAsync(created.Id);
+        persisted!.Status.Should().Be(DailyMenuStatus.Closed);
+    }
+
+    [Fact]
     public async Task DatabaseUniqueConstraintRejectsDuplicateServiceDate()
     {
         var testDate = new DateOnly(2028, 5, 1).AddDays(Random.Shared.Next(1, 1000));

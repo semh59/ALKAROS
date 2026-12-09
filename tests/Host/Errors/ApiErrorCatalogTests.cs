@@ -107,6 +107,7 @@ public sealed class ApiErrorCatalogTests
         { "MenuManagement", Uninitialized<DuplicateDailyMenuBusinessDateException>(), 409, "DUPLICATE_BUSINESS_DATE", "Bu tarih için zaten bir günlük menü var." },
         { "MenuManagement", Uninitialized<DailyMenuClosedException>(), 409, "DAILY_MENU_CLOSED", "Günlük menü kapatıldığı için değiştirilemez." },
         { "MenuManagement", Uninitialized<InvalidDailyMenuTransitionException>(), 409, "INVALID_TRANSITION", "Günlük menü bu durumda bu işlemi kabul etmiyor." },
+        { "MenuManagement", Uninitialized<DailyMenuConcurrencyException>(), 409, "CONCURRENCY_CONFLICT", "Günlük menü başka bir işlem tarafından değiştirildi. Sayfayı yenileyip tekrar deneyin." },
         { "MenuManagement", Uninitialized<InvalidMenuCommandException>(), 400, "VALIDATION_FAILED", "İstek doğrulanamadı." },
         { "MenuManagement", Uninitialized<InvalidDailyMenuOperationException>(), 400, "VALIDATION_FAILED", "İstek doğrulanamadı." },
         { "MenuManagement", Pg("23505", null), 409, "DUPLICATE_RESOURCE", "Aynı kimlikte bir kayıt zaten var." },

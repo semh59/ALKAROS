@@ -22,7 +22,7 @@ public sealed class FakeDailyMenuRepository : IDailyMenuRepository
     public Task<DailyMenu?> GetByBusinessDateAsync(DateOnly businessDate, CancellationToken ct = default) =>
         Task.FromResult(_menus.Values.FirstOrDefault(m => m.BusinessDate == businessDate));
 
-    public Task UpdateAsync(DailyMenu menu, CancellationToken ct = default)
+    public Task UpdateAsync(DailyMenu menu, int expectedRowVersion, CancellationToken ct = default)
     {
         if (!_menus.ContainsKey(menu.Id))
             throw new DailyMenuNotFoundException(menu.Id);

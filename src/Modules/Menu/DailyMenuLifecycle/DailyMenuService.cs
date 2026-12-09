@@ -52,8 +52,9 @@ public sealed class DailyMenuService : IDailyMenuService
         var menu = await _menuRepo.GetByIdAsync(command.DailyMenuId, ct)
             ?? throw new DailyMenuNotFoundException(command.DailyMenuId);
 
+        var expectedRowVersion = menu.RowVersion;
         menu.Open(command.OpenedAt ?? DateTimeOffset.UtcNow);
-        await _menuRepo.UpdateAsync(menu, ct);
+        await _menuRepo.UpdateAsync(menu, expectedRowVersion, ct);
         return menu;
     }
 
@@ -70,8 +71,9 @@ public sealed class DailyMenuService : IDailyMenuService
         var menu = await _menuRepo.GetByIdAsync(command.DailyMenuId, ct)
             ?? throw new DailyMenuNotFoundException(command.DailyMenuId);
 
+        var expectedRowVersion = menu.RowVersion;
         menu.Close(command.ClosedBy, command.ClosedAt ?? DateTimeOffset.UtcNow);
-        await _menuRepo.UpdateAsync(menu, ct);
+        await _menuRepo.UpdateAsync(menu, expectedRowVersion, ct);
         return menu;
     }
 
