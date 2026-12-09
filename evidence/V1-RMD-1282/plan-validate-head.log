@@ -1,0 +1,8 @@
+Markdown files: 1947
+Task files: 1924
+Registered gates: 18
+Registered EXT sources: 23
+Dependency edges: 3105
+Validation errors: 1
+SURFACE_DUPLICATE src/Modules/Payments/Settlement/PaymentSettlementRules.cs: V1-RMD-1282, V1-RMD-1285
+Validation warnings: 0

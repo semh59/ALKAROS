@@ -1,0 +1,63 @@
+diff --git a/tests/Modules/Payments/Allocations/Persistence/PaymentAllocationTests.cs b/tests/Modules/Payments/Allocations/Persistence/PaymentAllocationTests.cs
+index 07215b112..20fe91a32 100644
+--- a/tests/Modules/Payments/Allocations/Persistence/PaymentAllocationTests.cs
++++ b/tests/Modules/Payments/Allocations/Persistence/PaymentAllocationTests.cs
+@@ -201,6 +201,58 @@ public sealed class PostgresPaymentAllocationRepositoryTests : IClassFixture<Pay
+             .Where(ex => ex.RemainingPayable == 30m);
+     }
+ 
++    [Fact]
++    public async Task ARefundedTenderNoLongerHoldsItsShareOfTheCeilingSoTheBillCanBeCollectedToFull()
++    {
++        var (_, bill) = await SeedPaymentAndBillAsync(payable: 300m);
++        var cash = await AddApprovedPaymentAsync(bill, 100m);
++        await _allocations.AllocateAsync(cash, bill, 100m, "idem-refund-ceiling-cash");
++        var card = await AddApprovedPaymentAsync(bill, 100m);
++        await _allocations.AllocateAsync(card, bill, 100m, "idem-refund-ceiling-card");
++        await RefundAsync(card, 100m);
++
++        var second = await AddApprovedPaymentAsync(bill, 100m);
++        await _allocations.AllocateAsync(second, bill, 100m, "idem-refund-ceiling-second");
++        var third = await AddApprovedPaymentAsync(bill, 100m);
++
++        var act = () => _allocations.AllocateAsync(third, bill, 100m, "idem-refund-ceiling-third");
++
++        await act.Should().NotThrowAsync();
++    }
++
++    [Fact]
++    public async Task APartlyRefundedTenderKeepsCountingAtItsApprovedAmount()
++    {
++        var (_, bill) = await SeedPaymentAndBillAsync(payable: 200m);
++        var cash = await AddApprovedPaymentAsync(bill, 100m);
++        await _allocations.AllocateAsync(cash, bill, 100m, "idem-partial-ceiling-cash");
++        var card = await AddApprovedPaymentAsync(bill, 100m);
++        await _allocations.AllocateAsync(card, bill, 100m, "idem-partial-ceiling-card");
++        await RefundAsync(card, 40m);
++
++        var over = await AddApprovedPaymentAsync(bill, 100m);
++
++        var act = () => _allocations.AllocateAsync(over, bill, 100m, "idem-partial-ceiling-over");
++
++        await act.Should().ThrowAsync<OverAllocationException>()
++            .Where(ex => ex.RemainingPayable == 0m);
++    }
++
++    private async Task<Payment> AddApprovedPaymentAsync(Bill bill, decimal amount)
++    {
++        var payment = new Payment(
++            Guid.NewGuid(), bill.Id, amount, "TRY",
++            tenderedAmount: amount, approvedAmount: amount, status: PaymentStatus.Approved);
++        await _payments.AddAsync(payment);
++        return payment;
++    }
++
++    private async Task RefundAsync(Payment payment, decimal amount)
++    {
++        var refunded = payment.ApplyRefund(amount);
++        await _payments.SaveAsync(refunded, payment.RowVersion);
++    }
++
+     [Fact]
+     public async Task ConcurrentAllocationsAgainstTheSameBillNeverTogetherOverAllocateIt()
+     {

@@ -1,0 +1,4 @@
+[master 5b9734971] Revert "plan: V1-RMD-1285 full-surface replacement for blocked V1-RMD-1282"
+ Date: Wed Dec 9 15:11:18 2026 +0300
+ 1 file changed, 59 deletions(-)
+ delete mode 100644 plan/v1/remediation/V1-RMD-1285-refunded-tender-ceiling-full-surface-replacement.md
