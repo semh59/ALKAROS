@@ -1,7 +1,7 @@
 # V1-RMD-1286 - İade edilmiş tahsilat tavanı: kasa ve EFT ön kontrolleri dahil tam yüzey
 
 - Task ID: V1-RMD-1286
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: implementation
 - Surface state: Existing
@@ -58,3 +58,10 @@ Blocked görevde kaldığı için çakışmaz).
 ## Handoff
 
 - None
+
+## Result
+
+- Kanıt: `evidence/V1-RMD-1286/RESULT.md`, `REVIEWS.md`.
+- Kırmızı ve yeşil: `ARefundedEftTender…` 0/2 → 2/2; PaymentTender tam koşu 129 geçti, 0 başarısız, OOM ile durdu; kalan testler ayrı koşuldu, geçti.
+- Mutasyonlar: 2/2 öldü, dosyalar geri alındı ve `cmp` eşit.
+- Açık takip: ExternalCardTender, AccountChargeHandler, CardSettlementOrchestrator ön kontrolleri ve RecentSalesStore/BillMoneyGuard ham toplamları yeni görevle ele alınmalı.
