@@ -1,7 +1,7 @@
 # V1-RMD-1282 - İade edilen tahsilat hesabın tahsilat tavanını kilitlememeli
 
 - Task ID: V1-RMD-1282
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: implementation
 - Surface state: Existing
@@ -41,6 +41,11 @@ Tahsilat tavanı (`PostgresPaymentAllocationRepository.SumAllocatedAsync`) ve ka
 ## Dependencies
 
 - None
+
+## Blocker
+
+- Kanıt: `evidence/V1-RMD-1282/red-allocation-repo.log` ve `evidence/V1-RMD-1282/blocked-proof-fixture-test.diff`. `PostgresPaymentAllocationRepositoryTests` yalnız migration 120/121/123 ve bağımlı tabloları kuran hafif fixture'da çalışır (`tests/Modules/Payments/Allocations/Persistence/Fixtures`); `V1-RMD-507/182-payment-reversals.up.sql` bu fixture'a girmediği için `Refunded`/`PartiallyRefunded` onaylı ödeme kalıcı yapılamaz (`ck_payments_status_approved_amount_pairing` ihlali). Defect repository seviyesinde kurulamadı; test yüzeyi (fixture ve HTTP test dizini) baştan eksik.
+- Yedek: tam yüzeyli görev V1-RMD-1285 olarak planlandı; ancak aynı `src/Modules/Payments/Settlement/PaymentSettlementRules.cs` yolu iki göreve verildiği için plan doğrulaması (`SURFACE_DUPLICATE`) geçmedi ve 1285 commit'i geri alındı (`evidence/V1-RMD-1282/revert-1285.log`). Yedek görev yeniden planlanmalı.
 
 ## Acceptance evidence
 
