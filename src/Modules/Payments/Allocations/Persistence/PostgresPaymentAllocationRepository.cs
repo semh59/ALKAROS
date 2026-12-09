@@ -1,6 +1,7 @@
 using ALKAROS.Billing.Adjustments;
 using ALKAROS.Billing.BillFoundation;
 using ALKAROS.Payments.PaymentAggregate;
+using ALKAROS.Payments.SettlementPolicy;
 using Npgsql;
 
 namespace ALKAROS.Payments.Allocations.Persistence;
@@ -158,13 +159,28 @@ public sealed class PostgresPaymentAllocationRepository : IPaymentAllocationRepo
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
+    // Only allocations whose payment still holds money count (PaymentSettlementRules): a fully refunded tender
+    // must not keep the bill's ceiling blocked, the same rule the closure and the cashier's remaining amount use.
     private static async Task<decimal> SumAllocatedAsync(
         NpgsqlConnection connection, NpgsqlTransaction transaction, Guid billId, CancellationToken cancellationToken)
     {
         await using var command = CreateCommand(connection, transaction,
-            $"SELECT COALESCE(SUM(amount), 0) FROM {Allocations} WHERE bill_id = @bill_id;");
+            $"""
+            SELECT p.status, a.amount
+            FROM {Allocations} a
+            JOIN payments.payments p ON p.payment_id = a.payment_id
+            WHERE a.bill_id = @bill_id;
+            """);
         command.Parameters.AddWithValue("bill_id", billId);
-        return (decimal)(await command.ExecuteScalarAsync(cancellationToken))!;
+
+        decimal total = 0m;
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            if (PaymentSettlementRules.CountsTowardSettlement(Enum.Parse<PaymentStatus>(reader.GetString(0))))
+                total += reader.GetDecimal(1);
+        }
+        return total;
     }
 
     private static async Task InsertAsync(

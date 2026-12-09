@@ -13,6 +13,7 @@ using ALKAROS.Payments.Allocations.Persistence;
 using ALKAROS.Payments.CardSettlement;
 using ALKAROS.Payments.EftTender;
 using ALKAROS.Payments.PaymentAggregate;
+using ALKAROS.Payments.SettlementPolicy;
 using ALKAROS.Payments.Token.TerminalCredential;
 using ALKAROS.Payments.TenderRouting;
 using ALKAROS.Settings.ManagerSelfApproval;
@@ -224,8 +225,10 @@ public static partial class DualScreenApplication
             if (bill is null)
                 return Results.NotFound();
 
+            var payments = await paymentRepository.GetByBillIdAsync(billId, cancellationToken);
+            var paymentsById = payments.ToDictionary(p => p.Id);
             var allocations = await allocationRepository.GetByBillIdAsync(billId, cancellationToken);
-            var allocatedTotal = allocations.Sum(a => a.Amount);
+            var allocatedTotal = PaymentSettlementRules.CountedAllocatedTotal(allocations, payments);
             // V1-RMD-298 (independent 2026-09-26 audit, finding K1): the real (discount/tip-adjusted)
             // ceiling, not bill.PayableAmount - billing.bill_adjustments never updates that field. This is
             // the value the cashier UI's remainingAmount() reads directly.
@@ -233,8 +236,6 @@ public static partial class DualScreenApplication
             var adjustedPayableAmount = AdjustmentCalculator.Calculate(bill, billAdjustments).AdjustedPayableAmount;
             var remaining = adjustedPayableAmount - allocatedTotal;
 
-            var payments = await paymentRepository.GetByBillIdAsync(billId, cancellationToken);
-            var paymentsById = payments.ToDictionary(p => p.Id);
             var methods = await PaymentMethodLookup.ForPaymentsAsync(dataSource, [.. paymentsById.Keys], cancellationToken);
 
             var lines = new List<PaymentAllocationLineV1>(allocations.Count);

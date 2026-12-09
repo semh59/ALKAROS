@@ -2,6 +2,7 @@ using ALKAROS.Billing.Adjustments;
 using ALKAROS.Billing.BillFoundation;
 using ALKAROS.Payments.Allocations.Persistence;
 using ALKAROS.Payments.PaymentAggregate;
+using ALKAROS.Payments.SettlementPolicy;
 using ALKAROS.Payments.TenderRouting;
 using Npgsql;
 
@@ -124,7 +125,7 @@ public sealed class EftTenderHandler : IEftTenderHandler
         // remains the real, concurrency-safe guard under the bill-settlement lock already held above.
         var existingAllocations = await _allocationRepository.GetByBillIdAsync(billId, cancellationToken)
             .ConfigureAwait(false);
-        var alreadyAllocated = existingAllocations.Sum(a => a.Amount);
+        var alreadyAllocated = PaymentSettlementRules.CountedAllocatedTotal(existingAllocations, existingPayments);
         var billAdjustments = await _adjustmentRepository.GetByBillIdAsync(billId, cancellationToken)
             .ConfigureAwait(false);
         var adjustedPayableAmount = AdjustmentCalculator.Calculate(bill, billAdjustments).AdjustedPayableAmount;

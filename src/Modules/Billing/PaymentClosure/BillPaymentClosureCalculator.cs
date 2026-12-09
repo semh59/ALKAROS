@@ -2,6 +2,7 @@ using ALKAROS.Billing.Adjustments;
 using ALKAROS.Billing.BillFoundation;
 using ALKAROS.Payments.Allocations.Persistence;
 using ALKAROS.Payments.PaymentAggregate;
+using ALKAROS.Payments.SettlementPolicy;
 
 namespace ALKAROS.Billing.PaymentClosure;
 
@@ -31,7 +32,7 @@ public static class BillPaymentClosureCalculator
         // settled bill back into one that asks for money again. A fully refunded payment no longer counts, and
         // Pending/Unknown/Declined/Cancelled never contribute.
         var approvedPaymentIds = payments
-            .Where(p => p.Status is PaymentStatus.Approved or PaymentStatus.PartiallyRefunded)
+            .Where(p => PaymentSettlementRules.CountsTowardSettlement(p.Status))
             .Select(p => p.Id)
             .ToHashSet();
 
