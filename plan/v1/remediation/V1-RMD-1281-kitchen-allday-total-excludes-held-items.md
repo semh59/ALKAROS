@@ -1,8 +1,8 @@
 # V1-RMD-1281 - Mutfak "Tüm gün" toplamının bekletilen (Held) kalemleri saymaması
 
 - Task ID: V1-RMD-1281
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: remediation
 - Surface state: Existing
 
