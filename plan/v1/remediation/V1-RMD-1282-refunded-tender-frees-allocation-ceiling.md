@@ -1,8 +1,8 @@
 # V1-RMD-1282 - İade edilen tahsilat hesabın tahsilat tavanını kilitlememeli
 
 - Task ID: V1-RMD-1282
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: implementation
 - Surface state: Existing
 
