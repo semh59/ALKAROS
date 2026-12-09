@@ -1,8 +1,8 @@
 # V1-RMD-1286 - İade edilmiş tahsilat tavanı: kasa ve EFT ön kontrolleri dahil tam yüzey
 
 - Task ID: V1-RMD-1286
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: implementation
 - Surface state: Existing
 
