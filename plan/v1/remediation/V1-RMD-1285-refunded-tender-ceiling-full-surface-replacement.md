@@ -1,8 +1,8 @@
 # V1-RMD-1285 - İade edilmiş tahsilat tavanı: tam yüzeyli yedek görev (V1-RMD-1282 yerine)
 
 - Task ID: V1-RMD-1285
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: implementation
 - Surface state: Existing
 
