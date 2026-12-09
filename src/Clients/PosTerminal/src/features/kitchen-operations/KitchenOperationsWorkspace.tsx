@@ -262,7 +262,7 @@ export function KitchenOperationsWorkspace({
     const products = new Map<string, { productName: string; quantity: number; combos: Map<string, Combo> }>();
     for (const ticket of activeTickets) {
       for (const item of ticket.items) {
-        if (item.status === "Cancelled" || item.status === "Served") continue;
+        if (item.status === "Cancelled" || item.status === "Served" || item.isHeld) continue;
         const options = optionsOf(item).sort((a, b) => a.localeCompare(b, "tr")).join(", ");
         const note = (item.notes ?? "").trim().replace(/\s+/g, " ");
         const product = products.get(item.productId) ?? { productName: item.productName, quantity: 0, combos: new Map<string, Combo>() };

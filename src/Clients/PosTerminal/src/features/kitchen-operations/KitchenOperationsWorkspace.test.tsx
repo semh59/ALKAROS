@@ -193,6 +193,15 @@ describe("kitchen operations workspace", () => {
     expect(rows[0].textContent).toContain("Mercimek çorbası");
   });
 
+  it("V1-RMD-1281: a held course item stays on its ticket but is kept out of the all-day totals", async () => {
+    const heldTicket = { ...data.tickets[0], items: [{ ...data.tickets[0].items[0], status: "Queued" as const, quantity: 2, isHeld: true }] };
+    await render(<KitchenOperationsWorkspace {...baseProps({ data: { ...data, tickets: [heldTicket] } })} />);
+    expect(document.querySelector(".kitchen-held-badge")).not.toBeNull();
+
+    await click([...document.querySelectorAll(".kitchen-view-mode button")].find((button) => button.textContent === "Tüm Gün")!);
+    expect(document.querySelectorAll(".kitchen-allday-row")).toHaveLength(0);
+  });
+
   describe("Tüm Gün Görünümü groups by product with a total header over option/note combinations", () => {
     type Line = { productId?: string; productName?: string; quantity: number; modifiers: string | null; modifierNames?: string[]; notes: string | null; status?: "Cancelled" };
     async function allDay(items: Line[]) {
