@@ -55,13 +55,8 @@ Blocked görevde kaldığı için çakışmaz).
 - `python tools/plan-audit/plan_audit_tool.py validate` çıktısı, "Validation errors" satırı dahil.
 - Semih senaryosu: hesap 300; EFT 100 ve EFT 100 alınır; ikinci EFT iade edilir; ekranda kalan 200 görünür; EFT 100 daha alınır; hesap kapanır.
 
+- Sonuç: kanıt `evidence/V1-RMD-1286/RESULT.md`, `REVIEWS.md`; ARefundedEftTender 0/2 → 2/2; PaymentTender tam koşu 129 geçti, 0 başarısız, OOM ile durdu, kalanlar ayrı geçti; mutasyonlar 2/2 öldü, cmp eşit. Açık takip: ExternalCardTender, AccountChargeHandler, CardSettlementOrchestrator ön kontrolleri ve RecentSalesStore/BillMoneyGuard ham toplamları ayrı görevle ele alınmalı.
+
 ## Handoff
 
 - None
-
-## Result
-
-- Kanıt: `evidence/V1-RMD-1286/RESULT.md`, `REVIEWS.md`.
-- Kırmızı ve yeşil: `ARefundedEftTender…` 0/2 → 2/2; PaymentTender tam koşu 129 geçti, 0 başarısız, OOM ile durdu; kalan testler ayrı koşuldu, geçti.
-- Mutasyonlar: 2/2 öldü, dosyalar geri alındı ve `cmp` eşit.
-- Açık takip: ExternalCardTender, AccountChargeHandler, CardSettlementOrchestrator ön kontrolleri ve RecentSalesStore/BillMoneyGuard ham toplamları yeni görevle ele alınmalı.
