@@ -1,7 +1,7 @@
 # V1-RMD-1285 - İade edilmiş tahsilat tavanı: tam yüzeyli yedek görev (V1-RMD-1282 yerine)
 
 - Task ID: V1-RMD-1285
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: implementation
 - Surface state: Existing
@@ -44,6 +44,12 @@ kalan tutar (`DualScreenApplication.Payments.cs` GET tenders) ve kapanış (`Bil
 ## Dependencies
 
 - None
+
+## Blocker
+
+- Kanıt: `evidence/V1-RMD-1285/red-filtered` kırmızısı (`red-http-filtered.log`): `ARefundedEftTender…` remaining beklenen 200, gerçek 100. Yama denemesi (`partial-fix.diff`) sonrası kalan 200 görünüyor, ancak üçüncü EFT tahsilatı 409 Conflict dönüyor (`green-filtered.log`).
+- Neden: `src/Modules/Cash/TenderHandler/CashTenderHandler.cs` (~126) ve `src/Modules/Payments/EftTender/EftTenderHandler.cs` (~133) tavanı brüt `Sum` ile ön-kontrol eder; bu iki dosya bu görevin yüzeyinde yok. Yüzey eksik.
+- Yedek: V1-RMD-1286 tam yüzeyle planlanır (kanıt: `evidence/V1-RMD-1285/blocked-surface-proof.txt`).
 
 ## Acceptance evidence
 
