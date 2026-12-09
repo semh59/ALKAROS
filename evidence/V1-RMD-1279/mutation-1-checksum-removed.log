@@ -1,0 +1,15 @@
+D:\PROJECT\ALKAROS\tests\Modules\Invoicing\Generation\bin\Debug\net8.0\ALKAROS.Invoicing.Generation.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:19.48]     ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "TaxIdNumber", value: "1234567891") [FAIL]
+  Başarısız ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "TaxIdNumber", value: "1234567891") [4 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Collections differ
+                        ↓ (pos 0)
+Expected: <generated>  ["TaxIdNumber"]
+Actual:   List<string> []
+  Yığın İzleme:
+     at ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(String field, String value) in D:\PROJECT\ALKAROS\tests\Modules\Invoicing\Generation\SellerProfileTests.cs:line 55
+   at InvokeStub_SellerProfileTests.AnIncompleteFieldIsNamed(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Başarısız! - Başarısız:     1, Başarılı:    13, Atlanan:     0, Toplam:    14, Süre: 43 s - ALKAROS.Invoicing.Generation.Tests.dll (net8.0)

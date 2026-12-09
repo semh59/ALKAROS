@@ -1,7 +1,7 @@
 # V1-RMD-1279 - Satıcı profilinde VKN sağlama kontrolünün zorunlu kılınması
 
 - Task ID: V1-RMD-1279
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: remediation
 - Surface state: Existing

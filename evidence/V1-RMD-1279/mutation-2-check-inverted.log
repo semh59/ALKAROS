@@ -1,0 +1,99 @@
+D:\PROJECT\ALKAROS\tests\Modules\Invoicing\Generation\bin\Debug\net8.0\ALKAROS.Invoicing.Generation.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:03.72]     ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.TheStoreHasNoProfileUntilOneIsSavedAndKeepsOnlyTheLatest [FAIL]
+  Başarısız ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.TheStoreHasNoProfileUntilOneIsSavedAndKeepsOnlyTheLatest [15 ms]
+  Hata İletisi:
+   System.ArgumentException : Seller profile is incomplete: TaxIdNumber (Parameter 'profile')
+  Yığın İzleme:
+     at ALKAROS.Invoicing.Generation.OrderInvoices.PostgresSellerProfileStore.SaveAsync(SellerProfile profile, Nullable`1 updatedBy, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\Invoicing\Generation\OrderInvoices\PostgresSellerProfileStore.cs:line 30
+   at ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.TheStoreHasNoProfileUntilOneIsSavedAndKeepsOnlyTheLatest() in D:\PROJECT\ALKAROS\tests\Modules\Invoicing\Generation\SellerProfileTests.cs:line 67
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:13.35]     ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "Email", value: "not-an-address") [FAIL]
+  Başarısız ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "Email", value: "not-an-address") [5 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Collections differ
+                        ↓ (pos 0)
+Expected: <generated>  ["Email"]
+Actual:   List<string> ["TaxIdNumber", "Email"]
+                        ↑ (pos 0)
+  Yığın İzleme:
+     at ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(String field, String value) in D:\PROJECT\ALKAROS\tests\Modules\Invoicing\Generation\SellerProfileTests.cs:line 55
+   at InvokeStub_SellerProfileTests.AnIncompleteFieldIsNamed(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:16.58]     ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "TaxIdNumber", value: "1234567891") [FAIL]
+  Başarısız ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "TaxIdNumber", value: "1234567891") [< 1 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Collections differ
+                        ↓ (pos 0)
+Expected: <generated>  ["TaxIdNumber"]
+Actual:   List<string> []
+  Yığın İzleme:
+     at ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(String field, String value) in D:\PROJECT\ALKAROS\tests\Modules\Invoicing\Generation\SellerProfileTests.cs:line 55
+   at InvokeStub_SellerProfileTests.AnIncompleteFieldIsNamed(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:19.73]     ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "Address", value: "") [FAIL]
+  Başarısız ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "Address", value: "") [< 1 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Collections differ
+Expected: <generated>  ["Address"]
+Actual:   List<string> ["Address", "TaxIdNumber"]
+                                   ↑ (pos 1)
+  Yığın İzleme:
+     at ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(String field, String value) in D:\PROJECT\ALKAROS\tests\Modules\Invoicing\Generation\SellerProfileTests.cs:line 55
+   at InvokeStub_SellerProfileTests.AnIncompleteFieldIsNamed(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:22.75]     ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "District", value: "") [FAIL]
+  Başarısız ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "District", value: "") [< 1 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Collections differ
+Expected: <generated>  ["District"]
+Actual:   List<string> ["District", "TaxIdNumber"]
+                                    ↑ (pos 1)
+  Yığın İzleme:
+     at ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(String field, String value) in D:\PROJECT\ALKAROS\tests\Modules\Invoicing\Generation\SellerProfileTests.cs:line 55
+   at InvokeStub_SellerProfileTests.AnIncompleteFieldIsNamed(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:26.11]     ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "TaxOffice", value: "  ") [FAIL]
+  Başarısız ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "TaxOffice", value: "  ") [< 1 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Collections differ
+Expected: <generated>  ["TaxOffice"]
+Actual:   List<string> ["TaxOffice", "TaxIdNumber"]
+                                     ↑ (pos 1)
+  Yığın İzleme:
+     at ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(String field, String value) in D:\PROJECT\ALKAROS\tests\Modules\Invoicing\Generation\SellerProfileTests.cs:line 55
+   at InvokeStub_SellerProfileTests.AnIncompleteFieldIsNamed(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:29.27]     ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "City", value: "") [FAIL]
+  Başarısız ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "City", value: "") [< 1 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Collections differ
+Expected: <generated>  ["City"]
+Actual:   List<string> ["City", "TaxIdNumber"]
+                                ↑ (pos 1)
+  Yığın İzleme:
+     at ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(String field, String value) in D:\PROJECT\ALKAROS\tests\Modules\Invoicing\Generation\SellerProfileTests.cs:line 55
+   at InvokeStub_SellerProfileTests.AnIncompleteFieldIsNamed(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:32.31]     ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "LegalName", value: "") [FAIL]
+  Başarısız ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(field: "LegalName", value: "") [< 1 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Collections differ
+Expected: <generated>  ["LegalName"]
+Actual:   List<string> ["LegalName", "TaxIdNumber"]
+                                     ↑ (pos 1)
+  Yığın İzleme:
+     at ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.AnIncompleteFieldIsNamed(String field, String value) in D:\PROJECT\ALKAROS\tests\Modules\Invoicing\Generation\SellerProfileTests.cs:line 55
+   at InvokeStub_SellerProfileTests.AnIncompleteFieldIsNamed(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:44.51]     ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.ACompleteProfileHasNoProblems [FAIL]
+  Başarısız ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.ACompleteProfileHasNoProblems [2 ms]
+  Hata İletisi:
+   Assert.Empty() Failure: Collection was not empty
+Collection: ["TaxIdNumber"]
+  Yığın İzleme:
+     at ALKAROS.Invoicing.Generation.Tests.SellerProfileTests.ACompleteProfileHasNoProblems() in D:\PROJECT\ALKAROS\tests\Modules\Invoicing\Generation\SellerProfileTests.cs:line 27
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Başarısız! - Başarısız:     9, Başarılı:     5, Atlanan:     0, Toplam:    14, Süre: 40 s - ALKAROS.Invoicing.Generation.Tests.dll (net8.0)
