@@ -37,6 +37,7 @@ public sealed class SellerProfileTests : IAsyncLifetime
     [InlineData("TaxIdNumber", "123456789")]
     [InlineData("TaxIdNumber", "12345678901")]
     [InlineData("TaxIdNumber", "12345ABCDE")]
+    [InlineData("TaxIdNumber", "1234567891")]
     [InlineData("Email", "not-an-address")]
     public void AnIncompleteFieldIsNamed(string field, string value)
     {

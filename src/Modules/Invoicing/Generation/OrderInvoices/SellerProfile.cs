@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using ALKAROS.CustomerData.Profiles;
 
 namespace ALKAROS.Invoicing.Generation.OrderInvoices;
 
@@ -29,7 +30,8 @@ public sealed record SellerProfile(
         Require(District, nameof(District), problems);
         Require(City, nameof(City), problems);
         var digits = TaxIdKind switch { Vkn => 10, Tckn => 11, _ => 0 };
-        if (digits == 0 || !Regex.IsMatch(TaxIdNumber ?? "", $"^[0-9]{{{digits}}}$"))
+        if (digits == 0 || !Regex.IsMatch(TaxIdNumber ?? "", $"^[0-9]{{{digits}}}$")
+            || TaxIdKind == Vkn && !CustomerTaxIdentity.IsValidVkn(TaxIdNumber ?? ""))
             problems.Add(nameof(TaxIdNumber));
         if (Email is { Length: > 0 } && !Email.Contains('@'))
             problems.Add(nameof(Email));

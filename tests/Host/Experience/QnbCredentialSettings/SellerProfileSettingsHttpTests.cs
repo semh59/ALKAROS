@@ -92,6 +92,28 @@ public sealed class SellerProfileSettingsHttpTests : IAsyncLifetime
         Assert.False((await after.Content.ReadFromJsonAsync<SellerProfileResponse>())!.Configured);
     }
 
+    [Fact]
+    public async Task AVknWithAWrongCheckDigitIsRefusedWithTheTurkishFieldNameAndNothingIsStored()
+    {
+        var terminalId = Guid.NewGuid();
+        var cookie = await _database.SeedCashierSessionWithPermissionsAsync(terminalId, "manager", "integrations.manage");
+        await using var app = await StartAsync();
+        using var client = CreateClient(app);
+
+        using var response = await client.SendAsync(Request(
+            HttpMethod.Put, Path(terminalId), cookie, Complete() with { TaxIdNumber = "1234567891" }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var error = body.RootElement.GetProperty("error");
+        Assert.Equal("VALIDATION_FAILED", error.GetProperty("code").GetString());
+        Assert.Equal("Şu alanlar eksik ya da hatalı: Vergi veya TC kimlik numarası.", error.GetProperty("message").GetString());
+        Assert.Equal(["taxIdNumber"], error.GetProperty("fields").EnumerateArray().Select(field => field.GetString()));
+
+        using var after = await client.SendAsync(Request(HttpMethod.Get, Path(terminalId), cookie));
+        Assert.False((await after.Content.ReadFromJsonAsync<SellerProfileResponse>())!.Configured);
+    }
+
     private static HttpRequestMessage Request(HttpMethod method, string path, string? cookie, object? body = null)
     {
         var request = new HttpRequestMessage(method, path) { Content = body is null ? null : JsonContent.Create(body) };
