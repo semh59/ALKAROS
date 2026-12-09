@@ -1,0 +1,223 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx (78 tests | 11 failed) 2041ms
+     × Tüm Gün Görünümü totals the same product across separate tickets and excludes cancelled/served items 33ms
+     × V1-RMD-1281: a held course item stays on its ticket but is kept out of the all-day totals 24ms
+       × shows the product total in a header and one line per combination below it, largest first 24ms
+       × renders a product with a single combination as one line with the count, options and note, without a nested list 24ms
+       × treats empty options and note like none, collapses inner spaces and ignores cancelled items 33ms
+       × keeps an option whose name holds a comma as one option when the server sends the options as a list 31ms
+       × falls back to splitting the joined string when the server sends no list 23ms
+       × sums identical options whatever order they arrive in 23ms
+       × orders products by total and combinations by count, breaking ties by name so the order does not depend on arrival 27ms
+       × keeps two products with the same name but different ids apart and breaks equal combinations by note 25ms
+       × labels each nested combination list with its product and passes axe 23ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > Tüm Gün Görünümü totals the same product across separate tickets and excludes cancelled/served items
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:191:25
+    189|     await click([...document.querySelectorAll(".kitchen-view-mode butt…
+    190|     const rows = document.querySelectorAll(".kitchen-allday-row");
+    191|     expect(rows.length).toBe(1);
+       |                         ^
+    192|     expect(rows[0].textContent).toContain("5×");
+    193|     expect(rows[0].textContent).toContain("Mercimek çorbası");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > V1-RMD-1281: a held course item stays on its ticket but is kept out of the all-day totals
+AssertionError: expected <li class="kitchen-allday-row">…(2)</li> to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:202:62
+    200|
+    201|     await click([...document.querySelectorAll(".kitchen-view-mode butt…
+    202|     expect(document.querySelectorAll(".kitchen-allday-row")).toHaveLen…
+       |                                                              ^
+    203|   });
+    204|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > Tüm Gün Görünümü groups by product with a total header over option/note combinations > shows the product total in a header and one line per combination below it, largest first
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:225:27
+    223|         { quantity: 3, modifiers: null, notes: "soğansız" },
+    224|       ]);
+    225|       expect(rows.length).toBe(1);
+       |                           ^
+    226|       expect(rows[0].head).toBe("6×Mercimek çorbası");
+    227|       expect(rows[0].combos).toEqual(["3×Not: soğansız", "2×Ekstra pey…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > Tüm Gün Görünümü groups by product with a total header over option/note combinations > renders a product with a single combination as one line with the count, options and note, without a nested list
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:232:27
+    230|     it("renders a product with a single combination as one line with t…
+    231|       const rows = await allDay([{ quantity: 1, modifiers: "Ekstra pey…
+    232|       expect(rows.length).toBe(1);
+       |                           ^
+    233|       expect(rows[0].head).toBeNull();
+    234|       expect(rows[0].combos).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > Tüm Gün Görünümü groups by product with a total header over option/note combinations > treats empty options and note like none, collapses inner spaces and ignores cancelled items
+TypeError: Cannot read properties of undefined (reading 'head')
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:246:22
+    244|         { quantity: 9, modifiers: "Ekstra peynir", notes: null, status…
+    245|       ]);
+    246|       expect(rows[0].head).toBe("7×Mercimek çorbası");
+       |                      ^
+    247|       expect(rows[0].combos).toEqual(["5×Sade", "2×Not: az tuz"]);
+    248|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > Tüm Gün Görünümü groups by product with a total header over option/note combinations > keeps an option whose name holds a comma as one option when the server sends the options as a list
+TypeError: Cannot read properties of undefined (reading 'combos')
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:255:22
+    253|         { quantity: 2, modifiers: "Az acılı", modifierNames: ["Az acıl…
+    254|       ]);
+    255|       expect(rows[0].combos).toEqual(["2×Az acılı", "1×Az acılı, Peyni…
+       |                      ^
+    256|     });
+    257|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > Tüm Gün Görünümü groups by product with a total header over option/note combinations > falls back to splitting the joined string when the server sends no list
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:260:27
+    258|     it("falls back to splitting the joined string when the server send…
+    259|       const rows = await allDay([{ quantity: 1, modifiers: "Ekstra pey…
+    260|       expect(rows.length).toBe(1);
+       |                           ^
+    261|       expect(rows[0].text).toBe("2×Mercimek çorbasıAz acılı, Ekstra pe…
+    262|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > Tüm Gün Görünümü groups by product with a total header over option/note combinations > sums identical options whatever order they arrive in
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:269:27
+    267|         { quantity: 2, modifiers: "Az acılı, Ekstra peynir", notes: nu…
+    268|       ]);
+    269|       expect(rows.length).toBe(1);
+       |                           ^
+    270|       expect(rows[0].text.startsWith("3×")).toBe(true);
+    271|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > Tüm Gün Görünümü groups by product with a total header over option/note combinations > orders products by total and combinations by count, breaking ties by name so the order does not depend on arrival
+AssertionError: expected [] to deeply equal [ '5×Börek', '2×Armut tatlısı', …(1) ]
+
+- Expected
++ Received
+
+- [
+-   "5×Börek",
+-   "2×Armut tatlısı",
+-   "2×Zeytinyağlı",
+- ]
++ []
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:280:55
+    278|         { productId: "p-b", productName: "Börek", quantity: 5, modifie…
+    279|       ]);
+    280|       expect(rows.map((row) => row.head ?? row.text)).toEqual(["5×Böre…
+       |                                                       ^
+    281|       expect(rows[1].combos).toEqual(["1×Ayva", "1×Zeytin"]);
+    282|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > Tüm Gün Görünümü groups by product with a total header over option/note combinations > keeps two products with the same name but different ids apart and breaks equal combinations by note
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:290:27
+    288|         { productId: "p-2", productName: "Çorba", quantity: 1, modifie…
+    289|       ]);
+    290|       expect(rows.length).toBe(2);
+       |                           ^
+    291|       expect(rows[0].head).toBe("2×Çorba");
+    292|       expect(rows[0].combos).toEqual(["1×Not: acılı", "1×Not: tuzlu"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > Tüm Gün Görünümü groups by product with a total header over option/note combinations > labels each nested combination list with its product and passes axe
+AssertionError: expected undefined to be 'Mercimek çorbası seçenekleri' // Object.is equality
+
+- Expected:
+"Mercimek çorbası seçenekleri"
+
++ Received:
+undefined
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:297:92
+    295|     it("labels each nested combination list with its product and passe…
+    296|       await allDay([{ quantity: 1, modifiers: "Ekstra peynir", notes: …
+    297|       expect(document.querySelector(".kitchen-allday-combos")?.getAttr…
+       |                                                                                            ^
+    298|       const report = await axe.run(document, { rules: { "color-contras…
+    299|       expect(report.violations.filter((violation) => violation.impact …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  11 failed | 67 passed (78)
+   Start at  10:44:18
+   Duration  3.62s (transform 267ms, setup 0ms, import 438ms, tests 2.04s, environment 885ms)
+

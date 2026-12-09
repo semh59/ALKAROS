@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 D:/PROJECT/ALKAROS/src/Clients/PosTerminal
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx (78 tests | 1 failed) 3122ms
+     × V1-RMD-1281: a held course item stays on its ticket but is kept out of the all-day totals 48ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx > kitchen operations workspace > V1-RMD-1281: a held course item stays on its ticket but is kept out of the all-day totals
+AssertionError: expected <li class="kitchen-allday-row">…(2)</li> to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/features/kitchen-operations/KitchenOperationsWorkspace.test.tsx:202:62
+    200|
+    201|     await click([...document.querySelectorAll(".kitchen-view-mode butt…
+    202|     expect(document.querySelectorAll(".kitchen-allday-row")).toHaveLen…
+       |                                                              ^
+    203|   });
+    204|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 77 passed (78)
+   Start at  10:42:27
+   Duration  6.29s (transform 422ms, setup 0ms, import 669ms, tests 3.12s, environment 1.97s)
+
