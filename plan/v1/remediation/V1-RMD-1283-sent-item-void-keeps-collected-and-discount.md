@@ -44,6 +44,10 @@ Mutfağa gönderilmiş ama servis edilmemiş kalemin iptali (`SentItemVoidStore.
 
 - None
 
+## Blocker
+
+- Kırmızı test fikstürü (`ALKAROS.Host.Experience.Orders.VoidSent.Tests.csproj`) ödeme ve indirim tablolarını kurmuyor; bu dosya bu görevin yüzeyinde değil. Tam yüzeyli devir: V1-RMD-1288. Bu görev, V1-RMD-1288 Done olduktan sonra ancak kapatılır.
+
 ## Acceptance evidence
 
 - Kırmızı: iki yeni test değişiklik öncesi başarısız; `evidence/V1-RMD-1283/red-*.log` exit code kayıtlı.
