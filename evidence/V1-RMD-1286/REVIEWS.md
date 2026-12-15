@@ -22,3 +22,8 @@
 - Transaction ve kilit: SumAllocatedAsync, bill advisory lock altında ve aynı transaction içinde.
 - ck_payments_status_approved_amount_pairing (182-payment-reversals.up.sql:47-50) etkilenmez; değişiklik yalnız okuma.
 - Gözlem: allocation'ın payment'tan önce oluşması durumunda sayılmaz. Doğrulama: tüm AllocateAsync çağrı yerleri Approve çağrısından sonra (CashTenderHandler 139→152, EftTenderHandler 138→142, CardSettlementOrchestrator 108→111, ExternalCardTender 100→102, ManualCardConfirmationService 139→142, AccountChargeHandler 124→138). Gözlem geçersiz.
+
+## qa-backend ek düzeltme (tamamlanan arama, sonradan geldi)
+
+- Kuralın doğrudan birim testi yok; `CountsTowardSettlement` ve `CountedAllocatedTotal` yalnız HTTP testleriyle dolaylı kapsanıyor.
+- Nakit ön kontrol yolunu çalıştıran HTTP testi yok: RefundedTenderCeilingHttpTests.cs oturum açıyor ama tahsilat EFT ile yapılıyor. Nakit yolu açık kalan bir kapsam boşluğu.
