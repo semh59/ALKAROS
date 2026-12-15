@@ -1,0 +1,25 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\Orders\VoidSent\bin\Debug\net8.0\ALKAROS.Host.Experience.Orders.VoidSent.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:01.68]     ALKAROS.Host.Experience.Orders.VoidSent.Tests.SentItemVoidMoneyHttpTests.AWaiterWhoseVoidWouldBeRefusedOpensNoGrantRequest [FAIL]
+  Başarısız ALKAROS.Host.Experience.Orders.VoidSent.Tests.SentItemVoidMoneyHttpTests.AWaiterWhoseVoidWouldBeRefusedOpensNoGrantRequest [817 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Conflict
+Actual:   Accepted
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Orders.VoidSent.Tests.SentItemVoidMoneyHttpTests.AWaiterWhoseVoidWouldBeRefusedOpensNoGrantRequest() in D:\PROJECT\ALKAROS\tests\Host\Experience\Orders\VoidSent\SentItemVoidMoneyHttpTests.cs:line 79
+   at ALKAROS.Host.Experience.Orders.VoidSent.Tests.SentItemVoidMoneyHttpTests.AWaiterWhoseVoidWouldBeRefusedOpensNoGrantRequest() in D:\PROJECT\ALKAROS\tests\Host\Experience\Orders\VoidSent\SentItemVoidMoneyHttpTests.cs:line 80
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:04.27]     ALKAROS.Host.Experience.Orders.VoidSent.Tests.SentItemVoidMoneyHttpTests.AVoidThatWouldLeaveTheBillBelowTheCollectedMoneyIsRefusedAndNothingIsWritten [FAIL]
+  Başarısız ALKAROS.Host.Experience.Orders.VoidSent.Tests.SentItemVoidMoneyHttpTests.AVoidThatWouldLeaveTheBillBelowTheCollectedMoneyIsRefusedAndNothingIsWritten [342 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Conflict
+Actual:   OK
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Orders.VoidSent.Tests.SentItemVoidMoneyHttpTests.AVoidThatWouldLeaveTheBillBelowTheCollectedMoneyIsRefusedAndNothingIsWritten() in D:\PROJECT\ALKAROS\tests\Host\Experience\Orders\VoidSent\SentItemVoidMoneyHttpTests.cs:line 41
+   at ALKAROS.Host.Experience.Orders.VoidSent.Tests.SentItemVoidMoneyHttpTests.AVoidThatWouldLeaveTheBillBelowTheCollectedMoneyIsRefusedAndNothingIsWritten() in D:\PROJECT\ALKAROS\tests\Host\Experience\Orders\VoidSent\SentItemVoidMoneyHttpTests.cs:line 44
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     2, Başarılı:     2, Atlanan:     0, Toplam:     4, Süre: 3 s - ALKAROS.Host.Experience.Orders.VoidSent.Tests.dll (net8.0)
+exit=1
