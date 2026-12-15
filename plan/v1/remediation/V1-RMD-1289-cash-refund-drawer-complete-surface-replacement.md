@@ -1,8 +1,8 @@
 # V1-RMD-1289 - Nakit iade kasadaki nakdi aşamamalı: tam yüzeyli devir (V1-RMD-1284 yerine)
 
 - Task ID: V1-RMD-1289
-- Status: Planned
-- Assignee: Unassigned
+- Status: Blocked
+- Assignee: claude-code-session_019vXeYVDDDQFRXvswLw96dC
 - Work type: implementation
 - Surface state: Existing
 
@@ -45,6 +45,10 @@ Denemede kanıt (`evidence/V1-RMD-1284/partial-fix.diff`, `regression-refund-fil
 ## Dependencies
 
 - None
+
+## Blocker
+
+- Sınırlı ek, `PaymentRefundHttpTests` partial ailesinin 14 dosyasını eksik listeledi (kasa seed'i değişince hepsi etkilenir); yüzey tam değil. Tam yüzeyli devir V1-RMD-1293. Bu görev, V1-RMD-1293 Done olduktan sonra ancak kapatılır.
 
 ## Acceptance evidence
 
