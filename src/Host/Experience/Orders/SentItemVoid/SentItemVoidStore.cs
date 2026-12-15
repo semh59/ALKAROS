@@ -89,6 +89,8 @@ public sealed class SentItemVoidStore
 
         var (bill, _) = billContext.Value;
         await BillMoneyGuard.LockOrderBillsAsync(connection, transaction, orderId, [], cancellationToken).ConfigureAwait(false);
+        if (await BillMoneyGuard.BillHasPaymentInFlightAsync(connection, transaction, bill.Id, cancellationToken).ConfigureAwait(false))
+            throw new CompWhilePaymentInFlightException(bill.Id);
         var updated = bill.RemoveItem(billContext.Value.BillItem.Id).AddItem(BuildWasteLine(bill, item, reasonCode));
         await BillMoneyGuard.EnsureLineChangeKeepsCollectedAsync(
             connection,
