@@ -1,0 +1,50 @@
+diff --git a/src/Host/Experience/Billing/ExternalCardTender.cs b/src/Host/Experience/Billing/ExternalCardTender.cs
+index 6cafbbc93..247a0b391 100644
+--- a/src/Host/Experience/Billing/ExternalCardTender.cs
++++ b/src/Host/Experience/Billing/ExternalCardTender.cs
+@@ -4,6 +4,7 @@ using ALKAROS.Billing.BillFoundation;
+ using ALKAROS.Payments.Allocations.Persistence;
+ using ALKAROS.Payments.ManualResolution;
+ using ALKAROS.Payments.PaymentAggregate;
++using ALKAROS.Payments.SettlementPolicy;
+ using Microsoft.AspNetCore.Http;
+ using Npgsql;
+ using System.Text.Json;
+@@ -90,7 +91,8 @@ public sealed class ExternalCardTenderStore(
+                 "Bu hesapta çözülmemiş bir ödeme var; yeni bir tahsilat eklemeden önce mutabakat tamamlanmalı.",
+                 StatusCodes.Status409Conflict);
+ 
+-        var alreadyAllocated = (await allocations.GetByBillIdAsync(billId, cancellationToken)).Sum(a => a.Amount);
++        var alreadyAllocated = PaymentSettlementRules.CountedAllocatedTotal(
++            await allocations.GetByBillIdAsync(billId, cancellationToken), existingPayments);
+         var adjusted = AdjustmentCalculator.Calculate(bill, await adjustments.GetByBillIdAsync(billId, cancellationToken)).AdjustedPayableAmount;
+         if (amount > adjusted - alreadyAllocated)
+             throw new OverAllocationException(billId, amount, adjusted - alreadyAllocated);
+diff --git a/tests/Host/Experience/PaymentTender/ExternalCardTenderHttpTests.cs b/tests/Host/Experience/PaymentTender/ExternalCardTenderHttpTests.cs
+index f2b5abb8a..fade4ff7a 100644
+--- a/tests/Host/Experience/PaymentTender/ExternalCardTenderHttpTests.cs
++++ b/tests/Host/Experience/PaymentTender/ExternalCardTenderHttpTests.cs
+@@ -31,6 +31,23 @@ public sealed partial class PaymentTenderHttpTests
+         return (terminalId, cookie, billId);
+     }
+ 
++    [Fact]
++    public async Task ARefundedExternalCardPaymentNoLongerHoldsItsShareOfTheCeilingSoTheBillCanBeCollectedAgain()
++    {
++        var (terminalId, cookie, billId) = await ExternalCardSetupAsync("ext-refunded-ceiling", payable: 100m);
++        await using var app = await StartAsync();
++        using var client = CreateClient(app);
++
++        var first = await PostAsync(client, ExternalCardPath(terminalId, billId), cookie,
++            new { Amount = 100m, SlipNumber = "POS-801", IdempotencyKey = "ext-refund-1" });
++        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
++        await AppendReversalAsync(await LastApprovedPaymentIdAsync(billId), 100m);
++
++        var second = await PostAsync(client, ExternalCardPath(terminalId, billId), cookie,
++            new { Amount = 100m, SlipNumber = "POS-802", IdempotencyKey = "ext-refund-2" });
++        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
++    }
++
+     [Fact]
+     public async Task WithoutACardTerminalAnExternalCardPaymentIsRecordedWithItsSlipAndNeverTouchesCashOrTheDrawer()
+     {

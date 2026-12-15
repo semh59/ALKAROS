@@ -1,7 +1,7 @@
 # V1-RMD-1287 - Üst sınır ön kontrolleri iade edilmiş tahsilatı hâlâ sayıyor
 
 - Task ID: V1-RMD-1287
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYVDDDQFRXvswLw96dC
 - Work type: implementation
 - Surface state: Existing
@@ -45,6 +45,9 @@ Doğrulama sonucu (kod okuma): `RecentSalesStore.cs` ve `BillMoneyGuard.ReadColl
 
 - None
 
+## Blocker
+
+- Hesap ve mutabakat ceiling düzeltmeleri (AccountChargeHandler, CardSettlementOrchestrator) birim testleriyle kanıtlanamıyor: fixture projeleri identity şemasını içermiyor (42P01). Fixture projeleri bu görevin yüzeyinde değil; tam yüzeyli devir V1-RMD-1291. Bu görev, V1-RMD-1291 Done olduktan sonra ancak kapatılır.
 ## Acceptance evidence
 
 - Kırmızı: üç yeni test değişiklik öncesi başarısız; `evidence/V1-RMD-1287/red-*.log` exit code ve beklenen/gerçek değerler kayıtlı.
