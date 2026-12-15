@@ -4,6 +4,7 @@ using ALKAROS.Billing.BillFoundation;
 using ALKAROS.Messaging;
 using ALKAROS.Payments.Allocations.Persistence;
 using ALKAROS.Payments.PaymentAggregate;
+using ALKAROS.Payments.SettlementPolicy;
 using ALKAROS.Payments.TenderRouting;
 using Npgsql;
 
@@ -138,7 +139,8 @@ public sealed class CardSettlementOrchestrator : ICardSettlementOrchestrator
                 // consume (V13-PAY-004 Acceptance evidence).
                 // An unresolved payment above what is still payable would block the bill with money that
                 // can never be reconciled against it, so it is refused before anything is recorded.
-                var allocated = (await _allocationRepository.GetByBillIdAsync(bill.Id, cancellationToken)).Sum(a => a.Amount);
+                var allocated = PaymentSettlementRules.CountedAllocatedTotal(
+                    await _allocationRepository.GetByBillIdAsync(bill.Id, cancellationToken), existingPayments);
                 var adjustments = await _adjustmentRepository.GetByBillIdAsync(bill.Id, cancellationToken);
                 var remainingPayable = AdjustmentCalculator.Calculate(currentBill, adjustments).AdjustedPayableAmount - allocated;
                 if (request.AttemptedAmount > remainingPayable)

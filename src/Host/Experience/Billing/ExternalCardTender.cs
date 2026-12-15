@@ -4,6 +4,7 @@ using ALKAROS.Billing.BillFoundation;
 using ALKAROS.Payments.Allocations.Persistence;
 using ALKAROS.Payments.ManualResolution;
 using ALKAROS.Payments.PaymentAggregate;
+using ALKAROS.Payments.SettlementPolicy;
 using Microsoft.AspNetCore.Http;
 using Npgsql;
 using System.Text.Json;
@@ -90,7 +91,8 @@ public sealed class ExternalCardTenderStore(
                 "Bu hesapta çözülmemiş bir ödeme var; yeni bir tahsilat eklemeden önce mutabakat tamamlanmalı.",
                 StatusCodes.Status409Conflict);
 
-        var alreadyAllocated = (await allocations.GetByBillIdAsync(billId, cancellationToken)).Sum(a => a.Amount);
+        var alreadyAllocated = PaymentSettlementRules.CountedAllocatedTotal(
+            await allocations.GetByBillIdAsync(billId, cancellationToken), existingPayments);
         var adjusted = AdjustmentCalculator.Calculate(bill, await adjustments.GetByBillIdAsync(billId, cancellationToken)).AdjustedPayableAmount;
         if (amount > adjusted - alreadyAllocated)
             throw new OverAllocationException(billId, amount, adjusted - alreadyAllocated);

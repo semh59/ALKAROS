@@ -4,6 +4,7 @@ using ALKAROS.CustomerAccounts.TransactionLedger;
 using ALKAROS.CustomerData.Profiles;
 using ALKAROS.Payments.Allocations.Persistence;
 using ALKAROS.Payments.PaymentAggregate;
+using ALKAROS.Payments.SettlementPolicy;
 using Npgsql;
 
 namespace ALKAROS.CustomerAccounts.BillCharges;
@@ -112,7 +113,7 @@ public sealed class AccountChargeHandler : IAccountChargeHandler
         // own comment: AllocateAsync's own per-bill advisory lock below
         // remains the real, concurrency-safe guard).
         var existingAllocations = await _allocationRepository.GetByBillIdAsync(bill.Id, cancellationToken);
-        var alreadyAllocated = existingAllocations.Sum(a => a.Amount);
+        var alreadyAllocated = PaymentSettlementRules.CountedAllocatedTotal(existingAllocations, existingPayments);
         var billAdjustments = await _adjustmentRepository.GetByBillIdAsync(bill.Id, cancellationToken);
         var adjustedPayableAmount = AdjustmentCalculator.Calculate(bill, billAdjustments).AdjustedPayableAmount;
         var remainingPayable = adjustedPayableAmount - alreadyAllocated;
