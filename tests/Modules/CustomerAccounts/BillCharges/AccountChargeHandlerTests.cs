@@ -365,6 +365,40 @@ public sealed class AccountChargeHandlerTests : IClassFixture<AccountChargeTestD
     }
 
     [Fact]
+    public async Task ARefundedAccountChargeNoLongerHoldsItsShareOfTheCeilingSoTheBillCanBeChargedAgain()
+    {
+        var customerId = await SeedCustomerAsync();
+        var billId = await SeedBillAsync(payable: 100m);
+        var first = await Handler().HandleAsync(
+            new AccountChargeRequest(customerId, billId, AmountDue: 100m, IdempotencyKey: Guid.NewGuid().ToString()));
+        await AppendReversalAsync(first.PaymentId, 100m);
+
+        var second = await Handler().HandleAsync(
+            new AccountChargeRequest(customerId, billId, AmountDue: 100m, IdempotencyKey: Guid.NewGuid().ToString()));
+
+        second.ApprovedAmount.Should().Be(100m);
+    }
+
+    private static readonly Guid RefundingUserId = Guid.Parse("0a7e0000-0000-0000-0000-000000000001");
+
+    private async Task AppendReversalAsync(Guid paymentId, decimal amount)
+    {
+        await using (var user = _dataSource.CreateCommand(
+            "INSERT INTO identity.users (user_id, username, password_hash, display_name) VALUES (@u, 'refund-test', 'x', 'Refund test') ON CONFLICT (user_id) DO NOTHING;"))
+        {
+            user.Parameters.AddWithValue("u", RefundingUserId);
+            await user.ExecuteNonQueryAsync();
+        }
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        var reversals = new PostgresPaymentReversalRepository(_dataSource, _payments);
+        await reversals.AppendAsync(
+            paymentId, amount, "acc-refund", RefundingUserId, "acc-refund-" + paymentId.ToString("N"),
+            connection, transaction, DateTimeOffset.UtcNow);
+        await transaction.CommitAsync();
+    }
+
+    [Fact]
     public async Task OverAllocatingABillIsRejectedAndPostsNothing()
     {
         var customerId = await SeedCustomerAsync();

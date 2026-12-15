@@ -90,6 +90,40 @@ public sealed class CardSettlementOrchestratorTests : IClassFixture<CardSettleme
     }
 
     [Fact]
+    public async Task ARefundedCardPaymentNoLongerHoldsItsShareOfTheCeilingForAReconciliationAttempt()
+    {
+        var billId = await SeedBillAsync(payable: 60m);
+        var approved = await _orchestrator.HandleAsync(new CardSettlementRequest(
+            billId, AttemptedAmount: 60m, Guid.NewGuid().ToString(), "TXN-REF-1", new TenderApproved(60m)));
+        await AppendReversalAsync(approved.PaymentId, 60m);
+
+        var result = await _orchestrator.HandleAsync(new CardSettlementRequest(
+            billId, AttemptedAmount: 60m, Guid.NewGuid().ToString(), "TXN-REF-2",
+            new TenderRequiresReconciliation("provider_timeout")));
+
+        result.Outcome.Should().Be(CardSettlementOutcome.RequiresReconciliation);
+    }
+
+    private static readonly Guid RefundingUserId = Guid.Parse("0a7e0000-0000-0000-0000-000000000001");
+
+    private async Task AppendReversalAsync(Guid paymentId, decimal amount)
+    {
+        await using (var user = _dataSource.CreateCommand(
+            "INSERT INTO identity.users (user_id, username, password_hash, display_name) VALUES (@u, 'refund-test', 'x', 'Refund test') ON CONFLICT (user_id) DO NOTHING;"))
+        {
+            user.Parameters.AddWithValue("u", RefundingUserId);
+            await user.ExecuteNonQueryAsync();
+        }
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        var reversals = new PostgresPaymentReversalRepository(_dataSource, _payments);
+        await reversals.AppendAsync(
+            paymentId, amount, "card-refund", RefundingUserId, "card-refund-" + paymentId.ToString("N"),
+            connection, transaction, DateTimeOffset.UtcNow);
+        await transaction.CommitAsync();
+    }
+
+    [Fact]
     public async Task RequiresReconciliationSettlementLeavesPaymentUnknownAsTypedEvidenceForV13Rec001()
     {
         var billId = await SeedBillAsync(payable: 60m);

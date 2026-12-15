@@ -1,0 +1,15 @@
+D:\PROJECT\ALKAROS\tests\Modules\CustomerAccounts\BillCharges\bin\Debug\net8.0\ALKAROS.CustomerAccounts.BillCharges.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:03.07]     ALKAROS.CustomerAccounts.BillCharges.Tests.AccountChargeHandlerTests.ARefundedAccountChargeNoLongerHoldsItsShareOfTheCeilingSoTheBillCanBeChargedAgain [FAIL]
+  Başarısız ALKAROS.CustomerAccounts.BillCharges.Tests.AccountChargeHandlerTests.ARefundedAccountChargeNoLongerHoldsItsShareOfTheCeilingSoTheBillCanBeChargedAgain [756 ms]
+  Hata İletisi:
+   ALKAROS.Payments.Allocations.Persistence.OverAllocationException : Bill 9232cf35-a823-4fe2-bcea-16bf69f4aee1 has 0,00 remaining payable; allocation of 100 would over-allocate it.
+  Yığın İzleme:
+     at ALKAROS.CustomerAccounts.BillCharges.AccountChargeHandler.HandleAsync(AccountChargeRequest request, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\BillCharges\AccountChargeHandler.cs:line 120
+   at ALKAROS.CustomerAccounts.BillCharges.AccountChargeHandler.HandleAsync(AccountChargeRequest request, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\BillCharges\AccountChargeHandler.cs:line 143
+   at ALKAROS.CustomerAccounts.BillCharges.AccountChargeHandler.HandleAsync(AccountChargeRequest request, CancellationToken cancellationToken) in D:\PROJECT\ALKAROS\src\Modules\CustomerAccounts\BillCharges\AccountChargeHandler.cs:line 143
+   at ALKAROS.CustomerAccounts.BillCharges.Tests.AccountChargeHandlerTests.ARefundedAccountChargeNoLongerHoldsItsShareOfTheCeilingSoTheBillCanBeChargedAgain() in D:\PROJECT\ALKAROS\tests\Modules\CustomerAccounts\BillCharges\AccountChargeHandlerTests.cs:line 376
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     0, Atlanan:     0, Toplam:     1, Süre: 756 ms - ALKAROS.CustomerAccounts.BillCharges.Tests.dll (net8.0)
+test_done=1

@@ -32,6 +32,23 @@ public sealed partial class PaymentTenderHttpTests
     }
 
     [Fact]
+    public async Task ARefundedExternalCardPaymentNoLongerHoldsItsShareOfTheCeilingSoTheBillCanBeCollectedAgain()
+    {
+        var (terminalId, cookie, billId) = await ExternalCardSetupAsync("ext-refunded-ceiling", payable: 100m);
+        await using var app = await StartAsync();
+        using var client = CreateClient(app);
+
+        var first = await PostAsync(client, ExternalCardPath(terminalId, billId), cookie,
+            new { Amount = 100m, SlipNumber = "POS-801", IdempotencyKey = "ext-refund-1" });
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        await AppendReversalAsync(await LastApprovedPaymentIdAsync(billId), 100m);
+
+        var second = await PostAsync(client, ExternalCardPath(terminalId, billId), cookie,
+            new { Amount = 100m, SlipNumber = "POS-802", IdempotencyKey = "ext-refund-2" });
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+    }
+
+    [Fact]
     public async Task WithoutACardTerminalAnExternalCardPaymentIsRecordedWithItsSlipAndNeverTouchesCashOrTheDrawer()
     {
         var (terminalId, cookie, billId) = await ExternalCardSetupAsync("ext-happy");
