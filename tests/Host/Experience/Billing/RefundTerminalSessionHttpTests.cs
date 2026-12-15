@@ -32,7 +32,7 @@ public sealed partial class PaymentRefundHttpTests
     public async Task ARefundAskedAtATerminalWhereTheCashierHasNoOpenTillIsNeverPaidFromAnotherTill()
     {
         var seeded = await _database.SeedBillAsync();
-        var paymentId = await CashPaymentAsync(seeded.BillId, 100m);
+        var paymentId = await CashPaymentAsync(seeded.BillId, 100m, await OpenSessionAsync(_cashierId, closed: true));
         var otherTill = await OpenSessionAsync(_cashierId, terminalId: Guid.NewGuid());
         await using var app = await StartAsync();
         using var client = CreateClient(app);

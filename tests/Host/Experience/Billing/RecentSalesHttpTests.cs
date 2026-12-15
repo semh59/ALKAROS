@@ -128,7 +128,7 @@ public sealed partial class PaymentRefundHttpTests
     public async Task RecentSalesIsEmptyAndSaysSoWhenTheCallerHasNoOpenSession()
     {
         var seeded = await _database.SeedBillAsync();
-        await CashPaymentAsync(seeded.BillId, 100m);
+        await CashPaymentAsync(seeded.BillId, 100m, await OpenSessionAsync(_cashierId, closed: true));
         await OpenSessionAsync(_managerId);
         await CloseBillAsync(seeded.BillId, DateTimeOffset.UtcNow.AddSeconds(5), _terminalId);
         await using var app = await StartAsync();

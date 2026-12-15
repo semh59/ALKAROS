@@ -507,6 +507,9 @@ public sealed class PaymentRefundStore
         Guid deciderId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var key = "refund-" + request.RequestId.ToString("N");
+        var expectedCash = await _cash.LockOpenSessionAndReadExpectedCashAsync(sessionId, connection, transaction, cancellationToken);
+        if (request.Amount > expectedCash)
+            throw new CashOutExceedsDrawerException(request.Amount, expectedCash);
         await _cash.RecordAsync(
             new CashTransaction(
                 Guid.NewGuid(), sessionId, CashTransactionType.Refund, request.Amount, CashTransactionDirection.Out,

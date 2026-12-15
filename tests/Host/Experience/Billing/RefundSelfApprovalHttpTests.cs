@@ -14,8 +14,8 @@ public sealed partial class PaymentRefundHttpTests
         var (selfId, selfCookie) = await _database.SeedSessionWithPermissionsAsync(
             _terminalId, "supervisor", "payments.refund.request", "payments.refund.approve");
         var seeded = await _database.SeedBillAsync();
-        var paymentId = await CashPaymentAsync(seeded.BillId, 100m);
-        await OpenSessionAsync(selfId);
+        var selfTill = await OpenSessionAsync(selfId);
+        var paymentId = await CashPaymentAsync(seeded.BillId, 100m, selfTill);
         await using var app = await StartAsync();
         using var client = CreateClient(app);
         var request = await RequestAsync(client, seeded.BillId, paymentId, "Kendi iadem", selfCookie);
@@ -49,8 +49,8 @@ public sealed partial class PaymentRefundHttpTests
         var (selfId, selfCookie) = await _database.SeedSessionWithPermissionsAsync(
             _terminalId, "supervisor", "payments.refund.request", "payments.refund.approve");
         var seeded = await _database.SeedBillAsync();
-        var paymentId = await CashPaymentAsync(seeded.BillId, 100m);
-        await OpenSessionAsync(selfId);
+        var selfTill = await OpenSessionAsync(selfId);
+        var paymentId = await CashPaymentAsync(seeded.BillId, 100m, selfTill);
         await using var app = await StartAsync();
         using var client = CreateClient(app);
         await RequestAsync(client, seeded.BillId, paymentId, "Kendi iadem", selfCookie);
@@ -97,8 +97,8 @@ public sealed partial class PaymentRefundHttpTests
         var (selfId, selfCookie) = await _database.SeedSessionWithPermissionsAsync(
             _terminalId, "supervisor", "payments.refund.request", "payments.refund.approve");
         var seeded = await _database.SeedBillAsync();
-        var paymentId = await CashPaymentAsync(seeded.BillId, 100m);
-        await OpenSessionAsync(selfId);
+        var selfTill = await OpenSessionAsync(selfId);
+        var paymentId = await CashPaymentAsync(seeded.BillId, 100m, selfTill);
         await using var app = await StartAsync();
         using var client = CreateClient(app);
         var request = await RequestAsync(client, seeded.BillId, paymentId, "Vazgeçtim", selfCookie);
