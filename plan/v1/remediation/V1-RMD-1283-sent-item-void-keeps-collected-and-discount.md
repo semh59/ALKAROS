@@ -1,7 +1,7 @@
 # V1-RMD-1283 - Mutfağa gönderilmiş kalemin iptali ödenen tutarı ve indirimi bozmamalı
 
 - Task ID: V1-RMD-1283
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYXaBqRzc452EPJbuxS
 - Work type: implementation
 - Surface state: Existing
