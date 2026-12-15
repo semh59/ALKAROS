@@ -1,0 +1,81 @@
+diff --git a/src/Host/Experience/Billing/BillingSplitApplication.cs b/src/Host/Experience/Billing/BillingSplitApplication.cs
+index a6164e1e9..44d7486f5 100644
+--- a/src/Host/Experience/Billing/BillingSplitApplication.cs
++++ b/src/Host/Experience/Billing/BillingSplitApplication.cs
+@@ -3,6 +3,7 @@ using ALKAROS.Billing.Adjustments;
+ using ALKAROS.Billing.BillFoundation;
+ using ALKAROS.Billing.PaymentClosure;
+ using ALKAROS.Billing.SplitDesign;
++using ALKAROS.Cash.TransactionLedger;
+ using ALKAROS.Host.Composition.Errors;
+ using ALKAROS.Host.DualScreen;
+ using ALKAROS.Host.Experience.Authorization;
+@@ -939,6 +940,7 @@ internal sealed class BillingSplitExceptionFilter : IEndpointFilter
+         BillDiscountUnsupportedBillStateException => (409, "UNSUPPORTED_BILL_STATE", "Bu hesap durumunda indirim ya da bahşiş uygulanamaz."),
+         BillDiscountAfterRefundException => (409, "DISCOUNT_AFTER_REFUND", "Bu hesapta kalem iadesi yapılmış; iadeden sonra indirim ya da ikram uygulanamaz."),
+         BillDiscountBelowCollectedException => (409, "DISCOUNT_BELOW_COLLECTED", "Bu indirim, hesaptan şimdiye kadar alınan tutarın altına iniyor; uygulanamaz."),
++        CashOutExceedsDrawerException => (409, "CASH_OUT_EXCEEDS_DRAWER", "Çıkış tutarı kasadaki nakdi aşıyor."),
+         AdjustmentUndoBillStateException => (409, "UNSUPPORTED_BILL_STATE", "Bu hesap durumunda indirim ya da bahşiş geri alınamaz."),
+         AdjustmentUndoBelowCollectedException => (409, "ADJUSTMENT_UNDO_BELOW_COLLECTED", "Geri alınırsa ödenecek tutar, hesaptan şimdiye kadar alınan tutarın altına iniyor; geri alınamaz."),
+         SplitItemsOnAdjustedBillException => (409, "ITEM_SPLIT_ON_ADJUSTED_BILL", "Ek ücret veya bahşiş eklenmiş hesap ürün bazında bölünemez; tutar, kişi ya da serbest bölme kullanın."),
+diff --git a/src/Host/Experience/Billing/PaymentRefunds.cs b/src/Host/Experience/Billing/PaymentRefunds.cs
+index 580a8586f..e893c2b01 100644
+--- a/src/Host/Experience/Billing/PaymentRefunds.cs
++++ b/src/Host/Experience/Billing/PaymentRefunds.cs
+@@ -507,6 +507,10 @@ public sealed class PaymentRefundStore
+         Guid deciderId, DateTimeOffset now, CancellationToken cancellationToken)
+     {
+         var key = "refund-" + request.RequestId.ToString("N");
++        // The till pays the refund out, so it must hold that cash: the rule a cash-out is checked against.
++        var expectedCash = await _cash.LockOpenSessionAndReadExpectedCashAsync(sessionId, connection, transaction, cancellationToken);
++        if (request.Amount > expectedCash)
++            throw new CashOutExceedsDrawerException(request.Amount, expectedCash);
+         await _cash.RecordAsync(
+             new CashTransaction(
+                 Guid.NewGuid(), sessionId, CashTransactionType.Refund, request.Amount, CashTransactionDirection.Out,
+diff --git a/tests/Host/Experience/Billing/PaymentRefundHttpTests.cs b/tests/Host/Experience/Billing/PaymentRefundHttpTests.cs
+index ac14a4b99..8d76d8211 100644
+--- a/tests/Host/Experience/Billing/PaymentRefundHttpTests.cs
++++ b/tests/Host/Experience/Billing/PaymentRefundHttpTests.cs
+@@ -1229,7 +1229,8 @@ public sealed partial class PaymentRefundHttpTests : IAsyncLifetime
+     {
+         await _database.SeedCollectedAsync(billId, amount, _cashierId);
+         var paymentId = (await PaymentIdsAsync(billId)).Last();
+-        var sessionId = saleSessionId ?? await OpenSessionAsync(_cashierId, closed: true);
++        // A cash sale is taken at the till the refund later pays out of: the cashier's open till at this terminal.
++        var sessionId = saleSessionId ?? await OpenSessionAsync(_cashierId);
+         await Execute(
+             """
+             INSERT INTO cash.cash_transactions
+@@ -1256,6 +1257,17 @@ public sealed partial class PaymentRefundHttpTests : IAsyncLifetime
+ 
+     private async Task<Guid> OpenSessionAsync(Guid cashierUserId, bool closed = false, Guid? terminalId = null)
+     {
++        // The terminal has one active till: a second open till for the same cashier here is the same till.
++        if (!closed && terminalId is null)
++        {
++            await using var existing = _source.CreateCommand(
++                "SELECT cash_session_id FROM cash.cash_sessions WHERE cashier_user_id = @u AND terminal_id = @t AND status = 'Open' LIMIT 1;");
++            existing.Parameters.AddWithValue("u", cashierUserId);
++            existing.Parameters.AddWithValue("t", _terminalId);
++            if (await existing.ExecuteScalarAsync() is Guid reused)
++                return reused;
++        }
++
+         var sessionId = Guid.NewGuid();
+         await using var command = _source.CreateCommand(
+             """
+diff --git a/tests/Host/Experience/Billing/RefundTerminalSessionHttpTests.cs b/tests/Host/Experience/Billing/RefundTerminalSessionHttpTests.cs
+index 991e2a426..4694bb3b3 100644
+--- a/tests/Host/Experience/Billing/RefundTerminalSessionHttpTests.cs
++++ b/tests/Host/Experience/Billing/RefundTerminalSessionHttpTests.cs
+@@ -11,8 +11,8 @@ public sealed partial class PaymentRefundHttpTests
+     public async Task ACashRefundIsPaidOutOfTheTillOfTheTerminalItWasAskedAtNotTheNewestTillOfTheCashier()
+     {
+         var seeded = await _database.SeedBillAsync();
+-        var paymentId = await CashPaymentAsync(seeded.BillId, 100m);
+         var askedAt = await OpenSessionAsync(_cashierId);
++        var paymentId = await CashPaymentAsync(seeded.BillId, 100m, askedAt);
+         var newer = await OpenSessionAsync(_cashierId, terminalId: Guid.NewGuid());
+         await using var app = await StartAsync();
+         using var client = CreateClient(app);

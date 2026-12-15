@@ -1,0 +1,14 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\bin\Debug\net8.0\ALKAROS.Host.Experience.Billing.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:08.89]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ACashRefundIsPaidOutOfTheTillOfTheTerminalItWasAskedAtNotTheNewestTillOfTheCashier [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ACashRefundIsPaidOutOfTheTillOfTheTerminalItWasAskedAtNotTheNewestTillOfTheCashier [397 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE3S76RA9:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ACashRefundIsPaidOutOfTheTillOfTheTerminalItWasAskedAtNotTheNewestTillOfTheCashier() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundTerminalSessionHttpTests.cs:line 22
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ACashRefundIsPaidOutOfTheTillOfTheTerminalItWasAskedAtNotTheNewestTillOfTheCashier() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundTerminalSessionHttpTests.cs:line 27
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     1, Başarılı:     2, Atlanan:     0, Toplam:     3, Süre: 8 s - ALKAROS.Host.Experience.Billing.Tests.dll (net8.0)
+exit=1

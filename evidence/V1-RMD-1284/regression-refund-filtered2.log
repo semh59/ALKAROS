@@ -1,0 +1,165 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\bin\Debug\net8.0\ALKAROS.Host.Experience.Billing.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:40.40]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterDecidesTheirOwnRefundOnlyWhenTheSharedSettingIsOnAndTheRecordSaysSo [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterDecidesTheirOwnRefundOnlyWhenTheSharedSettingIsOnAndTheRecordSaysSo [81 ms]
+  Hata İletisi:
+   Npgsql.PostgresException : 23505: duplicate key value violates unique constraint "ux_cash_sessions_one_active_per_terminal"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+  Yığın İzleme:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1284
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1285
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterDecidesTheirOwnRefundOnlyWhenTheSharedSettingIsOnAndTheRecordSaysSo() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundSelfApprovalHttpTests.cs:line 18
+--- End of stack trace from previous location ---
+[xUnit.net 00:02:07.28]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundAskedAtATerminalWhereTheCashierHasNoOpenTillIsNeverPaidFromAnotherTill [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundAskedAtATerminalWhereTheCashierHasNoOpenTillIsNeverPaidFromAnotherTill [436 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Conflict
+Actual:   OK
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundAskedAtATerminalWhereTheCashierHasNoOpenTillIsNeverPaidFromAnotherTill() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundTerminalSessionHttpTests.cs:line 43
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundAskedAtATerminalWhereTheCashierHasNoOpenTillIsNeverPaidFromAnotherTill() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundTerminalSessionHttpTests.cs:line 47
+--- End of stack trace from previous location ---
+[xUnit.net 00:02:28.31]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterRejectsTheirOwnRefundOnlyWhenTheSharedSettingIsOn [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterRejectsTheirOwnRefundOnlyWhenTheSharedSettingIsOn [78 ms]
+  Hata İletisi:
+   Npgsql.PostgresException : 23505: duplicate key value violates unique constraint "ux_cash_sessions_one_active_per_terminal"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+  Yığın İzleme:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1284
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1285
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterRejectsTheirOwnRefundOnlyWhenTheSharedSettingIsOn() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundSelfApprovalHttpTests.cs:line 101
+--- End of stack trace from previous location ---
+[xUnit.net 00:03:21.79]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterCannotApproveTheirOwnRefundWithTheirOwnPassword [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterCannotApproveTheirOwnRefundWithTheirOwnPassword [153 ms]
+  Hata İletisi:
+   Npgsql.PostgresException : 23505: duplicate key value violates unique constraint "ux_cash_sessions_one_active_per_terminal"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+  Yığın İzleme:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1284
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1285
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterCannotApproveTheirOwnRefundWithTheirOwnPassword() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1416
+--- End of stack trace from previous location ---
+[xUnit.net 00:03:32.10]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARequesterCannotRejectTheirOwnRequestEither [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARequesterCannotRejectTheirOwnRequestEither [80 ms]
+  Hata İletisi:
+   Npgsql.PostgresException : 23505: duplicate key value violates unique constraint "ux_cash_sessions_one_active_per_terminal"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+  Yığın İzleme:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1284
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1285
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARequesterCannotRejectTheirOwnRequestEither() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 461
+--- End of stack trace from previous location ---
+[xUnit.net 00:03:35.31]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RecentSalesIsEmptyAndSaysSoWhenTheCallerHasNoOpenSession [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RecentSalesIsEmptyAndSaysSoWhenTheCallerHasNoOpenSession [67 ms]
+  Hata İletisi:
+   Npgsql.PostgresException : 23505: duplicate key value violates unique constraint "ux_cash_sessions_one_active_per_terminal"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+  Yığın İzleme:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1284
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1285
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RecentSalesIsEmptyAndSaysSoWhenTheCallerHasNoOpenSession() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RecentSalesHttpTests.cs:line 132
+--- End of stack trace from previous location ---
+[xUnit.net 00:05:40.42]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.CashApprovalWithoutAnOpenSessionIsRefusedAndNothingMoves [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.CashApprovalWithoutAnOpenSessionIsRefusedAndNothingMoves [367 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: Conflict
+Actual:   OK
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.CashApprovalWithoutAnOpenSessionIsRefusedAndNothingMoves() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 129
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.CashApprovalWithoutAnOpenSessionIsRefusedAndNothingMoves() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 132
+--- End of stack trace from previous location ---
+[xUnit.net 00:05:55.14]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundIsNotDecidedByTheSamePersonWhoAskedForIt [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundIsNotDecidedByTheSamePersonWhoAskedForIt [78 ms]
+  Hata İletisi:
+   Npgsql.PostgresException : 23505: duplicate key value violates unique constraint "ux_cash_sessions_one_active_per_terminal"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+  Yığın İzleme:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1284
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1285
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundIsNotDecidedByTheSamePersonWhoAskedForIt() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 84
+--- End of stack trace from previous location ---
+[xUnit.net 00:06:56.43]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheListSaysWhetherTheCallerMayDecideEachRequestFromTheSharedSetting [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheListSaysWhetherTheCallerMayDecideEachRequestFromTheSharedSetting [80 ms]
+  Hata İletisi:
+   Npgsql.PostgresException : 23505: duplicate key value violates unique constraint "ux_cash_sessions_one_active_per_terminal"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+  Yığın İzleme:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataSourceCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1284
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenSessionAsync(Guid cashierUserId, Boolean closed, Nullable`1 terminalId) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1285
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheListSaysWhetherTheCallerMayDecideEachRequestFromTheSharedSetting() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundSelfApprovalHttpTests.cs:line 53
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:     9, Başarılı:   125, Atlanan:     0, Toplam:   134, Süre: 8 m 3 s - ALKAROS.Host.Experience.Billing.Tests.dll (net8.0)
+exit=1

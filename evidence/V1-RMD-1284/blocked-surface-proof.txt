@@ -1,0 +1,9 @@
+Kırmızı (red-filtered.log): ACashRefundThatWouldOverdrawTheDrawerIsRefusedAndNothingIsWritten Expected Conflict, Actual OK. Davranış farkı, gerçek kırmızı.
+Yeşil (green-filtered.log, regression-refund-filtered.log): drawer check (PaymentRefunds.PayOutCashAsync) ve BillingSplit eşlemesi (CASH_OUT_EXCEEDS_DRAWER 409) ile yeni test geçti.
+Sorun: ortak seed CashPaymentAsync (PaymentRefundHttpTests, partial) satış nakdini kapalı oturuma yazıyor; çıkış kontrolü bunu reddediyor.
+Düzeltme denemesi (partial-fix.diff): varsayılan satış açık kasaya; OpenSessionAsync aynı kasiyer için açık kasayı yeniden kullanıyor.
+Sonuç: 40 başarısızlık -> 9 başarısızlık (regression-refund-filtered2.log). Kalanlar iki gruba ayrılıyor:
+  - Öz-onay testleri (RefundSelfApprovalHttpTests.cs: 3 test; PaymentRefundHttpTests.cs'de 3 test) ve RecentSalesHttpTests.cs: satış ve oturum sırası testte değişmeli. RefundSelfApprovalHttpTests.cs ve RecentSalesHttpTests.cs V1-RMD-1284 yüzeyinde değil.
+  - Kapalı-satış beklenen iki test (ARefundAskedAt..., CashApprovalWithoutAnOpenSession...): aynı seed değişikliği.
+Scope guard bu iki dosyanın yazılmasını reddetti (override yok; yapılmadı).
+Karar: V1-RMD-1284 Blocked; tam yüzeyli devir V1-RMD-1289.

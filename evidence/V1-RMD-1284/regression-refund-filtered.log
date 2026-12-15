@@ -1,0 +1,372 @@
+D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\bin\Debug\net8.0\ALKAROS.Host.Experience.Billing.Tests.dll (.NETCoreApp,Version=v8.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+[xUnit.net 00:00:12.54]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ADiscountGivenAfterAPartRefundMakesTheRestOfTheItemRefundsSumToExactlyWhatWasCollected [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ADiscountGivenAfterAPartRefundMakesTheRestOfTheItemRefundsSumToExactlyWhatWasCollected [442 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KCA:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ADiscountGivenAfterAPartRefundMakesTheRestOfTheItemRefundsSumToExactlyWhatWasCollected() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterDiscountHttpTests.cs:line 20
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ADiscountGivenAfterAPartRefundMakesTheRestOfTheItemRefundsSumToExactlyWhatWasCollected() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterDiscountHttpTests.cs:line 32
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:16.51]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AManagerTypingHerPasswordAtTheTillApprovesTheRefundAndIsRecordedAsTheApprover [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AManagerTypingHerPasswordAtTheTillApprovesTheRefundAndIsRecordedAsTheApprover [531 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   Conflict
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AManagerTypingHerPasswordAtTheTillApprovesTheRefundAndIsRecordedAsTheApprover() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1352
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AManagerTypingHerPasswordAtTheTillApprovesTheRefundAndIsRecordedAsTheApprover() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1355
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:41.81]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterDecidesTheirOwnRefundOnlyWhenTheSharedSettingIsOnAndTheRecordSaysSo [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterDecidesTheirOwnRefundOnlyWhenTheSharedSettingIsOnAndTheRecordSaysSo [393 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KCI:00000003","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterDecidesTheirOwnRefundOnlyWhenTheSharedSettingIsOnAndTheRecordSaysSo() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundSelfApprovalHttpTests.cs:line 30
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequesterDecidesTheirOwnRefundOnlyWhenTheSharedSettingIsOnAndTheRecordSaysSo() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundSelfApprovalHttpTests.cs:line 43
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:51.88]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundDecisionWaitsForTheBillLockSoNoPaymentOrCancellationOfTheSameBillRunsBetweenItsChecks(manualCompletion: False) [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundDecisionWaitsForTheBillLockSoNoPaymentOrCancellationOfTheSameBillRunsBetweenItsChecks(manualCompletion: False) [1 s]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   Conflict
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundDecisionWaitsForTheBillLockSoNoPaymentOrCancellationOfTheSameBillRunsBetweenItsChecks(Boolean manualCompletion) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 287
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundDecisionWaitsForTheBillLockSoNoPaymentOrCancellationOfTheSameBillRunsBetweenItsChecks(Boolean manualCompletion) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 287
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundDecisionWaitsForTheBillLockSoNoPaymentOrCancellationOfTheSameBillRunsBetweenItsChecks(Boolean manualCompletion) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 287
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundDecisionWaitsForTheBillLockSoNoPaymentOrCancellationOfTheSameBillRunsBetweenItsChecks(Boolean manualCompletion) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 287
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:59.22]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AKurusLeftUnpaidTwiceIsPaidByTheLastItemRefundAndDoesNotTurnAnEarlierOneAway [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AKurusLeftUnpaidTwiceIsPaidByTheLastItemRefundAndDoesNotTurnAnEarlierOneAway [443 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KCM:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AKurusLeftUnpaidTwiceIsPaidByTheLastItemRefundAndDoesNotTurnAnEarlierOneAway() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\ItemRefundRoundingHttpTests.cs:line 76
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AKurusLeftUnpaidTwiceIsPaidByTheLastItemRefundAndDoesNotTurnAnEarlierOneAway() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\ItemRefundRoundingHttpTests.cs:line 79
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:03.05]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RoundedItemSharesOfASplitBillNeverRefundMoreThanThePaymentsHold [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RoundedItemSharesOfASplitBillNeverRefundMoreThanThePaymentsHold [500 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KCN:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RoundedItemSharesOfASplitBillNeverRefundMoreThanThePaymentsHold() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 191
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RoundedItemSharesOfASplitBillNeverRefundMoreThanThePaymentsHold() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 209
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:10.15]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ABillDiscountOrCompAfterAnItemRefundIsRefusedSoNoRefundIsOverpaid(kind: "discount", approved: True) [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ABillDiscountOrCompAfterAnItemRefundIsRefusedSoNoRefundIsOverpaid(kind: "discount", approved: True) [395 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KCP:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ABillDiscountOrCompAfterAnItemRefundIsRefusedSoNoRefundIsOverpaid(String kind, Boolean approved) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundThenDiscountHttpTests.cs:line 23
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ABillDiscountOrCompAfterAnItemRefundIsRefusedSoNoRefundIsOverpaid(String kind, Boolean approved) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundThenDiscountHttpTests.cs:line 33
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:17.32]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ABillDiscountOrCompAfterAnItemRefundIsRefusedSoNoRefundIsOverpaid(kind: "comp", approved: True) [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ABillDiscountOrCompAfterAnItemRefundIsRefusedSoNoRefundIsOverpaid(kind: "comp", approved: True) [378 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KCR:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ABillDiscountOrCompAfterAnItemRefundIsRefusedSoNoRefundIsOverpaid(String kind, Boolean approved) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundThenDiscountHttpTests.cs:line 23
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ABillDiscountOrCompAfterAnItemRefundIsRefusedSoNoRefundIsOverpaid(String kind, Boolean approved) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundThenDiscountHttpTests.cs:line 33
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:38.27]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemWorthLessThanWhatAnEarlierRefundWasOverpaidIsRefusedWithTheReasonAndGoesTogetherWithTheRest [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemWorthLessThanWhatAnEarlierRefundWasOverpaidIsRefusedWithTheReasonAndGoesTogetherWithTheRest [393 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KD0:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemWorthLessThanWhatAnEarlierRefundWasOverpaidIsRefusedWithTheReasonAndGoesTogetherWithTheRest() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterDiscountHttpTests.cs:line 44
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemWorthLessThanWhatAnEarlierRefundWasOverpaidIsRefusedWithTheReasonAndGoesTogetherWithTheRest() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterDiscountHttpTests.cs:line 56
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:41.82]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingEveryItemOfADiscountedBillInPartsGivesBackExactlyWhatWasPaid [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingEveryItemOfADiscountedBillInPartsGivesBackExactlyWhatWasPaid [385 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KD1:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingEveryItemOfADiscountedBillInPartsGivesBackExactlyWhatWasPaid() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 977
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingEveryItemOfADiscountedBillInPartsGivesBackExactlyWhatWasPaid() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 981
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:49.17]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ASplitBillRefundedItemByItemAndByCardNeverPaysBackMoreThanWasPaid [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ASplitBillRefundedItemByItemAndByCardNeverPaysBackMoreThanWasPaid [436 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KD3:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ASplitBillRefundedItemByItemAndByCardNeverPaysBackMoreThanWasPaid() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 71
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ASplitBillRefundedItemByItemAndByCardNeverPaysBackMoreThanWasPaid() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 94
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:52.56]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AManagerAtAnotherTerminalApprovesAndTheRefundStillLeavesTheTillOfTheRequestingTerminal [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AManagerAtAnotherTerminalApprovesAndTheRefundStillLeavesTheTillOfTheRequestingTerminal [366 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   Conflict
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AManagerAtAnotherTerminalApprovesAndTheRefundStillLeavesTheTillOfTheRequestingTerminal() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundTerminalSessionHttpTests.cs:line 199
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AManagerAtAnotherTerminalApprovesAndTheRefundStillLeavesTheTillOfTheRequestingTerminal() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundTerminalSessionHttpTests.cs:line 202
+--- End of stack trace from previous location ---
+[xUnit.net 00:01:59.81]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenRequestsReserveUnitsAcrossPaymentsAndTheRestCanBeRefundedWhole [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenRequestsReserveUnitsAcrossPaymentsAndTheRestCanBeRefundedWhole [454 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KD6:00000004","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenRequestsReserveUnitsAcrossPaymentsAndTheRestCanBeRefundedWhole() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1060
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OpenRequestsReserveUnitsAcrossPaymentsAndTheRestCanBeRefundedWhole() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1063
+--- End of stack trace from previous location ---
+[xUnit.net 00:02:25.25]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundBeyondTheRemainingAllowanceGoesToTheManagerAndSpendsNothing [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundBeyondTheRemainingAllowanceGoesToTheManagerAndSpendsNothing [443 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KDD:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RequestAsync(HttpClient client, Guid billId, Guid paymentId, String reason, String cookie) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1313
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundBeyondTheRemainingAllowanceGoesToTheManagerAndSpendsNothing() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 638
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundBeyondTheRemainingAllowanceGoesToTheManagerAndSpendsNothing() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 649
+--- End of stack trace from previous location ---
+[xUnit.net 00:02:39.77]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovingARefundTellsTheCustomerDisplay [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovingARefundTellsTheCustomerDisplay [354 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KDH:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovingARefundTellsTheCustomerDisplay() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 40
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovingARefundTellsTheCustomerDisplay() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 43
+--- End of stack trace from previous location ---
+[xUnit.net 00:02:50.73]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheBillStaysOpenUntilEveryPaymentOnItIsRefunded [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheBillStaysOpenUntilEveryPaymentOnItIsRefunded [375 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KDK:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheBillStaysOpenUntilEveryPaymentOnItIsRefunded() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 360
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheBillStaysOpenUntilEveryPaymentOnItIsRefunded() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 369
+--- End of stack trace from previous location ---
+[xUnit.net 00:02:57.74]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRefundAllowanceBelongsToTheTillOfTheTerminalItWasGrantedAt [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRefundAllowanceBelongsToTheTillOfTheTerminalItWasGrantedAt [378 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KDM:00000003","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RequestAsync(HttpClient client, Guid billId, Guid paymentId, String reason, String cookie) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1313
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRefundAllowanceBelongsToTheTillOfTheTerminalItWasGrantedAt() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundTerminalSessionHttpTests.cs:line 90
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRefundAllowanceBelongsToTheTillOfTheTerminalItWasGrantedAt() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundTerminalSessionHttpTests.cs:line 99
+--- End of stack trace from previous location ---
+[xUnit.net 00:03:01.48]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.SuccessiveRestoringRefundsOfOneItemReturnEachShareOnce [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.SuccessiveRestoringRefundsOfOneItemReturnEachShareOnce [548 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KDN:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.SuccessiveRestoringRefundsOfOneItemReturnEachShareOnce() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1128
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.SuccessiveRestoringRefundsOfOneItemReturnEachShareOnce() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1134
+--- End of stack trace from previous location ---
+[xUnit.net 00:03:12.12]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AFullyRefundedCashPaymentRefusesAnyFurtherItemRefund [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AFullyRefundedCashPaymentRefusesAnyFurtherItemRefund [371 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KDQ:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AFullyRefundedCashPaymentRefusesAnyFurtherItemRefund() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 108
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AFullyRefundedCashPaymentRefusesAnyFurtherItemRefund() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 115
+--- End of stack trace from previous location ---
+[xUnit.net 00:03:19.28]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovedCashRefundPaysOutOfTheCashiersSessionRefundsThePaymentAndCancelsTheBill [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovedCashRefundPaysOutOfTheCashiersSessionRefundsThePaymentAndCancelsTheBill [367 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KDS:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovedCashRefundPaysOutOfTheCashiersSessionRefundsThePaymentAndCancelsTheBill() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 57
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovedCashRefundPaysOutOfTheCashiersSessionRefundsThePaymentAndCancelsTheBill() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 72
+--- End of stack trace from previous location ---
+[xUnit.net 00:03:26.77]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ADecisionByAnotherPersonIsNeverMarkedAsSelfApprovedEvenWhenTheSettingIsOn [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ADecisionByAnotherPersonIsNeverMarkedAsSelfApprovedEvenWhenTheSettingIsOn [349 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KDU:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ADecisionByAnotherPersonIsNeverMarkedAsSelfApprovedEvenWhenTheSettingIsOn() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundSelfApprovalHttpTests.cs:line 85
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ADecisionByAnotherPersonIsNeverMarkedAsSelfApprovedEvenWhenTheSettingIsOn() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundSelfApprovalHttpTests.cs:line 91
+--- End of stack trace from previous location ---
+[xUnit.net 00:03:54.88]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheKurusLeftUnpaidByAnItemRefundIsPaidByTheNextOneEvenAfterAWholePaymentRefund [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheKurusLeftUnpaidByAnItemRefundIsPaidByTheNextOneEvenAfterAWholePaymentRefund [423 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KE5:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheKurusLeftUnpaidByAnItemRefundIsPaidByTheNextOneEvenAfterAWholePaymentRefund() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\ItemRefundRoundingHttpTests.cs:line 47
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheKurusLeftUnpaidByAnItemRefundIsPaidByTheNextOneEvenAfterAWholePaymentRefund() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\ItemRefundRoundingHttpTests.cs:line 54
+--- End of stack trace from previous location ---
+[xUnit.net 00:03:58.25]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequestAndTheApprovalAreAudited [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequestAndTheApprovalAreAudited [353 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KE6:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequestAndTheApprovalAreAudited() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 706
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheRequestAndTheApprovalAreAudited() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 711
+--- End of stack trace from previous location ---
+[xUnit.net 00:04:20.31]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(siblingStatus: "ReconciliationRequired") [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(siblingStatus: "ReconciliationRequired") [360 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KEC:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(String siblingStatus) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 526
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(String siblingStatus) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 529
+--- End of stack trace from previous location ---
+[xUnit.net 00:04:23.94]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(siblingStatus: "PartiallyRefunded") [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(siblingStatus: "PartiallyRefunded") [394 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KED:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(String siblingStatus) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 526
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(String siblingStatus) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 529
+--- End of stack trace from previous location ---
+[xUnit.net 00:04:27.30]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(siblingStatus: "Pending") [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(siblingStatus: "Pending") [349 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KEE:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(String siblingStatus) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 526
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(String siblingStatus) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 529
+--- End of stack trace from previous location ---
+[xUnit.net 00:04:30.80]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(siblingStatus: "Unknown") [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(siblingStatus: "Unknown") [362 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KEF:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(String siblingStatus) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 526
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingOnePaymentDoesNotCancelTheBillWhileAnotherIsStillOpen(String siblingStatus) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 529
+--- End of stack trace from previous location ---
+[xUnit.net 00:04:37.44]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundStillSucceedsWhenTheCustomerDisplayCannotBeReached [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundStillSucceedsWhenTheCustomerDisplayCannotBeReached [377 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KEG:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundStillSucceedsWhenTheCustomerDisplayCannotBeReached() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 97
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundStillSucceedsWhenTheCustomerDisplayCannotBeReached() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 100
+--- End of stack trace from previous location ---
+[xUnit.net 00:04:40.90]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds [377 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KEH:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 20
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheLastItemsAfterAWholePaymentRefundAreRefundedFromWhatTheirPaymentStillHolds() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 34
+--- End of stack trace from previous location ---
+[xUnit.net 00:04:48.09]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundStillCannotTakeMoreThanItsPaymentHoldsBeyondWhatWholePaymentRefundsAccountFor [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundStillCannotTakeMoreThanItsPaymentHoldsBeyondWhatWholePaymentRefundsAccountFor [410 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KEJ:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundStillCannotTakeMoreThanItsPaymentHoldsBeyondWhatWholePaymentRefundsAccountFor() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 48
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundStillCannotTakeMoreThanItsPaymentHoldsBeyondWhatWholePaymentRefundsAccountFor() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundAfterWholePaymentRefundHttpTests.cs:line 56
+--- End of stack trace from previous location ---
+[xUnit.net 00:05:21.17]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundWithinTheAllowanceIsCompletedByTheCashierAndDrawsFromIt [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundWithinTheAllowanceIsCompletedByTheCashierAndDrawsFromIt [360 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KEU:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RequestItemsAsync(HttpClient client, Guid billId, Guid paymentId, IReadOnlyList`1 items) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1199
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundWithinTheAllowanceIsCompletedByTheCashierAndDrawsFromIt() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1076
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundWithinTheAllowanceIsCompletedByTheCashierAndDrawsFromIt() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1081
+--- End of stack trace from previous location ---
+[xUnit.net 00:05:24.75]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARetriedRequestWithTheSameKeyReturnsTheStoredRefundAndPaysOutOnce [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARetriedRequestWithTheSameKeyReturnsTheStoredRefundAndPaysOutOnce [408 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Strings differ
+Expected: "Completed"
+Actual:   null
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARetriedRequestWithTheSameKeyReturnsTheStoredRefundAndPaysOutOnce() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 671
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARetriedRequestWithTheSameKeyReturnsTheStoredRefundAndPaysOutOnce() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 679
+--- End of stack trace from previous location ---
+[xUnit.net 00:05:35.32]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARejectedItemRequestFreesTheUnitsAndTheRemainingUnitsAreCapped [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARejectedItemRequestFreesTheUnitsAndTheRemainingUnitsAreCapped [444 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KF2:00000004","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARejectedItemRequestFreesTheUnitsAndTheRemainingUnitsAreCapped() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 996
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARejectedItemRequestFreesTheUnitsAndTheRemainingUnitsAreCapped() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1002
+--- End of stack trace from previous location ---
+[xUnit.net 00:05:45.72]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingEveryItemOfADiscountedBillAcrossTwoPaymentsGivesBackExactlyWhatWasPaid [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingEveryItemOfADiscountedBillAcrossTwoPaymentsGivesBackExactlyWhatWasPaid [377 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KF5:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingEveryItemOfADiscountedBillAcrossTwoPaymentsGivesBackExactlyWhatWasPaid() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\ItemRefundRoundingHttpTests.cs:line 25
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RefundingEveryItemOfADiscountedBillAcrossTwoPaymentsGivesBackExactlyWhatWasPaid() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\ItemRefundRoundingHttpTests.cs:line 28
+--- End of stack trace from previous location ---
+[xUnit.net 00:05:49.38]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundPaysBackOnlyTheChosenUnitsAndTheBillStaysOpen [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundPaysBackOnlyTheChosenUnitsAndTheBillStaysOpen [491 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KF6:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundPaysBackOnlyTheChosenUnitsAndTheBillStaysOpen() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 925
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.AnItemRefundPaysBackOnlyTheChosenUnitsAndTheBillStaysOpen() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 940
+--- End of stack trace from previous location ---
+[xUnit.net 00:06:29.15]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovingARefundWithTheManagersPasswordAtTheTillTellsTheCustomerDisplay [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovingARefundWithTheManagersPasswordAtTheTillTellsTheCustomerDisplay [512 ms]
+  Hata İletisi:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   Conflict
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovingARefundWithTheManagersPasswordAtTheTillTellsTheCustomerDisplay() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 60
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ApprovingARefundWithTheManagersPasswordAtTheTillTellsTheCustomerDisplay() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\RefundDisplayPushHttpTests.cs:line 62
+--- End of stack trace from previous location ---
+[xUnit.net 00:07:01.06]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ADecidedRequestCannotBeApprovedAgain [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ADecidedRequestCannotBeApprovedAgain [329 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KFQ:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ADecidedRequestCannotBeApprovedAgain() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 299
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ADecidedRequestCannotBeApprovedAgain() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 305
+--- End of stack trace from previous location ---
+[xUnit.net 00:07:16.09]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundWithinTheShiftAllowanceIsCompletedByTheCashierAndDrawsFromTheAllowance [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundWithinTheShiftAllowanceIsCompletedByTheCashierAndDrawsFromTheAllowance [350 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KG3:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RequestAsync(HttpClient client, Guid billId, Guid paymentId, String reason, String cookie) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1313
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundWithinTheShiftAllowanceIsCompletedByTheCashierAndDrawsFromTheAllowance() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 602
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.ARefundWithinTheShiftAllowanceIsCompletedByTheCashierAndDrawsFromTheAllowance() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 623
+--- End of stack trace from previous location ---
+[xUnit.net 00:07:19.55]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheChosenUnitsGoBackToStockInTheCompletingTransactionAndTheOthersDoNot [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheChosenUnitsGoBackToStockInTheCompletingTransactionAndTheOthersDoNot [382 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KG4:00000002","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.DecideAsync(HttpClient client, Guid requestId, String action, String cookie, RefundDecisionInputV1 body) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1321
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheChosenUnitsGoBackToStockInTheCompletingTransactionAndTheOthersDoNot() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1095
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.TheChosenUnitsGoBackToStockInTheCompletingTransactionAndTheOthersDoNot() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1110
+--- End of stack trace from previous location ---
+[xUnit.net 00:07:41.10]     ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OnlyAManagerGrantsTheAllowanceNotToThemselvesNotBelowWhatIsUsedAndNotWithoutASession [FAIL]
+  Başarısız ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OnlyAManagerGrantsTheAllowanceNotToThemselvesNotBelowWhatIsUsedAndNotWithoutASession [397 ms]
+  Hata İletisi:
+   {"error":{"code":"CASH_OUT_EXCEEDS_DRAWER","message":"Çıkış tutarı kasadaki nakdi aşıyor.","status":409,"traceId":"0HNQQE4BH6KGA:00000006","conflict":null}}
+  Yığın İzleme:
+     at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.RequestAsync(HttpClient client, Guid billId, Guid paymentId, String reason, String cookie) in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 1313
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OnlyAManagerGrantsTheAllowanceNotToThemselvesNotBelowWhatIsUsedAndNotWithoutASession() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 862
+   at ALKAROS.Host.Experience.Billing.Tests.PaymentRefundHttpTests.OnlyAManagerGrantsTheAllowanceNotToThemselvesNotBelowWhatIsUsedAndNotWithoutASession() in D:\PROJECT\ALKAROS\tests\Host\Experience\Billing\PaymentRefundHttpTests.cs:line 871
+--- End of stack trace from previous location ---
+
+Başarısız! - Başarısız:    40, Başarılı:    94, Atlanan:     0, Toplam:   134, Süre: 8 m 1 s - ALKAROS.Host.Experience.Billing.Tests.dll (net8.0)
+exit=1
