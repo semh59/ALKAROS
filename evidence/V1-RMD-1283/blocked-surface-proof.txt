@@ -1,0 +1,9 @@
+Red run (red-filtered.log, Docker alkaros-test-pg started on 55432): 4 tests, 1 passed (control), 3 failed.
+Failures are fixture errors, not the defect:
+- 42P01 relation "payments.payments" does not exist (AWaiter..., AVoidThatWouldLeaveTheBillBelowTheCollectedMoney...)
+- 42P01 relation "billing.bill_adjustments" does not exist (AVoidThatWouldLeaveTheBillBelowItsFixedDiscount...)
+Cause: tests/Host/Experience/Orders/VoidSent/ALKAROS.Host.Experience.Orders.VoidSent.Tests.csproj lists a hand-picked migration set without
+021-bill-adjustments, 075-bill-adjustments-idempotency-key, 120-payments, 123-payment-allocations, 182-payment-reversals; the comp test project lists them.
+Attempted fix: add those five <None> entries to the VoidSent csproj. Plan amendment refused by the task-scope guard (InProgress task plan
+changed outside Status/Assignee), and the csproj is outside V1-RMD-1283's owned surface.
+Decision: V1-RMD-1283 Blocked; full-surface replacement V1-RMD-1288 (csproj included).
