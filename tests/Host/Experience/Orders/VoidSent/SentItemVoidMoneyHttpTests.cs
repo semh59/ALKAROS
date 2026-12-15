@@ -96,6 +96,33 @@ public sealed class SentItemVoidMoneyHttpTests : IAsyncLifetime
         Assert.Equal("Waste", await LineTypeAsync(itemId));
     }
 
+    [Fact]
+    public async Task AVoidWhileAPaymentOfTheBillIsStillPendingIsRefusedAndNothingIsWritten()
+    {
+        var terminalId = Guid.NewGuid();
+        var (_, cookie) = await _database.SeedCashierSessionAsync(terminalId, "supervisor", "bills.void");
+        var (orderId, itemId, _, item) = await _database.SeedActiveOrderWithOneItemAsync(KitchenState.Preparing);
+        await _database.SeedOpenBillAsync(orderId, item);
+        await using (var insert = _database.DataSource.CreateCommand(
+            """
+            INSERT INTO payments.payments (payment_id, bill_id, status, requested_amount, initiated_at, created_at, updated_at)
+            SELECT gen_random_uuid(), bill_id, 'Pending', 1, now(), now(), now() FROM billing.bill_items WHERE order_item_id = @item;
+            """))
+        {
+            insert.Parameters.AddWithValue("item", itemId);
+            await insert.ExecuteNonQueryAsync();
+        }
+        await using var app = await StartAsync();
+        using var client = CreateClient(app);
+
+        using var response = await client.SendAsync(JsonRequest(VoidSentPath(terminalId, orderId, itemId), cookie, NewRequest()));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Contains("COMP_PAYMENT_IN_FLIGHT", await response.Content.ReadAsStringAsync());
+        Assert.Equal(OrderItemState.Active, (await _database.ReloadItemStateAsync(orderId, itemId)).Status);
+        Assert.Equal("Sale", await LineTypeAsync(itemId));
+    }
+
     private static VoidSentItemRequestV1 NewRequest() => new(Guid.NewGuid().ToString(), 1, "CustomerChange");
 
     private static string VoidSentPath(Guid terminalId, Guid orderId, Guid itemId)
