@@ -1,8 +1,8 @@
 # V1-RMD-1284 - Nakit iade kasadaki nakdi aşamamalı
 
 - Task ID: V1-RMD-1284
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVDDDQFRXvswLw96dC
 - Work type: implementation
 - Surface state: Existing
 
