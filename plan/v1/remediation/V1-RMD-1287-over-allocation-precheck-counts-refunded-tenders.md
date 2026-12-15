@@ -1,8 +1,8 @@
 # V1-RMD-1287 - Üst sınır ön kontrolleri iade edilmiş tahsilatı hâlâ sayıyor
 
 - Task ID: V1-RMD-1287
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVDDDQFRXvswLw96dC
 - Work type: implementation
 - Surface state: Existing
 
