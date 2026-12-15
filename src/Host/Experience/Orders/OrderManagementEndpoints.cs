@@ -1394,6 +1394,7 @@ public sealed class OrderManagementExceptionFilter : IEndpointFilter
         LateVoidRejectedException => (409, "ALREADY_SENT", "Ürün zaten mutfağa gönderilmiş."),
         ItemNotYetSentException => (409, "NOT_YET_SENT", "Ürün henüz mutfağa gönderilmedi."),
         ItemAlreadyServedException => (409, "ALREADY_SERVED", "Ürün zaten servis edildi."),
+        BillNotModifiableForWasteException { BillStatus: "Paid" or "PartiallyPaid" } => (409, "BILL_NOT_MODIFIABLE", "Hesap ödenmiş; bu işlem için önce ödemeyi iade edin."),
         BillNotModifiableForWasteException => (409, "BILL_NOT_MODIFIABLE", "Hesap bu durumda değiştirilemez."),
         CompWhilePaymentInFlightException => (409, "COMP_PAYMENT_IN_FLIGHT", "Bu hesapta sonuçlanmamış bir ödeme var; ödeme sonuçlanmadan işlem yapılamaz."),
         BillDiscountBelowCollectedException => (409, "COMP_BELOW_COLLECTED", "Bu hesapta ödeme alınmış; bu işlem hesabı alınan tutarın altına indiriyor. Önce ödemeyi iade edin."),
