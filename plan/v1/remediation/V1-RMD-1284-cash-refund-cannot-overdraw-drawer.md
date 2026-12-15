@@ -1,7 +1,7 @@
 # V1-RMD-1284 - Nakit iade kasadaki nakdi aşamamalı
 
 - Task ID: V1-RMD-1284
-- Status: InProgress
+- Status: Blocked
 - Assignee: claude-code-session_019vXeYVDDDQFRXvswLw96dC
 - Work type: implementation
 - Surface state: Existing
@@ -41,6 +41,10 @@ Nakit iade (`PaymentRefundStore.PayOutCashAsync`, hem kasiyer ödenek yolu hem y
 ## Dependencies
 
 - None
+
+## Blocker
+
+- Ortak nakit satış seed'i (`PaymentRefundHttpTests` partial) ve öz-onay ile son satış testleri (`RefundSelfApprovalHttpTests.cs`, `RecentSalesHttpTests.cs`) bu görevin yüzeyinde değil; tam yüzeyli devir V1-RMD-1289. Bu görev, V1-RMD-1289 Done olduktan sonra ancak kapatılır.
 
 ## Acceptance evidence
 
