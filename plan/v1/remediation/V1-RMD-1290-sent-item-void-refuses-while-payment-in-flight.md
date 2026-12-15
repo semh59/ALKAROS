@@ -1,8 +1,8 @@
 # V1-RMD-1290 - Mutfağa gönderilmiş kalem iptali: sonuçlanmamış ödeme varken reddedilmeli
 
 - Task ID: V1-RMD-1290
-- Status: Planned
-- Assignee: Unassigned
+- Status: InProgress
+- Assignee: claude-code-session_019vXeYVDDDQFRXvswLw96dC
 - Work type: implementation
 - Surface state: Existing
 
