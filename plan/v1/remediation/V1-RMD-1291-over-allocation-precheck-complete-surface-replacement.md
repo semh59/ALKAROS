@@ -1,7 +1,7 @@
 # V1-RMD-1291 - Üst sınır ön kontrolleri iade edilmiş tahsilatı saymasın: tam yüzeyli devir (V1-RMD-1287 yerine)
 
 - Task ID: V1-RMD-1291
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYVDDDQFRXvswLw96dC
 - Work type: implementation
 - Surface state: Existing
