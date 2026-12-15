@@ -1206,30 +1206,10 @@ public static class OrderManagementEndpoints
 
             var updated = bill.RemoveItem(line.Id).AddItem(
                 BillItem.FromOrderItem(bill.Id, comped, line.Id, rowVersion: line.RowVersion));
-            // The comp lowers what the bill is worth: a fixed discount already on it must still fit, or the bill could no longer be paid.
-            var summary = AdjustmentCalculator.Calculate(updated, await billAdjustments.GetByBillIdAsync(bill.Id, cancellationToken));
-
-            // And it must not take the payable below what was already collected: the cashier refunds the payment first.
-            // The locks the tender path takes, in its order, keep a concurrent payment or refund from slipping past.
-            // The bill row, then the allocation lock: the discount path takes them in that order, and the settlement
-            // lock was taken by the caller before anything was written.
-            await using (var rowLock = new NpgsqlCommand(
-                "SELECT 1 FROM billing.bills WHERE bill_id = @bill FOR UPDATE;", connection, transaction))
-            {
-                rowLock.Parameters.AddWithValue("bill", bill.Id);
-                await rowLock.ExecuteNonQueryAsync(cancellationToken);
-            }
-
-            await using (var allocationLock = new NpgsqlCommand(
-                "SELECT pg_advisory_xact_lock(hashtext($1)::bigint);", connection, transaction))
-            {
-                allocationLock.Parameters.AddWithValue($"payment-allocation:{bill.Id:N}");
-                await allocationLock.ExecuteNonQueryAsync(cancellationToken);
-            }
-
-            var collectedAmount = await BillMoneyGuard.ReadCollectedAsync(connection, transaction, bill.Id, cancellationToken);
-            if (summary.AdjustedPayableAmount < collectedAmount)
-                throw new BillDiscountBelowCollectedException(bill.Id, summary.AdjustedPayableAmount, collectedAmount);
+            // The comp must keep the fixed discount and must not take the payable below what was already collected
+            // (the cashier refunds the payment first). The settlement lock was taken by the caller before any write.
+            await BillMoneyGuard.EnsureLineChangeKeepsCollectedAsync(
+                connection, transaction, updated, await billAdjustments.GetByBillIdAsync(bill.Id, cancellationToken), cancellationToken);
             if (await BillMoneyGuard.BillHasPaymentInFlightAsync(connection, transaction, bill.Id, cancellationToken))
                 throw new CompWhilePaymentInFlightException(bill.Id);
 
@@ -1416,8 +1396,8 @@ public sealed class OrderManagementExceptionFilter : IEndpointFilter
         ItemAlreadyServedException => (409, "ALREADY_SERVED", "Ürün zaten servis edildi."),
         BillNotModifiableForWasteException => (409, "BILL_NOT_MODIFIABLE", "Hesap bu durumda değiştirilemez."),
         CompWhilePaymentInFlightException => (409, "COMP_PAYMENT_IN_FLIGHT", "Bu hesapta sonuçlanmamış bir ödeme var; ödeme sonuçlanmadan ikram edilemez."),
-        BillDiscountBelowCollectedException => (409, "COMP_BELOW_COLLECTED", "Bu hesapta ödeme alınmış; ikram, alınan tutarın altına iniyor. Önce ödemeyi iade edin, sonra ikram edin."),
-        DiscountExceedsPayableException => (409, "DISCOUNT_EXCEEDS_PAYABLE", "Hesaptaki indirim, ikramdan sonra kalan tutarı aşıyor; önce indirimi geri alın."),
+        BillDiscountBelowCollectedException => (409, "COMP_BELOW_COLLECTED", "Bu hesapta ödeme alınmış; bu işlem hesabı alınan tutarın altına indiriyor. Önce ödemeyi iade edin."),
+        DiscountExceedsPayableException => (409, "DISCOUNT_EXCEEDS_PAYABLE", "Hesaptaki indirim, bu işlemden sonra kalan tutarı aşıyor; önce indirimi geri alın."),
         OrderClosedException => (409, "ORDER_CLOSED", "Sipariş kapanmış; bu işlem yapılamaz."),
         CheckNotYetOrderedException => (409, "ORDER_NOT_SUBMITTED", "Sipariş henüz mutfağa gönderilmedi; kasaya gönderilemez."),
         OrderCancelReasonException => (400, "REASON_REQUIRED", OrderCancellationMessages.Reason),

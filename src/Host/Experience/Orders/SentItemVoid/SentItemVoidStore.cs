@@ -1,6 +1,8 @@
 using System.Text.Json;
 using ALKAROS.Audit.EventStore;
+using ALKAROS.Billing.Adjustments;
 using ALKAROS.Billing.BillFoundation;
+using ALKAROS.Host.Experience.Billing;
 using ALKAROS.Orders.ItemExceptions;
 using ALKAROS.Orders.OrderAggregate;
 using Npgsql;
@@ -36,6 +38,7 @@ public sealed class SentItemVoidStore
 {
     private readonly IOrderRepository _orders;
     private readonly IBillRepository _bills;
+    private readonly IBillAdjustmentRepository _billAdjustments;
     private readonly OrderItemVoidEffects _effects;
     private readonly NpgsqlDataSource _dataSource;
     private readonly IAuditEventStore _auditEvents;
@@ -43,20 +46,57 @@ public sealed class SentItemVoidStore
     public SentItemVoidStore(
         IOrderRepository orders,
         IBillRepository bills,
+        IBillAdjustmentRepository billAdjustments,
         OrderItemVoidEffects effects,
         NpgsqlDataSource dataSource,
         IAuditEventStore auditEvents)
     {
         _orders = orders ?? throw new ArgumentNullException(nameof(orders));
         _bills = bills ?? throw new ArgumentNullException(nameof(bills));
+        _billAdjustments = billAdjustments ?? throw new ArgumentNullException(nameof(billAdjustments));
         _effects = effects ?? throw new ArgumentNullException(nameof(effects));
         _dataSource = dataSource ?? throw new ArgumentNullException(nameof(dataSource));
         _auditEvents = auditEvents ?? throw new ArgumentNullException(nameof(auditEvents));
     }
 
     /// <summary>Throws the same errors <see cref="VoidAsync"/> would for a request that cannot be applied, without changing anything.</summary>
-    public async Task EnsureVoidableAsync(SentItemVoidCommand command, CancellationToken cancellationToken = default) =>
-        _ = await LoadVoidableAsync(command, cancellationToken).ConfigureAwait(false);
+    public async Task EnsureVoidableAsync(SentItemVoidCommand command, CancellationToken cancellationToken = default)
+    {
+        var (order, item, billContext) = await LoadVoidableAsync(command, cancellationToken).ConfigureAwait(false);
+        // Never committed: the transaction only holds the bill locks while the money check runs, then rolls back.
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await EnsureKeepsMoneyAsync(connection, transaction, order.Id, item, billContext, command.ReasonCode, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The void turns the billed line into Waste, so the bill's payable drops by that line. Refuses it when the payable would
+    /// fall below what the bill already holds or below its fixed discount. Locks the bills of the order first, as every money
+    /// path does.
+    /// </summary>
+    private async Task EnsureKeepsMoneyAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction transaction,
+        Guid orderId,
+        OrderItem item,
+        (Bill Bill, BillItem BillItem)? billContext,
+        string reasonCode,
+        CancellationToken cancellationToken)
+    {
+        if (billContext is null)
+            return;
+
+        var (bill, _) = billContext.Value;
+        await BillMoneyGuard.LockOrderBillsAsync(connection, transaction, orderId, [], cancellationToken).ConfigureAwait(false);
+        var updated = bill.RemoveItem(billContext.Value.BillItem.Id).AddItem(BuildWasteLine(bill, item, reasonCode));
+        await BillMoneyGuard.EnsureLineChangeKeepsCollectedAsync(
+            connection,
+            transaction,
+            updated,
+            await _billAdjustments.GetByBillIdAsync(bill.Id, cancellationToken).ConfigureAwait(false),
+            cancellationToken).ConfigureAwait(false);
+    }
 
     private async Task<(Order Order, OrderItem Item, (Bill Bill, BillItem BillItem)? BillContext)> LoadVoidableAsync(
         SentItemVoidCommand command, CancellationToken cancellationToken)
@@ -127,6 +167,8 @@ public sealed class SentItemVoidStore
         await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false))
         await using (var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false))
         {
+            await EnsureKeepsMoneyAsync(connection, transaction, order.Id, item, billContext, command.ReasonCode, cancellationToken)
+                .ConfigureAwait(false);
             newOrderRowVersion = await _orders.SaveAsync(
                 voidedOrder, command.ExpectedRowVersion, connection, transaction, cancellationToken).ConfigureAwait(false);
             var effects = await _effects.ApplyAsync(
@@ -198,26 +240,26 @@ public sealed class SentItemVoidStore
         NpgsqlTransaction transaction,
         CancellationToken cancellationToken)
     {
-        var wasteItem = new BillItem(
-            Guid.NewGuid(),
-            bill.Id,
-            item.Id,
-            item.ProductId,
-            item.ProductNameSnapshot,
-            item.Quantity,
-            item.UnitPrice,
-            item.TaxRate,
-            discountAmount: 0m,
-            netAmount: 0m,
-            taxAmount: 0m,
-            grossAmount: 0m,
-            lineType: BillLineType.Waste,
-            notes: $"Void:{reasonCode}");
-
-        var updatedBill = bill.RemoveItem(billItem.Id).AddItem(wasteItem);
+        var updatedBill = bill.RemoveItem(billItem.Id).AddItem(BuildWasteLine(bill, item, reasonCode));
         await _bills.SaveAsync(updatedBill, bill.RowVersion, connection, transaction, cancellationToken).ConfigureAwait(false);
         return true;
     }
+
+    private static BillItem BuildWasteLine(Bill bill, OrderItem item, string reasonCode) => new(
+        Guid.NewGuid(),
+        bill.Id,
+        item.Id,
+        item.ProductId,
+        item.ProductNameSnapshot,
+        item.Quantity,
+        item.UnitPrice,
+        item.TaxRate,
+        discountAmount: 0m,
+        netAmount: 0m,
+        taxAmount: 0m,
+        grossAmount: 0m,
+        lineType: BillLineType.Waste,
+        notes: $"Void:{reasonCode}");
 
     // Written in the Order's own transaction: the item is not voided unless this record is kept. What the kitchen and
     // bill steps that follow achieved is recorded by the endpoint's order-item.void-sent event.

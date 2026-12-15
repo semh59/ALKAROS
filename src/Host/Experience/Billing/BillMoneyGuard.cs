@@ -1,3 +1,4 @@
+using ALKAROS.Billing.Adjustments;
 using ALKAROS.Billing.BillFoundation;
 using Npgsql;
 using NpgsqlTypes;
@@ -81,6 +82,39 @@ internal static class BillMoneyGuard
             """, connection, transaction);
         collected.Parameters.Add("bill_id", NpgsqlDbType.Uuid).Value = billId;
         return (decimal)(await collected.ExecuteScalarAsync(cancellationToken))!;
+    }
+
+    /// <summary>
+    /// Refuses a change to the bill's lines that would leave its payable below its fixed discount, or below what the bill
+    /// already holds. Takes the bill row and then the allocation lock, the order the tender and discount paths take them in,
+    /// so a concurrent payment or refund cannot slip past the check. The caller holds the bill-settlement lock.
+    /// </summary>
+    public static async Task EnsureLineChangeKeepsCollectedAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction transaction,
+        Bill updated,
+        IReadOnlyList<BillAdjustment> adjustments,
+        CancellationToken cancellationToken)
+    {
+        await using (var rowLock = new NpgsqlCommand(
+            "SELECT 1 FROM billing.bills WHERE bill_id = @bill FOR UPDATE;", connection, transaction))
+        {
+            rowLock.Parameters.AddWithValue("bill", updated.Id);
+            await rowLock.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var allocationLock = new NpgsqlCommand(
+            "SELECT pg_advisory_xact_lock(hashtext($1)::bigint);", connection, transaction))
+        {
+            allocationLock.Parameters.AddWithValue($"payment-allocation:{updated.Id:N}");
+            await allocationLock.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        // Throws DiscountExceedsPayableException when the fixed discount no longer fits the payable.
+        var summary = AdjustmentCalculator.Calculate(updated, adjustments);
+        var collectedAmount = await ReadCollectedAsync(connection, transaction, updated.Id, cancellationToken);
+        if (summary.AdjustedPayableAmount < collectedAmount)
+            throw new BillDiscountBelowCollectedException(updated.Id, summary.AdjustedPayableAmount, collectedAmount);
     }
 
     /// <summary>A payment that may still be approved: its amount is not allocated yet, but the bill's collected total is not final.</summary>
