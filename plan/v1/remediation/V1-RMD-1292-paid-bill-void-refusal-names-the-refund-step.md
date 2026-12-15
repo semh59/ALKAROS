@@ -1,7 +1,7 @@
 # V1-RMD-1292 - Ödenmiş hesapta kalem iptali reddi iadenin yolunu söylesin
 
 - Task ID: V1-RMD-1292
-- Status: InProgress
+- Status: Done
 - Assignee: claude-code-session_019vXeYVDDDQFRXvswLw96dC
 - Work type: implementation
 - Surface state: Existing
