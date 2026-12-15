@@ -1,7 +1,7 @@
 # V1-RMD-1293 - Nakit iade kasadaki nakdi aşamamalı: tüm tüketicileri kapsayan yüzey (V1-RMD-1289 yerine)
 
 - Task ID: V1-RMD-1293
-- Status: Planned
+- Status: InProgress
 - Assignee: claude-code-session_019vXeYVDDDQFRXvswLw96dC
 - Work type: implementation
 - Surface state: Existing
